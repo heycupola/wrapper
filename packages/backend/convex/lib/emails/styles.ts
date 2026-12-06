@@ -153,12 +153,13 @@ export const footer = {
   borderBottomRightRadius: "14px",
 };
 
-export const cupolaLogo = {
-  height: "16px",
-  width: "auto",
-  margin: "0 auto 8px",
-  display: "block",
-  opacity: "0.7",
+export const footerBrand = {
+  fontSize: "13px",
+  fontWeight: "600",
+  letterSpacing: "0.01em",
+  color: "#121316",
+  opacity: "0.75",
+  margin: "0 0 6px",
 };
 
 export const footerText = {

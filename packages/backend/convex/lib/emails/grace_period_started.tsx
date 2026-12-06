@@ -15,7 +15,7 @@ import {
   cautionBlock,
   cautionText,
   container,
-  cupolaLogo,
+  footerBrand,
   divider,
   footer,
   footerText,
@@ -76,16 +76,8 @@ export const GracePeriodStartedEmail = ({
           </Button>
         </Section>
         <Section style={footer}>
-          <Img
-            src={`${siteUrl}/cupola-dark.svg`}
-            alt="Cupola"
-            width="80"
-            height="16"
-            style={cupolaLogo}
-          />
-          <Text style={footerText}>
-            Built by Cupola Labs, LLC &middot; &copy; {new Date().getFullYear()}
-          </Text>
+          <Text style={footerBrand}>Wrapper by Cupola</Text>
+          <Text style={footerText}>&copy; {new Date().getFullYear()} Cupola Labs, LLC</Text>
         </Section>
       </Container>
     </Body>
