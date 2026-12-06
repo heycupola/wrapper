@@ -38,12 +38,13 @@ function footerGroups() {
   ];
 }
 
+/* One flex item, so the sentence and the link never split across the gap. */
 function Copyright() {
   return (
-    <>
+    <span>
       © {new Date().getFullYear()} Wrapper by{" "}
       <ExternalLink href="https://cupo.la">Cupola</ExternalLink>
-    </>
+    </span>
   );
 }
 
@@ -58,9 +59,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
     return (
       <footer className="landingFinalFooter">
         <div className="landingFinalFooterMeta">
-          <span>
-            <Copyright />
-          </span>
+          <Copyright />
         </div>
         <nav aria-label="Footer">
           <ul>
