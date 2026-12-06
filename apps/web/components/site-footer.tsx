@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { getIosAppTarget } from "../lib/ios-app";
 import { QUESTIONS_SECTION_ID } from "../lib/release-notes";
-import { CupolaMark } from "./cupola-mark";
 import { ExternalLink } from "./external-link";
 
 function footerGroups() {
@@ -39,12 +38,12 @@ function footerGroups() {
   ];
 }
 
-function BuiltBy() {
+function Copyright() {
   return (
-    <ExternalLink className="builtBy" href="https://cupo.la" aria-label="Built by Cupola">
-      <span>Built by</span>
-      <CupolaMark />
-    </ExternalLink>
+    <>
+      © {new Date().getFullYear()} Wrapper by{" "}
+      <ExternalLink href="https://cupo.la">Cupola</ExternalLink>
+    </>
   );
 }
 
@@ -59,8 +58,9 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
     return (
       <footer className="landingFinalFooter">
         <div className="landingFinalFooterMeta">
-          <span className="landingFinalFooterCopy">© {new Date().getFullYear()} Wrapper</span>
-          <BuiltBy />
+          <span>
+            <Copyright />
+          </span>
         </div>
         <nav aria-label="Footer">
           <ul>
@@ -117,8 +117,7 @@ export function SiteFooter({ compact = false }: { compact?: boolean }) {
       </div>
       <div className="siteFooterMeta">
         <div className="landingFooterMeta">
-          <span>© {new Date().getFullYear()} Wrapper</span>
-          <BuiltBy />
+          <Copyright />
         </div>
         <p className="siteFooterNote">Terminal sharing is always opt-in.</p>
       </div>

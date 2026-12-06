@@ -2658,37 +2658,6 @@ kbd,
   min-width: 0;
 }
 
-.builtBy {
-  display: inline-flex;
-  min-height: 24px;
-  align-items: center;
-  gap: 8px;
-  color: inherit;
-}
-
-.builtBy:hover {
-  color: var(--color-text);
-}
-
-.cupolaMark {
-  display: block;
-  height: 13px;
-  width: auto;
-  opacity: 0.55;
-}
-
-.builtBy:hover .cupolaMark {
-  opacity: 0.9;
-}
-
-.cupolaMark-light {
-  display: block;
-}
-
-.cupolaMark-dark {
-  display: none;
-}
-
 .landingFooterBar nav {
   display: flex;
   gap: 16px;
@@ -2722,13 +2691,11 @@ kbd,
 }
 
 @media (prefers-color-scheme: dark) {
-  .logo-light,
-  .cupolaMark-light {
+  .logo-light {
     display: none;
   }
 
-  .logo-dark,
-  .cupolaMark-dark {
+  .logo-dark {
     display: block;
   }
 }

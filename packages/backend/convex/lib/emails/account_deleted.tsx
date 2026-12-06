@@ -2,7 +2,7 @@ import { Body, Container, Head, Hr, Html, Img, Section, Text } from "@react-emai
 import {
   block,
   container,
-  cupolaLogo,
+  footerBrand,
   divider,
   footer,
   footerText,
@@ -74,16 +74,8 @@ export const AccountDeletedEmail = ({
           </Text>
         </Section>
         <Section style={footer}>
-          <Img
-            src={`${siteUrl}/cupola-dark.svg`}
-            alt="Cupola"
-            width="80"
-            height="16"
-            style={cupolaLogo}
-          />
-          <Text style={footerText}>
-            Built by Cupola Labs, LLC &middot; &copy; {new Date().getFullYear()}
-          </Text>
+          <Text style={footerBrand}>Wrapper by Cupola</Text>
+          <Text style={footerText}>&copy; {new Date().getFullYear()} Cupola Labs, LLC</Text>
         </Section>
       </Container>
     </Body>

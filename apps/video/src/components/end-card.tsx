@@ -1,6 +1,6 @@
-import { AbsoluteFill, Easing, Img, staticFile } from "remotion";
+import { AbsoluteFill, Easing } from "remotion";
 import type { Layout } from "../layout";
-import { font, useDimension, usePalette, useTheme } from "../theme";
+import { font, useDimension, usePalette } from "../theme";
 import { T, mix, progress } from "../timing";
 import { Mark } from "./mark";
 import { Mark3D } from "./mark-3d";
@@ -8,9 +8,6 @@ import { Cursor } from "./terminal-screen";
 
 const MARK_CANVAS = 440;
 const MARK_FLAT = 150;
-/* Cupola's logo artwork is 529×128. */
-const CUPOLA_HEIGHT = 80;
-const CUPOLA_WIDTH = (CUPOLA_HEIGHT * 529) / 128;
 
 const easeIn = Easing.bezier(0.55, 0, 1, 0.45);
 
@@ -88,24 +85,26 @@ function WrapperLockup({ t }: { t: number }) {
   );
 }
 
-function CupolaLogo({ t }: { t: number }) {
-  const theme = useTheme();
-  /* The web app names artwork by the ink it carries: cupola-dark is for light canvases. */
-  const artwork = theme === "light" ? "brand/cupola-dark.svg" : "brand/cupola-light.svg";
+function CupolaSign({ t }: { t: number }) {
+  const color = usePalette();
   const p = progress(t, T.cupola, 1.1);
 
   return (
-    <Img
-      src={staticFile(artwork)}
-      alt="Cupola"
+    <div
       style={{
-        width: CUPOLA_WIDTH,
-        height: CUPOLA_HEIGHT,
+        fontFamily: font.sans,
+        fontSize: 40,
+        fontWeight: 600,
+        letterSpacing: "-0.03em",
+        lineHeight: 1,
+        color: color.inkMuted,
         opacity: p,
         transform: `scale(${mix(1.08, 1, p)})`,
         filter: `blur(${(1 - p) * 14}px)`,
       }}
-    />
+    >
+      Wrapper by Cupola
+    </div>
   );
 }
 
@@ -135,7 +134,7 @@ export function EndCard({ t, layout }: { t: number; layout: Layout }) {
       ) : null}
       {t >= T.cupola ? (
         <AbsoluteFill style={centred}>
-          <CupolaLogo t={t} />
+          <CupolaSign t={t} />
         </AbsoluteFill>
       ) : null}
     </AbsoluteFill>

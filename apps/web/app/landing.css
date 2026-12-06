@@ -1537,10 +1537,6 @@ html.lenis body {
   gap: 4px 16px;
 }
 
-.landingFinalFooterCopy {
-  color: var(--color-text);
-}
-
 .landingFinalFooter nav ul {
   display: grid;
   gap: 0;
