@@ -10,12 +10,12 @@ commit message.
 Wrapper has no accounts and no hosted services. The user's machine is the
 server.
 
-| Term         | Meaning                                                                                           |
-| ------------ | ------------------------------------------------------------------------------------------------- |
-| Session host | A `wrapper shell-host` process. Owns one PTY and a loopback WebSocket server (unchanged).         |
-| Gateway      | One process per user per machine. Lets paired devices reach **shared** sessions on that machine.  |
-| Device       | A paired client: the iOS viewer, or another computer's `wrapper` CLI.                             |
-| Pairing      | One-time exchange that gives a device a credential for one gateway. Replaces login.               |
+| Term         | Meaning                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Session host | A `wrapper shell-host` process. Owns one PTY and a loopback WebSocket server (unchanged).        |
+| Gateway      | One process per user per machine. Lets paired devices reach **shared** sessions on that machine. |
+| Device       | A paired client: the iOS viewer, or another computer's `wrapper` CLI.                            |
+| Pairing      | One-time exchange that gives a device a credential for one gateway. Replaces login.              |
 
 Rules that never bend:
 
@@ -35,10 +35,10 @@ The gateway serves plain HTTP and WebSocket. Confidentiality and
 authentication come from section 3, not from TLS, so the same protocol runs
 over `ws://` on a LAN and over `wss://` through a tunnel.
 
-| Route             | Purpose                                                                    |
-| ----------------- | -------------------------------------------------------------------------- |
-| `GET /healthz`    | `200 {"ok":true,"service":"wrapper-gateway"}`. No other information.       |
-| `GET /v1/channel` | WebSocket upgrade. Everything else happens inside this encrypted channel.  |
+| Route             | Purpose                                                                   |
+| ----------------- | ------------------------------------------------------------------------- |
+| `GET /healthz`    | `200 {"ok":true,"service":"wrapper-gateway"}`. No other information.      |
+| `GET /v1/channel` | WebSocket upgrade. Everything else happens inside this encrypted channel. |
 
 Any other route returns `404`. The gateway accepts WebSocket **binary**
 messages only; a text message is a protocol error (close `4002`).
@@ -49,7 +49,10 @@ Default port: `9727` (`9728` when `NODE_ENV=development`). Override with
 
 An **address** is a base URL without a path: `ws://192.168.1.20:9727`,
 `ws://100.101.102.103:9727`, or `wss://example.trycloudflare.com`. Clients
-append `/v1/channel`.
+append `/v1/channel`. An address has scheme `ws` or `wss`, a host, an optional
+port, and nothing else (no userinfo, path, query, or fragment), and is at most
+255 characters. Its canonical form has a lowercase scheme and host, no default
+port, and no trailing slash; receivers normalise before comparing or storing.
 
 ## 3. Encryption
 
@@ -67,10 +70,10 @@ Framework, revision 34. No PSK.
 
 Each handshake message is one WebSocket binary message, with no framing byte:
 
-| # | Direction        | Tokens   | Bytes                                       |
-| - | ---------------- | -------- | ------------------------------------------- |
-| 1 | device → gateway | `e, es`  | 32 (ephemeral public key) + 16 (tag) = 48   |
-| 2 | gateway → device | `e, ee`  | 32 (ephemeral public key) + 16 (tag) = 48   |
+| #   | Direction        | Tokens  | Bytes                                     |
+| --- | ---------------- | ------- | ----------------------------------------- |
+| 1   | device → gateway | `e, es` | 32 (ephemeral public key) + 16 (tag) = 48 |
+| 2   | gateway → device | `e, ee` | 32 (ephemeral public key) + 16 (tag) = 48 |
 
 After message 2 both sides call `Split()`. The first CipherState encrypts
 device → gateway, the second gateway → device. Nonces follow the Noise rule for
@@ -78,7 +81,8 @@ ChaChaPoly: 4 zero bytes followed by the 64-bit little-endian counter.
 Transport-phase associated data is empty. There is no rekey in v1.
 
 The gateway closes the socket (`4002`) if message 1 is not exactly 48 bytes,
-fails to decrypt, or does not arrive within 10 seconds.
+fails to decrypt, or does not arrive within 10 seconds. Likewise the device
+fails the handshake if message 2 is not exactly 48 bytes or does not decrypt.
 
 ### 3.2 Framing
 
@@ -97,6 +101,9 @@ flags    = 0x01 if this is the last fragment of a logical message, else 0x00
   never exceeds it; a receiver that would exceed it closes with `4002`.
 - Fragments of different logical messages never interleave.
 - Any decryption failure, reserved flag bit, or invalid JSON closes with `4002`.
+  Invalid JSON includes invalid UTF-8 (including a leading byte order mark) and
+  any JSON value that is not an object. Reassemble the bytes of all fragments
+  before decoding UTF-8: a multi-byte character may span two fragments.
 
 ### 3.3 Message kinds
 
@@ -108,10 +115,16 @@ A logical message is one of two things, told apart by which key is present:
 
 A message with both or neither is a protocol error.
 
+A message with a string `t` that is not a valid control message (unknown `t`,
+missing or invalid fields) is answered with `error` `bad_request`; during
+opening (4.1) that error is followed by close `4003`. A session frame that is
+not a valid `WrapperMessage` is dropped.
+
 ## 4. Control messages
 
 Field names and string values are exact. Unknown fields are ignored. Any
-control message may carry a numeric `id`; a direct reply echoes it.
+control message may carry a numeric `id` (an integer from 0 to 2^53 − 1); a
+direct reply echoes it.
 
 ### 4.1 Opening
 
@@ -138,13 +151,22 @@ within 10 seconds of the handshake.
   "addresses": ["ws://192.168.1.20:9727", "wss://example.trycloudflare.com"] }
 ```
 
-- `device.platform` is `"ios"`, `"cli"`, or another short lowercase string.
-  `device.name` is 1 to 64 characters.
+- `device.platform` is `"ios"`, `"cli"`, or another short lowercase string
+  (`[a-z][a-z0-9-]{0,15}`). `device.name` is 1 to 64 characters. `device.app`
+  (the client version, at most 32 characters) is optional.
+- Every name (`device.name`, `gateway.name`, the pairing URI `n`) counts
+  Unicode code points, is not blank, and contains no control characters
+  (U+0000–U+001F, U+007F–U+009F) and no bidi overrides or isolates
+  (U+202A–U+202E, U+2066–U+2069). Names are printed in terminals, so these are
+  refused, not stripped.
+- `gateway.id` is `gw_` followed by 12 base64url characters. `token` is the
+  canonical 43-character base64url form of 32 bytes.
 - `role` is `"owner"` or `"viewer"` (section 7).
 - After `paired` the channel is authenticated as the new device; no `auth` is
   needed on that connection.
-- `addresses` is the gateway's current list in preference order. The device
-  replaces its stored list with it.
+- `addresses` is the gateway's current list in preference order, at most 6
+  entries (here and in `addresses`). The device replaces its stored list with
+  it.
 
 On failure the gateway sends `error` (4.4) and closes with `4003`.
 
@@ -188,16 +210,16 @@ If the session is unknown or not shared the gateway replies `error` with
 { "t": "error", "id": 2, "code": "not_found", "message": "Session is not shared." }
 ```
 
-| `code`           | When                                                        |
-| ---------------- | ----------------------------------------------------------- |
-| `bad_request`    | Malformed or unexpected control message                     |
-| `invalid_code`   | Pairing code wrong, used, or no pairing window open         |
-| `expired_code`   | Pairing window closed                                       |
-| `unknown_device` | `deviceId` not found or token mismatch                      |
-| `revoked`        | Device was revoked                                          |
-| `rate_limited`   | Too many attempts                                           |
-| `not_found`      | Session unknown or not shared                               |
-| `forbidden`      | Action not allowed for this role                            |
+| `code`           | When                                                |
+| ---------------- | --------------------------------------------------- |
+| `bad_request`    | Malformed or unexpected control message             |
+| `invalid_code`   | Pairing code wrong, used, or no pairing window open |
+| `expired_code`   | Pairing window closed                               |
+| `unknown_device` | `deviceId` not found or token mismatch              |
+| `revoked`        | Device was revoked                                  |
+| `rate_limited`   | Too many attempts                                   |
+| `not_found`      | Session unknown or not shared                       |
+| `forbidden`      | Action not allowed for this role                    |
 
 `unknown_device` covers both an unknown id and a wrong token so the two cannot
 be told apart.
@@ -225,15 +247,15 @@ sends a new `viewer.caps`.
 
 ### Close codes
 
-| Code   | Meaning                                              |
-| ------ | ---------------------------------------------------- |
-| `1001` | Gateway is shutting down                             |
-| `4001` | Session ended                                        |
-| `4002` | Protocol error                                       |
-| `4003` | Unauthorized                                         |
-| `4008` | Timed out or rate limited                            |
-| `4011` | Session was unshared                                 |
-| `4012` | Device was revoked while connected                   |
+| Code   | Meaning                            |
+| ------ | ---------------------------------- |
+| `1001` | Gateway is shutting down           |
+| `4001` | Session ended                      |
+| `4002` | Protocol error                     |
+| `4003` | Unauthorized                       |
+| `4008` | Timed out or rate limited          |
+| `4011` | Session was unshared               |
+| `4012` | Device was revoked while connected |
 
 ## 6. Pairing
 
@@ -244,13 +266,23 @@ URI as a QR code and as text.
 wrapper://pair?v=1&k=<key>&c=<code>&n=<name>&a=<address>&a=<address>
 ```
 
-| Param | Value                                                                              |
-| ----- | ---------------------------------------------------------------------------------- |
-| `v`   | `1`                                                                                |
-| `k`   | Gateway static public key: 32 bytes, base64url, no padding (43 characters)         |
-| `c`   | Pairing code: 8 characters, no dash                                                |
-| `n`   | Gateway display name, percent-encoded                                              |
-| `a`   | One address (section 2), percent-encoded. Repeated, preference order, at most 6.   |
+| Param | Value                                                                         |
+| ----- | ----------------------------------------------------------------------------- |
+| `v`   | `1`                                                                           |
+| `k`   | Gateway static public key: 32 bytes, base64url, no padding (43 characters)    |
+| `c`   | Pairing code: 8 characters, no dash                                           |
+| `n`   | Gateway display name, percent-encoded                                         |
+| `a`   | One address (section 2), percent-encoded. Repeated, preference order, 1 to 6. |
+
+Parsing rules, so every implementation accepts the same URIs:
+
+- Values are percent-decoded; `+` is a literal plus, not a space. Encoders
+  write spaces as `%20`.
+- `v`, `k`, `c`, and `n` appear exactly once. Unknown parameters are ignored.
+- `k` must be canonical (the unused low bits of its last character are zero).
+- `c` is 8 uppercase alphabet characters.
+- Addresses are normalised (section 2); duplicates are dropped.
+- A URI is at most 2048 characters.
 
 Pairing code: 8 characters from `0123456789ABCDEFGHJKMNPQRSTVWXYZ`, shown as
 `XXXX-XXXX`. Matching ignores case, dashes, and spaces.
@@ -271,9 +303,9 @@ list and pairs again only if the stored credential is rejected.
 
 ## 7. Devices and access
 
-| Role     | Sessions listed | Typing                                                   |
-| -------- | --------------- | -------------------------------------------------------- |
-| `owner`  | All shared      | Always (`rw`)                                            |
+| Role     | Sessions listed | Typing                                                    |
+| -------- | --------------- | --------------------------------------------------------- |
+| `owner`  | All shared      | Always (`rw`)                                             |
 | `viewer` | All shared      | Only while the session has guest typing on (`Ctrl+\` `w`) |
 
 - Device id: `dev_` followed by 12 base64url characters.
@@ -295,9 +327,9 @@ opening (4.1) at once.
 The gateway reads the session registry (`<state>/sessions.json`). It exposes a
 record only while `shared` is `true`. The registry record gains:
 
-| Field        | Type    | Meaning                                               |
-| ------------ | ------- | ----------------------------------------------------- |
-| `guestInput` | boolean | Viewers may type in this session. Default `false`.    |
+| Field        | Type    | Meaning                                            |
+| ------------ | ------- | -------------------------------------------------- |
+| `guestInput` | boolean | Viewers may type in this session. Default `false`. |
 
 When a record stops being shared or disappears, the gateway closes every
 channel attached to it (`4011` unshared, `4001` ended) and pushes a fresh
@@ -315,11 +347,11 @@ The address list is built in this order:
 
 Remote access is the `remote` key in `config.json`:
 
-| Value      | Behaviour                                                                   |
-| ---------- | --------------------------------------------------------------------------- |
-| `"ask"`    | Default. The first `wrapper share` asks once and stores the answer.         |
-| `"tunnel"` | The gateway keeps a tunnel open while it runs.                              |
-| `"off"`    | LAN, VPN, and configured hosts only.                                        |
+| Value      | Behaviour                                                           |
+| ---------- | ------------------------------------------------------------------- |
+| `"ask"`    | Default. The first `wrapper share` asks once and stores the answer. |
+| `"tunnel"` | The gateway keeps a tunnel open while it runs.                      |
+| `"off"`    | LAN, VPN, and configured hosts only.                                |
 
 The v1 tunnel provider is a Cloudflare quick tunnel
 (`cloudflared tunnel --url http://127.0.0.1:<port>`): no account, a random
@@ -334,21 +366,25 @@ pairing URI.
 Device connection strategy: try every stored address; start private addresses
 (`ws://` to RFC 1918, `100.64.0.0/10`, `.local`) immediately and the rest
 after 400 ms; the first channel to complete `auth` wins and the others are
-closed.
+closed. Classification looks at the host only; loopback (`127.0.0.0/8`,
+`localhost`) also counts as private. When pairing, the race ends at the
+handshake: the device sends `pair` on the first channel whose handshake
+completes and closes the others, because a pairing code is single use and
+every extra attempt counts against the window's wrong-code limit.
 
 ## 10. CLI surface
 
-| Command                                  | Behaviour                                                                                 |
-| ---------------------------------------- | ----------------------------------------------------------------------------------------- |
-| `wrapper share [command...]`             | Wrap and share. Starts the gateway if needed. Shows the pairing QR when no device exists. |
-| `wrapper pair [--view-only]`             | Open a pairing window, show QR and code, wait for the device.                             |
-| `wrapper devices`                        | List paired devices.                                                                      |
-| `wrapper devices revoke <id>`            | Revoke one.                                                                               |
-| `wrapper gateway status`                 | Running or not, port, addresses, connected devices.                                       |
-| `wrapper gateway stop`                   | Stop it. Shared sessions stay shared and the next share restarts it.                      |
-| `wrapper gateway run`                    | Internal: run in the foreground.                                                          |
-| `wrapper remote add <pairing-uri>`       | Pair this CLI with another machine's gateway.                                             |
-| `wrapper attach --remote <name> [--id]`  | Attach to a shared session on a paired gateway.                                           |
+| Command                                 | Behaviour                                                                                 |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `wrapper share [command...]`            | Wrap and share. Starts the gateway if needed. Shows the pairing QR when no device exists. |
+| `wrapper pair [--view-only]`            | Open a pairing window, show QR and code, wait for the device.                             |
+| `wrapper devices`                       | List paired devices.                                                                      |
+| `wrapper devices revoke <id>`           | Revoke one.                                                                               |
+| `wrapper gateway status`                | Running or not, port, addresses, connected devices.                                       |
+| `wrapper gateway stop`                  | Stop it. Shared sessions stay shared and the next share restarts it.                      |
+| `wrapper gateway run`                   | Internal: run in the foreground.                                                          |
+| `wrapper remote add <pairing-uri>`      | Pair this CLI with another machine's gateway.                                             |
+| `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
 
 `Ctrl+\` `s`, `u`, `w`, `?` keep their meaning: share, unshare, toggle guest
 typing, status. Removed: `wrapper auth *`, `wrapper telemetry *`,
@@ -371,3 +407,8 @@ implementations:
 - pairing URIs with their parsed form, plus URIs that must be rejected.
 
 An implementation is conformant when it reproduces every vector byte for byte.
+
+The file is generated by `packages/gateway/scripts/generate-fixtures.ts`
+(`bun run fixtures` in `packages/gateway`) and a test fails when it is stale.
+Its `conventions` field explains the encoding; its structure only grows.
+Control message JSON is compared structurally, not byte for byte.
