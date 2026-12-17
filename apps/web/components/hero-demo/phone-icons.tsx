@@ -133,14 +133,6 @@ export const CheckCircleFill = (p: IconProps) => {
   );
 };
 
-export const ExclamationCircle = (p: IconProps) => (
-  <Icon {...p}>
-    <circle cx="12" cy="12" r="9.6" />
-    <path d="M12 7.4v5.8" strokeWidth="1.9" />
-    <circle cx="12" cy="16.6" r="1.15" fill="currentColor" stroke="none" />
-  </Icon>
-);
-
 export const ExclamationTriangleFill = (p: IconProps) => {
   const k = useKnockout();
   return (
@@ -301,18 +293,6 @@ export const LockShieldFill = (p: IconProps) => {
   );
 };
 
-export const ArrowRightCircleFill = (p: IconProps) => {
-  const k = useKnockout();
-  return (
-    <Icon {...p} stroke="none">
-      <Knockout id={k.id} width={2}>
-        <path d="M7.2 12h9.4M12.8 8.2l3.8 3.8-3.8 3.8" fill="none" />
-      </Knockout>
-      <circle cx="12" cy="12" r="10.5" fill="currentColor" mask={k.mask} />
-    </Icon>
-  );
-};
-
 /* hand.raised */
 export const HandRaised = (p: IconProps) => (
   <Icon {...p}>
@@ -336,24 +316,6 @@ export const QuestionmarkCircle = (p: IconProps) => (
     <circle cx="12" cy="12" r="9.6" />
     <path d="M9.5 9.5a2.6 2.6 0 1 1 3.8 2.3c-.9.5-1.3 1.1-1.3 2.1v.2" strokeWidth="1.9" />
     <circle cx="12" cy="16.9" r="1.15" fill="currentColor" stroke="none" />
-  </Icon>
-);
-
-export const Trash = (p: IconProps) => (
-  <Icon {...p}>
-    <path
-      d="M4.5 6.5h15M9.6 6.5V4.8a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1v1.7M6.6 6.5l.9 12.2a1.8 1.8 0 0 0 1.8 1.7h5.4a1.8 1.8 0 0 0 1.8-1.7l.9-12.2M10.1 10l.3 7.4M13.9 10l-.3 7.4"
-      strokeWidth="1.7"
-    />
-  </Icon>
-);
-
-/* rectangle.connected.to.line.below */
-export const RectangleConnected = (p: IconProps) => (
-  <Icon {...p}>
-    <rect x="4" y="3.5" width="16" height="11" rx="2" strokeWidth="1.7" />
-    <path d="M12 14.5v3.4M4.5 20.6h15" strokeWidth="1.7" />
-    <circle cx="12" cy="19.5" r="1.4" fill="currentColor" stroke="none" />
   </Icon>
 );
 

@@ -3,9 +3,7 @@
 import Link from "next/link";
 import { type ComponentType, type SVGProps, useCallback, useEffect, useRef, useState } from "react";
 import {
-  DEMO_SESSION_ID,
   DEMO_SESSION_TAG,
-  DEMO_SHARE_CODE,
   DEMO_SHELL,
   DEMO_HOME_DIR,
   type DemoState,
@@ -16,7 +14,6 @@ import {
   ArrowDown,
   ArrowLeft,
   ArrowRight,
-  ArrowRightCircleFill,
   ArrowsCycle,
   ArrowUp,
   BoltCircleFill,
@@ -39,7 +36,6 @@ import {
   Spinner,
   Terminal,
   TerminalFill,
-  Trash,
   WifiSlash,
 } from "./phone-icons";
 import { TerminalLines, useStickToBottom, useTerminalInput } from "./terminal-view";
@@ -50,7 +46,7 @@ const SESSION_CWD = `${DEMO_HOME_DIR}/projects/api`;
 /**
  * The viewer, screen for screen: `SessionNavigationView` (list, summary card,
  * empty state), the `ConnectionPreparationView` overlay inside it,
- * `JoinSessionView` and `SettingsView` as sheets, and `TerminalScreen` pushed
+ * `PairingView` and `SettingsView` as sheets, and `TerminalScreen` pushed
  * on the stack. Sheets present the way iOS does: the list shrinks into a card
  * on black while the system status bar stays put above everything.
  */
@@ -66,8 +62,8 @@ export function PhoneApp({
 }) {
   const { screen } = state.viewer;
   const isDetail = screen === "terminal";
-  const hasSheet = screen === "join" || screen === "settings";
-  const overlay = screen === "ticket" || screen === "denied" || screen === "notConnected";
+  const hasSheet = screen === "pair" || screen === "settings";
+  const overlay = screen === "connecting" || screen === "denied" || screen === "notConnected";
 
   return (
     <div
@@ -84,10 +80,10 @@ export function PhoneApp({
       <div className="iosSheetDim" aria-hidden="true" />
       <div
         className="iosSheet"
-        data-open={screen === "join" || undefined}
-        inert={screen !== "join"}
+        data-open={screen === "pair" || undefined}
+        inert={screen !== "pair"}
       >
-        <JoinSheet state={state} send={send} />
+        <PairSheet send={send} />
       </div>
       <div
         className="iosSheet"
@@ -179,9 +175,9 @@ function ListNavBar({
         <button
           type="button"
           className="iosNavButton"
-          aria-label="Join a session"
+          aria-label="Pair a computer"
           disabled={disabled}
-          onClick={() => send({ type: "openJoin" })}
+          onClick={() => send({ type: "openPair" })}
         >
           <Plus />
         </button>
@@ -223,9 +219,9 @@ function SessionsList({ state, send }: { state: DemoState; send: DemoSend }) {
             <button
               type="button"
               className="iosProminent"
-              onClick={() => send({ type: "openJoin" })}
+              onClick={() => send({ type: "openPair" })}
             >
-              <Plus /> Join with a code
+              <Plus /> Pair a computer
             </button>
           </section>
         ) : (
@@ -271,15 +267,15 @@ function SessionsList({ state, send }: { state: DemoState; send: DemoSend }) {
 function PreparationOverlay({ state, send }: { state: DemoState; send: DemoSend }) {
   const { screen } = state.viewer;
   const copy =
-    screen === "ticket"
-      ? { title: "Requesting secure ticket", detail: "Authorizing this device with Convex." }
+    screen === "connecting"
+      ? { title: "Connecting securely", detail: "End-to-end encrypted, over your Wi-Fi." }
       : screen === "denied"
-        ? { title: "Could not authorize session", detail: "This session is no longer shared." }
+        ? { title: "Could not open session", detail: "This session is no longer shared." }
         : {
             title: "Session is not connected",
-            detail: "Request a fresh relay ticket to continue.",
+            detail: "Share it again on your computer to reconnect.",
           };
-  const canRetry = screen !== "ticket";
+  const canRetry = screen !== "connecting";
 
   return (
     <div className="iosPrep">
@@ -357,61 +353,41 @@ function SheetNavBar({
   );
 }
 
-// JoinSessionView
+// PairingView
 
-function JoinSheet({ state, send }: { state: DemoState; send: DemoSend }) {
-  const shared = viewerCanConnect(state);
+function PairSheet({ send }: { send: DemoSend }) {
   return (
     <div className="iosFormSheet">
       <SheetNavBar
-        title="Join session"
-        leadingLabel="Cancel"
-        onLeading={() => send({ type: "closeJoin" })}
+        title="Pair a computer"
+        trailingLabel="Done"
+        onTrailing={() => send({ type: "closePair" })}
       />
       <div className="iosList iosForm">
         <section className="iosGroup isClear iosJoinHero">
           <span className="iosJoinIcon">
             <LinkBadgePlus />
           </span>
-          <strong>Join a shared terminal</strong>
-          <p>Enter the invitation shown by the host.</p>
+          <strong>Pair with your computer</strong>
+          <p>Run wrapper pair on your computer, then scan the QR code it shows.</p>
         </section>
 
-        <h3 className="iosSectionHeader">Invitation</h3>
+        <h3 className="iosSectionHeader">Paired computers</h3>
         <section className="iosGroup">
-          {/* TextFields in a Form show only their prompt until filled. */}
-          <span
-            className={`iosCell iosField ${shared ? "" : "isPlaceholder"}`}
-            aria-label="Session ID"
-          >
-            {shared ? DEMO_SESSION_ID : "ABC123XYZ789"}
-          </span>
-          <span
-            className={`iosCell iosField ${shared ? "" : "isPlaceholder"}`}
-            aria-label="Share code"
-          >
-            {shared ? DEMO_SHARE_CODE : "ABCD-EFGH"}
-          </span>
+          <div className="iosCell">
+            <span>MacBook Pro</span>
+            <span className="iosCellValue">Paired</span>
+          </div>
         </section>
-        <p className="iosSectionFooter">
-          {shared
-            ? "Filled in from the invite your Mac just printed."
-            : "The host displays both values after sharing the terminal."}
-        </p>
+        <p className="iosSectionFooter">Pairing happens once. No account needed.</p>
 
         <section className="iosGroup iosFootnote isLabel">
           <LockShieldFill />
-          <p>The share code is used only for backend verification and is never written to logs.</p>
+          <p>
+            The QR code carries your computer&apos;s key. Everything after it is end-to-end
+            encrypted.
+          </p>
         </section>
-
-        <button
-          type="button"
-          className="iosProminent isWide"
-          disabled={!shared}
-          onClick={() => send({ type: "submitJoin" })}
-        >
-          <ArrowRightCircleFill /> Join securely
-        </button>
       </div>
     </div>
   );
@@ -431,17 +407,10 @@ function SettingsSheet({ send }: { send: DemoSend }) {
         <section className="iosGroup">
           <div className="iosCell">
             <span>Release</span>
-            <span className="iosCellValue">Viewer beta</span>
-          </div>
-          <div className="iosCell">
-            <span>Distribution</span>
-            <span className="iosCellValue">TestFlight</span>
+            <span className="iosCellValue">In development</span>
           </div>
         </section>
-        <p className="iosSectionFooter">
-          The iOS app is a TestFlight viewer. The shell, files, and credentials stay on the host
-          computer.
-        </p>
+        <p className="iosSectionFooter">The shell, files, and credentials stay on your computer.</p>
 
         <h3 className="iosSectionHeader">Privacy and security</h3>
         <section className="iosGroup">
@@ -456,28 +425,26 @@ function SettingsSheet({ send }: { send: DemoSend }) {
           </Link>
           <div className="iosCell">
             <span>Transport</span>
-            <span className="iosCellValue">P2P with relay fallback</span>
+            <span className="iosCellValue">End-to-end encrypted</span>
           </div>
         </section>
 
         <section className="iosGroup iosFootnote">
           <p>
-            Direct P2P can reveal peer IP addresses. Relay fallback is encrypted in transit but is
-            not zero knowledge.
+            On the same Wi-Fi the phone connects directly. Away from home it uses Tailscale or a
+            tunnel that sees only ciphertext.
           </p>
         </section>
 
-        <h3 className="iosSectionHeader">Account</h3>
+        <h3 className="iosSectionHeader">This phone</h3>
         <section className="iosGroup">
-          <button type="button" className="iosCell isLink" disabled>
-            <Detach /> Sign out
-          </button>
-          <button type="button" className="iosCell isLink isDestructive" disabled>
-            <Trash /> Delete account
-          </button>
+          <div className="iosCell">
+            <span>Paired with</span>
+            <span className="iosCellValue">MacBook Pro</span>
+          </div>
         </section>
         <p className="iosSectionFooter">
-          Account deletion permanently removes your Wrapper account and associated session metadata.
+          Remove this phone from your computer with wrapper devices.
         </p>
       </div>
     </div>
@@ -490,8 +457,7 @@ function SettingsSheet({ send }: { send: DemoSend }) {
 const LINK_META: Record<ViewerLink, { label: string; description: string; Icon: typeof Network }> =
   {
     connecting: { label: "CONNECTING", description: "Connecting securely", Icon: ArrowsCycle },
-    relay: { label: "RELAY", description: "Connected through relay", Icon: Network },
-    p2p: { label: "P2P", description: "Connected peer to peer", Icon: PeerToPeer },
+    direct: { label: "DIRECT", description: "Connected directly", Icon: PeerToPeer },
     offline: { label: "OFFLINE", description: "Offline", Icon: WifiSlash },
   };
 
@@ -582,12 +548,6 @@ function TerminalScreen({
           showCaret={!touch}
         />
         {touch ? null : <input {...inputProps} />}
-        {link === "connecting" ? (
-          <div className="iosStage">
-            <Spinner className="isLarge" />
-            <strong>Connecting to relay</strong>
-          </div>
-        ) : null}
       </div>
 
       <div className="iosKeyBar" role="toolbar" aria-label="Terminal keys">

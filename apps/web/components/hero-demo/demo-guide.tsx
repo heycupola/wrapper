@@ -84,7 +84,7 @@ function Note({ step, send }: { step: GuideStep; send: DemoSend }) {
       return (
         <p className="demoNote isQuiet">
           <HandArrow />
-          opening an authenticated relay tunnel…
+          sharing with your paired phone…
         </p>
       );
     case "tap":
@@ -109,7 +109,7 @@ function Note({ step, send }: { step: GuideStep; send: DemoSend }) {
     case "connecting":
       return (
         <p className="demoNote isQuiet">
-          single-use ticket, then relay, then peer to peer…
+          paired key checked, end-to-end encrypted, straight over Wi-Fi…
           <HandArrow trailing />
         </p>
       );

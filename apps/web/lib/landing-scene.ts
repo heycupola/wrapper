@@ -1,6 +1,8 @@
 export const LANDING_SCENE_KEY = "wrapper:landing-scene";
 /** The install command lives in the hero, so "install" links open the first scene. */
 export const INSTALL_SCENE_ID = "intro";
+/** The last scene: the FAQ and the footer. */
+export const QUESTIONS_SECTION_ID = "questions";
 export const OPEN_INSTALL_SCENE_EVENT = "wrapper:open-install-scene";
 const MEMORY_TTL_MS = 2500;
 

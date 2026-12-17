@@ -7,60 +7,65 @@ export type FaqItem = {
 };
 
 /**
- * The landing FAQ. Short answers that fit next to the release-notes card; the
- * docs carry the long form. Keep each answer to two lines at 560px (about 180
+ * The landing FAQ, also emitted as FAQPage JSON-LD. Short answers; the docs
+ * carry the long form. Keep each answer to two lines at 560px (about 180
  * characters) so any item can be open without the scene overflowing on a
  * 720px-tall viewport.
  */
 export const FAQ_ITEMS: readonly FaqItem[] = [
   {
-    id: "output-path",
-    question: "Does my terminal output go through your servers?",
+    id: "free",
+    question: "Is Wrapper free?",
     answer:
-      "Not until you share. Unshared hosts listen on loopback and send no bytes and no session metadata. A share uses WebRTC when it can, else an authenticated relay that keeps nothing.",
-    link: { href: "/privacy-policy", label: "How terminal data moves" },
-  },
-  {
-    id: "shell-hook",
-    question: "Does Wrapper change my shell config?",
-    answer:
-      "No. `wrapper share` wraps one session. `wrapper install` is optional if you want every new terminal wrapped. Remove it with `wrapper uninstall`.",
+      "Yes. Wrapper is open source under the MIT license. There is no paid plan and nothing to upgrade.",
     link: {
-      href: "https://docs.wrapper.sh/guides/installation",
-      label: "Installation",
+      href: "https://github.com/heycupola/wrapper",
+      label: "Source on GitHub",
       external: true,
     },
   },
   {
-    id: "guest-typing",
-    question: "Can someone else type?",
+    id: "account",
+    question: "Do I need an account?",
     answer:
-      "Not unless you allow it. Watching is the default. Remote access stays off until you share (`wrapper share` or `Ctrl+\\` then `s`).",
+      "No. There is no sign-in anywhere. Run `wrapper pair` once and scan the QR code with your phone. That pairs the phone with your computer.",
   },
   {
-    id: "any-tool",
-    question: "Is this just for Claude Code?",
+    id: "data",
+    question: "Where does my terminal data go?",
     answer:
-      "No. Anything in your terminal. Claude, Codex, vim, a build, a server. The tool does not matter.",
+      "Only between your computer and your paired devices, end-to-end encrypted. Nothing is stored on, or passes through, servers we run. There is no telemetry.",
+    link: { href: "/privacy-policy", label: "Privacy policy" },
   },
   {
-    id: "free-vs-pro",
-    question: "What exactly is free?",
+    id: "away",
+    question: "How does my phone reach my computer away from home?",
     answer:
-      "Everything on one machine. Does not patch your shell config. Pro is $99/year ($8.25/month) or $15/month: another device, a Linux host, and the iOS viewer.",
-    link: { href: "/#pricing", label: "Compare the plans" },
+      "On the same Wi-Fi it connects directly. Away from home it uses Tailscale if you have it, or an automatic tunnel.",
   },
   {
-    id: "ios-when",
-    question: "When is the iOS app on the App Store?",
+    id: "tunnel",
+    question: "What is the tunnel, and can I turn it off?",
     answer:
-      "The viewer is in TestFlight beta now and App Store review is the next step. Leave an address on the right and you get one email when it lands.",
+      "A free Cloudflare quick tunnel. Traffic is end-to-end encrypted with the Noise protocol, so the tunnel only sees ciphertext. You can turn remote access off.",
   },
   {
-    id: "needs-you",
-    question: "Will my phone ping me?",
+    id: "typing",
+    question: "Who can type?",
     answer:
-      "Yes, when the terminal needs you. The alert names the session. It does not include what is on screen.",
+      "Your paired devices. A device paired with `wrapper pair --view-only` can only watch, unless you turn on guest typing with `Ctrl+\\` then `w`.",
+  },
+  {
+    id: "revoke",
+    question: "How do I remove a device?",
+    answer:
+      "`wrapper devices` lists your paired devices. `wrapper devices revoke <id>` removes one and disconnects it.",
+  },
+  {
+    id: "ios",
+    question: "Is the iOS app available?",
+    answer:
+      "Not yet. The iOS app is in development and is not on the App Store. You can watch and type from another computer with the Wrapper CLI.",
   },
 ];
 

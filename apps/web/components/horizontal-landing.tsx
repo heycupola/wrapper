@@ -1,6 +1,5 @@
 import { FAQ_ITEMS, plainAnswer } from "../lib/faq-content";
-import { INSTALL_SCENE_ID } from "../lib/landing-scene";
-import { QUESTIONS_SECTION_ID } from "../lib/release-notes";
+import { INSTALL_SCENE_ID, QUESTIONS_SECTION_ID } from "../lib/landing-scene";
 import { ArtDefs, RevokeArt, ShareArt, ShellArt, WatchArt } from "./card-art";
 import { ConnectionFlow } from "./connection-flow";
 import { FaqAccordion } from "./faq/faq-accordion";
@@ -8,22 +7,21 @@ import { HorizontalScroll } from "./horizontal-scroll";
 import { InstallCta } from "./install-cta";
 import { IosViewerCta } from "./ios-viewer-cta";
 import { LandingHeader } from "./landing-header";
-import { LandingPricingCards } from "./landing-pricing";
+import { PairingCodeArt } from "./pairing-code-art";
 import { ProductDemo } from "./product-demo";
-import { ReleaseNotesSignup } from "./release-notes-signup";
 import { SiteFooter } from "./site-footer";
 import { Button } from "./ui/button";
-import { TicketArt } from "./ticket-art";
 
 const storySectionIds = [
   INSTALL_SCENE_ID,
   "connection",
   "trust",
-  "pricing",
+  "open-source",
   QUESTIONS_SECTION_ID,
 ] as const;
 
 const INSTALL_HREF = `#${INSTALL_SCENE_ID}`;
+const GITHUB_URL = "https://github.com/heycupola/wrapper";
 
 /* Module scoped so the JSON is built once, not per render. */
 const FAQ_JSON_LD = {
@@ -64,18 +62,18 @@ export function HorizontalLanding() {
                 Only when you <span className="noWrap">share.</span>
               </h1>
               <p className="landingLead revealItem">
-                The terminal stays on your computer. Open it from your phone when you share. Other
-                people can watch; they cannot type unless you allow it.
+                The terminal stays on your computer. Pair your phone once with a QR code, then open
+                the session from it when you share. No account, no server of ours in between.
               </p>
               <div className="landingHeroInstall revealItem">
                 <InstallCta />
                 <p className="landingMicrocopy">
-                  Then <code>wrapper share</code>. Works with Claude, Codex, vim, or whatever is
-                  already running.
+                  Then <code>wrapper share</code>, and <code>wrapper pair</code> once to scan the QR
+                  code with your phone. Works with Claude, Codex, vim, or whatever is running.
                 </p>
               </div>
               <div className="landingActions revealItem">
-                <IosViewerCta variant="badge" className="landingHeroViewer" />
+                <IosViewerCta className="landingHeroViewer" />
                 <Button variant="link" href="https://docs.wrapper.sh/guides/installation" external>
                   Other ways to install
                 </Button>
@@ -97,30 +95,34 @@ export function HorizontalLanding() {
                 Available when not.
               </h2>
               <p className="landingBody revealItem">
-                Interactive traffic takes the shortest secure path. Signaling and fallback remain
-                authenticated end to end.
+                Your phone connects to your computer, end-to-end encrypted. Nothing is stored on, or
+                passes through, a server of ours.
               </p>
               {/* The bullets follow the diagram's story (landing.css, --conn-story). */}
               <ol className="connectionSteps revealItem" data-live>
                 <li>
                   <span />
                   <div>
-                    <strong>Discover</strong>
-                    <small>Each ticket is checked before a byte moves.</small>
+                    <strong>Pair once</strong>
+                    <small>
+                      The QR code from <code>wrapper pair</code> carries your computer&apos;s key.
+                    </small>
                   </div>
                 </li>
                 <li>
                   <span />
                   <div>
                     <strong>Connect directly</strong>
-                    <small>WebRTC data channel, DTLS encrypted.</small>
+                    <small>Same Wi-Fi, or Tailscale if you use it.</small>
                   </div>
                 </li>
                 <li>
                   <span />
                   <div>
-                    <strong>Fall back safely</strong>
-                    <small>Authenticated WSS through the relay, TLS in transit.</small>
+                    <strong>Tunnel when away</strong>
+                    <small>
+                      An automatic tunnel that sees only ciphertext. You can turn it off.
+                    </small>
                   </div>
                 </li>
               </ol>
@@ -144,8 +146,8 @@ export function HorizontalLanding() {
                 until you say so.
               </h2>
               <p className="landingBody revealItem">
-                Your process, filesystem, credentials, and history stay on the host. Sharing takes
-                two keys and ends with two more.
+                Your process, filesystem, credentials, and history stay on your computer. Sharing
+                takes two keys and ends with two more.
               </p>
               <Button variant="link" href="/privacy-policy" className="landingTextLink revealItem">
                 How terminal data moves
@@ -158,8 +160,8 @@ export function HorizontalLanding() {
                 <div>
                   <h3>Watch, don&apos;t type</h3>
                   <p>
-                    People you invite see the screen. They don&apos;t get the keyboard until you say
-                    so.
+                    A device paired with <code>--view-only</code> sees the screen. It types only
+                    when you turn on guest typing.
                   </p>
                 </div>
               </article>
@@ -168,24 +170,29 @@ export function HorizontalLanding() {
                 <div>
                   <h3>Two keys to share</h3>
                   <p>
-                    <code>Ctrl+\</code> then <code>s</code> opens the tunnel and prints a code.
+                    <code>Ctrl+\</code> then <code>s</code> shares this terminal with your paired
+                    devices.
                   </p>
                 </div>
               </article>
               <article className="landingFeatureCard">
                 <RevokeArt />
                 <div>
-                  <h3>Revoke instantly</h3>
+                  <h3>Unshare or revoke</h3>
                   <p>
-                    <code>Ctrl+\</code> then <code>u</code> closes the share and unused tickets.
+                    <code>Ctrl+\</code> then <code>u</code> stops sharing.{" "}
+                    <code>wrapper devices</code> revokes a device.
                   </p>
                 </div>
               </article>
               <article className="landingFeatureCard">
-                <TicketArt />
+                <PairingCodeArt />
                 <div>
-                  <h3>Single-use tickets</h3>
-                  <p>Viewer tickets are random, stored hashed, and expire after 60 seconds.</p>
+                  <h3>Paired by QR code</h3>
+                  <p>
+                    No account and no sign-in. A pairing code works once and expires in five
+                    minutes.
+                  </p>
                 </div>
               </article>
               <article className="landingFeatureCard landingFeatureCardWide">
@@ -200,27 +207,55 @@ export function HorizontalLanding() {
         </section>
 
         <section
-          id="pricing"
-          className="landingSection landingPricing"
-          aria-labelledby="pricing-title"
+          id="open-source"
+          className="landingSection landingOpenSource"
+          aria-labelledby="open-source-title"
         >
           <div className="landingSectionInner landingSplit">
             <div className="landingSectionCopy revealStack">
-              <h2 id="pricing-title" className="landingSectionTitle revealItem">
-                Local is free.
+              <h2 id="open-source-title" className="landingSectionTitle revealItem">
+                Free.
                 <br />
-                Remote is Pro.
+                Open source.
               </h2>
               <p className="landingBody revealItem">
-                Use Wrapper on this machine for free. Upgrade only when a session needs to cross
-                networks.
+                Wrapper is MIT licensed. There is no account and no paid plan. It runs on your
+                computer, and your computer is the server.
               </p>
-              <Button variant="link" href={INSTALL_HREF} className="landingTextLink revealItem">
-                Install the free CLI
+              <Button
+                variant="link"
+                href={`${GITHUB_URL}/blob/main/LICENSE`}
+                external
+                className="landingTextLink revealItem"
+              >
+                Read the license
               </Button>
             </div>
 
-            <LandingPricingCards />
+            <div className="landingFreeGrid">
+              <article className="landingFreeCard" aria-labelledby="free-card-title">
+                <header>
+                  <h3 id="free-card-title">
+                    Wrapper <small>MIT</small>
+                  </h3>
+                  <p className="landingFreeLead">The whole tool, free, on your own machine.</p>
+                </header>
+                <ul>
+                  <li>No account and no sign-in</li>
+                  <li>No paid plan</li>
+                  <li>Runs on your computer, not on our servers</li>
+                  <li>No telemetry</li>
+                </ul>
+                <div className="landingFreeActions">
+                  <Button variant="primary" size="lg" block href={INSTALL_HREF}>
+                    Install Wrapper
+                  </Button>
+                  <Button variant="secondary" size="lg" block href={GITHUB_URL} external>
+                    View on GitHub
+                  </Button>
+                </div>
+              </article>
+            </div>
           </div>
         </section>
 
@@ -248,7 +283,6 @@ export function HorizontalLanding() {
             </div>
 
             <div className="landingQuestionsAside revealItem">
-              <ReleaseNotesSignup />
               <SiteFooter compact />
             </div>
           </div>
