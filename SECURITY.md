@@ -1,62 +1,54 @@
-# Security Policy
+# Security policy
 
-Wrapper provides access to live terminal sessions, so vulnerabilities must be
-reported privately before public disclosure.
+Wrapper gives access to live terminal sessions. Please report vulnerabilities
+privately so they can be fixed before they are public.
 
 ## Report a vulnerability
 
-Do not open a public issue or pull request for a suspected security problem.
-Use the [hosted security-reporting instructions](https://wrapper.sh/support#security),
-email [can@wrapper.sh](mailto:can@wrapper.sh), or submit a
-[private GitHub security advisory](https://github.com/heycupola/wrapper/security/advisories/new)
-while signed in to GitHub.
+Do not open a public issue or pull request. Instead:
+
+- email [can@wrapper.sh](mailto:can@wrapper.sh), or
+- open a
+  [private security advisory](https://github.com/heycupola/wrapper/security/advisories/new)
+  on GitHub.
 
 Include:
 
-- affected version and platform
-- impact and attack prerequisites
-- minimal reproduction steps using test data
-- logs with tokens, share codes, paths, and terminal content removed
-- a safe proof of concept, if available
+- the Wrapper version (`wrapper --version`) and your operating system;
+- what an attacker can do, and what they need first;
+- steps to reproduce with test data;
+- logs with tokens, pairing codes, pairing links, and terminal content removed;
+- a safe proof of concept, if you have one.
 
-Do not access another user's terminal, retain terminal data, or disrupt
-production while investigating. We will acknowledge valid reports as soon as
-practical and coordinate disclosure after affected users are protected.
+Test only against sessions and devices you own. We will acknowledge valid
+reports as soon as we can and agree on a disclosure date with you.
 
-## Operational security
+## In scope
 
-Suspected credential exposure, unauthorized relay access, or production-data
-loss is a security incident even when no software vulnerability is confirmed.
-Report it through the private channels above. Operators follow the incident,
-backup/restore, and secret-rotation procedures in
-[`OPERATIONS.md`](./OPERATIONS.md); production backups and secret values must
-never be attached to a public GitHub issue.
+- the `wrapper` CLI, session host, and gateway in this repository;
+- the gateway protocol in
+  [`packages/protocol/GATEWAY.md`](./packages/protocol/GATEWAY.md);
+- the install script and published release artifacts.
 
-## Audited dependency exceptions
+The iOS viewer is developed in a separate private repository. Report issues
+with it through the same private channels.
 
-`GHSA-jmr9-qjv8-65gv` and `GHSA-7pqw-9j4j-h8q3` have no fixed upstream
-`extract-zip` release. Wrapper only receives them through Mint's development-time
-Puppeteer toolchain and applies
-[`patches/extract-zip@2.0.1.patch`](./patches/extract-zip@2.0.1.patch) to reject
-symlink targets outside the extraction root. CI regression-tests that patch
-before allowing those advisory-specific audit exceptions.
+## Security model
 
-Mint still pulls `adm-zip` through its development toolchain. Wrapper overrides
-it to `0.6.1`, which is the patched release for GHSA-7q85-xj36-vmfc /
-GHSA-vwc7-r8mq-g2x9. Remove the override when Mint no longer resolves the
-package.
+- A session is reachable only by your own user account, on `127.0.0.1` with a
+  per-session token, until you share it.
+- The gateway listens on the network only while a session is shared, a pairing
+  window is open, or a device is connected, and it exposes shared sessions only.
+- Device traffic is encrypted end to end with
+  `Noise_NK_25519_ChaChaPoly_SHA256`. The network path, including an optional
+  Cloudflare quick tunnel, sees ciphertext and connection metadata only.
+- Pairing codes last 5 minutes and work once. The gateway stores only a SHA-256
+  hash of each device token.
+- A paired owner device can type in every shared session. A view-only device can
+  type only while guest typing is on.
+- Programs running as your operating-system user, and root, are inside the
+  trust boundary.
+- There are no accounts and no servers run by the maintainers, so there is no
+  hosted user data to leak.
 
-## Security boundaries
-
-- A session is local and owner-only until the host explicitly shares it.
-- Unshared hosts do not contact Convex. Session metadata is written only after share.
-- Non-owner relay viewers need the session id and share code.
-- Every accepted viewer can read and control the shared shell.
-- P2P traffic is encrypted between peers and exposes peer IP addresses.
-- Relay fallback is encrypted in transit, but the relay processes terminal
-  traffic after TLS termination.
-- Processes running as the same operating-system user, and root/administrator,
-  are inside the local trust boundary.
-
-See the [Privacy Policy](https://wrapper.sh/privacy-policy) for the complete data
-flow.
+Details: [Security and privacy](https://docs.wrapper.sh/configuration/security.html).
