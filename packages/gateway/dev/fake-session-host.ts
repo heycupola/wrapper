@@ -5,7 +5,7 @@
  * `input` goes to a scripted echo terminal. Used by tests and the dev harness.
  */
 import type { ServerWebSocket } from "bun";
-import { renameSync, writeFileSync } from "node:fs";
+import { mkdirSync, renameSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import {
   createSessionId,
@@ -140,6 +140,7 @@ export interface RegistryRecord {
 
 /** Write a CLI-format session registry atomically (mode 0600), as the CLI does. */
 export function writeRegistry(path: string, sessions: RegistryRecord[]): void {
+  mkdirSync(dirname(path), { recursive: true, mode: 0o700 });
   const tmp = join(dirname(path), `.sessions.${process.pid}.${Date.now()}.${Math.random()}.tmp`);
   writeFileSync(tmp, JSON.stringify({ version: 1, sessions }, null, 2), { mode: 0o600 });
   renameSync(tmp, path);
