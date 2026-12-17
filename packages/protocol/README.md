@@ -43,3 +43,22 @@ ICE payloads (relayed host↔viewer) used to establish that direct path.
   client→server (input/resize/attach/detach), others server→client (output,
   session.opened, session.closed, error, viewer.caps). Relays stamp `from` on
   `input`. Misdirected messages are silently ignored by the receiver.
+
+## Gateway protocol
+
+[`GATEWAY.md`](./GATEWAY.md) is the normative contract for the local-first
+gateway (pairing, Noise-encrypted channels, devices). This package holds the
+parts every implementation shares; the server, the Noise code and the device
+client live in `@repo/gateway`.
+
+| Symbol                                                                                                                                                         | Where                 | Notes                                                    |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------- | -------------------------------------------------------- |
+| `GATEWAY_*`, `PAIRING_*` constants, close and error codes                                                                                                      | `./gateway-constants` | Ports, limits, timeouts, Noise protocol name, prologue   |
+| `DeviceControlMessageSchema`, `GatewayControlMessageSchema`, `classifyDeviceMessage`, `classifyGatewayMessage`, `parse*ControlMessage`, `encodeControlMessage` | `./gateway-control`   | Section 4 control messages; parsers return `null`        |
+| `encodePairingUri`, `parsePairingUri`, `generatePairingCode`, `normalizePairingCode`, `formatPairingCode`                                                      | `./gateway-pairing`   | Section 6; `parsePairingUri` returns `null`              |
+| `normalizeGatewayAddress`, `classifyGatewayAddress`, `gatewayChannelUrl`                                                                                       | `./gateway-address`   | Section 2 canonical form, section 9 private/public       |
+| `encodeBase64Url`, `decodeBase64Url`, `isValidDisplayName`                                                                                                     | `./gateway-encoding`  | Strict, canonical base64url; name rules from section 4.1 |
+
+[`fixtures/gateway-v1.json`](./fixtures/gateway-v1.json) carries the
+cross-language vectors (section 11). Regenerate with `bun run fixtures` in
+`packages/gateway`; a test fails when the committed file is stale.
