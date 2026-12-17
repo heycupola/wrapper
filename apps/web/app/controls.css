@@ -3,8 +3,8 @@
    Structure comes from data-variant (how much the button asserts itself),
    colour role from data-tone and height from data-size. Every fill is flat
    and every shape a pill: BRAND.md allows no gradients or glow, hover lifts at
-   most 1px and press scales to 0.985. Provider sign-in keeps each platform's
-   own black, white and grey while sharing the height and ring.
+   most 1px and press scales to 0.985. The Apple badge keeps Apple's own black
+   and white while sharing the height and ring.
 
    Each variant only sets three custom properties, so hover, press, disabled
    and loading are written once below. */
@@ -198,20 +198,7 @@
   }
 }
 
-/* ── Provider sign-in ── */
-
-.btn[data-provider="github"] {
-  --btn-bg: #24292f;
-  --btn-bg-hover: #32383f;
-  --btn-fg: #fff;
-}
-
-.btn[data-provider="google"] {
-  --btn-bg: #fff;
-  --btn-bg-hover: #f8f9fa;
-  --btn-fg: #1f1f1f;
-  box-shadow: inset 0 0 0 1px #dadce0;
-}
+/* ── Apple badge ── */
 
 .btn[data-provider="apple"] {
   --btn-bg: #000;
@@ -225,14 +212,6 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .btn[data-provider="github"] {
-    box-shadow: inset 0 0 0 1px #3d444d;
-  }
-
-  .btn[data-provider="google"] {
-    box-shadow: inset 0 0 0 1px #8e918f;
-  }
-
   .btn[data-provider="apple"] {
     --btn-bg: #fff;
     --btn-bg-hover: #e6e6e6;
@@ -316,20 +295,6 @@
   .segmented[data-size="sm"] .segmentedOption {
     min-height: 38px;
   }
-}
-
-/* Install method switch: the track above, the one chosen command below. */
-.installCommands {
-  display: grid;
-  min-width: 0;
-  gap: 10px;
-  justify-items: start;
-}
-
-.installCommandsPanel {
-  display: grid;
-  width: 100%;
-  min-width: 0;
 }
 
 /* Windows High Contrast drops backgrounds, so the pill keeps its edge. */

@@ -71,19 +71,15 @@
   --header-h: 72px;
   --footer-h: 52px;
   /* One accent, used only where something is alive: a packet in flight, a link
-     that just opened, a ticket still counting down. Everything structural is
+     that just opened, a pairing code still counting down. Everything structural is
      drawn from the text colour so the page stays quiet. */
   --accent-soft: color-mix(in srgb, var(--color-accent-pop) 16%, transparent);
   --ease-out-quint: cubic-bezier(0.22, 1, 0.36, 1);
   --ease-out-soft: cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --z-scene: 1;
-  --z-footer-bar: 10;
-  --z-tooltip: 20;
   --z-header: 80;
-  --z-consent: 90;
   --z-skip: 100;
-  --z-modal: 200;
   --motion-fast: 160ms;
   --motion-mid: 320ms;
   --motion-slow: 640ms;
@@ -244,14 +240,9 @@ kbd,
 /* Windows High Contrast drops backgrounds and shadows, so every card, panel
    and control gets a system-colour border to keep its edge. */
 @media (forced-colors: active) {
-  .copyCommand,
-  .featureCard,
   .landingFeatureCard,
-  .landingPriceCard,
+  .landingFreeCard,
   .landingTrustGrid > article,
-  .dashboardPanel,
-  .dashboardCard,
-  .authCard,
   .legalSections,
   .legalIntroduction,
   .skipLink {
@@ -355,11 +346,6 @@ kbd,
   font-weight: 750;
 }
 
-.inlineLink {
-  display: inline-flex;
-  align-items: center;
-}
-
 .logo-container {
   position: relative;
   justify-content: center;
@@ -385,163 +371,6 @@ kbd,
   }
 }
 
-/* Idle loops belong to the scene the reader is on; everywhere else they stay
-   parked so an off-screen diagram never costs a frame. */
-/* Scoped through .hSection so these outrank the `animation` shorthands further
-   down the sheet, which would otherwise reset play state back to running. */
-.hSection [data-live],
-.hSection [data-live] *,
-.hSection [data-live]::before,
-.hSection [data-live]::after,
-.hSection [data-live] *::before,
-.hSection [data-live] *::after {
-  animation-play-state: paused;
-}
-
-.hSection.isActive [data-live],
-.hSection.isActive [data-live] *,
-.hSection.isActive [data-live]::before,
-.hSection.isActive [data-live]::after,
-.hSection.isActive [data-live] *::before,
-.hSection.isActive [data-live] *::after {
-  animation-play-state: running;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .hScroller.motionReady .hSection > * {
-    opacity: 0;
-    transform: translateY(30px) scale(0.985);
-    transition:
-      opacity var(--motion-slow) var(--ease-out-quint),
-      transform 760ms var(--ease-out-quint);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered > * {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered > :nth-child(2) {
-    transition-delay: 80ms;
-  }
-
-  .hScroller.motionReady .hSection.hasEntered > :nth-child(3) {
-    transition-delay: 150ms;
-  }
-
-  /* Leaf-level rise: headlines, copy, cards and diagram parts land one after
-     another instead of the whole column appearing at once. */
-  .hScroller.motionReady .revealItem {
-    opacity: 0;
-    transform: translateY(14px);
-    filter: blur(7px);
-    transition:
-      opacity var(--motion-slow) var(--ease-out-quint) var(--reveal-delay, 0ms),
-      transform 720ms var(--ease-out-quint) var(--reveal-delay, 0ms),
-      filter var(--motion-slow) var(--ease-out-quint) var(--reveal-delay, 0ms);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .revealItem {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-
-  /* The hero copy hands its entrance to its own children, so the column itself
-     only carries the active/inactive dimming. */
-  .hScroller.motionReady .hSectionHero > .heroCopy {
-    opacity: 1;
-  }
-
-  .hScroller.motionReady .trustGrid article {
-    opacity: 0;
-    transform: translateY(20px);
-    filter: blur(6px);
-    transition:
-      opacity 500ms var(--ease-out-quint),
-      transform 680ms var(--ease-out-quint),
-      filter 500ms var(--ease-out-quint),
-      background-color 220ms var(--ease-out-soft),
-      box-shadow 220ms var(--ease-out-soft),
-      translate 260ms var(--ease-out-soft);
-  }
-
-  /* The install panel skips the blur: its rows carry a brightness hover that
-     would otherwise have to share the slow filter timing. */
-  .hScroller.motionReady .installPanel > * {
-    opacity: 0;
-    transform: translateY(20px);
-    transition:
-      opacity 500ms var(--ease-out-quint),
-      transform 680ms var(--ease-out-quint),
-      filter var(--motion-fast) ease,
-      box-shadow 240ms var(--ease-out-soft),
-      translate 240ms var(--ease-spring),
-      scale 240ms var(--ease-spring);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .trustGrid article {
-    opacity: 1;
-    transform: translateY(0);
-    filter: blur(0);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .installPanel > * {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .trustGrid article:nth-child(2),
-  .hScroller.motionReady .hSection.hasEntered .installPanel > :nth-child(2) {
-    transition-delay: 100ms;
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .trustGrid article:nth-child(3),
-  .hScroller.motionReady .hSection.hasEntered .installPanel > :nth-child(3) {
-    transition-delay: 180ms;
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .trustGrid article:nth-child(4),
-  .hScroller.motionReady .hSection.hasEntered .installPanel > :nth-child(4) {
-    transition-delay: 250ms;
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .trustGrid article:nth-child(5),
-  .hScroller.motionReady .hSection.hasEntered .installPanel > :nth-child(5) {
-    transition-delay: 320ms;
-  }
-
-  .hScroller.motionReady .productStage .macbook,
-  .hScroller.motionReady .productStage .iphone {
-    opacity: 0;
-    transition: opacity var(--motion-slow) var(--ease-out-quint);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .productStage .macbook {
-    opacity: 1;
-    transition-delay: 140ms;
-  }
-
-  .hScroller.motionReady .hSection.hasEntered .productStage .iphone {
-    opacity: 1;
-    transition-delay: 280ms;
-  }
-}
-
-/* Only the horizontal story dims the scenes it has left behind; stacked mobile
-   scenes stay fully lit once they have arrived. */
-@media (min-width: 761px) and (prefers-reduced-motion: no-preference) {
-  .hScroller.motionReady .hSection.hasEntered:not(.isActive) > * {
-    opacity: 0.42;
-    transform: translateY(8px) scale(0.992);
-  }
-
-  .hScroller.motionReady .hSection.hasEntered.isActive > * {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
 /* Stagger. A scene reads top to bottom, so each item starts a beat after the
    one above it. */
 .revealStack > .revealItem:nth-child(2) {
@@ -554,18 +383,6 @@ kbd,
 
 .revealStack > .revealItem:nth-child(4) {
   --reveal-delay: 210ms;
-}
-
-.heroTitle {
-  --reveal-delay: 40ms;
-}
-
-.heroIntro .description {
-  --reveal-delay: 130ms;
-}
-
-.hActions {
-  --reveal-delay: 220ms;
 }
 
 /* First paint: the chrome arrives with the same rise as the scenes, just without
@@ -595,89 +412,11 @@ kbd,
   }
 }
 
-/* Copy and devices are separate rows so the devices can never climb into the
-   headline band; whatever height is left after the copy belongs to the media. */
-.hSectionHero {
-  --hero-gap: clamp(16px, 2.4vh, 32px);
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr);
-  align-items: start;
-  row-gap: var(--hero-gap);
-  padding-top: clamp(24px, calc(26vh - 175px), 80px);
-  padding-bottom: 0;
-}
-
-.heroCopy {
-  position: relative;
-  z-index: 3;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 32px;
-  max-width: 744px;
-  min-width: 0;
-}
-
-.heroIntro {
-  display: flex;
-  flex-direction: column;
-  gap: 20px;
-}
-
-.heroTitle {
-  max-width: 744px;
-  font-size: clamp(2.5rem, min(4.5vw, 7.2vh), 4rem);
-  font-weight: 590;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.heroMedia {
-  position: relative;
-  z-index: 1;
-  min-height: 0;
-  align-self: stretch;
-  margin: 0 calc(-1 * var(--page-pad));
-  pointer-events: none;
-}
-
 .description {
   color: var(--color-text-muted);
   font-size: 1rem;
   line-height: 1.3;
   letter-spacing: -0.02em;
-}
-
-.heroIntro .description {
-  max-width: 335px;
-}
-
-.hActions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-.inlineLink {
-  color: var(--color-text);
-  font-size: 0.875rem;
-  font-weight: 510;
-  letter-spacing: -0.02em;
-  text-decoration: underline;
-  text-decoration-color: var(--color-border);
-  text-underline-offset: 5px;
-}
-
-.inlineLink {
-  gap: 8px;
-  width: fit-content;
-}
-
-.inlineLink:hover {
-  text-decoration-color: var(--color-accent-pop);
 }
 
 /* --dw is the lid width the whole composition is derived from. Figma sizes it
@@ -790,10 +529,6 @@ kbd,
   width: 1.23cqw;
   height: 1.5cqw;
   flex-shrink: 0;
-}
-
-.macMenuApp {
-  font-weight: 700;
 }
 
 .macMenuBar strong {
@@ -1091,110 +826,6 @@ kbd,
   animation: cursorBlink 1.1s steps(1) infinite;
 }
 
-.displayTitle {
-  font-size: clamp(2.4rem, 4vw, 3.5rem);
-  font-weight: 590;
-  line-height: 1;
-  letter-spacing: -0.01em;
-  text-wrap: balance;
-}
-
-.hSectionTrust {
-  display: grid;
-  grid-template-columns: minmax(320px, 0.78fr) minmax(480px, 1.22fr);
-  /* An explicit row keeps the scene height definite, which is what lets the bento
-     resolve its own percentage height and shrink instead of spilling. */
-  grid-template-rows: minmax(0, 1fr);
-  align-items: center;
-  gap: clamp(40px, 6vw, 96px);
-}
-
-.trustStatement,
-.installCopy,
-.pricingCopy {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 20px;
-}
-
-.trustStatement p,
-.installCopy p,
-.pricingCopy p {
-  max-width: 420px;
-  color: var(--color-text-muted);
-  font-size: 1rem;
-  line-height: 1.3;
-}
-
-/* Bento: two tall cards per row, then a wide row that carries the shell line.
-   The grid owns the full scene height and the two card rows share whatever is
-   left, so a short window compresses the cards instead of pushing the wide row
-   under the footer. */
-.trustGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: minmax(0, 1fr) minmax(0, 1fr) auto;
-  gap: 12px;
-  align-self: stretch;
-  height: 100%;
-  /* Capped so a tall window gets calmer cards rather than one huge grid, with the
-     margins centring whatever the cap leaves over. */
-  max-height: 700px;
-  margin-block: auto;
-}
-
-.featureCard {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-height: 0;
-  /* Padding is the gap the inner radius is derived from, so it stays at 16px on
-     every viewport and the corners keep looking concentric. */
-  padding: 16px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-surface);
-  transition:
-    border-color var(--motion-fast) var(--ease-out-soft),
-    box-shadow var(--motion-fast) var(--ease-out-soft),
-    translate 180ms var(--ease-out-soft);
-}
-
-.featureCard:hover {
-  z-index: 1;
-  border-color: color-mix(in srgb, var(--color-text) 16%, transparent);
-  translate: 0 -3px;
-  box-shadow: 0 20px 40px -26px rgba(0, 0, 0, 0.45);
-}
-
-.featureCardWide {
-  grid-column: span 2;
-  flex-direction: row;
-  align-items: center;
-  gap: 18px;
-}
-
-.cardWideBody {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-  flex: 1;
-}
-
-.featureCard code,
-.stepList code {
-  padding: 1px 5px;
-  border-radius: 6px;
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  color: var(--color-text);
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 0.82em;
-}
-
 /* Illustrations. The drawing takes whatever height the card can spare, so a tall
    window gets a bigger diagram instead of more empty card. */
 .cardArt {
@@ -1261,18 +892,12 @@ kbd,
   vector-effect: non-scaling-stroke;
 }
 
-.artBoundary,
 .artPerf {
   stroke: var(--color-text);
   stroke-opacity: 0.2;
   stroke-width: 1;
   stroke-dasharray: 3 4;
   vector-effect: non-scaling-stroke;
-}
-
-.artTraffic {
-  fill: var(--color-text);
-  fill-opacity: 0.18;
 }
 
 /* Real window lights, the same ones the hero MacBook wears. */
@@ -1298,12 +923,6 @@ kbd,
 .artMono {
   fill-opacity: 0.5;
   font-size: 11px;
-}
-
-.artMicro {
-  fill-opacity: 0.32;
-  font-size: 7.5px;
-  letter-spacing: 0.04em;
 }
 
 .artWindowTitle {
@@ -1425,58 +1044,6 @@ kbd,
   100% {
     fill: var(--color-text);
     fill-opacity: 0.68;
-  }
-}
-
-/* Loopback: traffic leaves the socket, turns straight around, and comes back. */
-.artLoopTrack {
-  stroke: var(--color-text);
-  stroke-opacity: 0.18;
-  stroke-width: 2.4;
-}
-
-.artPort {
-  fill: var(--color-text);
-  fill-opacity: 0.28;
-}
-
-/* Same path, same weight as the pipe, so the packet sits in it rather than on
-   top of it. The glow is only a soft halo around that same segment. */
-/* Three laps, then the packet parks in the pipe; one lap is 74 units so the
-   parked position is where it started. */
-.artLoopGlow,
-.artLoopFlow {
-  stroke: var(--color-accent-pop);
-  stroke-dasharray: 17 57;
-  animation: artLoopFlow 2.4s linear 3 both;
-}
-
-.artLoopFlow {
-  stroke-width: 2.4;
-}
-
-.artLoopGlow {
-  stroke-width: 4;
-  opacity: 0.22;
-  filter: blur(2.5px);
-}
-
-@keyframes artLoopFlow {
-  to {
-    stroke-dashoffset: -74;
-  }
-}
-
-/* Pointing at the card is the one thing that moves traffic again. A second
-   keyframe name so the finished lap restarts rather than being retimed. */
-.landingFeatureCard:hover .artLoopFlow,
-.landingFeatureCard:hover .artLoopGlow {
-  animation: artLoopFlowHover 1.5s linear infinite;
-}
-
-@keyframes artLoopFlowHover {
-  to {
-    stroke-dashoffset: -74;
   }
 }
 
@@ -2077,10 +1644,10 @@ kbd,
   }
 }
 
-/* Ticket: a stub with a barcode and sixty real seconds of life. The clock lives
-   in ticket-art.tsx: it sets the meter's offset once a second and flips the
-   ticket to `expired`, and a fresh one drops in after the spent one has been
-   read. Only the entrance, the drain and the stamp are drawn here. */
+/* Pairing code: a stub with a barcode and five real minutes of life. The clock
+   lives in pairing-code-art.tsx: it sets the meter's offset once a second and
+   flips the code to `expired`, and a fresh one drops in after the spent one has
+   been read. Only the entrance, the drain and the stamp are drawn here. */
 .artTicket {
   transform-box: view-box;
   transform-origin: 100px 51px;
@@ -2104,7 +1671,7 @@ kbd,
   transition: fill-opacity var(--motion-mid) ease;
 }
 
-/* Small enough that "60s" fits between the meter's end (x 90) and x 112. */
+/* Small enough that "4:59" fits between the meter's end (x 90) and x 112. */
 .artTicketClock {
   font-size: 8.5px;
 }
@@ -2131,7 +1698,7 @@ kbd,
 .artMeter {
   stroke: var(--color-accent-pop);
   stroke-width: 3;
-  /* Matches METER_LENGTH in ticket-art.tsx. */
+  /* Matches METER_LENGTH in pairing-code-art.tsx. */
   stroke-dasharray: 40;
   transition:
     stroke-dashoffset 1s linear,
@@ -2331,324 +1898,9 @@ kbd,
   }
 }
 
-.trustGrid h3 {
-  margin-top: 0;
-  font-size: 1.125rem;
-  font-weight: 590;
-  letter-spacing: -0.03em;
-}
-
-.trustGrid p {
-  margin-top: 0;
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  line-height: 1.35;
-}
-
-/* Pricing replaces the old transport scene: two quiet cards, one for what is
-   already yours, one for what you pay when the session has to leave the LAN. */
-.hSectionPricing,
-.hSectionStart {
-  display: grid;
-  grid-template-columns: minmax(320px, 0.78fr) minmax(480px, 1.22fr);
-  align-items: center;
-  gap: clamp(40px, 6vw, 96px);
-}
-
-.priceGrid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-self: center;
-  width: 100%;
-  max-width: 620px;
-  overflow: hidden;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-lg);
-  background: var(--color-bg);
-  box-shadow: 0 24px 60px -52px color-mix(in srgb, var(--color-text) 42%, transparent);
-}
-
-.priceCard {
-  display: flex;
-  flex-direction: column;
-  min-height: 480px;
-  padding: 24px;
-  background: var(--color-bg);
-}
-
-.priceCard + .priceCard {
-  border-left: 1px solid var(--color-border);
-}
-
-.priceCardPro {
-  background: color-mix(in srgb, var(--color-accent-pop) 5%, var(--color-bg));
-}
-
-.priceHead {
-  display: flex;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.priceHead h3 {
-  font-size: 1rem;
-  font-weight: 590;
-  letter-spacing: -0.03em;
-}
-
-.priceAmount {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin-top: 18px;
-  color: var(--color-text-muted);
-}
-
-.priceAmount strong {
-  color: var(--color-text);
-  font-size: 2.5rem;
-  font-weight: 590;
-  line-height: 1;
-  letter-spacing: -0.06em;
-}
-
-.priceAmount small {
-  font-size: 0.75rem;
-  letter-spacing: -0.01em;
-}
-
-.priceCardPro .priceAmount strong {
-  color: var(--color-accent-text);
-}
-
-.priceLead {
-  min-height: 44px;
-  max-width: 230px;
-  margin-top: 12px;
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-.priceList {
-  display: grid;
-  gap: 11px;
-  margin: 20px 0 0;
-  padding: 20px 0 0;
-  border-top: 1px solid var(--color-border);
-  list-style: none;
-}
-
-.priceList li {
-  display: grid;
-  grid-template-columns: 16px minmax(0, 1fr);
-  gap: 8px;
-  align-items: start;
-  font-size: 0.8125rem;
-  line-height: 1.35;
-}
-
-.priceList li::before {
-  content: "✓";
-  display: grid;
-  place-items: center;
-  width: 14px;
-  height: 14px;
-  margin-top: 1px;
-  border: 1px solid color-mix(in srgb, var(--color-text) 14%, transparent);
-  border-radius: 50%;
-  color: var(--color-text-muted);
-  font-size: 0.5rem;
-  font-weight: 700;
-}
-
-.priceCardPro .priceList li::before {
-  border-color: color-mix(in srgb, var(--color-accent-pop) 28%, transparent);
-  background: color-mix(in srgb, var(--color-accent-pop) 8%, transparent);
-  color: var(--color-accent-text);
-}
-
-.stepList {
-  display: grid;
-  gap: 12px;
-  max-width: 460px;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.stepList strong {
-  font-size: 0.875rem;
-  font-weight: 590;
-  letter-spacing: -0.02em;
-}
-
-.stepList li {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-}
-
-.stepList li > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.stepList span:not(.stepIndex) {
-  color: var(--color-text-muted);
-  font-size: 0.8125rem;
-  line-height: 1.4;
-}
-
-.stepIndex {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex: none;
-  width: 24px;
-  height: 24px;
-  border-radius: 8px;
-  background: color-mix(in srgb, var(--color-text) 8%, transparent);
-  color: var(--color-text);
-  font-size: 0.72rem;
-  font-weight: 590;
-}
-
-.installPanel {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 560px;
-}
-
-.copyCommand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  width: 100%;
-  min-height: 52px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-md);
-  background: transparent;
-  color: var(--color-text);
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--motion-fast) ease;
-}
-
-.copyCommand:hover {
-  border-color: color-mix(in srgb, var(--color-text) 22%, transparent);
-}
-
-/* Copied: the border and the prompt turn blue, the icon becomes a check and
-   the word "copied" appears. Confirmation is the one place blue belongs. */
-.copyCommand.isCopied {
-  border-color: var(--color-accent-pop);
-}
-
-/* Clipboard blocked: the text is selected for a manual copy, and the button
-   says so instead of pretending it worked. */
-.copyCommand.isFailed {
-  border-color: color-mix(in srgb, var(--color-warning, var(--brand-warning)) 55%, transparent);
-}
-
-.copyCommand.isFailed .copyCommandHint {
-  opacity: 1;
-  color: var(--brand-warning);
-}
-
-.copyCommand:focus-visible,
-.inlineLink:focus-visible,
-.navText:focus-visible,
-.siteFooterGroup a:focus-visible,
-.landingFooterBar a:focus-visible {
+.siteFooterGroup a:focus-visible {
   outline: 2px solid var(--color-accent-pop);
   outline-offset: 3px;
-}
-
-.copyCommandPrompt {
-  color: var(--color-text-muted);
-  user-select: none;
-  transition: color var(--motion-fast) ease;
-}
-
-.copyCommand.isCopied .copyCommandPrompt {
-  color: var(--color-accent-text);
-}
-
-/* Wraps instead of scrolling so the code never becomes a keyboard-unreachable
-   scroll region inside the button. */
-.copyCommandText {
-  min-width: 0;
-  flex: 1;
-  overflow: hidden;
-  overflow-wrap: anywhere;
-  white-space: pre-wrap;
-}
-
-/* The hint only speaks after a click; on hover the icon is enough. */
-.copyCommandHint {
-  color: var(--color-accent-text);
-  font-size: 0.75rem;
-  user-select: none;
-  opacity: 0;
-  transition: opacity var(--motion-fast) ease;
-}
-
-.copyCommand.isCopied .copyCommandHint {
-  opacity: 1;
-}
-
-.copyCommandIcon {
-  width: 16px;
-  height: 16px;
-  fill: none;
-  stroke: currentColor;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  stroke-width: 1.35;
-  opacity: 0.45;
-  transition:
-    opacity var(--motion-fast) ease,
-    color var(--motion-fast) ease;
-}
-
-.copyCommand:hover .copyCommandIcon,
-.copyCommand:focus-visible .copyCommandIcon {
-  opacity: 0.8;
-}
-
-.copyCommand.isCopied .copyCommandIcon {
-  color: var(--color-accent-text);
-  opacity: 1;
-}
-
-/* Hairline above the bar so the sliding scenes never bleed into the chrome.
-   Relic keeps the bar quiet and lets the stroke do the separation. */
-.landingFooterBar {
-  position: fixed;
-  right: 0;
-  bottom: 0;
-  left: 0;
-  z-index: var(--z-footer-bar);
-  height: calc(var(--footer-h) + env(safe-area-inset-bottom));
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 20px;
-  padding: 0 max(var(--page-pad), env(safe-area-inset-right)) env(safe-area-inset-bottom)
-    max(var(--page-pad), env(safe-area-inset-left));
-  border-top: 1px solid var(--color-border);
-  background: var(--color-bg);
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  letter-spacing: -0.01em;
 }
 
 .landingFooterMeta {
@@ -2656,15 +1908,6 @@ kbd,
   align-items: center;
   gap: 18px;
   min-width: 0;
-}
-
-.landingFooterBar nav {
-  display: flex;
-  gap: 16px;
-}
-
-.landingFooterBar a:hover {
-  color: var(--color-text);
 }
 
 .logo-container {
@@ -2840,10 +2083,6 @@ kbd,
 }
 
 @media (max-width: 1100px) {
-  .heroTitle {
-    font-size: clamp(2.4rem, 5vw, 3.25rem);
-  }
-
   .macMenuBar span:nth-child(n + 5):not(strong) {
     display: none;
   }
@@ -2852,10 +2091,6 @@ kbd,
 /* Short windows: cards trade padding and type scale for the room their diagrams
    need, so the bento still fits between header and footer. */
 @media (min-width: 761px) and (max-height: 820px) {
-  .featureCard {
-    gap: 8px;
-  }
-
   .cardArt {
     min-height: 38px;
     padding: 4px;
@@ -2864,101 +2099,12 @@ kbd,
   .cardArtWide {
     max-height: 74px;
   }
-
-  .trustGrid h3 {
-    font-size: 1rem;
-  }
-
-  .trustGrid p {
-    font-size: 0.8125rem;
-  }
-
-  .stepList {
-    gap: 10px;
-  }
 }
 
 @media (max-width: 760px) {
-  .horizontalPage {
-    height: auto;
-    min-height: 100svh;
-    overflow: visible;
-  }
-
-  .hTopBar {
-    position: sticky;
-    top: 0;
-    min-height: 64px;
-    padding: 0 16px;
-  }
-
-  .navText {
-    display: none;
-  }
-
-  .horizontalExperience {
-    display: block;
-    height: auto;
-    min-height: 0;
-  }
-
-  .hScroller {
-    position: static;
-    top: auto;
-    height: auto;
-    display: block;
-    overflow: visible;
-    contain: none;
-  }
-
-  .hTrack {
-    width: auto;
-    height: auto;
-    display: block;
-    transform: none !important;
-    will-change: auto;
-  }
-
-  .hSection,
-  .hSectionHero,
-  .hSectionTrust,
-  .hSectionPricing,
-  .hSectionStart {
-    width: 100%;
-    height: auto;
-    min-height: 0;
-    display: grid;
-    grid-template-columns: 1fr;
-    gap: 40px;
-    padding: 64px 20px 56px;
-    overflow: hidden;
-  }
-
-  .hSectionHero {
-    padding-top: 36px;
-    padding-bottom: 0;
-    gap: 12px;
-  }
-
-  .heroCopy {
-    gap: 24px;
-  }
-
-  .heroTitle {
-    font-size: clamp(2.25rem, 10vw, 3rem);
-    line-height: 1.02;
-  }
-
   .description {
     max-width: 100%;
     font-size: 1rem;
-  }
-
-  .heroMedia {
-    position: relative;
-    inset: auto;
-    height: 320px;
-    margin: 0;
   }
 
   .productStage {
@@ -2986,23 +2132,6 @@ kbd,
     height: 56%;
   }
 
-  .displayTitle {
-    font-size: clamp(2rem, 9vw, 2.75rem);
-  }
-
-  .trustGrid {
-    grid-template-columns: 1fr;
-    grid-template-rows: none;
-    height: auto;
-    max-height: none;
-  }
-
-  .featureCardWide {
-    grid-column: auto;
-    flex-direction: column;
-    align-items: stretch;
-  }
-
   .cardArt {
     min-height: 96px;
   }
@@ -3011,41 +2140,6 @@ kbd,
     width: 100%;
     max-width: none;
     max-height: 104px;
-  }
-
-  .priceGrid {
-    grid-template-columns: 1fr;
-    max-width: none;
-  }
-
-  .priceCard {
-    min-height: 430px;
-  }
-
-  .priceCard + .priceCard {
-    border-top: 1px solid var(--color-border);
-    border-left: 0;
-  }
-
-  .priceLead {
-    max-width: none;
-  }
-
-  .stepList {
-    max-width: none;
-  }
-
-  .hSectionStart,
-  .hSectionPricing {
-    padding-bottom: 40px;
-  }
-
-  .landingFooterBar {
-    position: static;
-    height: auto;
-    align-items: flex-start;
-    flex-direction: column;
-    padding: 18px 20px;
   }
 
   .landingFooterMeta {
@@ -3086,14 +2180,6 @@ kbd,
   .macMenuBar span:not(strong) {
     display: none;
   }
-
-  .copyCommand {
-    font-size: 0.75rem;
-  }
-
-  .copyCommandHint {
-    display: none;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -3109,13 +2195,13 @@ kbd,
   }
 
   /* Dropping the animations entirely leaves each illustration in its authored
-     state, which is where each story ends: code landed, lock shut and link
-     pulled back, ticket full, command typed with its output. */
+     state, which is where each story ends: status landed, lock shut and link
+     pulled back, pairing code full, command typed with its output. */
   .cardArt * {
     animation: none;
   }
 
-  /* The ticket still keeps real time; only the stamp's entrance is gone, so
+  /* The pairing code still keeps real time; only the stamp's entrance is gone, so
      its stamped state has to be spelled out. */
   .artTicket[data-phase="expired"] .artStamp {
     opacity: 0.62;

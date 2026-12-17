@@ -6,8 +6,6 @@ import "./surfaces.css";
 import "./landing.css";
 import "./hero-demo.css";
 import "./questions.css";
-import { Analytics } from "@vercel/analytics/next";
-import { PostHogProvider } from "../components/posthog-provider";
 
 const geistMono = Geist_Mono({
   subsets: ["latin"],
@@ -99,10 +97,7 @@ export default function RootLayout({
         <a className="skipLink" href="#main-content">
           Skip to main content
         </a>
-        <PostHogProvider>
-          {children}
-          <Analytics />
-        </PostHogProvider>
+        {children}
       </body>
     </html>
   );

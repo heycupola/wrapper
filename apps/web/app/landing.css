@@ -139,7 +139,7 @@ html.lenis body {
   flex-wrap: wrap;
 }
 
-/* The one small print: under a field, under a plan's button, under a badge. */
+/* The one small print: under the install command. */
 .landingMicrocopy {
   margin: 0;
   color: var(--color-text-muted);
@@ -296,9 +296,9 @@ html.lenis body {
    pause holds it otherwise). Every track below is a percentage of
    --conn-story, and 100% matches 0% so the seam never shows:
 
-     0–10%   checking   ticket verified, both ends answer with a ping
+     0–10%   checking   pairing key verified, both ends answer with a ping
     10–47%   direct     path comes up, traffic runs both ways
-    47–82%   relay      direct drops, the fallback carries the traffic
+    47–82%   tunnel     direct drops, the tunnel carries the traffic
     82–96%   direct     path returns, both ends ping again
     96–100%  checking   the next session starts
 
@@ -336,7 +336,7 @@ html.lenis body {
   transform: translateX(-50%);
 }
 
-/* Grey while the ticket is checked, blue once a path is live. */
+/* Grey while the key is checked, blue once a path is live. */
 .connectionStatusDot {
   --conn-on: 1;
   position: relative;
@@ -464,7 +464,7 @@ html.lenis body {
   }
 }
 
-/* Everything except the relay phase, for the direct path's own label. */
+/* Everything except the tunnel phase, for the direct path's own label. */
 @keyframes connPhaseNotRelay {
   0%,
   46% {
@@ -777,8 +777,8 @@ html.lenis body {
   box-shadow: var(--device-shadow), var(--ping-off);
 }
 
-/* A ring rolls off each end when the ticket is checked and again when the
-   direct path comes back: the viewer asks, the host answers a beat later. */
+/* A ring rolls off each end when the key is checked and again when the
+   direct path comes back: the phone asks, the host answers a beat later. */
 .connectionPhone {
   width: 48px;
   height: 82px;
@@ -869,7 +869,7 @@ html.lenis body {
   border-radius: 10px 10px 4px 4px;
 }
 
-/* Relay: lights up while it is carrying the session. */
+/* Tunnel: lights up while it is carrying the session. */
 .connectionRelay::after {
   position: absolute;
   inset: -1px;
@@ -1041,16 +1041,15 @@ html.lenis body {
   align-self: stretch;
 }
 
-.landingPriceGrid {
+.landingFreeGrid {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
   width: 100%;
-  max-width: 780px;
+  max-width: 440px;
 }
 
-.landingPriceCard {
+.landingFreeCard {
   display: flex;
   min-height: 0;
   flex-direction: column;
@@ -1066,7 +1065,7 @@ html.lenis body {
     translate var(--motion-mid) var(--ease-out-soft);
 }
 
-.landingPriceCard:hover {
+.landingFreeCard:hover {
   z-index: 2;
   border-color: color-mix(in srgb, var(--color-text) 22%, var(--color-border));
   background: var(--color-surface-strong);
@@ -1074,24 +1073,12 @@ html.lenis body {
   translate: 0 -2px;
 }
 
-.landingPriceCardPro {
-  border-color: color-mix(in srgb, var(--color-accent-pop) 36%, var(--color-border));
-  background: color-mix(in srgb, var(--color-accent-pop) 8%, var(--color-surface-strong));
-  box-shadow: 0 24px 56px -38px color-mix(in srgb, var(--color-accent-pop) 42%, transparent);
-}
-
-.landingPriceCardPro:hover {
-  border-color: color-mix(in srgb, var(--color-accent-pop) 52%, var(--color-border));
-  background: color-mix(in srgb, var(--color-accent-pop) 11%, var(--color-surface-strong));
-  box-shadow: 0 28px 60px -34px color-mix(in srgb, var(--color-accent-pop) 52%, transparent);
-}
-
-.landingPriceCard > header {
+.landingFreeCard > header {
   display: grid;
   gap: 10px;
 }
 
-.landingPriceCard h3 {
+.landingFreeCard h3 {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1102,7 +1089,7 @@ html.lenis body {
   letter-spacing: -0.04em;
 }
 
-.landingPriceCard header small {
+.landingFreeCard header small {
   display: inline-flex;
   padding: 5px 10px;
   border-radius: var(--radius-pill);
@@ -1115,7 +1102,7 @@ html.lenis body {
   line-height: 1.2;
 }
 
-.landingPriceCard header > p.landingPriceLead {
+.landingFreeCard header > p.landingFreeLead {
   max-width: 28ch;
   color: var(--color-text-muted);
   font-size: 1rem;
@@ -1123,75 +1110,7 @@ html.lenis body {
   letter-spacing: -0.02em;
 }
 
-.landingPrice {
-  font-variant-numeric: tabular-nums;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin-top: 4px;
-}
-
-.landingPriceOffer {
-  display: grid;
-  gap: 12px;
-  justify-items: start;
-}
-
-.landingPriceStack {
-  display: grid;
-  grid-template-rows: auto 1.35em;
-  gap: 6px;
-  justify-items: start;
-}
-
-.landingPriceRate {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 8px;
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-}
-
-.landingPriceRate strong {
-  color: var(--color-text);
-  font-size: 1.125rem;
-  font-weight: 590;
-  letter-spacing: -0.04em;
-  line-height: 1.1;
-}
-
-.landingPriceRate span {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.landingPriceCardPro .landingPriceInterval {
-  background: color-mix(in srgb, var(--color-text) 6%, var(--color-surface-strong));
-}
-
-.landingPrice strong {
-  font-size: clamp(2.75rem, 4.2vw, 3.5rem);
-  font-weight: 600;
-  line-height: 0.95;
-  letter-spacing: -0.06em;
-}
-
-.landingPrice span {
-  color: var(--color-text-muted);
-  font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: -0.02em;
-}
-
-.landingPriceCardPro .landingPrice strong {
-  color: var(--color-accent-text);
-}
-
-.landingPriceCard ul {
+.landingFreeCard ul {
   display: grid;
   gap: 14px;
   margin: 8px 0 28px;
@@ -1200,7 +1119,7 @@ html.lenis body {
   list-style: none;
 }
 
-.landingPriceCard li {
+.landingFreeCard li {
   display: grid;
   grid-template-columns: 22px minmax(0, 1fr);
   gap: 10px;
@@ -1210,11 +1129,11 @@ html.lenis body {
   letter-spacing: -0.02em;
 }
 
-.landingPriceCard li > * {
+.landingFreeCard li > * {
   min-width: 0;
 }
 
-.landingPriceCard li::before {
+.landingFreeCard li::before {
   display: grid;
   width: 20px;
   height: 20px;
@@ -1228,13 +1147,9 @@ html.lenis body {
   place-items: center;
 }
 
-.landingPriceCardPro li::before {
-  border-color: color-mix(in srgb, var(--color-accent-pop) 40%, transparent);
-  background: var(--color-accent-soft);
-  color: var(--color-accent-text);
-}
-
-.landingPriceCard .btn {
+.landingFreeActions {
+  display: grid;
+  gap: 10px;
   margin-top: auto;
 }
 
@@ -1244,8 +1159,8 @@ html.lenis body {
   justify-content: center;
 }
 
-/* Questions is a split like connection and pricing, mirrored: the title and
-   the list carry the left, the one card on the right is the visual. */
+/* Questions is a split like connection and open source, mirrored: the title and
+   the list carry the left, the footer on the right closes the story. */
 .landingQuestionsInner {
   display: grid;
   grid-template-columns: minmax(0, 1.18fr) minmax(340px, 0.82fr);
@@ -1261,8 +1176,8 @@ html.lenis body {
   align-items: flex-start;
 }
 
-/* The right column: the form, then the footer as a short column of links
-   under it, the way a small product site closes. */
+/* The right column: the footer as a short column of links, the way a small
+   product site closes. */
 .landingQuestionsAside {
   display: grid;
   width: 100%;
@@ -1455,21 +1370,16 @@ html.lenis body {
   }
 }
 
-.landingPriceCard .landingMicrocopy {
-  margin-top: 10px;
-  text-align: center;
-}
-
 .iosViewerCtaWrap {
   display: grid;
   gap: 10px;
   justify-items: start;
 }
 
-/* The store pill is the Apple provider button; only the beta mark is its
+/* The store pill is the Apple provider button; only the status mark is its
    own. The mark is a tint of the label colour, so it survives both themes
    and the hover fill without a filter washing it out. */
-.iosViewerCtaBetaMark {
+.iosViewerCtaStatus {
   display: inline-flex;
   align-items: center;
   margin-left: 2px;
@@ -1482,41 +1392,17 @@ html.lenis body {
   text-transform: uppercase;
 }
 
-.iosViewerCtaNote {
-  max-width: 320px;
-  color: var(--color-text-muted);
-  font-size: 0.75rem;
-  line-height: 1.45;
-}
-
-.landingPriceCard .iosViewerCtaWrap {
-  display: contents;
-}
-
-.landingPriceCard .iosViewerCtaText {
-  min-height: 0;
-  justify-content: flex-start;
-  font-size: inherit;
-  font-weight: inherit;
-  line-height: inherit;
-}
-
-.landingPriceCard li:has(.iosViewerCtaText) {
-  align-items: center;
-}
-
 /* Fingers, not pointers: give the dense links a 44px hit area without
    changing how they read on a desktop. */
 @media (pointer: coarse) {
-  .landingTextLink,
-  .iosViewerCtaText {
+  .landingTextLink {
     display: inline-flex;
     align-items: center;
     min-height: 44px;
   }
 }
 
-/* Footer as a column under the form: a hairline like the FAQ's, the
+/* Footer as a column beside the FAQ: a hairline like the FAQ's, the
    copyright and maker on one line, the links one per line in two short
    groups, and the one sentence the product stands on. */
 .landingFinalFooter {
@@ -1709,7 +1595,7 @@ html.lenis body {
   }
 
   .landingScroller.isHorizontal .landingTrustGrid > article,
-  .landingScroller.isHorizontal .landingPriceGrid > article {
+  .landingScroller.isHorizontal .landingFreeGrid > article {
     opacity: 0;
     transform: translateY(20px);
     transition:
@@ -1722,7 +1608,7 @@ html.lenis body {
   }
 
   .landingScroller.isHorizontal .landingSection.hasEntered .landingTrustGrid > article,
-  .landingScroller.isHorizontal .landingSection.hasEntered .landingPriceGrid > article {
+  .landingScroller.isHorizontal .landingSection.hasEntered .landingFreeGrid > article {
     opacity: 1;
     transform: translateY(0);
   }
@@ -1748,10 +1634,9 @@ html.lenis body {
     transform: translateY(0) scale(1);
   }
 
-  .landingScroller.isHorizontal .landingSection.hasEntered .landingTrustGrid > article:nth-child(2),
   .landingScroller.isHorizontal
     .landingSection.hasEntered
-    .landingPriceGrid
+    .landingTrustGrid
     > article:nth-child(2) {
     transition-delay: 90ms;
   }
@@ -1823,11 +1708,11 @@ html.lenis body {
     font-size: 0.75rem;
   }
 
-  .landingPriceCard {
+  .landingFreeCard {
     padding: 24px;
   }
 
-  .landingPriceCard ul {
+  .landingFreeCard ul {
     gap: 12px;
     margin-bottom: 22px;
     padding-top: 18px;
@@ -1873,7 +1758,7 @@ html.lenis body {
     padding-block: clamp(72px, 10vw, 112px);
     overflow: hidden;
     contain: paint;
-    /* Anchor jumps (#pricing, #questions) land under the sticky header otherwise. */
+    /* Anchor jumps (#open-source, #questions) land under the sticky header otherwise. */
     scroll-margin-top: var(--header-h, 64px);
   }
 
@@ -1943,10 +1828,6 @@ html.lenis body {
 
   .landingFeatureCardWide {
     min-height: 180px;
-  }
-
-  .landingPriceGrid {
-    max-width: 760px;
   }
 
   .landingFinalFooter {
@@ -2114,21 +1995,12 @@ html.lenis body {
     align-self: auto;
   }
 
-  .landingPriceGrid {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 14px;
-  }
-
-  .landingPriceCard {
+  .landingFreeCard {
     padding: 28px 24px;
   }
 
-  .landingPriceCard h3 {
+  .landingFreeCard h3 {
     font-size: 1.375rem;
-  }
-
-  .landingPrice strong {
-    font-size: clamp(3rem, 14vw, 3.5rem);
   }
 }
 
@@ -2211,10 +2083,6 @@ html.lenis body {
     animation: landingChromeIn var(--motion-slow) var(--ease-out-quint) backwards;
   }
 
-  .landingFooterBar {
-    animation: landingChromeIn var(--motion-slow) var(--ease-out-quint) 320ms backwards;
-  }
-
   .landingHeroCopy > .revealItem {
     animation: riseIn var(--motion-slow) var(--ease-out-quint) backwards;
     animation-delay: calc(120ms + var(--arrive, 0) * 80ms);
@@ -2245,7 +2113,7 @@ html.lenis body {
      this is an animation, not a transition on the same properties. */
   .landingScroller.isStacked
     .landingSection:not(.landingHero)
-    :is(.revealItem, .landingTrustGrid > article, .landingPriceGrid > article):not(.isRevealed) {
+    :is(.revealItem, .landingTrustGrid > article, .landingFreeGrid > article):not(.isRevealed) {
     opacity: 0;
   }
 
@@ -2255,8 +2123,7 @@ html.lenis body {
   }
 
   .landingScroller.isStacked .revealStack > .revealItem:nth-child(2),
-  .landingScroller.isStacked .landingTrustGrid > article:nth-child(2),
-  .landingScroller.isStacked .landingPriceGrid > article:nth-child(2) {
+  .landingScroller.isStacked .landingTrustGrid > article:nth-child(2) {
     --reveal-delay: 70ms;
   }
 
@@ -2301,15 +2168,13 @@ html.lenis body {
 @media (prefers-reduced-motion: reduce) {
   /* The global rule drops the story; the base styles already draw its ending
      (direct path solid, packets gone, "direct" label, second bullet lit). */
-  .landingPriceCard:hover,
-  .landingPriceCardPro:hover {
+  .landingFreeCard:hover {
     translate: none;
   }
 }
 
 @media (forced-colors: active) {
-  .landingPriceCard,
-  .landingPriceCardPro {
+  .landingFreeCard {
     border: 1px solid ButtonText;
   }
 
