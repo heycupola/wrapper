@@ -10,10 +10,11 @@ publish.workspace = true
 anyhow.workspace = true
 futures-util.workspace = true
 rand.workspace = true
-rustix.workspace = true
+rustix = { workspace = true, features = ["pty"] }
 serde_json.workspace = true
 tokio.workspace = true
 tokio-tungstenite.workspace = true
+wrapper-protocol.workspace = true
 wrapper-state.workspace = true
 
 [dev-dependencies]
