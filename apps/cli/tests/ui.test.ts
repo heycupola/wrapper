@@ -1,12 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import {
-  WORDMARK_ROWS,
-  formatShareCode,
-  heading,
-  renderBanner,
-  renderWelcome,
-  renderWordmark,
-} from "../util/ui";
+import { WORDMARK_ROWS, heading, renderBanner, renderWelcome, renderWordmark } from "../util/ui";
 
 // Colour codes are ESC [ ... m; the string form keeps oxlint's control-regex rule quiet.
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
@@ -50,11 +43,5 @@ describe("helpers", () => {
     const plain = heading("status", "prod").replace(ANSI, "");
     expect(plain).toContain("wrapper status");
     expect(plain).toContain("prod");
-  });
-
-  test("formatShareCode groups eight characters and leaves others alone", () => {
-    expect(formatShareCode("abcd2345")).toBe("ABCD-2345");
-    expect(formatShareCode("ABCD-2345")).toBe("ABCD-2345");
-    expect(formatShareCode("short")).toBe("short");
   });
 });

@@ -70,7 +70,7 @@ export async function runStatus(): Promise<void> {
       `${sessions.length} session${sessions.length === 1 ? "" : "s"}, ${sharedCount} shared`,
     )}`,
   );
-  out(`  ${pc.dim("Local sessions listen on 127.0.0.1. Cloud sync happens only while shared.")}`);
+  out(`  ${pc.dim("Sessions listen on 127.0.0.1. Shared sessions are open to paired devices.")}`);
   out();
 }
 

@@ -1,38 +1,29 @@
 import { createLogger } from "@repo/logger";
 import { encodeMessage, parseMessage, type SessionId, type WrapperMessage } from "@repo/protocol";
 import { stripTerminalResponses } from "../shell/terminal-responses";
-import { WebSocketTransport, type Transport, type TransportFactory } from "../transport/transport";
-import { negotiateWebRtc, type Negotiation } from "../transport/webrtc";
 
 const log = createLogger("attach-client");
 
-// Local WS client used by both `wrapper attach` and host auto-attach.
+// WebSocket client used by both `wrapper attach` and the host's own terminal.
 
 export interface AttachClientOptions {
   url: string;
-  /** Transport factory; defaults to a WebSocket to `url`. Lets WebRTC drop in. */
-  transportFactory?: TransportFactory;
   stdin?: NodeJS.ReadStream;
   stdout?: NodeJS.WriteStream;
   initialSize?: { cols: number; rows: number };
   connectRetries?: number;
   connectRetryDelayMs?: number;
   interceptStdin?: (chunk: string) => string | null;
-  /** Viewer P2P: negotiate a direct data channel for this relay session. */
-  p2p?: { sessionId: SessionId };
-  /**
-   * Whether this viewer may type. Local attach defaults to true. Relay attach
-   * starts from the ticket and is updated by `viewer.caps`.
-   */
+  /** Whether this viewer may type. Defaults to true; updated by `viewer.caps`. */
   canInput?: boolean;
   onCanInputChange?: (canInput: boolean) => void;
-  /** Reports the currently active data path for HUD/status feedback. */
-  onTransportChange?: (status: AttachTransportStatus) => void;
+  /** Reports connection state for HUD/status feedback. */
+  onStatusChange?: (status: AttachStatus) => void;
   /** Called after remote output writes an OSC window-title sequence. */
   onTerminalTitle?: () => void;
 }
 
-export type AttachTransportStatus = "connecting" | "local" | "relay" | "p2p" | "closed";
+export type AttachStatus = "connecting" | "connected" | "closed";
 
 export interface AttachResult {
   sessionId: SessionId | null;
@@ -55,8 +46,6 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
   const stdout = opts.stdout ?? process.stdout;
   const maxAttempts = Math.max(1, opts.connectRetries ?? 1);
   const retryDelayMs = Math.max(0, opts.connectRetryDelayMs ?? 100);
-  const makeTransport: TransportFactory =
-    opts.transportFactory ?? ((handlers) => new WebSocketTransport(opts.url, handlers));
 
   let sessionId: SessionId | null = null;
   let exitCode: number | null = null;
@@ -73,19 +62,15 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
   let rawModeEnabled = false;
   let ioAttached = false;
   let finalized = false;
-  // P2P fast path. The relay WS stays as signaling + fallback; once the
-  // data channel is open it carries session traffic and relay output is deduped.
-  let dataTransport: Transport | null = null;
-  let negotiation: Negotiation | null = null;
-  let transportStatus: AttachTransportStatus = "connecting";
+  let status: AttachStatus = "connecting";
   let canInput = opts.canInput ?? true;
 
-  const reportTransport = (status: AttachTransportStatus): void => {
-    if (transportStatus === status) return;
-    transportStatus = status;
-    opts.onTransportChange?.(status);
+  const reportStatus = (next: AttachStatus): void => {
+    if (status === next) return;
+    status = next;
+    opts.onStatusChange?.(next);
   };
-  opts.onTransportChange?.(transportStatus);
+  opts.onStatusChange?.(status);
 
   // `stdin.isTTY` can be unreliable under bun run, so check setRawMode directly.
   const canRawMode = typeof stdin.setRawMode === "function";
@@ -110,9 +95,10 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
     rawModeEnabled = false;
   };
 
+  const isOpen = (): boolean => ws.readyState === WebSocket.OPEN;
+
   const onStdin = (chunk: Buffer | string): void => {
-    if (!sessionId) return;
-    if (!transport.isOpen && !dataTransport?.isOpen) return;
+    if (!sessionId || !isOpen()) return;
     const raw = typeof chunk === "string" ? chunk : chunk.toString("utf8");
     // Drop terminal query responses to avoid echo-looping them back into PTY.
     const cleaned = stripTerminalResponses(raw);
@@ -121,13 +107,12 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
     const passthrough = opts.interceptStdin ? opts.interceptStdin(cleaned) : cleaned;
     if (passthrough === null || passthrough.length === 0) return;
     if (!canInput) return;
-    safeSend({ type: "input", sessionId, data: passthrough });
+    send({ type: "input", sessionId, data: passthrough });
   };
 
   const onResize = (): void => {
-    if (!sessionId) return;
-    if (!transport.isOpen && !dataTransport?.isOpen) return;
-    safeSend({
+    if (!sessionId || !isOpen()) return;
+    send({
       type: "resize",
       sessionId,
       size: { cols: stdout.columns ?? 80, rows: stdout.rows ?? 24 },
@@ -157,81 +142,59 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
       return { sessionId, exitCode, reason, error: lastError };
     }
     finalized = true;
-    reportTransport("closed");
+    reportStatus("closed");
     detachIO();
-    negotiation?.cancel();
-    dataTransport?.close();
-    transport.close();
+    closeSocket(ws);
     const result: AttachResult = { sessionId, exitCode, reason, error: lastError };
     resolveDone(result);
     return result;
   };
 
-  function connect(): Transport {
-    return makeTransport({
-      onOpen: () => {
-        log.debug("transport connected", { attempt: attempts });
-        reportTransport(opts.p2p ? "relay" : "local");
-        attachIO();
-        if (opts.p2p && !negotiation) startP2P(opts.p2p.sessionId);
-      },
-      onMessage: (data) => {
-        const msg = parseMessage(data as string | ArrayBuffer);
-        if (!msg) {
-          log.warn("dropping unparseable message from host");
-          return;
-        }
-        if (msg.type === "signal") {
-          negotiation?.acceptSignal(msg.kind, msg.data);
-          return;
-        }
-        // Once P2P is live it carries output; drop the relay's duplicate copy.
-        if (dataTransport?.isOpen && msg.type === "output") return;
-        handleHostMessage(msg);
-      },
-      onClose: () => {
-        // Retry during the initial connect window only.
-        if (!ioAttached && attempts < maxAttempts && !finalized) {
-          attempts += 1;
-          log.debug("retrying connect", { attempt: attempts, maxAttempts });
-          setTimeout(() => {
-            if (finalized) return;
-            transport = connect();
-          }, retryDelayMs);
-          return;
-        }
-        // A live P2P channel can keep the session running even if its signaling
-        // WebSocket disappears. If the data channel later drops too, its close
-        // handler finalizes because no relay fallback remains.
-        if (dataTransport?.isOpen) {
-          log.warn("relay transport closed; continuing over p2p");
-          reportTransport("p2p");
-          return;
-        }
-        log.debug("transport closed");
-        finalize();
-      },
-      onError: (info) => {
-        if (!ioAttached && attempts < maxAttempts) {
-          log.debug("connect attempt failed, will retry", {
-            attempt: attempts,
-            error: info.message,
-          });
-          return;
-        }
-        if (dataTransport?.isOpen) {
-          log.warn("relay transport error; continuing over p2p", { error: info.message });
-          return;
-        }
-        lastError = new Error(`transport error: ${info.message ?? "unknown"}`);
-        reason = "error";
-        log.error("transport error", { error: lastError.message });
-        finalize();
-      },
+  function connect(): WebSocket {
+    const socket = new WebSocket(opts.url);
+    socket.binaryType = "arraybuffer";
+    socket.addEventListener("open", () => {
+      log.debug("socket connected", { attempt: attempts });
+      reportStatus("connected");
+      attachIO();
     });
+    socket.addEventListener("message", (event) => {
+      const msg = parseMessage(event.data as string | ArrayBuffer);
+      if (!msg) {
+        log.warn("dropping unparseable message from host");
+        return;
+      }
+      handleHostMessage(msg);
+    });
+    socket.addEventListener("close", () => {
+      // Retry during the initial connect window only.
+      if (!ioAttached && attempts < maxAttempts && !finalized) {
+        attempts += 1;
+        log.debug("retrying connect", { attempt: attempts, maxAttempts });
+        setTimeout(() => {
+          if (finalized) return;
+          ws = connect();
+        }, retryDelayMs);
+        return;
+      }
+      log.debug("socket closed");
+      finalize();
+    });
+    socket.addEventListener("error", (event) => {
+      const message = (event as { message?: string }).message || "unknown";
+      if (!ioAttached && attempts < maxAttempts) {
+        log.debug("connect attempt failed, will retry", { attempt: attempts, error: message });
+        return;
+      }
+      lastError = new Error(`connection error: ${message}`);
+      reason = "error";
+      log.error("connection error", { error: lastError.message });
+      finalize();
+    });
+    return socket;
   }
 
-  let transport: Transport = connect();
+  let ws: WebSocket = connect();
 
   function handleHostMessage(msg: WrapperMessage): void {
     switch (msg.type) {
@@ -243,7 +206,7 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
           // this point were dropped (no sessionId yet); report the live size.
           const live =
             stdout.columns && stdout.rows ? { cols: stdout.columns, rows: stdout.rows } : null;
-          safeSend({ type: "resize", sessionId, size: live ?? opts.initialSize });
+          send({ type: "resize", sessionId, size: live ?? opts.initialSize });
         }
         break;
       case "output":
@@ -270,8 +233,7 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
         reason = "session_closed";
         log.debug("session ended remotely", { exitCode });
         // Complete the attach flow now rather than waiting for the socket to
-        // close. Over the relay the viewer socket may linger after the host
-        // session ends, which would otherwise keep the attach open forever.
+        // close, in case the socket lingers after the session ends.
         finalize();
         break;
       case "error":
@@ -289,69 +251,13 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
     }
   }
 
-  function safeSend(msg: WrapperMessage): void {
-    // Prefer the P2P channel when open; the relay WS is the fallback.
-    const active = dataTransport?.isOpen ? dataTransport : transport;
-    if (!active.isOpen) return;
-    active.send(encodeMessage(msg));
-  }
-
-  function startP2P(p2pSessionId: SessionId): void {
-    negotiation = negotiateWebRtc({
-      role: "viewer",
-      handlers: {
-        onMessage: (data) => {
-          const m = parseMessage(data as string | ArrayBuffer);
-          if (m) handleHostMessage(m);
-        },
-        onClose: () => {
-          dataTransport = null;
-          if (transport.isOpen) {
-            log.info("p2p data channel down; using relay fallback");
-            reportTransport("relay");
-          } else if (!finalized) {
-            finalize();
-          }
-        },
-        onError: (info) => {
-          dataTransport = null;
-          if (transport.isOpen) {
-            log.warn("p2p data channel failed; using relay fallback", {
-              error: info.message,
-            });
-            reportTransport("relay");
-          } else if (!finalized) {
-            lastError = new Error(`p2p transport error: ${info.message ?? "unknown"}`);
-            reason = "error";
-            finalize();
-          }
-        },
-      },
-      // Signaling always travels over the relay WS (never the data channel).
-      sendSignal: ({ kind, data }) => {
-        if (!transport.isOpen) return;
-        transport.send(
-          encodeMessage({
-            type: "signal",
-            sessionId: p2pSessionId,
-            to: "host",
-            from: "self",
-            kind,
-            data,
-          }),
-        );
-      },
-    });
-    void (async () => {
-      const t = await negotiation?.transport;
-      if (t) {
-        dataTransport = t;
-        reportTransport("p2p");
-        log.info("p2p data channel up (viewer)");
-      } else if (transport.isOpen) {
-        reportTransport("relay");
-      }
-    })();
+  function send(msg: WrapperMessage): void {
+    if (!isOpen()) return;
+    try {
+      ws.send(encodeMessage(msg));
+    } catch {
+      // The close handler reports the disconnect.
+    }
   }
 
   return {
@@ -362,7 +268,17 @@ export function startAttachClient(opts: AttachClientOptions): AttachClientHandle
     },
     forwardInput: (data: string): void => {
       if (!sessionId || !canInput) return;
-      safeSend({ type: "input", sessionId, data });
+      send({ type: "input", sessionId, data });
     },
   };
+}
+
+function closeSocket(socket: WebSocket): void {
+  try {
+    if (socket.readyState === WebSocket.OPEN || socket.readyState === WebSocket.CONNECTING) {
+      socket.close();
+    }
+  } catch {
+    // already closed
+  }
 }

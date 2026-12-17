@@ -7,21 +7,20 @@ describe("session HUD", () => {
       formatSessionHud({
         role: "host",
         sessionTag: "ABC123",
-        transport: "local",
+        status: "local",
       }),
     ).toBe("wrapper • host • ABC123 • local");
   });
 
-  test("formats host prefix controls with P2P peer count", () => {
+  test("formats host prefix controls", () => {
     expect(
       formatSessionHud({
         role: "host",
         sessionTag: "ABC123",
-        transport: "p2p",
-        p2pPeerCount: 2,
+        status: "shared",
         armed: true,
       }),
-    ).toBe("● host • ABC123 • p2p x2 | s share • u unshare • w typing • ? status");
+    ).toBe("● host • ABC123 • shared | s share • u unshare • w typing • ? status");
   });
 
   test("shows watch-only access while shared", () => {
@@ -29,20 +28,10 @@ describe("session HUD", () => {
       formatSessionHud({
         role: "host",
         sessionTag: "ABC123",
-        transport: "relay",
+        status: "shared",
         guestAccess: "view",
       }),
-    ).toBe("wrapper • host • ABC123 • relay • view");
-  });
-
-  test("formats sharing transport while share is in flight", () => {
-    expect(
-      formatSessionHud({
-        role: "host",
-        sessionTag: "ABC123",
-        transport: "sharing",
-      }),
-    ).toBe("wrapper • host • ABC123 • sharing");
+    ).toBe("wrapper • host • ABC123 • shared • view");
   });
 
   test("formats viewer prefix controls", () => {
@@ -50,10 +39,10 @@ describe("session HUD", () => {
       formatSessionHud({
         role: "viewer",
         sessionTag: "XYZ789",
-        transport: "relay",
+        status: "local",
         armed: true,
       }),
-    ).toBe("● viewer • XYZ789 • relay | d detach • ? status");
+    ).toBe("● viewer • XYZ789 • local | d detach • ? status");
   });
 
   test("provides discoverability hints for both roles", () => {

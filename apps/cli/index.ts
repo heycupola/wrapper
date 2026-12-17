@@ -3,7 +3,6 @@ import { initLogger, isFirstRun, saveTelemetryPreference } from "@repo/logger";
 import { Command } from "commander";
 import pc from "picocolors";
 import { runAttach } from "./commands/attach";
-import { runAuthLogin, runAuthLogout, runAuthWhoami } from "./commands/auth";
 import { runInit } from "./commands/init";
 import { runInstall } from "./commands/install";
 import { runLogs } from "./commands/logs";
@@ -120,10 +119,12 @@ program
 
 program
   .command("share")
-  .description("Wrap a shell or command and share it (does not patch your shell config)")
+  .description(
+    "Wrap a shell or command and share it with paired devices (does not patch your shell config)",
+  )
   .argument("[command...]", "command to wrap (defaults to $SHELL)")
   .option("-p, --port <number>", "force a specific port (default: OS-assigned)")
-  .option("--writable", "allow people you invite to type (default: watch only)")
+  .option("--writable", "let view-only devices type (default: watch only)")
   .action(async (command: string[], raw) => {
     await runShare({
       command,
@@ -138,7 +139,7 @@ program
   .argument("<command...>", "command to wrap, e.g. claude")
   .option("-p, --port <number>", "force a specific port (default: OS-assigned)")
   .option("--share", "share immediately after the host starts")
-  .option("--writable", "allow people you invite to type when sharing")
+  .option("--writable", "let view-only devices type when shared")
   .action(async (command: string[], raw) => {
     await runRun({
       command,
@@ -154,7 +155,7 @@ program
   .option("-s, --shell <path>", "shell binary to spawn (defaults to $SHELL)")
   .option("-p, --port <number>", "force a specific port (default: OS-assigned)")
   .option("--share", "share immediately after the host starts")
-  .option("--writable", "allow people you invite to type when sharing")
+  .option("--writable", "let view-only devices type when shared")
   .action(async (raw) => {
     await runShellHost({
       shell: raw.shell,
@@ -166,28 +167,21 @@ program
 
 program
   .command("attach")
-  .description("Attach the current terminal to a running Wrapper session")
+  .description("Attach the current terminal to a Wrapper session on this machine")
   .option("-i, --id <sessionId>", "specific session id (skips picker)")
-  .option("-p, --port <number>", "explicit port (skips registry lookup)")
-  .option("-H, --host <hostname>", "host running the session", "127.0.0.1")
-  .option("-r, --relay", "attach via relay using backend-issued ticket")
-  .option(
-    "-c, --code <code>",
-    "share code for non-interactive use (interactive attach prompts securely)",
-  )
+  .option("-p, --port <number>", "session by local port (skips picker)")
   .action(async (raw) => {
     await runAttach({
       id: raw.id,
       port: raw.port ? Number(raw.port) : undefined,
-      host: raw.host,
-      relay: Boolean(raw.relay),
-      code: raw.code,
     });
   });
 
 program
   .command("notify")
-  .description("Ping your phone: the session needs you (run inside a wrapped terminal)")
+  .description(
+    "Ring the session's doorbell: a desktop notification (run inside a wrapped terminal)",
+  )
   .action(async () => {
     await runNotify();
   });
@@ -217,20 +211,5 @@ const telemetryCmd = program
 telemetryCmd.command("status").description("Show telemetry status").action(telemetryStatus);
 telemetryCmd.command("enable").description("Enable telemetry").action(telemetryEnable);
 telemetryCmd.command("disable").description("Disable telemetry").action(telemetryDisable);
-
-const authCmd = program.command("auth").description("Authenticate Wrapper CLI");
-authCmd
-  .command("login")
-  .description("Start device authorization flow")
-  .option("--client-id <clientId>", "OAuth client id")
-  .option("--scope <scope>", "OAuth scope")
-  .action(async (raw) => {
-    await runAuthLogin({
-      clientId: raw.clientId,
-      scope: raw.scope,
-    });
-  });
-authCmd.command("whoami").description("Show current auth session").action(runAuthWhoami);
-authCmd.command("logout").description("Remove local auth session").action(runAuthLogout);
 
 await program.parseAsync(process.argv);

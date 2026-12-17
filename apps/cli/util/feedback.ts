@@ -37,21 +37,18 @@ const ESC = "\x1b";
 const BEL = "\x07";
 
 export type SessionHudRole = "host" | "viewer";
-export type SessionTransportStatus =
-  | "local"
-  | "sharing"
-  | "connecting"
-  | "relay"
-  | "p2p"
-  | "offline";
+/**
+ * Host: `local` or `shared`. Viewer: `connecting`, `local` once attached, and
+ * `offline` after the connection closes.
+ */
+export type SessionHudStatus = "local" | "shared" | "connecting" | "offline";
 
 export interface SessionHudState {
   role: SessionHudRole;
   sessionTag: string;
-  transport: SessionTransportStatus;
+  status: SessionHudStatus;
   armed?: boolean;
-  p2pPeerCount?: number;
-  /** Host: people you invited. Viewer: whether this device may type. */
+  /** Host: what view-only devices may do. Viewer: whether this terminal may type. */
   guestAccess?: "view" | "rw";
 }
 
@@ -63,12 +60,8 @@ export interface SessionHudState {
  * line would fight alternate-screen apps such as vim, less, htop, and tmux.
  */
 export function formatSessionHud(state: SessionHudState): string {
-  const transport =
-    state.transport === "p2p" && state.role === "host" && (state.p2pPeerCount ?? 0) > 0
-      ? `p2p x${state.p2pPeerCount}`
-      : state.transport;
   const access = state.guestAccess ? ` • ${state.guestAccess}` : "";
-  const identity = `${state.role} • ${state.sessionTag} • ${transport}${access}`;
+  const identity = `${state.role} • ${state.sessionTag} • ${state.status}${access}`;
   if (!state.armed) return `wrapper • ${identity}`;
   const commands =
     state.role === "host" ? "s share • u unshare • w typing • ? status" : "d detach • ? status";

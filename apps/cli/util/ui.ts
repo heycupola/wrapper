@@ -57,7 +57,6 @@ export interface QuickStartRow {
 }
 
 export const QUICK_START: readonly QuickStartRow[] = [
-  { command: "wrapper auth login", description: "Sign in with your Wrapper account" },
   { command: "wrapper share", description: "Wrap this shell and share it" },
   { command: "wrapper status", description: "List active sessions" },
   { command: "wrapper --help", description: "See all commands" },
@@ -124,11 +123,4 @@ export function command(text: string): string {
 /** Right-align labels so `kv` rows line up in a block. */
 export function kv(label: string, value: string, width = 10): string {
   return `${pc.dim(`${label}:`.padEnd(width + 1))} ${value}`;
-}
-
-/** Share codes are eight Crockford characters; show them as XXXX-XXXX. */
-export function formatShareCode(code: string): string {
-  const clean = code.replace(/-/g, "").toUpperCase();
-  if (clean.length !== 8) return code;
-  return `${clean.slice(0, 4)}-${clean.slice(4)}`;
 }

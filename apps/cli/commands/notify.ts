@@ -1,7 +1,7 @@
 /**
- * `wrapper notify` — ring the wrapped terminal so the host can ping your phone.
- * Run it inside a wrapped session. It writes a bell; the host never sends
- * terminal contents with the alert.
+ * `wrapper notify` — ring the wrapped terminal's bell. The session host turns
+ * a bell into a desktop notification (`WRAPPER_NOTIFY`), so a long task can
+ * end with `; wrapper notify`. Nothing leaves the machine.
  */
 export async function runNotify(): Promise<void> {
   if (process.env.WRAPPER_WRAPPED !== "1") {
