@@ -97,7 +97,7 @@ flags    = 0x01 if this is the last fragment of a logical message, else 0x00
 - Plaintext per fragment: at most 32768 bytes (ciphertext at most 32784).
 - A **logical message** is the concatenation of fragment plaintexts up to and
   including the fragment with `0x01`. It is one UTF-8 JSON object.
-- A logical message is at most 131072 bytes (`MAX_WIRE_FRAME_BYTES`). A sender
+- A logical message is at most 131072 bytes (`MAX_MESSAGE`). A sender
   never exceeds it; a receiver that would exceed it closes with `4002`.
 - Fragments of different logical messages never interleave.
 - Any decryption failure, reserved flag bit, or invalid JSON closes with `4002`.
@@ -110,15 +110,15 @@ flags    = 0x01 if this is the last fragment of a logical message, else 0x00
 A logical message is one of two things, told apart by which key is present:
 
 - A **control message** has a string `t` (section 4).
-- A **session frame** has a string `type` and is a `WrapperMessage` from
-  `messages.ts` (section 5).
+- A **session frame** has a string `type` and is one of the frames in
+  section 5.1.
 
 A message with both or neither is a protocol error.
 
 A message with a string `t` that is not a valid control message (unknown `t`,
 missing or invalid fields) is answered with `error` `bad_request`; during
 opening (4.1) that error is followed by close `4003`. A session frame that is
-not a valid `WrapperMessage` is dropped.
+not valid under section 5.1 is dropped.
 
 ## 4. Control messages
 
@@ -254,6 +254,37 @@ A device that does not keep up (the gateway's send buffer for its channel
 passes a fixed bound) is closed with `4008`; reconnecting gives it a fresh
 replay. A host `output` frame too large for one logical message is split into
 several `output` frames, never cut inside a character.
+
+### 5.1 Frames
+
+This is the session host's loopback protocol, carried unchanged inside the
+channel. A frame is a JSON object with a string `type`; unknown fields are
+ignored. `protocolVersion` is optional and must be `1` when present: senders
+include it, and frames without it (v0) stay valid.
+
+String limits count UTF-16 code units (names in section 4.1 are the only
+fields measured in code points). `sessionId` is 1 to 64 units; `from`, `to`,
+and `peerId` are 1 to 128. Integers are within ±(2^53 − 1). A `size` is
+`{ "cols", "rows" }`, both positive integers.
+
+| `type`           | Direction      | Fields (`?` = optional)                                                                         |
+| ---------------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| `input`          | device → host  | `sessionId`, `data` (at most 65536), `from?`                                                    |
+| `resize`         | device → host  | `sessionId`, `size`, `from?`                                                                    |
+| `detach`         | device → host  | `sessionId`, `from?`                                                                            |
+| `viewer.caps`    | → device       | `sessionId`, `peerId`, `canInput` (boolean), `isOwner?` (boolean)                               |
+| `session.opened` | host → device  | `sessionId`, `size`                                                                             |
+| `output`         | host → device  | `sessionId`, `data` (at most 65536), `to?`                                                      |
+| `error`          | host → device  | `sessionId?`, `code` (`bad_message`, `wrong_session`, `internal`), `message` (at most 1024)     |
+| `session.closed` | host → device  | `sessionId`, `exitCode` (integer or `null`; required)                                           |
+| `attach`         | legacy         | `sessionId`                                                                                     |
+| `signal`         | legacy         | `sessionId`, `to`, `from`, `kind` (`offer`, `answer`, `ice`, `bye`), `data` (at most 65536)     |
+
+`from` and `to` were stamped by the retired relay; devices do not set them.
+`attach` and `signal` come from the relay and WebRTC era. They remain valid
+frames so older peers still parse, but the gateway never sends them and
+ignores them from devices. `fixtures/wire-v1.json` holds valid and invalid
+examples.
 
 ### Close codes
 
@@ -414,7 +445,7 @@ session, pairing window, and connected device are gone.
 
 ## 11. Fixtures
 
-`fixtures/gateway-v1.json` holds, for both the TypeScript and Swift
+`fixtures/gateway-v1.json` holds, for the Rust (`wrapper-protocol`) and Swift
 implementations:
 
 - Noise NK handshake and transport vectors (fixed static and ephemeral keys,
@@ -425,18 +456,20 @@ implementations:
 - pairing URIs with their parsed form, plus URIs that must be rejected.
 
 An implementation is conformant when it reproduces every vector byte for byte.
+`cargo test -p wrapper-protocol` replays every section, plus
+`fixtures/wire-v1.json` for section 5.1.
 
-The file is generated by `packages/gateway/scripts/generate-fixtures.ts`
-(`bun run fixtures` in `packages/gateway`) and a test fails when it is stale.
-Its `conventions` field explains the encoding; its structure only grows.
-Control message JSON is compared structurally, not byte for byte.
+Both files are checked in and never regenerated implicitly; change this
+document before changing them. The `conventions` field explains the encoding;
+the structure only grows. Control message JSON is compared structurally, not
+byte for byte.
 
 ## 12. Local control API (local only)
 
 Not part of the device protocol: devices never see it, and the iOS app does
 not implement it. It is how the CLI on the same machine drives its own gateway
 (`wrapper pair`, `devices`, `gateway status|stop`, the remote-access toggle).
-`@repo/gateway` ships a typed client (`GatewayControlClient`).
+The CLI is its only client.
 
 - A separate HTTP listener bound to `127.0.0.1` only, on any free port,
   published as `controlPort` in `<state>/gateway.json`.
