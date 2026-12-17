@@ -19,7 +19,7 @@ export type DaemonExitReason = "idle" | "signal" | "requested";
 export interface GatewayDaemonOptions extends GatewayOptions {
   /** `<state>`: gateway.json and the lock live here. */
   stateDir: string;
-  /** Section 10: exit this long after the gateway becomes idle. Default 60 s. */
+  /** Section 10: exit this long after the gateway becomes idle. Default 60 s; Infinity never exits. */
   idleExitMs?: number;
   /** Control listener port; default 0 (any free port, published in gateway.json). */
   controlPort?: number;
@@ -92,20 +92,24 @@ export async function runGatewayDaemon(opts: GatewayDaemonOptions): Promise<Gate
   const done = new Promise<DaemonExitReason>((resolve) => (resolveDone = resolve));
 
   const checkIdle = () => {
-    if (stopping) return;
+    if (stopping || !Number.isFinite(idleExitMs)) return;
     if (!gw.isIdle()) {
       if (idleTimer) clearTimeout(idleTimer);
       idleTimer = null;
     } else if (!idleTimer) {
-      idleTimer = setTimeout(() => {
-        idleTimer = null;
-        if (gw.isIdle()) void stop("idle");
-      }, idleExitMs);
+      idleTimer = setTimeout(
+        () => {
+          idleTimer = null;
+          if (gw.isIdle()) void stop("idle");
+        },
+        Math.min(idleExitMs, 2 ** 31 - 1),
+      );
     }
   };
   const unsubActivity = gw.onActivity(checkIdle);
   // Pairing windows expire without an event; re-check now and then.
   const idlePoll = setInterval(checkIdle, Math.min(5000, Math.max(50, idleExitMs / 4)));
+  idlePoll.unref?.();
 
   const onSignal = () => void stop("signal");
   if (opts.handleSignals !== false) for (const s of SIGNALS) process.on(s, onSignal);
