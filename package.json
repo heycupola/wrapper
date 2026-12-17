@@ -35,11 +35,9 @@
     "format:check": "turbo run format:check",
     "check-types": "turbo run check-types",
     "audit": "bun audit --ignore GHSA-jmr9-qjv8-65gv --ignore GHSA-7pqw-9j4j-h8q3",
-    "apple:client-secret": "bun run tools/generate-apple-client-secret.ts",
     "prepare": "lefthook install"
   },
   "devDependencies": {
-    "atmn": "1.1.25",
     "lefthook": "^1.13.0",
     "oxfmt": "^0.68.0",
     "oxlint": "^1.83.0",

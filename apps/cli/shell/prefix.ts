@@ -5,9 +5,9 @@
  * Wrapper-side action, they press a dedicated prefix key followed by a
  * one-letter command:
  *
- *   <prefix> s   share   — open the relay tunnel (host only)
- *   <prefix> u   unshare — close the relay tunnel (host only)
- *   <prefix> w   typing  — allow or deny typing from people you invited (host only)
+ *   <prefix> s   share   — open the session to paired devices (host only)
+ *   <prefix> u   unshare — close it to paired devices again (host only)
+ *   <prefix> w   typing  — allow or deny typing from view-only devices (host only)
  *   <prefix> d   detach  — disconnect this viewer; session keeps running
  *                          (attach client only; host treats it as a no-op
  *                          with a hint to use `exit` instead).

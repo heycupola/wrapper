@@ -3,8 +3,6 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "bun:test";
 import { formatPrefixLabel, parsePrefix, resolvePrefix } from "../util/prefix-config";
-import { isHttpUrl } from "../util/open-url";
-
 describe("prefix parsing", () => {
   test("parses the default Ctrl+\\ encodings", () => {
     expect(parsePrefix("ctrl+\\")).toBe(0x1c);
@@ -68,14 +66,5 @@ describe("prefix resolution", () => {
         configDir: directory,
       }),
     ).toMatchObject({ byte: 0x1c, source: "default" });
-  });
-});
-
-describe("browser URL guard", () => {
-  test("accepts only http(s) URLs", () => {
-    expect(isHttpUrl("https://www.wrapper.sh/oauth/authorize?user_code=ABCD")).toBe(true);
-    expect(isHttpUrl("http://localhost:3000/oauth/authorize")).toBe(true);
-    expect(isHttpUrl("javascript:alert(1)")).toBe(false);
-    expect(isHttpUrl("file:///etc/passwd")).toBe(false);
   });
 });

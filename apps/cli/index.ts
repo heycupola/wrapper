@@ -1,9 +1,8 @@
 #!/usr/bin/env bun
-import { initLogger, isFirstRun, saveTelemetryPreference } from "@repo/logger";
+import { initLogger } from "@repo/logger";
 import { Command } from "commander";
 import pc from "picocolors";
 import { runAttach } from "./commands/attach";
-import { runAuthLogin, runAuthLogout, runAuthWhoami } from "./commands/auth";
 import { runInit } from "./commands/init";
 import { runInstall } from "./commands/install";
 import { runLogs } from "./commands/logs";
@@ -12,12 +11,11 @@ import { runRun } from "./commands/run";
 import { runShare } from "./commands/share";
 import { runShellHost } from "./commands/shell-host";
 import { runStatus } from "./commands/status";
-import { telemetryDisable, telemetryEnable, telemetryStatus } from "./commands/telemetry";
 import { runUninstall } from "./commands/uninstall";
 import type { SupportedShell } from "./shell/detect";
 import { configureBundledPtyHelper } from "./util/bundled-helper";
 import { env } from "./util/env";
-import { renderBanner, renderWelcome } from "./util/ui";
+import { renderBanner } from "./util/ui";
 import pkg from "./package.json";
 
 configureBundledPtyHelper();
@@ -27,35 +25,12 @@ configureBundledPtyHelper();
 const VERSION = pkg.version;
 const SUPPORTED_SHELLS: SupportedShell[] = ["zsh", "bash", "fish"];
 
-const subcommand = process.argv[2];
-const isInformationalEntry = process.argv.some((arg) =>
-  ["--help", "-h", "--version", "-V"].includes(arg),
-);
-
 // `wrapper logs` reads the log file — calling `initLogger()` would truncate
 // it in dev mode (debug-log behaviour, see @repo/logger). Skip the boot for
-// that one command so users always see the live tail.
-const isLogsRead = subcommand === "logs";
-
-// Boot the shared logger early for everything else: in dev this resets the
-// log file each run, and in prod it registers a beforeExit hook that flushes
-// pending PostHog events.
-if (!isLogsRead) {
+// that one command so users always see the live tail. Everything else boots
+// the logger early so a dev run starts with a fresh log file.
+if (process.argv[2] !== "logs") {
   await initLogger();
-}
-
-// Show the first-run banner + telemetry consent ONLY for interactive,
-// user-initiated invocations. Skip it for `shell-host` (started from wrapper
-// install) and for `init` (dotfile evaluation), neither of which has a user watching.
-const isQuietEntry =
-  isInformationalEntry ||
-  subcommand === "shell-host" ||
-  subcommand === "init" ||
-  subcommand === "logs" ||
-  process.env.WRAPPER_WRAPPED === "1";
-if (!isQuietEntry && isFirstRun()) {
-  process.stderr.write(`${renderWelcome({ version: VERSION, envLabel: env.label })}\n`);
-  saveTelemetryPreference(false);
 }
 
 const program = new Command();
@@ -120,10 +95,12 @@ program
 
 program
   .command("share")
-  .description("Wrap a shell or command and share it (does not patch your shell config)")
+  .description(
+    "Wrap a shell or command and share it with paired devices (does not patch your shell config)",
+  )
   .argument("[command...]", "command to wrap (defaults to $SHELL)")
   .option("-p, --port <number>", "force a specific port (default: OS-assigned)")
-  .option("--writable", "allow people you invite to type (default: watch only)")
+  .option("--writable", "let view-only devices type (default: watch only)")
   .action(async (command: string[], raw) => {
     await runShare({
       command,
@@ -138,7 +115,7 @@ program
   .argument("<command...>", "command to wrap, e.g. claude")
   .option("-p, --port <number>", "force a specific port (default: OS-assigned)")
   .option("--share", "share immediately after the host starts")
-  .option("--writable", "allow people you invite to type when sharing")
+  .option("--writable", "let view-only devices type when shared")
   .action(async (command: string[], raw) => {
     await runRun({
       command,
@@ -154,7 +131,7 @@ program
   .option("-s, --shell <path>", "shell binary to spawn (defaults to $SHELL)")
   .option("-p, --port <number>", "force a specific port (default: OS-assigned)")
   .option("--share", "share immediately after the host starts")
-  .option("--writable", "allow people you invite to type when sharing")
+  .option("--writable", "let view-only devices type when shared")
   .action(async (raw) => {
     await runShellHost({
       shell: raw.shell,
@@ -166,28 +143,21 @@ program
 
 program
   .command("attach")
-  .description("Attach the current terminal to a running Wrapper session")
+  .description("Attach the current terminal to a Wrapper session on this machine")
   .option("-i, --id <sessionId>", "specific session id (skips picker)")
-  .option("-p, --port <number>", "explicit port (skips registry lookup)")
-  .option("-H, --host <hostname>", "host running the session", "127.0.0.1")
-  .option("-r, --relay", "attach via relay using backend-issued ticket")
-  .option(
-    "-c, --code <code>",
-    "share code for non-interactive use (interactive attach prompts securely)",
-  )
+  .option("-p, --port <number>", "session by local port (skips picker)")
   .action(async (raw) => {
     await runAttach({
       id: raw.id,
       port: raw.port ? Number(raw.port) : undefined,
-      host: raw.host,
-      relay: Boolean(raw.relay),
-      code: raw.code,
     });
   });
 
 program
   .command("notify")
-  .description("Ping your phone: the session needs you (run inside a wrapped terminal)")
+  .description(
+    "Ring the session's doorbell: a desktop notification (run inside a wrapped terminal)",
+  )
   .action(async () => {
     await runNotify();
   });
@@ -210,27 +180,5 @@ program
       tail: Number(raw.tail),
     });
   });
-
-const telemetryCmd = program
-  .command("telemetry")
-  .description("Manage anonymous usage data collection");
-telemetryCmd.command("status").description("Show telemetry status").action(telemetryStatus);
-telemetryCmd.command("enable").description("Enable telemetry").action(telemetryEnable);
-telemetryCmd.command("disable").description("Disable telemetry").action(telemetryDisable);
-
-const authCmd = program.command("auth").description("Authenticate Wrapper CLI");
-authCmd
-  .command("login")
-  .description("Start device authorization flow")
-  .option("--client-id <clientId>", "OAuth client id")
-  .option("--scope <scope>", "OAuth scope")
-  .action(async (raw) => {
-    await runAuthLogin({
-      clientId: raw.clientId,
-      scope: raw.scope,
-    });
-  });
-authCmd.command("whoami").description("Show current auth session").action(runAuthWhoami);
-authCmd.command("logout").description("Remove local auth session").action(runAuthLogout);
 
 await program.parseAsync(process.argv);

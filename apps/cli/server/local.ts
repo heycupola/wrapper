@@ -149,8 +149,8 @@ export function startLocalServer(opts: LocalServerOptions): LocalServerHandle {
         opts.pty.write(msg.data);
         break;
       case "resize":
-        // The PTY fits the smallest participant (host terminal, local clients,
-        // relay viewers), so no local client ever receives a frame it cannot hold.
+        // The PTY fits the smallest participant (host terminal and every
+        // client), so no client ever receives a frame it cannot hold.
         opts.pty.setParticipantSize(ws.data.participantId, msg.size);
         break;
       case "attach":

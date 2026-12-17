@@ -14,7 +14,7 @@
     "registry/",
     "server/",
     "shell/",
-    "transport/",
+    "share/",
     "util/",
     "bin/",
     "scripts/"
@@ -36,9 +36,7 @@
     "@repo/protocol": "*",
     "@repo/terminal": "*",
     "commander": "^14.0.3",
-    "convex": "1.46.0",
-    "picocolors": "catalog:",
-    "werift": "0.24.4"
+    "picocolors": "catalog:"
   },
   "devDependencies": {
     "@repo/typescript-config": "*",

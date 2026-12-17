@@ -35,9 +35,6 @@ function stateRoot(): string {
   return xdg("XDG_STATE_HOME", join(HOME, ".local", "state"));
 }
 
-const APP_STATE = join(stateRoot(), env.namespace);
-const APP_CONFIG = join(configRoot(), env.namespace);
-
 function ensureDir(dir: string): string {
   try {
     mkdirSync(dir, { recursive: true, mode: 0o700 });
@@ -49,14 +46,12 @@ function ensureDir(dir: string): string {
 
 export const paths = {
   /** Runtime state, registry, logs. */
-  state: (): string => ensureDir(APP_STATE),
-  /** User config, auth tokens. */
-  config: (): string => ensureDir(APP_CONFIG),
+  state: (): string => ensureDir(join(stateRoot(), env.namespace)),
+  /** User config. */
+  config: (): string => ensureDir(join(configRoot(), env.namespace)),
 
   /** `${state}/sessions.json` */
   sessionsRegistry: (): string => join(paths.state(), "sessions.json"),
-  /** `${config}/auth.json` */
-  authFile: (): string => join(paths.config(), "auth.json"),
   /** `${config}/config.json` */
   configFile: (): string => join(paths.config(), "config.json"),
 } as const;

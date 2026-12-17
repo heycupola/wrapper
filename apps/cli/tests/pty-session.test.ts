@@ -28,7 +28,7 @@ describe("PtySession failure lifecycle", () => {
 
 /**
  * The PTY is painted on every participant's terminal at once (the host's own
- * window or tmux pane, local attach clients, phones over the relay). It must
+ * window or tmux pane, local attach clients, phones attached as viewers). It must
  * therefore never exceed the smallest of them: a phone in landscape is wider
  * than an 80-column terminal, and a PTY resized to the phone makes the host
  * terminal wrap and garble every full-screen redraw.
@@ -43,12 +43,12 @@ describe("PtySession size consensus", () => {
       expect(session.size).toEqual({ cols: 80, rows: 24 });
 
       // Landscape phone: wider but shorter than the host terminal.
-      session.setParticipantSize("relay:phone", { cols: 110, rows: 14 });
+      session.setParticipantSize("viewer:phone", { cols: 110, rows: 14 });
       expect(session.size).toEqual({ cols: 80, rows: 14 });
       expect(session.consensusSize).toEqual({ cols: 80, rows: 14 });
 
       // Portrait phone: narrower and taller than landscape.
-      session.setParticipantSize("relay:phone", { cols: 46, rows: 30 });
+      session.setParticipantSize("viewer:phone", { cols: 46, rows: 30 });
       expect(session.size).toEqual({ cols: 46, rows: 24 });
 
       // A second local client narrower still.
@@ -58,7 +58,7 @@ describe("PtySession size consensus", () => {
       session.removeParticipant("local:2");
       expect(session.size).toEqual({ cols: 46, rows: 24 });
 
-      session.removeParticipantsWithPrefix("relay:");
+      session.removeParticipantsWithPrefix("viewer:");
       expect(session.size).toEqual({ cols: 80, rows: 24 });
 
       // Host window grows: with no viewers the PTY follows it.
@@ -71,7 +71,7 @@ describe("PtySession size consensus", () => {
       expect(session.size).toEqual({ cols: 120, rows: 40 });
 
       // Non-positive sizes are ignored, never applied.
-      session.setParticipantSize("relay:bad", { cols: 0, rows: 10 });
+      session.setParticipantSize("viewer:bad", { cols: 0, rows: 10 });
       expect(session.consensusSize).toBeNull();
     } finally {
       // Interactive bash ignores SIGTERM; make teardown deterministic.

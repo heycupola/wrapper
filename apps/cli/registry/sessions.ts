@@ -20,7 +20,9 @@ const log = createLogger("registry");
  *
  * Every running `wrapper shell-host` writes a record into `sessions.json` so
  * other commands (`wrapper status`, `wrapper attach` without --port, the
- * future relay daemon) can discover what's alive.
+ * gateway) can discover what's alive. The gateway reads `shared` and
+ * `guestInput` to decide what paired devices may open (GATEWAY.md section 8),
+ * so field names and meanings here are part of that contract.
  *
  * Storage rules:
  *   - JSON file at `paths.sessionsRegistry()`, mode 0600.
@@ -31,10 +33,8 @@ const log = createLogger("registry");
  *     corrupted registry never crashes the rest of the CLI.
  *   - Stale entries (PID gone) are cleaned out lazily on every read.
  *
- * Concurrency note: we don't use a real file lock. Two simultaneous writers
- * could clobber each other's record. In practice each shell-host writes
- * once at startup and once at shutdown, so the contention window is tiny.
- * If this becomes a problem we'll add `proper-lockfile` later.
+ * Concurrency: every read-modify-write runs under `withRegistryLock`, an
+ * exclusive lock file next to the registry (see below).
  */
 
 export interface SessionRecord {
@@ -52,8 +52,13 @@ export interface SessionRecord {
   label?: string;
   /** ISO timestamp. */
   createdAt: string;
-  /** Whether the session has opted in to relay forwarding. */
+  /** Whether paired devices may open this session through the gateway. */
   shared: boolean;
+  /**
+   * Whether view-only devices may type while shared. Absent means `false`.
+   * Always reset to `false` when the session is unshared.
+   */
+  guestInput?: boolean;
   /**
    * Secret required to connect to the local WebSocket server. Stored only in the
    * 0600 registry inside the owner's 0700 config dir, so only the owner (or root)
@@ -89,12 +94,13 @@ function readRaw(): RegistryFile {
   }
 }
 
-function writeRaw(data: RegistryFile): void {
+function writeRaw(data: RegistryFile): boolean {
   const file = paths.sessionsRegistry();
   const tmp = join(dirname(file), `.sessions.${process.pid}.${Date.now()}.tmp`);
   try {
     writeFileSync(tmp, JSON.stringify(data, null, 2), { mode: 0o600 });
     renameSync(tmp, file);
+    return true;
   } catch (err) {
     log.warn("registry write failed", { error: (err as Error).message });
     try {
@@ -102,6 +108,7 @@ function writeRaw(data: RegistryFile): void {
     } catch {
       // ignore
     }
+    return false;
   }
 }
 
@@ -234,13 +241,35 @@ export function unregisterSession(id: SessionId): void {
   log.debug("registry unregistered session", { id });
 }
 
-/** Mutate the `shared` flag of a record in place. */
-export function setSessionShared(id: SessionId, shared: boolean): void {
-  withRegistryLock(() => {
+/**
+ * Apply `change` to one record under the registry lock. Returns the record as
+ * written, or `null` when the id is unknown or the write failed.
+ */
+function updateSession(
+  id: SessionId,
+  change: (record: SessionRecord) => SessionRecord,
+): SessionRecord | null {
+  return withRegistryLock(() => {
     const raw = readRaw();
-    const next = raw.sessions.map((s) => (s.id === id ? { ...s, shared } : s));
-    writeRaw({ version: SCHEMA_VERSION, sessions: next });
+    const current = raw.sessions.find((s) => s.id === id);
+    if (!current) return null;
+    const updated = change(current);
+    const next = raw.sessions.map((s) => (s.id === id ? updated : s));
+    if (!writeRaw({ version: SCHEMA_VERSION, sessions: next })) return null;
+    return clone(updated);
   });
+}
+
+/** Set the `shared` flag. Unsharing also turns guest input off. */
+export function setSessionShared(id: SessionId, shared: boolean): SessionRecord | null {
+  return updateSession(id, (s) =>
+    shared ? { ...s, shared } : { ...s, shared, guestInput: false },
+  );
+}
+
+/** Set whether view-only devices may type in this session. */
+export function setSessionGuestInput(id: SessionId, enabled: boolean): SessionRecord | null {
+  return updateSession(id, (s) => ({ ...s, guestInput: enabled }));
 }
 
 /**

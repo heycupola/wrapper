@@ -259,7 +259,6 @@ fi
 
 echo
 echo "  Get started"
-echo "    ${c_dim}\$${c_reset} ${c_cyan}wrapper auth login${c_reset}   Sign in with your Wrapper account"
 echo "    ${c_dim}\$${c_reset} ${c_cyan}wrapper share${c_reset}        Wrap this shell and share it"
 echo "    ${c_dim}\$${c_reset} ${c_cyan}wrapper --help${c_reset}       See all commands"
 echo

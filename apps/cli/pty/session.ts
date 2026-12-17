@@ -35,7 +35,7 @@ export class PtySession extends EventEmitter<PtySessionEvents> {
   private readonly decoder = new TextDecoder("utf-8");
   /**
    * Terminal size of every party currently displaying this PTY, keyed by a
-   * caller-chosen id (host terminal, local attach clients, relay viewers).
+   * caller-chosen id (host terminal, attach clients).
    * The PTY is always sized to the smallest cols and rows across all of them.
    */
   private readonly participantSizes = new Map<string, TerminalSize>();
