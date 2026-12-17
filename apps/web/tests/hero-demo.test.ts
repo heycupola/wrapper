@@ -2,22 +2,18 @@ import assert from "node:assert/strict";
 import { describe, test } from "node:test";
 import {
   ARMED_TIMEOUT_MS,
+  CONNECT_LATENCY_MS,
   createDemoState,
-  DEMO_SESSION_ID,
   DEMO_SESSION_TAG,
-  DEMO_SHARE_CODE,
   DEMO_HOME_DIR,
   type DemoAction,
   type DemoState,
   guideStep,
   hostTitle,
   hostTransport,
-  P2P_LATENCY_MS,
   reduceAll,
   reduceDemo,
-  RELAY_LATENCY_MS,
   SHARE_LATENCY_MS,
-  TICKET_LATENCY_MS,
 } from "../components/hero-demo/demo-session";
 import { formatAway } from "../components/hero-demo/use-away-notice";
 
@@ -36,9 +32,7 @@ function shareAndSettle(state: DemoState): DemoState {
 }
 
 function attachAndSettle(state: DemoState): DemoState {
-  let next = reduceDemo(state, { type: "tapSession" });
-  next = tick(next, TICKET_LATENCY_MS);
-  return tick(next, RELAY_LATENCY_MS + P2P_LATENCY_MS);
+  return tick(reduceDemo(state, { type: "tapSession" }), CONNECT_LATENCY_MS);
 }
 
 describe("hero demo shell", () => {
@@ -128,7 +122,7 @@ describe("hero demo shell", () => {
     // Directories get a slash so the visitor can keep descending; files a space.
     assert.equal(complete("cd sr").input, "cd src/");
     assert.equal(complete("cat READ").input, "cat README.md ");
-    assert.equal(complete("ls src/relay/b").input, "ls src/relay/bridge.ts ");
+    assert.equal(complete("ls src/db/c").input, "ls src/db/client.ts ");
     assert.equal(complete("cd ~/proj").input, "cd ~/projects/");
     // cd only offers directories; hidden files only appear once the dot is typed.
     assert.equal(complete("cd R").input, "cd R");
@@ -136,10 +130,10 @@ describe("hero demo shell", () => {
     // Several matches extend to the shared prefix first, then get listed with
     // the line left intact.
     assert.equal(complete("ls te").input, "ls tests/");
-    let state = complete("ls src/r");
-    assert.equal(state.input, "ls src/r");
-    assert.equal(lastLine(state)?.text, "relay/  router.ts");
-    assert.equal(state.lines.at(-2)?.text, "ls src/r");
+    let state = complete("ls src/");
+    assert.equal(state.input, "ls src/");
+    assert.equal(lastLine(state)?.text, "db/  index.ts  router.ts  sessions.ts");
+    assert.equal(state.lines.at(-2)?.text, "ls src/");
     // Nothing to complete leaves the line alone, including an empty one.
     state = createDemoState();
     assert.equal(reduceDemo(state, tab), state);
@@ -186,7 +180,7 @@ describe("hero demo prefix", () => {
 });
 
 describe("hero demo share → attach → unshare loop", () => {
-  test("sharing goes through the relay handshake and prints the invite", () => {
+  test("sharing reaches the paired phone without a code", () => {
     let state = reduceAll(createDemoState(), [prefix, { type: "key", key: "s" }]);
     assert.equal(state.sharing, true);
     assert.equal(state.shared, false);
@@ -196,11 +190,10 @@ describe("hero demo share → attach → unshare loop", () => {
 
     state = tick(state, SHARE_LATENCY_MS);
     assert.equal(state.shared, true);
-    assert.equal(hostTransport(state), "relay");
-    assert.deepEqual(wrapperLines(state).slice(-3), [
-      "session shared via relay",
-      `share code: ${DEMO_SHARE_CODE}`,
-      `others join with: wrapper attach --relay --id ${DEMO_SESSION_ID}`,
+    assert.equal(hostTransport(state), "shared");
+    assert.deepEqual(wrapperLines(state).slice(-2), [
+      "session shared with your paired devices",
+      "pair another device with: wrapper pair",
     ]);
     assert.equal(guideStep(state), "tap");
   });
@@ -223,43 +216,39 @@ describe("hero demo share → attach → unshare loop", () => {
     assert.equal(state.viewer.screen, "list");
   });
 
-  test("tapping the session requests a ticket, connects via relay, then upgrades to p2p", () => {
+  test("tapping the session connects the paired phone directly", () => {
     let state = shareAndSettle(createDemoState());
     state = reduceDemo(state, { type: "tapSession" });
-    assert.equal(state.viewer.screen, "ticket");
+    assert.equal(state.viewer.screen, "connecting");
+    assert.equal(state.viewer.link, "connecting");
     assert.equal(guideStep(state), "connecting");
 
-    state = tick(state, TICKET_LATENCY_MS);
+    state = tick(state, CONNECT_LATENCY_MS - 1);
+    assert.equal(state.viewer.attached, false);
+    state = tick(state, 1);
     assert.equal(state.viewer.screen, "terminal");
     assert.equal(state.viewer.attached, true);
-    assert.equal(state.viewer.link, "connecting");
+    assert.equal(state.viewer.link, "direct");
     assert.equal(guideStep(state), "live");
-
-    state = tick(state, RELAY_LATENCY_MS);
-    assert.equal(state.viewer.link, "relay");
-    assert.equal(hostTransport(state), "relay");
-
-    state = tick(state, P2P_LATENCY_MS);
-    assert.equal(state.viewer.link, "p2p");
-    assert.equal(hostTransport(state), "p2p");
-    assert.equal(hostTitle(state), `wrapper • host • ${DEMO_SESSION_TAG} • p2p x1`);
+    assert.equal(hostTransport(state), "direct");
+    assert.equal(hostTitle(state), `wrapper • host • ${DEMO_SESSION_TAG} • direct x1`);
   });
 
-  test("the join sheet reaches the same terminal", () => {
-    let state = shareAndSettle(createDemoState());
-    state = reduceDemo(state, { type: "openJoin" });
-    assert.equal(state.viewer.screen, "join");
-    state = reduceDemo(state, { type: "submitJoin" });
-    state = tick(state, TICKET_LATENCY_MS);
-    assert.equal(state.viewer.attached, true);
+  test("the pair sheet opens from the list only and closes back to it", () => {
+    let state = reduceDemo(createDemoState(), { type: "openPair" });
+    assert.equal(state.viewer.screen, "pair");
+    assert.equal(reduceDemo(state, { type: "openSettings" }).viewer.screen, "pair");
+    state = reduceDemo(state, { type: "closePair" });
+    assert.equal(state.viewer.screen, "list");
+    assert.equal(reduceDemo(state, { type: "closePair" }), state);
   });
 
   test("the settings sheet opens from the list only and closes back to it", () => {
     let state = createDemoState();
     state = reduceDemo(state, { type: "openSettings" });
     assert.equal(state.viewer.screen, "settings");
-    // Sheets are modal: the join sheet cannot stack on top.
-    assert.equal(reduceDemo(state, { type: "openJoin" }).viewer.screen, "settings");
+    // Sheets are modal: the pair sheet cannot stack on top.
+    assert.equal(reduceDemo(state, { type: "openPair" }).viewer.screen, "settings");
     // The host sharing underneath does not disturb the sheet.
     state = shareAndSettle(state);
     assert.equal(state.viewer.screen, "settings");
@@ -275,13 +264,13 @@ describe("hero demo share → attach → unshare loop", () => {
     assert.equal(state.viewer.attached, true);
   });
 
-  test("detaching from the phone drops the peer and the host falls back to relay", () => {
+  test("detaching from the phone leaves the session shared", () => {
     let state = attachAndSettle(shareAndSettle(createDemoState()));
     state = reduceDemo(state, { type: "tapDetach" });
     assert.equal(state.viewer.screen, "list");
     assert.equal(state.viewer.attached, false);
     assert.equal(state.shared, true);
-    assert.equal(hostTransport(state), "relay");
+    assert.equal(hostTransport(state), "shared");
     assert.equal(guideStep(state), "tap");
   });
 
@@ -295,8 +284,8 @@ describe("hero demo share → attach → unshare loop", () => {
     assert.equal(guideStep(state), "done");
 
     state = reduceDemo(state, { type: "tapRetry" });
-    assert.equal(state.viewer.screen, "ticket");
-    state = tick(state, TICKET_LATENCY_MS);
+    assert.equal(state.viewer.screen, "connecting");
+    state = tick(state, CONNECT_LATENCY_MS);
     assert.equal(state.viewer.screen, "denied");
 
     state = reduceDemo(state, { type: "tapCancel" });
@@ -309,12 +298,12 @@ describe("hero demo share → attach → unshare loop", () => {
     assert.equal(lastLine(state)?.text, "not currently shared");
   });
 
-  test("a stale link upgrade never revives a detached viewer", () => {
+  test("a cancelled connection never attaches later", () => {
     let state = shareAndSettle(createDemoState());
     state = reduceDemo(state, { type: "tapSession" });
-    state = tick(state, TICKET_LATENCY_MS);
-    state = reduceDemo(state, { type: "tapDetach" });
-    state = tick(state, RELAY_LATENCY_MS + P2P_LATENCY_MS);
+    state = reduceDemo(state, { type: "tapCancel" });
+    state = tick(state, CONNECT_LATENCY_MS);
+    assert.equal(state.viewer.screen, "list");
     assert.equal(state.viewer.attached, false);
     assert.equal(state.viewer.link, "offline");
   });

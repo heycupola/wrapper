@@ -31,15 +31,6 @@ export async function SiteHeader({
         <nav className="siteNav" aria-label={marketing ? "Primary navigation" : "Page navigation"}>
           {marketing ? (
             <>
-              {/* A plain hash link: the landing's scroll runtime turns it into
-                  a glide to the pricing scene, and it is a normal anchor jump
-                  in the stacked layout. */}
-              <a href="#pricing" className="siteNavText">
-                Pricing
-              </a>
-              <Link href="/dashboard" className="siteNavText">
-                Dashboard
-              </Link>
               <ExternalLink className="siteNavText" href="https://docs.wrapper.sh">
                 Docs
               </ExternalLink>
@@ -82,11 +73,12 @@ export function LandingHeader() {
   return <SiteHeader variant="marketing" />;
 }
 
+/** Read once at build time; the static page carries the count, the browser never calls GitHub. */
 async function getGitHubStars(): Promise<number | null> {
   try {
     const response = await fetch("https://api.github.com/repos/heycupola/wrapper", {
       headers: { Accept: "application/vnd.github+json" },
-      next: { revalidate: 3600 },
+      cache: "force-cache",
     });
     if (!response.ok) return null;
     const data = (await response.json()) as { stargazers_count?: unknown };

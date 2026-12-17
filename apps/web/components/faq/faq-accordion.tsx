@@ -6,7 +6,7 @@ import { Button } from "../ui/button";
 import { AnswerText } from "./answer-text";
 
 /**
- * Six questions as a hairline list, one open at a time. No frame and no
+ * The questions as a hairline list, one open at a time. No frame and no
  * chrome: the questions sit directly under the scene title the way the steps
  * sit under the connection title. The docs carry anything longer.
  *

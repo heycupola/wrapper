@@ -54,7 +54,7 @@ export function useDemoAutoplay(
   }, [enabled, phase, stageRef]);
 
   // Drive the loop step by step. Each step schedules only its own next move,
-  // so the state machine's own latencies (relay, ticket, P2P) still pace it.
+  // so the state machine's own latencies (sharing, connecting) still pace it.
   const step = guideStep(state);
   const sendRef = useRef(send);
   useEffect(() => {

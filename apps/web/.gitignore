@@ -16,6 +16,10 @@
 # production
 /build
 
+# copied from apps/cli/scripts/install.sh by `bun run installer`
+/public/install
+/public/install.sh
+
 # misc
 .DS_Store
 *.pem

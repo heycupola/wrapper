@@ -1,18 +1,5 @@
-import { getIosAppTarget, type IosAppTarget } from "../lib/ios-app";
-import { Button, type ButtonSize } from "./ui/button";
-
-type IosViewerCtaVariant = "badge" | "text";
-
-type IosViewerCtaProps = {
-  /** `badge` is the black App Store style pill; `text` an underlined word. */
-  variant?: IosViewerCtaVariant;
-  size?: ButtonSize;
-  className?: string;
-  note?: boolean;
-  /** Client components pass the target in, since the public env is only
-      inlined for literal `process.env.NEXT_PUBLIC_*` reads on the client. */
-  target?: IosAppTarget;
-};
+import { IOS_APP } from "../lib/ios-app";
+import { Button } from "./ui/button";
 
 function AppleMark() {
   return (
@@ -22,39 +9,21 @@ function AppleMark() {
   );
 }
 
-export function IosViewerCta({
-  variant = "badge",
-  size,
-  className,
-  note = false,
-  target = getIosAppTarget(),
-}: IosViewerCtaProps) {
+/** The black App Store style pill, labelled as in development. */
+export function IosViewerCta({ className }: { className?: string }) {
   return (
     <span className={["iosViewerCtaWrap", className].filter(Boolean).join(" ")}>
-      {variant === "badge" ? (
-        <Button
-          variant="ink"
-          size={size}
-          data-provider="apple"
-          className="iosViewerCta iosViewerCtaStore"
-          href={target.href}
-          external={target.external}
-        >
-          <AppleMark />
-          <span>{target.label}</span>
-          {target.beta ? <span className="iosViewerCtaBetaMark">Beta</span> : null}
-        </Button>
-      ) : (
-        <Button
-          variant="link"
-          className="iosViewerCta iosViewerCtaText"
-          href={target.href}
-          external={target.external}
-        >
-          {target.label}
-        </Button>
-      )}
-      {note ? <small className="iosViewerCtaNote">{target.note}</small> : null}
+      <Button
+        variant="ink"
+        data-provider="apple"
+        className="iosViewerCta iosViewerCtaStore"
+        href={IOS_APP.href}
+        external
+      >
+        <AppleMark />
+        <span>{IOS_APP.label}</span>
+        <span className="iosViewerCtaStatus">{IOS_APP.status}</span>
+      </Button>
     </span>
   );
 }

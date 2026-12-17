@@ -260,7 +260,7 @@ export function HorizontalScroll({
         { rootMargin: "0px 0px -12% 0px" },
       );
       const items = scroller.querySelectorAll<HTMLElement>(
-        ".landingSection:not(.landingHero) :is(.revealItem, .landingTrustGrid > article, .landingPriceGrid > article)",
+        ".landingSection:not(.landingHero) :is(.revealItem, .landingTrustGrid > article, .landingFreeGrid > article)",
       );
       for (const item of items) {
         if (item.classList.contains("isRevealed")) continue;

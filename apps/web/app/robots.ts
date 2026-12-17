@@ -1,11 +1,12 @@
 import type { MetadataRoute } from "next";
 
+export const dynamic = "force-static";
+
 export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
-      allow: ["/", "/privacy-policy", "/terms-of-service", "/support"],
-      disallow: ["/dashboard", "/onboarding", "/oauth/authorize"],
+      allow: "/",
     },
     sitemap: "https://www.wrapper.sh/sitemap.xml",
   };

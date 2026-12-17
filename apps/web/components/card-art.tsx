@@ -18,40 +18,6 @@ export function ArtDefs() {
   );
 }
 
-export function LoopbackArt() {
-  return (
-    <svg className="cardArt" viewBox="0 0 200 100" data-live aria-hidden="true">
-      <rect className="artBoundary" x="8.5" y="10.5" width="183" height="79" rx="18" />
-      <text className="artMicro" x="19" y="25">
-        your machine
-      </text>
-      <g filter="url(#artDrop)">
-        <rect className="artFace" x="22" y="32" width="90" height="48" rx="10" />
-      </g>
-      <path className="artHair" d="M22 46h90" />
-      <circle className="artTraffic" cx="32" cy="39" r="2.1" />
-      <circle className="artTraffic" cx="40" cy="39" r="2.1" />
-      <circle className="artTraffic" cx="48" cy="39" r="2.1" />
-      <text className="artMono" x="31" y="67">
-        127.0.0.1
-      </text>
-      {/* One pipe out of the socket, around, and straight back into it. The packet
-          rides at the pipe's own weight, so it reads as light inside the tube. */}
-      <path className="artLoopTrack" d="M112 52h18a12 12 0 0 1 0 24h-18" />
-      <path className="artLoopGlow" d="M112 52h18a12 12 0 0 1 0 24h-18" />
-      <path className="artLoopFlow" d="M112 52h18a12 12 0 0 1 0 24h-18" />
-      <circle className="artPort" cx="112" cy="52" r="1.9" />
-      <circle className="artPort" cx="112" cy="76" r="1.9" />
-      {/* The one route it never takes, kept clear of the boundary it stops at. */}
-      <g className="artBlocked">
-        <path d="M150 64h9" />
-        <path d="m155.5 60.5 3.5 3.5-3.5 3.5" />
-        <path d="m167 60 8 8M175 60l-8 8" />
-      </g>
-    </svg>
-  );
-}
-
 export function WatchArt() {
   return (
     <svg className="cardArt artWatch" viewBox="0 0 200 100" data-live aria-hidden="true">
@@ -115,7 +81,7 @@ export function ShareArt() {
       <g className="artCodeChip">
         <rect className="artChipGlow" x="44" y="62" width="112" height="26" rx="13" />
         <rect className="artChipFace" x="44" y="62" width="112" height="26" rx="13" />
-        {/* The code prints a character at a time (same grow-from-the-left
+        {/* The status prints a character at a time (same grow-from-the-left
             clip as the shell card), then a sheen crosses the chip once. */}
         <clipPath id="artChipTextClip">
           <rect className="artChipTextMask" x="64" y="66" width="72" height="18" />
@@ -127,7 +93,7 @@ export function ShareArt() {
           textAnchor="middle"
           clipPath="url(#artChipTextClip)"
         >
-          4J8K-WQ2M
+          shared
         </text>
         <linearGradient id="artChipSheenFill" x1="0" x2="1" y1="0" y2="0">
           <stop offset="0" stopColor="#fff" stopOpacity="0" />
@@ -201,7 +167,7 @@ export function RevokeArt() {
   );
 }
 
-// The ticket card runs on a real sixty-second clock; see ticket-art.tsx.
+// The pairing-code card runs on a real five-minute clock; see pairing-code-art.tsx.
 
 export function ShellArt() {
   return (
@@ -233,11 +199,11 @@ export function ShellArt() {
         <rect className="artTypeMask" x="52" y="36" width="92" height="16" />
       </clipPath>
       <text className="artCommand" x="52" y="47" clipPath="url(#artTypeClip)">
-        wrapper attach
+        wrapper share
       </text>
       <rect className="artCaret" x="52" y="39" width="2.5" height="10" />
       <text className="artMono artOutput" x="16" y="65">
-        attached · 127.0.0.1
+        shared · same shell
       </text>
     </svg>
   );

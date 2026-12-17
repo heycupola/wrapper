@@ -3,19 +3,19 @@
  *
  * One reducer drives both devices: the MacBook renders the host shell, the
  * iPhone renders the viewer app, and everything the visitor does on either
- * side flows through `reduceDemo`. Timing (relay handshake, ticket issuance,
- * the armed-prefix timeout) is modelled as scheduled actions that fire on
- * `tick`, so the whole share → attach → unshare loop can be replayed in a
- * unit test without a DOM or real timers.
+ * side flows through `reduceDemo`. Timing (sharing, the phone connecting, the
+ * armed-prefix timeout) is modelled as scheduled actions that fire on `tick`,
+ * so the whole share → attach → unshare loop can be replayed in a unit test
+ * without a DOM or real timers. The phone is already paired (`wrapper pair`),
+ * so sharing is all it takes for the session to show up on it.
  *
  * Text, key bindings and latencies mirror the real CLI (`apps/cli`) and the
  * SwiftUI viewer (`apps/mobile`) so the demo doubles as an end-to-end
  * walkthrough of the product rather than an illustration of it.
  */
 
-export const DEMO_SESSION_ID = "4J8K2PQ7M3XW";
+const DEMO_SESSION_ID = "4J8K2PQ7M3XW";
 export const DEMO_SESSION_TAG = DEMO_SESSION_ID.slice(0, 6);
-export const DEMO_SHARE_CODE = "7N4K-WQ2M";
 export const DEMO_PORT = 51823;
 export const DEMO_HOME = "~/projects/api";
 export const DEMO_USER = "icanvardar";
@@ -26,24 +26,22 @@ export const PREFIX_LABEL = "Ctrl+\\";
 /** Mirrors `DEFAULT_TIMEOUT_MS` in `apps/cli/shell/prefix.ts`. */
 export const ARMED_TIMEOUT_MS = 1500;
 export const SHARE_LATENCY_MS = 720;
-export const TICKET_LATENCY_MS = 650;
-export const RELAY_LATENCY_MS = 520;
-export const P2P_LATENCY_MS = 900;
+export const CONNECT_LATENCY_MS = 650;
 export const MAX_INPUT_LENGTH = 96;
 export const MAX_LINES = 160;
 
-export type HostTransport = "local" | "sharing" | "connecting" | "relay" | "p2p" | "offline";
+export type HostTransport = "local" | "sharing" | "shared" | "direct";
 export type LineKind = "command" | "output" | "wrapper" | "muted" | "error";
 export type DemoDevice = "mac" | "phone";
 export type ViewerScreen =
   | "list"
-  | "join"
+  | "pair"
   | "settings"
-  | "ticket"
+  | "connecting"
   | "terminal"
   | "denied"
   | "notConnected";
-export type ViewerLink = "connecting" | "relay" | "p2p" | "offline";
+export type ViewerLink = "connecting" | "direct" | "offline";
 export type HostCommand = "share" | "unshare" | "status" | "detach";
 export type GuideStep = "share" | "sharing" | "tap" | "connecting" | "live" | "done";
 
@@ -68,11 +66,10 @@ export type DemoAction =
   | { type: "prefix" }
   | { type: "hostCommand"; command: HostCommand }
   | { type: "tapSession" }
-  | { type: "openJoin" }
-  | { type: "closeJoin" }
+  | { type: "openPair" }
+  | { type: "closePair" }
   | { type: "openSettings" }
   | { type: "closeSettings" }
-  | { type: "submitJoin" }
   | { type: "tapDetach" }
   | { type: "tapCancel" }
   | { type: "tapRetry" }
@@ -80,10 +77,8 @@ export type DemoAction =
   | { type: "reset" }
   | { type: "@armTimeout"; armId: number }
   | { type: "@shareEstablished" }
-  | { type: "@ticketIssued" }
-  | { type: "@ticketDenied" }
-  | { type: "@linkRelay" }
-  | { type: "@linkP2P" };
+  | { type: "@connected" }
+  | { type: "@connectDenied" };
 
 interface ScheduledAction {
   id: number;
@@ -156,14 +151,13 @@ function idleDemoState(now: number): DemoState {
 export function hostTransport(state: DemoState): HostTransport {
   if (state.sharing && !state.shared) return "sharing";
   if (!state.shared) return "local";
-  if (state.viewer.attached && state.viewer.link === "p2p") return "p2p";
-  return "relay";
+  return state.viewer.attached ? "direct" : "shared";
 }
 
 /** Mirrors `formatSessionHud()` in `apps/cli/util/feedback.ts`. */
 export function hostTitle(state: DemoState): string {
   const transport = hostTransport(state);
-  const label = transport === "p2p" ? "p2p x1" : transport;
+  const label = transport === "direct" ? "direct x1" : transport;
   const identity = `host • ${DEMO_SESSION_TAG} • ${label}`;
   if (!state.armed) return `wrapper • ${identity}`;
   return `● ${identity} | s share • u unshare • ? status`;
@@ -175,7 +169,7 @@ export function viewerCanConnect(state: DemoState): boolean {
 
 export function guideStep(state: DemoState): GuideStep {
   if (state.viewer.attached) return "live";
-  if (state.viewer.screen === "ticket") return "connecting";
+  if (state.viewer.screen === "connecting") return "connecting";
   if (state.shared) return "tap";
   if (state.sharing) return "sharing";
   if (state.toured) return "done";
@@ -214,14 +208,13 @@ export function reduceDemo(state: DemoState, action: DemoAction): DemoState {
     case "hostCommand":
       return hostCommand(disarm(state), action.command);
     case "tapSession":
-    case "submitJoin":
       if (!viewerCanConnect(state) || state.viewer.attached) return state;
-      return requestTicket(state);
-    case "openJoin":
+      return connectViewer(state);
+    case "openPair":
       if (state.viewer.screen !== "list") return state;
-      return setViewer(state, { screen: "join" });
-    case "closeJoin":
-      if (state.viewer.screen !== "join") return state;
+      return setViewer(state, { screen: "pair" });
+    case "closePair":
+      if (state.viewer.screen !== "pair") return state;
       return setViewer(state, { screen: "list" });
     case "openSettings":
       if (state.viewer.screen !== "list") return state;
@@ -233,7 +226,7 @@ export function reduceDemo(state: DemoState, action: DemoAction): DemoState {
       return detachViewer(cancelViewerTimers(state));
     case "tapRetry":
       if (state.viewer.screen !== "denied" && state.viewer.screen !== "notConnected") return state;
-      return requestTicket(state);
+      return connectViewer(state);
     case "tapDetach":
       if (!state.viewer.attached) return state;
       return detachViewer(cancelViewerTimers(state));
@@ -241,16 +234,10 @@ export function reduceDemo(state: DemoState, action: DemoAction): DemoState {
       return action.armId === state.armId ? disarm(state) : state;
     case "@shareEstablished":
       return shareEstablished(state);
-    case "@ticketIssued":
-      return ticketIssued(state);
-    case "@ticketDenied":
+    case "@connected":
+      return connected(state);
+    case "@connectDenied":
       return setViewer(state, { screen: "denied", link: "offline", attached: false });
-    case "@linkRelay":
-      if (!state.viewer.attached) return state;
-      return setViewer(state, { link: "relay" });
-    case "@linkP2P":
-      if (!state.viewer.attached) return state;
-      return setViewer(state, { link: "p2p" });
   }
 }
 
@@ -276,7 +263,7 @@ function cancelTimers(state: DemoState, types: readonly DemoAction["type"][]): D
 }
 
 function cancelViewerTimers(state: DemoState): DemoState {
-  return cancelTimers(state, ["@ticketIssued", "@ticketDenied", "@linkRelay", "@linkP2P"]);
+  return cancelTimers(state, ["@connected", "@connectDenied"]);
 }
 
 function runDueTimers(state: DemoState): DemoState {
@@ -326,7 +313,7 @@ function hostCommand(state: DemoState, command: HostCommand): DemoState {
       if (!state.shared) return announce(state, "not currently shared");
       let next: DemoState = { ...state, shared: false, sharing: false };
       next = cancelViewerTimers(next);
-      if (next.viewer.attached || next.viewer.screen === "ticket") {
+      if (next.viewer.attached || next.viewer.screen === "connecting") {
         next = setViewer(next, { screen: "notConnected", link: "offline", attached: false });
       }
       next = announce(next, "session unshared");
@@ -347,13 +334,8 @@ function hostCommand(state: DemoState, command: HostCommand): DemoState {
 function shareEstablished(state: DemoState): DemoState {
   if (!state.sharing) return state;
   let next: DemoState = { ...state, sharing: false, shared: true };
-  next = announce(next, "session shared via relay");
-  next = pushLine(next, "wrapper", `share code: ${DEMO_SHARE_CODE}`);
-  return pushLine(
-    next,
-    "wrapper",
-    `others join with: wrapper attach --relay --id ${DEMO_SESSION_ID}`,
-  );
+  next = announce(next, "session shared with your paired devices");
+  return pushLine(next, "wrapper", "pair another device with: wrapper pair");
 }
 
 /** The `[wrapper] …` inline line the CLI prints while the shell is idle. */
@@ -369,21 +351,20 @@ function setViewer(state: DemoState, patch: Partial<ViewerState>): DemoState {
   return { ...state, viewer: { ...state.viewer, ...patch } };
 }
 
-function requestTicket(state: DemoState): DemoState {
+/** The paired phone opens an encrypted channel to the computer on the same Wi-Fi. */
+function connectViewer(state: DemoState): DemoState {
   let next = cancelViewerTimers(state);
-  next = setViewer(next, { screen: "ticket", link: "connecting", attached: false });
-  return schedule(next, TICKET_LATENCY_MS, {
-    type: next.shared ? "@ticketIssued" : "@ticketDenied",
+  next = setViewer(next, { screen: "connecting", link: "connecting", attached: false });
+  return schedule(next, CONNECT_LATENCY_MS, {
+    type: next.shared ? "@connected" : "@connectDenied",
   });
 }
 
-function ticketIssued(state: DemoState): DemoState {
-  if (state.viewer.screen !== "ticket") return state;
+function connected(state: DemoState): DemoState {
+  if (state.viewer.screen !== "connecting") return state;
   if (!state.shared) return setViewer(state, { screen: "denied", link: "offline" });
-  let next = setViewer(state, { screen: "terminal", link: "connecting", attached: true });
-  next = { ...next, toured: true };
-  next = schedule(next, RELAY_LATENCY_MS, { type: "@linkRelay" });
-  return schedule(next, RELAY_LATENCY_MS + P2P_LATENCY_MS, { type: "@linkP2P" });
+  const next = setViewer(state, { screen: "terminal", link: "direct", attached: true });
+  return { ...next, toured: true };
 }
 
 function detachViewer(state: DemoState): DemoState {
@@ -702,9 +683,9 @@ const TREE: Record<string, readonly string[]> = {
     "tsconfig.json",
     ".env.example",
   ],
-  "~/projects/api/src": ["index.ts", "router.ts", "sessions.ts", "tickets.ts", "relay"],
-  "~/projects/api/src/relay": ["bridge.ts", "signal.ts", "p2p.ts"],
-  "~/projects/api/tests": ["router.test.ts", "sessions.test.ts", "tickets.test.ts"],
+  "~/projects/api/src": ["index.ts", "router.ts", "sessions.ts", "db"],
+  "~/projects/api/src/db": ["client.ts", "migrate.ts", "schema.ts"],
+  "~/projects/api/tests": ["db.test.ts", "router.test.ts", "sessions.test.ts"],
 };
 
 function runLs(state: DemoState, args: readonly string[]): DemoState {
@@ -736,7 +717,7 @@ const FILES: Record<string, readonly string[]> = {
   "~/projects/api/README.md": [
     "# api",
     "",
-    "Session registry, share codes and relay tickets for Wrapper.",
+    "A small HTTP API with sessions and a Postgres store.",
     "Run `bun test` before opening a pull request.",
   ],
   "~/projects/api/package.json": [
@@ -745,7 +726,7 @@ const FILES: Record<string, readonly string[]> = {
     '  "scripts": { "test": "bun test", "dev": "bun run src/index.ts" }',
     "}",
   ],
-  "~/projects/api/.env.example": ["RELAY_URL=wss://relay.wrapper.sh", "CONVEX_URL="],
+  "~/projects/api/.env.example": ["PORT=3000", "DATABASE_URL=postgres://localhost/api"],
 };
 
 function runCat(state: DemoState, target?: string): DemoState {
@@ -766,26 +747,26 @@ function runGit(state: DemoState, args: readonly string[]): DemoState {
         "Your branch is up to date with 'origin/main'.",
         "",
         "Changes not staged for commit:",
-        "  modified:   src/relay/p2p.ts",
-        "  modified:   tests/tickets.test.ts",
+        "  modified:   src/db/client.ts",
+        "  modified:   tests/db.test.ts",
         "",
         'no changes added to commit (use "git add" and/or "git commit -a")',
       ]);
     case "log":
       return pushLines(state, "output", [
-        "e4f21c9 relay: prefer p2p once the data channel opens",
-        "b7a0d13 tickets: hash viewer tickets at rest",
-        "91cc4e8 sessions: heartbeat shared flag",
+        "e4f21c9 db: retry the first connection",
+        "b7a0d13 router: return 404 for unknown routes",
+        "91cc4e8 sessions: expire idle sessions",
         "3d8fa02 initial commit",
       ]);
     case "branch":
-      return pushLines(state, "output", ["* main", "  relay/p2p-fallback"]);
+      return pushLines(state, "output", ["* main", "  db/retry"]);
     case "diff":
       return pushLines(state, "output", [
-        "diff --git a/src/relay/p2p.ts b/src/relay/p2p.ts",
-        "@@ -41,7 +41,7 @@ export async function openDataChannel(peer) {",
-        '-  channel.binaryType = "blob";',
-        '+  channel.binaryType = "arraybuffer";',
+        "diff --git a/src/db/client.ts b/src/db/client.ts",
+        "@@ -41,7 +41,7 @@ export async function connect(url) {",
+        "-  const retries = 0;",
+        "+  const retries = 3;",
       ]);
     case undefined:
       return pushLine(
@@ -810,13 +791,13 @@ function runTests(state: DemoState, runner: string, args: readonly string[]): De
   return pushLines(state, "output", [
     runner === "bun" ? "bun test v1.2.19" : "> api@0.1.0 test",
     "",
+    "tests/db.test.ts:",
+    "✓ retries the first connection [2.10ms]",
     "tests/router.test.ts:",
-    "✓ routes attach requests to the session owner [2.10ms]",
-    "✓ rejects expired tickets [0.42ms]",
+    "✓ routes requests to their handlers [0.42ms]",
+    "✓ returns 404 for unknown routes [1.08ms]",
     "tests/sessions.test.ts:",
-    "✓ marks a session shared after the relay is up [1.08ms]",
-    "tests/tickets.test.ts:",
-    "✓ stores viewer tickets hashed [0.77ms]",
+    "✓ expires idle sessions [0.77ms]",
     "",
     " 4 pass",
     " 0 fail",

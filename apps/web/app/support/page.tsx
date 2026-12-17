@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { ExternalLink } from "../../components/external-link";
 import { LegalPage, LegalSection } from "../../components/legal-page";
 
 export const metadata: Metadata = {
   title: "Support",
-  description: "Get product help, report bugs, or disclose a Wrapper security issue privately.",
+  description:
+    "Get help with Wrapper, report a bug on GitHub, or disclose a security issue privately.",
   alternates: { canonical: "/support" },
 };
 
@@ -13,7 +13,7 @@ export default function SupportPage() {
   return (
     <LegalPage
       title="Support"
-      introduction="Start with the documentation and diagnostic commands below. Never include terminal content, share codes, relay tickets, authentication tokens, environment files, or other secrets in a public issue."
+      introduction="Wrapper is open source and supported in public on GitHub. Start with the docs. Never put terminal content, pairing codes or QR codes, device credentials, environment files, or other secrets in a public issue."
     >
       <LegalSection title="Product help">
         <ul>
@@ -22,56 +22,34 @@ export default function SupportPage() {
             <ExternalLink href="https://docs.wrapper.sh">Wrapper documentation</ExternalLink>.
           </li>
           <li>
-            Review the{" "}
-            <ExternalLink href="https://docs.wrapper.sh/troubleshooting">
-              troubleshooting guide
-            </ExternalLink>
-            .
+            Search or open an issue on{" "}
+            <ExternalLink href="https://github.com/heycupola/wrapper/issues">GitHub</ExternalLink>.
           </li>
           <li>
-            Send a private DM to{" "}
-            <ExternalLink href="https://x.com/heycupola">@heycupola on X</ExternalLink>. DMs are
-            open.
+            Run <code>wrapper gateway status</code> to see whether the gateway is running, its
+            addresses, and which devices are connected.
           </li>
           <li>
-            The iOS viewer is in TestFlight beta and attaches to a shared host session. See the{" "}
+            Run <code>wrapper devices</code> to list the devices paired with this computer.
+          </li>
+          <li>
+            The iOS app is in development and is not on the App Store yet. See the{" "}
             <ExternalLink href="https://docs.wrapper.sh/guides/mobile-viewer">
-              mobile viewer guide
+              mobile guide
             </ExternalLink>
             .
-          </li>
-          <li>
-            Run <code>wrapper status</code> to inspect local session state.
-          </li>
-          <li>
-            Run <code>wrapper logs --follow</code> and redact all credentials before sharing logs.
           </li>
         </ul>
       </LegalSection>
 
-      <LegalSection title="Dashboard, billing, and privacy">
-        <p>
-          Signed-in users can use the <Link href="/dashboard">Dashboard</Link> to sign out, open
-          Stripe&apos;s portal to manage or cancel a paid plan, and permanently delete their Wrapper
-          account. Deletion completes only after associated billing-customer cleanup succeeds.
-        </p>
-        <p>
-          If a self-service action is unavailable, or for access, correction, export, and other
-          privacy requests, email <a href="mailto:support@wrapper.sh">support@wrapper.sh</a>.
-          Include the email address on the account and a description of the issue, but never send
-          authentication tokens or terminal content.
-        </p>
-      </LegalSection>
-
       <LegalSection title="Bug reports">
         <p>
-          Non-sensitive reproducible bugs can be reported through{" "}
+          Report reproducible bugs through{" "}
           <ExternalLink href="https://github.com/heycupola/wrapper/issues">
             GitHub Issues
           </ExternalLink>
-          . Include the Wrapper version, operating system, whether the active transport was{" "}
-          <code>local</code>, <code>relay</code>, or <code>p2p</code>, and minimal reproduction
-          steps using test data.
+          . Include the Wrapper version, your operating system, how the device was connected (same
+          Wi-Fi, Tailscale, or the tunnel), and minimal steps to reproduce it with test data.
         </p>
       </LegalSection>
 
@@ -86,22 +64,25 @@ export default function SupportPage() {
         </p>
         <p>
           Include affected versions, impact, reproduction steps, and a safe proof of concept. Do not
-          access another user&apos;s terminal, retain terminal data, or disrupt production. We will
-          acknowledge valid reports as soon as practical and coordinate disclosure after affected
-          users are protected.
+          access another person&apos;s terminal or keep their data. We will acknowledge valid
+          reports as soon as practical and coordinate disclosure once a fix is available.
         </p>
       </LegalSection>
 
-      <LegalSection title="Immediate access revocation">
+      <LegalSection title="Cutting off access right away">
         <ul>
           <li>
-            Press <code>Ctrl+\</code> then <code>u</code> in the host to stop sharing.
+            Press <code>Ctrl+\</code> then <code>u</code> in the session to stop sharing it.
           </li>
           <li>
-            Run <code>wrapper auth logout</code> on a device whose authentication may be exposed.
+            Run <code>wrapper devices revoke &lt;id&gt;</code> to remove a device. It is
+            disconnected at once.
           </li>
-          <li>Close the host shell to terminate the session and disconnect viewers.</li>
-          <li>Contact security support if you suspect unauthorized access.</li>
+          <li>
+            Run <code>wrapper gateway stop</code> to drop every remote connection to this computer.
+            The next share starts it again.
+          </li>
+          <li>Close the session&apos;s terminal to end it.</li>
         </ul>
       </LegalSection>
     </LegalPage>

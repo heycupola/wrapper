@@ -1339,18 +1339,6 @@
   height: calc(var(--pt) * 16);
 }
 
-.iosProminent.isWide {
-  width: 100%;
-  min-height: calc(var(--pt) * 56);
-  font-size: calc(var(--pt) * 17);
-  font-weight: 600;
-}
-
-.iosProminent.isWide svg {
-  width: calc(var(--pt) * 20);
-  height: calc(var(--pt) * 20);
-}
-
 .iosBordered {
   background: rgba(255, 255, 255, 0.16);
   color: #fff;
@@ -1596,8 +1584,7 @@
 }
 
 .iosForm .iosGroup + .iosGroup,
-.iosForm .iosSectionFooter + .iosGroup,
-.iosForm .iosGroup + .iosProminent.isWide {
+.iosForm .iosSectionFooter + .iosGroup {
   margin-top: calc(var(--pt) * 24);
 }
 
@@ -1709,20 +1696,6 @@
   color: var(--ios-destructive);
 }
 
-/* TextField rows show only their prompt until something is typed. */
-.iosCell.iosField {
-  justify-content: flex-start;
-  font-family: var(--font-mono);
-  letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.iosCell.iosField.isPlaceholder {
-  color: var(--ios-tertiary);
-}
-
 /* A footnote Text on its own row. */
 .iosFootnote {
   display: flex;
@@ -1794,11 +1767,7 @@
   animation: iosSpin 1.4s linear infinite;
 }
 
-.iosLink[data-link="relay"] svg {
-  color: var(--ios-warning);
-}
-
-.iosLink[data-link="p2p"] svg {
+.iosLink[data-link="direct"] svg {
   color: var(--ios-success);
 }
 
@@ -1830,21 +1799,6 @@
 
 .iosTerminalBody .demoTag {
   color: #5fd3e0;
-}
-
-.iosStage {
-  position: absolute;
-  inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: calc(var(--pt) * 14);
-  background: color-mix(in srgb, var(--ios-term-bg) 96%, transparent);
-  font-family: var(--font-sans);
-  font-size: calc(var(--pt) * 17);
-  font-weight: 600;
-  animation: iosFadeIn 200ms ease both;
 }
 
 .iosKeyBar {

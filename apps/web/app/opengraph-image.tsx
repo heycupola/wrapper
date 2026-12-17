@@ -17,6 +17,7 @@ export const size = {
   height: 630,
 };
 export const contentType = "image/png";
+export const dynamic = "force-static";
 
 // Dark theme tokens from globals.css.
 const CANVAS = "#0d0f12";
@@ -34,8 +35,6 @@ const TERMINAL_TAG = "#5fd3e0";
 
 // Mirrors `hero-demo/demo-session.ts` so the preview shows the real product.
 const SESSION_TAG = "4J8K2P";
-const SESSION_ID = "4J8K2PQ7M3XW";
-const SHARE_CODE = "7N4K-WQ2M";
 const CWD = "~/projects/api";
 
 const SANS = "Geist";
@@ -244,22 +243,12 @@ const mutedLine: CSSProperties = { ...line, color: MUTED_TEXT };
 const blankLine: CSSProperties = { ...line, height: 12 };
 const tagText: CSSProperties = { flexShrink: 0, color: TERMINAL_TAG };
 const cwdText: CSSProperties = { flexShrink: 0, color: LIVE_BLUE, fontWeight: 600 };
-const indentText: CSSProperties = { paddingLeft: 24 };
 const mutedText: CSSProperties = { color: MUTED_TEXT };
 const liveText: CSSProperties = { color: LIVE_BLUE, fontWeight: 600 };
 const column: CSSProperties = { display: "flex", flexDirection: "column" };
 const cursorSlot: CSSProperties = { display: "flex", alignItems: "center" };
 const chevronIcon: CSSProperties = { margin: "0 8px 0 6px" };
 const checkIcon: CSSProperties = { marginRight: 8 };
-const shareCode: CSSProperties = {
-  display: "flex",
-  padding: "0 8px",
-  marginLeft: 2,
-  borderRadius: 6,
-  background: "rgba(122, 167, 255, 0.14)",
-  color: LIVE_BLUE,
-  fontWeight: 600,
-};
 const cursor: CSSProperties = {
   width: 9,
   height: 20,
@@ -390,7 +379,7 @@ export default async function OpenGraphImage() {
           <div style={footerMeta}>
             <span>wrapper.sh</span>
             <div style={footerDot} />
-            <span>macOS · Linux · iOS</span>
+            <span>macOS · Linux</span>
           </div>
         </div>
       </div>
@@ -405,7 +394,7 @@ export default async function OpenGraphImage() {
           <div style={windowTitle}>wrapper · host · {SESSION_TAG}</div>
           <div style={liveChip}>
             <div style={liveDot} />
-            <span>p2p x1</span>
+            <span>direct x1</span>
           </div>
         </div>
 
@@ -423,18 +412,11 @@ export default async function OpenGraphImage() {
           </Output>
           <div style={blankLine} />
           <Wrapper>sharing…</Wrapper>
-          <Wrapper>session shared via relay</Wrapper>
-          <Wrapper>
-            <span>share code: </span>
-            <span style={shareCode}>{SHARE_CODE}</span>
-          </Wrapper>
-          <Wrapper muted>others join with:</Wrapper>
-          <Output muted>
-            <span style={indentText}>wrapper attach --relay --id {SESSION_ID}</span>
-          </Output>
+          <Wrapper>session shared with your paired devices</Wrapper>
+          <Wrapper muted>pair another device with: wrapper pair</Wrapper>
           <Wrapper>
             <span>viewer attached · iPhone · </span>
-            <span style={liveText}>p2p</span>
+            <span style={liveText}>direct</span>
           </Wrapper>
           <div style={blankLine} />
           <Prompt>
