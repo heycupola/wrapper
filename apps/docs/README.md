@@ -1,0 +1,19 @@
+# `docs`
+
+Source for [docs.wrapper.sh](https://docs.wrapper.sh), built with
+[mdBook](https://rust-lang.github.io/mdBook/) 0.5.4 from plain Markdown.
+
+```bash
+cargo install --locked --version 0.5.4 mdbook
+mdbook build apps/docs    # writes apps/docs/book/
+mdbook serve apps/docs    # preview at http://localhost:3000
+```
+
+- `src/` holds the pages. `src/SUMMARY.md` defines the sidebar and page order.
+- `theme/` holds the template, styles, and favicons. It follows
+  [`packages/brand/BRAND.md`](../../packages/brand/BRAND.md) and loads no
+  external assets: system fonts, no CDN, no analytics.
+- `book.toml` sets redirects for removed pages. Keep existing page paths stable;
+  other sites link to them.
+- Social previews use `src/og-docs.png` (1200 × 630), served at
+  `https://docs.wrapper.sh/og-docs.png`.

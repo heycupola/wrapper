@@ -1,0 +1,479 @@
+/* Wrapper theme for mdBook 0.5. Colours follow packages/brand/BRAND.md. */
+
+:root {
+    --sans-font: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --mono-font: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, "Liberation Mono", "DejaVu Sans Mono", monospace;
+    --code-font-size: 0.875em;
+    --content-max-width: 760px;
+    --menu-bar-height: 52px;
+    --page-padding: 20px;
+    --radius: 6px;
+
+    --terminal-bg: #0B0907;
+    --terminal-fg: #F3EDE0;
+    --terminal-muted: #A39A88;
+    --terminal-green: #7BC98F;
+}
+
+/* Light. `rust` maps here so a stored mdBook theme still looks right. */
+.light,
+.rust,
+html:not(.js) {
+    --bg: #F6F1E7;
+    --fg: #1A1610;
+    --surface: #FFFDF8;
+    --surface-muted: #EDE6D8;
+    --border: #DDD4C2;
+    --muted: #6B6353;
+    --accent: #F2A516;
+    --accent-text: #8A5A00;
+    --on-accent: #1A1204;
+    --success: #2F7D4F;
+    --danger: #B93A2B;
+
+    --sidebar-bg: #EFE9DD;
+    --sidebar-fg: #1A1610;
+    --sidebar-non-existant: #6B6353;
+    --sidebar-active: #8A5A00;
+    --sidebar-spacer: #DDD4C2;
+    --sidebar-header-border-color: #DDD4C2;
+    --scrollbar: #B9AE99;
+
+    --icons: #6B6353;
+    --icons-hover: #1A1610;
+    --links: #1A1610;
+    --inline-code-color: #1A1610;
+
+    --theme-popup-bg: #FFFDF8;
+    --theme-popup-border: #DDD4C2;
+    --theme-hover: #EDE6D8;
+
+    --quote-bg: #FFFDF8;
+    --quote-border: #DDD4C2;
+    --warning-border: #1A1610;
+
+    --table-border-color: #DDD4C2;
+    --table-header-bg: #EDE6D8;
+    --table-alternate-bg: #FBF7EF;
+
+    --searchbar-border-color: #DDD4C2;
+    --searchbar-bg: #FFFDF8;
+    --searchbar-fg: #1A1610;
+    --searchbar-shadow-color: #F2A516;
+    --searchresults-header-fg: #6B6353;
+    --searchresults-border-color: #DDD4C2;
+    --searchresults-li-bg: #FFFDF8;
+    --search-mark-bg: #F2A516;
+
+    --footnote-highlight: #F2A516;
+    --overlay-bg: rgba(26, 22, 16, 0.25);
+
+    --blockquote-note-color: #6B6353;
+    --blockquote-tip-color: #2F7D4F;
+    --blockquote-important-color: #8A5A00;
+    --blockquote-warning-color: #1A1610;
+    --blockquote-caution-color: #B93A2B;
+
+    --color-scheme: light;
+}
+
+/* Dark, the primary theme. `navy` and `ayu` map here. */
+.coal,
+.navy,
+.ayu {
+    --bg: #0F0D0A;
+    --fg: #F3EDE0;
+    --surface: #17140F;
+    --surface-muted: #1F1B15;
+    --border: #2E2820;
+    --muted: #A39A88;
+    --accent: #FFB224;
+    --accent-text: #FFB224;
+    --on-accent: #1A1204;
+    --success: #7BC98F;
+    --danger: #F0705A;
+
+    --sidebar-bg: #17140F;
+    --sidebar-fg: #E6DFD0;
+    --sidebar-non-existant: #A39A88;
+    --sidebar-active: #FFB224;
+    --sidebar-spacer: #2E2820;
+    --sidebar-header-border-color: #2E2820;
+    --scrollbar: #4A4134;
+
+    --icons: #A39A88;
+    --icons-hover: #F3EDE0;
+    --links: #F3EDE0;
+    --inline-code-color: #F3EDE0;
+
+    --theme-popup-bg: #17140F;
+    --theme-popup-border: #2E2820;
+    --theme-hover: #1F1B15;
+
+    --quote-bg: #17140F;
+    --quote-border: #2E2820;
+    --warning-border: #F3EDE0;
+
+    --table-border-color: #2E2820;
+    --table-header-bg: #1F1B15;
+    --table-alternate-bg: #13110D;
+
+    --searchbar-border-color: #2E2820;
+    --searchbar-bg: #17140F;
+    --searchbar-fg: #F3EDE0;
+    --searchbar-shadow-color: #FFB224;
+    --searchresults-header-fg: #A39A88;
+    --searchresults-border-color: #2E2820;
+    --searchresults-li-bg: #17140F;
+    --search-mark-bg: #FFB224;
+
+    --footnote-highlight: #FFB224;
+    --overlay-bg: rgba(0, 0, 0, 0.5);
+
+    --blockquote-note-color: #A39A88;
+    --blockquote-tip-color: #7BC98F;
+    --blockquote-important-color: #FFB224;
+    --blockquote-warning-color: #F3EDE0;
+    --blockquote-caution-color: #F0705A;
+
+    --color-scheme: dark;
+}
+
+/* Base type */
+
+html {
+    font-family: var(--sans-font);
+    color-scheme: var(--color-scheme);
+}
+
+body {
+    font-size: 1.65rem;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+}
+
+.content main h1,
+.content main h2,
+.content main h3,
+.content main h4 {
+    font-weight: 600;
+    line-height: 1.15;
+    letter-spacing: -0.012em;
+}
+
+.content main h1 {
+    font-size: 2.1em;
+    margin-block-start: 0.6em;
+    margin-block-end: 0.5em;
+}
+
+.content main h2 {
+    font-size: 1.45em;
+    margin-block-start: 1.8em;
+    padding-block-start: 0.6em;
+    border-block-start: 1px solid var(--border);
+}
+
+.content main h3 { margin-block-start: 1.8em; }
+
+.content main h3 { font-size: 1.15em; }
+
+.content main h1 + p { font-size: 1.06em; }
+
+.content main h1 a.header,
+.content main h2 a.header,
+.content main h3 a.header,
+.content main h4 a.header {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* Links: ink text with an amber underline. */
+
+.content main a:link,
+.content main a:visited {
+    color: var(--links);
+    text-decoration: underline;
+    text-decoration-color: var(--accent-text);
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.18em;
+}
+
+.content main a:hover {
+    color: var(--accent-text);
+    text-decoration-thickness: 2px;
+}
+
+/* Focus and skip link */
+
+:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 2px;
+}
+
+main:focus { outline: none; }
+
+.skip-link {
+    position: absolute;
+    inset-inline-start: 8px;
+    top: -100px;
+    z-index: 1100;
+    padding: 8px 12px;
+    border-radius: var(--radius);
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.skip-link:focus { top: 8px; }
+
+/* Menu bar */
+
+#mdbook-menu-bar {
+    border-block-end: 1px solid var(--border);
+    background-color: var(--bg);
+}
+
+.menu-title {
+    font-weight: 600;
+    font-size: 1.7rem;
+    cursor: default;
+}
+
+.menu-title .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    color: var(--fg);
+    text-decoration: none;
+}
+
+.brand-mark {
+    width: 16px;
+    height: 16px;
+    fill: currentColor;
+    flex: none;
+}
+
+.brand-word {
+    font-family: var(--mono-font);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+.brand-sub {
+    color: var(--muted);
+    font-weight: 400;
+}
+
+.icon-button,
+.menu-bar .right-buttons a {
+    border-radius: var(--radius);
+}
+
+/* Sidebar */
+
+.sidebar {
+    font-size: 1.5rem;
+    border-inline-end: 1px solid var(--border);
+}
+
+.chapter li.part-title {
+    color: var(--muted);
+    font-size: 0.85em;
+    font-weight: 600;
+    margin-block-start: 18px;
+}
+
+.chapter li a.active {
+    font-weight: 600;
+}
+
+/* Code */
+
+code {
+    font-size: var(--code-font-size);
+}
+
+:not(pre) > code,
+:not(pre) > .hljs {
+    padding: 0.12em 0.35em;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    background: var(--surface-muted);
+    color: var(--inline-code-color);
+    white-space: nowrap;
+}
+
+td :not(pre) > code,
+td :not(pre) > .hljs {
+    white-space: normal;
+}
+
+pre {
+    border-radius: var(--radius);
+    border: 1px solid var(--border);
+    background: var(--terminal-bg);
+}
+
+pre > code.hljs,
+pre > code {
+    background: var(--terminal-bg);
+    color: var(--terminal-fg);
+    padding: 14px 16px;
+    border-radius: var(--radius);
+    line-height: 1.55;
+}
+
+pre > .buttons .clip-button,
+pre > .buttons button {
+    color: var(--terminal-muted);
+    background: transparent;
+    border: 1px solid #2E2820;
+    border-radius: 4px;
+}
+
+pre > .buttons button:hover { color: var(--terminal-fg); }
+
+/* Terminal-style highlighting, same in both themes. */
+html .hljs-comment,
+html .hljs-quote,
+html .hljs-meta,
+html .hljs-meta .hljs-keyword { color: var(--terminal-muted); font-style: normal; }
+html .hljs-string,
+html .hljs-regexp,
+html .hljs-addition,
+html .hljs-meta .hljs-string { color: var(--terminal-green); }
+html .hljs-deletion { color: #F0705A; }
+html .hljs-keyword,
+html .hljs-selector-tag,
+html .hljs-built_in,
+html .hljs-type,
+html .hljs-literal,
+html .hljs-number,
+html .hljs-attr,
+html .hljs-attribute,
+html .hljs-variable,
+html .hljs-template-variable,
+html .hljs-title,
+html .hljs-name,
+html .hljs-section,
+html .hljs-symbol,
+html .hljs-bullet,
+html .hljs-link,
+html .hljs-params,
+html .hljs-property { color: var(--terminal-fg); }
+html .hljs-keyword,
+html .hljs-built_in,
+html .hljs-attr,
+html .hljs-section { font-weight: 600; }
+
+kbd {
+    border: 1px solid var(--border);
+    border-block-end-width: 2px;
+    border-radius: 4px;
+    background: var(--surface);
+    color: var(--fg);
+    box-shadow: none;
+}
+
+/* Tables */
+
+.table-wrapper { overflow-x: auto; }
+
+table {
+    margin: 0;
+    border-collapse: collapse;
+    font-size: 0.94em;
+}
+
+table td,
+table th {
+    padding: 7px 12px;
+    border: 1px solid var(--table-border-color);
+    vertical-align: top;
+}
+
+table thead th {
+    font-weight: 600;
+    text-align: start;
+}
+
+/* Callouts */
+
+blockquote {
+    border-radius: var(--radius);
+}
+
+.blockquote-tag {
+    background: var(--surface);
+    border-block-start: 1px solid var(--border);
+    border-block-end: 1px solid var(--border);
+    border-inline-end: 1px solid var(--border);
+    border-inline-start-width: 3px;
+    border-radius: var(--radius);
+    padding: 10px 16px;
+}
+
+.blockquote-tag-title { font-size: 0.95em; }
+
+/* Search */
+
+mark {
+    color: var(--on-accent);
+    border-radius: 2px;
+}
+
+#mdbook-searchbar {
+    border-radius: var(--radius);
+}
+
+/* Previous and next */
+
+.nav-chapters {
+    border-radius: var(--radius);
+}
+
+.nav-chapters:hover {
+    background-color: var(--surface-muted);
+}
+
+.mobile-nav-chapters {
+    background-color: var(--surface-muted);
+    border-radius: var(--radius);
+}
+
+hr {
+    border: none;
+    border-block-start: 1px solid var(--border);
+}
+
+img {
+    max-width: 100%;
+    height: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        transition: none !important;
+        animation: none !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+@media print {
+    pre,
+    pre > code,
+    pre > code.hljs {
+        background: #FFFFFF;
+        color: #000000;
+    }
+
+    #mdbook-menu-bar,
+    .skip-link { display: none; }
+}
