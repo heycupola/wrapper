@@ -1,9 +1,11 @@
 import * as p from "@clack/prompts";
-import { trackEvent } from "@repo/logger";
+import { createLogger } from "@repo/logger";
 import { detectAvailableShells, type DetectedShell, type SupportedShell } from "../shell/detect";
 import { unpatchRc } from "../shell/rc-edit";
 import { env } from "../util/env";
 import { introTitle } from "../util/ui";
+
+const log = createLogger("uninstall");
 
 /**
  * `wrapper uninstall` — remove our managed block from any rc file that
@@ -63,7 +65,7 @@ export async function runUninstall(opts: UninstallOptions): Promise<void> {
     }
   }
 
-  trackEvent("uninstall_completed", { shells: chosen, removed });
+  log.info("uninstall completed", { shells: chosen, removed });
 
   p.outro(removed > 0 ? "Done." : "No changes were made.");
 }

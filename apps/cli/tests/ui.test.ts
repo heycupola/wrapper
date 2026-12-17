@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test";
-import { WORDMARK_ROWS, heading, renderBanner, renderWelcome, renderWordmark } from "../util/ui";
+import { WORDMARK_ROWS, heading, renderBanner, renderWordmark } from "../util/ui";
 
 // Colour codes are ESC [ ... m; the string form keeps oxlint's control-regex rule quiet.
 const ANSI = new RegExp(`${String.fromCharCode(27)}\\[[0-9;]*m`, "g");
@@ -28,13 +28,6 @@ describe("banner", () => {
   test("labels non-production environments", () => {
     const plain = renderBanner({ version: "1.2.3", envLabel: "dev" }).replace(ANSI, "");
     expect(plain).toContain("dev");
-  });
-
-  test("welcome lists the quick start and telemetry notice", () => {
-    const plain = renderWelcome({ version: "0.0.1" }).replace(ANSI, "");
-    expect(plain).toContain("Ready to use");
-    expect(plain).toContain("wrapper share");
-    expect(plain).toContain("wrapper telemetry enable");
   });
 });
 

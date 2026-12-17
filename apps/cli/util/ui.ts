@@ -51,36 +51,6 @@ export function renderBanner(opts: BannerOptions): string {
   ].join("\n");
 }
 
-export interface QuickStartRow {
-  command: string;
-  description: string;
-}
-
-export const QUICK_START: readonly QuickStartRow[] = [
-  { command: "wrapper share", description: "Wrap this shell and share it" },
-  { command: "wrapper status", description: "List active sessions" },
-  { command: "wrapper --help", description: "See all commands" },
-];
-
-/** First-run welcome: banner, quick start, telemetry notice. */
-export function renderWelcome(opts: BannerOptions): string {
-  const width = Math.max(...QUICK_START.map((row) => row.command.length));
-  const rows = QUICK_START.map(
-    (row) =>
-      `    ${pc.dim("$")} ${pc.cyan(row.command.padEnd(width))}   ${pc.dim(row.description)}`,
-  );
-  return [
-    renderBanner(opts),
-    `  ${pc.green("✓")} Ready to use`,
-    "",
-    `  ${pc.bold("Get started")}`,
-    ...rows,
-    "",
-    `  ${pc.dim("Anonymous telemetry is off. Run")} ${pc.white("wrapper telemetry enable")} ${pc.dim("to opt in.")}`,
-    "",
-  ].join("\n");
-}
-
 /** Inline tag used for host/viewer messages inside a live shell. */
 export function tag(): string {
   return `${pc.cyan("◆")} ${pc.dim("wrapper")}`;

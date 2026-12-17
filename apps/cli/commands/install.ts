@@ -1,11 +1,13 @@
 import * as p from "@clack/prompts";
-import { getLogsDir, trackEvent } from "@repo/logger";
+import { createLogger, getLogsDir } from "@repo/logger";
 import { join } from "node:path";
 import { detectAvailableShells, type DetectedShell, type SupportedShell } from "../shell/detect";
 import { patchRc, renderBlock, type PatchResult } from "../shell/rc-edit";
 import { env } from "../util/env";
 import { paths } from "../util/paths";
 import { introTitle } from "../util/ui";
+
+const log = createLogger("install");
 
 /**
  * `wrapper install` — optional: wrap every new shell by patching shell config.
@@ -107,10 +109,9 @@ export async function runInstall(opts: InstallOptions): Promise<void> {
     p.log.success(`${shell}: ${verb} → ${result.rcFile}${backup}`);
   }
 
-  trackEvent("install_completed", {
+  log.info("install completed", {
     shells: results.map((r) => r.shell),
     outcomes: results.map((r) => r.result.outcome),
-    count: results.length,
   });
 
   const logFile = join(getLogsDir(), env.isDev ? "debug.log" : "wrapper.log");

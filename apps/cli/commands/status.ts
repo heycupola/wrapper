@@ -1,4 +1,3 @@
-import { trackEvent } from "@repo/logger";
 import pc from "picocolors";
 import { listSessions } from "../registry/sessions";
 import { env } from "../util/env";
@@ -19,7 +18,6 @@ function out(line = ""): void {
 
 export async function runStatus(): Promise<void> {
   const sessions = listSessions();
-  trackEvent("status_executed", { sessionCount: sessions.length });
 
   out(heading("status", env.label));
   out();

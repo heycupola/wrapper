@@ -1,28 +1,18 @@
 import { createConsola } from "consola";
-import {
-  getConfig,
-  getConfigDir,
-  getLogsDir,
-  getTelemetryPreference,
-  isFirstRun,
-  type LoggerConfig,
-  type LogLevel,
-  saveTelemetryPreference,
-} from "./config";
+import { getConfig, getConfigDir, getLogsDir, type LoggerConfig, type LogLevel } from "./config";
 import { clearLogFile, createFileReporter } from "./transports/file";
-import { captureEvent, shutdown } from "./transports/posthog";
 
+// Consola levels: fatal/error 0, warn 1, log 2, info 3, debug 4.
 const LEVEL_MAP: Record<LogLevel, number> = {
   debug: 4,
   info: 3,
-  warn: 2,
-  error: 1,
+  warn: 1,
+  error: 0,
   off: -1,
 };
 
 let config: LoggerConfig | null = null;
 let initialized = false;
-let eventLogger: ReturnType<typeof createConsola> | null = null;
 
 function getOrInitConfig(): LoggerConfig {
   if (!config) {
@@ -31,13 +21,7 @@ function getOrInitConfig(): LoggerConfig {
   return config;
 }
 
-function getEventLogger(): ReturnType<typeof createConsola> {
-  if (!eventLogger) {
-    eventLogger = createLogger("event");
-  }
-  return eventLogger;
-}
-
+/** Load config. In dev mode this also truncates the log file. */
 export async function initLogger(): Promise<void> {
   if (initialized) return;
   config = getConfig();
@@ -45,10 +29,6 @@ export async function initLogger(): Promise<void> {
   if (config.isDev) {
     clearLogFile(config.logFile);
   }
-
-  process.on("beforeExit", async () => {
-    if (config) await shutdown(config);
-  });
 
   initialized = true;
 }
@@ -70,26 +50,5 @@ export function createLogger(tag: string): ReturnType<typeof createConsola> {
   });
 }
 
-export function trackEvent(event: string, properties: Record<string, unknown> = {}): void {
-  const cfg = getOrInitConfig();
-  captureEvent(cfg, event, properties);
-  getEventLogger().info(`[${event}]`, properties);
-}
-
-export function trackError(
-  source: string,
-  error: unknown,
-  context: Record<string, unknown> = {},
-): void {
-  const message = error instanceof Error ? error.message : String(error);
-  const stack = error instanceof Error ? error.stack : undefined;
-  trackEvent("error_occurred", { source, message, stack, ...context });
-}
-
-export async function flushTelemetry(): Promise<void> {
-  const cfg = getOrInitConfig();
-  await shutdown(cfg);
-}
-
-export { saveTelemetryPreference, getTelemetryPreference, isFirstRun, getConfigDir, getLogsDir };
+export { getConfigDir, getLogsDir };
 export type { LogLevel, LoggerConfig };

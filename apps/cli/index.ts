@@ -1,5 +1,5 @@
 #!/usr/bin/env bun
-import { initLogger, isFirstRun, saveTelemetryPreference } from "@repo/logger";
+import { initLogger } from "@repo/logger";
 import { Command } from "commander";
 import pc from "picocolors";
 import { runAttach } from "./commands/attach";
@@ -11,12 +11,11 @@ import { runRun } from "./commands/run";
 import { runShare } from "./commands/share";
 import { runShellHost } from "./commands/shell-host";
 import { runStatus } from "./commands/status";
-import { telemetryDisable, telemetryEnable, telemetryStatus } from "./commands/telemetry";
 import { runUninstall } from "./commands/uninstall";
 import type { SupportedShell } from "./shell/detect";
 import { configureBundledPtyHelper } from "./util/bundled-helper";
 import { env } from "./util/env";
-import { renderBanner, renderWelcome } from "./util/ui";
+import { renderBanner } from "./util/ui";
 import pkg from "./package.json";
 
 configureBundledPtyHelper();
@@ -26,35 +25,12 @@ configureBundledPtyHelper();
 const VERSION = pkg.version;
 const SUPPORTED_SHELLS: SupportedShell[] = ["zsh", "bash", "fish"];
 
-const subcommand = process.argv[2];
-const isInformationalEntry = process.argv.some((arg) =>
-  ["--help", "-h", "--version", "-V"].includes(arg),
-);
-
 // `wrapper logs` reads the log file — calling `initLogger()` would truncate
 // it in dev mode (debug-log behaviour, see @repo/logger). Skip the boot for
-// that one command so users always see the live tail.
-const isLogsRead = subcommand === "logs";
-
-// Boot the shared logger early for everything else: in dev this resets the
-// log file each run, and in prod it registers a beforeExit hook that flushes
-// pending PostHog events.
-if (!isLogsRead) {
+// that one command so users always see the live tail. Everything else boots
+// the logger early so a dev run starts with a fresh log file.
+if (process.argv[2] !== "logs") {
   await initLogger();
-}
-
-// Show the first-run banner + telemetry consent ONLY for interactive,
-// user-initiated invocations. Skip it for `shell-host` (started from wrapper
-// install) and for `init` (dotfile evaluation), neither of which has a user watching.
-const isQuietEntry =
-  isInformationalEntry ||
-  subcommand === "shell-host" ||
-  subcommand === "init" ||
-  subcommand === "logs" ||
-  process.env.WRAPPER_WRAPPED === "1";
-if (!isQuietEntry && isFirstRun()) {
-  process.stderr.write(`${renderWelcome({ version: VERSION, envLabel: env.label })}\n`);
-  saveTelemetryPreference(false);
 }
 
 const program = new Command();
@@ -204,12 +180,5 @@ program
       tail: Number(raw.tail),
     });
   });
-
-const telemetryCmd = program
-  .command("telemetry")
-  .description("Manage anonymous usage data collection");
-telemetryCmd.command("status").description("Show telemetry status").action(telemetryStatus);
-telemetryCmd.command("enable").description("Enable telemetry").action(telemetryEnable);
-telemetryCmd.command("disable").description("Disable telemetry").action(telemetryDisable);
 
 await program.parseAsync(process.argv);
