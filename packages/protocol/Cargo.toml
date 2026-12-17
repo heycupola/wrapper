@@ -9,7 +9,7 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 base64.workspace = true
-serde.workspace = true
-serde_json.workspace = true
+# Key order is part of the byte-exact fixtures: `encode` must emit objects in insertion order.
+serde_json = { workspace = true, features = ["preserve_order"] }
 snow.workspace = true
 url.workspace = true

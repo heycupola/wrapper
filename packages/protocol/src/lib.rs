@@ -1,4 +1,27 @@
 //! Wire format shared by the gateway and the Rust device client. See GATEWAY.md.
+//!
+//! Everything here is pure: no sockets, no storage. Callers own the WebSocket
+//! (binary messages only), feed each received message to [`Transport::receive`],
+//! and tell control messages (`t`) from session frames (`type`) themselves:
+//! exactly one of the two keys must be a string, otherwise close with `4002`.
+
+mod address;
+mod check;
+mod control;
+mod frame;
+mod noise;
+mod pairing;
+mod text;
+
+#[cfg(test)]
+mod tests;
+
+pub use address::{canonical_address, private_address};
+pub use control::parse_control;
+pub use frame::valid_frame;
+pub use noise::{Initiator, Transport, generate_keypair, initiate, respond};
+pub use pairing::{Pairing, format_code, normalize_code};
+pub use text::valid_name;
 
 pub const NOISE_NAME: &str = "Noise_NK_25519_ChaChaPoly_SHA256";
 pub const PROLOGUE: &[u8] = b"wrapper-gateway/1";
@@ -7,9 +30,34 @@ pub const MAX_MESSAGE: usize = 131_072;
 pub const CHANNEL_PATH: &str = "/v1/channel";
 pub const CODE_ALPHABET: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 
-pub struct Pairing {
-    pub public_key: [u8; 32],
-    pub code: String,
-    pub name: String,
-    pub addresses: Vec<String>,
-}
+/// `gateway.protocol` in `paired` and `ready`.
+pub const PROTOCOL_VERSION: u64 = 1;
+pub const DEFAULT_PORT: u16 = 9727;
+pub const DEFAULT_DEV_PORT: u16 = 9728;
+/// Both handshake messages: ephemeral key (32) plus tag (16), empty payload.
+pub const HANDSHAKE_LEN: usize = 48;
+pub const CODE_LENGTH: usize = 8;
+pub const MAX_ADDRESSES: usize = 6;
+pub const MAX_ADDRESS_LEN: usize = 255;
+pub const MAX_NAME_CHARS: usize = 64;
+pub const MAX_URI_LEN: usize = 2048;
+/// `data` of `input`, `output` and `signal`, in UTF-16 code units.
+pub const MAX_TERMINAL_DATA: usize = 65_536;
+pub const ERROR_CODES: [&str; 8] = [
+    "bad_request",
+    "invalid_code",
+    "expired_code",
+    "unknown_device",
+    "revoked",
+    "rate_limited",
+    "not_found",
+    "forbidden",
+];
+
+pub const CLOSE_SHUTTING_DOWN: u16 = 1001;
+pub const CLOSE_SESSION_ENDED: u16 = 4001;
+pub const CLOSE_PROTOCOL_ERROR: u16 = 4002;
+pub const CLOSE_UNAUTHORIZED: u16 = 4003;
+pub const CLOSE_TIMEOUT: u16 = 4008;
+pub const CLOSE_SESSION_UNSHARED: u16 = 4011;
+pub const CLOSE_DEVICE_REVOKED: u16 = 4012;
