@@ -8,7 +8,9 @@ use rustix::fs::{Mode, OFlags, fcntl_getfl, fcntl_setfl, open};
 use rustix::io::{Errno, FdFlags, fcntl_setfd};
 use rustix::process::{Pid, Signal, kill_process_group};
 use rustix::pty::{OpenptFlags, grantpt, openpt, ptsname, unlockpt};
-use rustix::termios::{OptionalActions, Termios, tcgetpgrp, tcsetattr, tcsetwinsize};
+use rustix::termios::{
+    LocalModes, OptionalActions, Termios, tcgetattr, tcgetpgrp, tcsetattr, tcsetwinsize,
+};
 use std::ffi::OsString;
 use std::io;
 use std::os::fd::{AsFd, BorrowedFd, OwnedFd};
@@ -39,6 +41,14 @@ impl Pty {
         let (master, slave) = open_pair()?;
         if let Some(termios) = spec.termios {
             tcsetattr(&slave, OptionalActions::Now, termios)?;
+        } else {
+            // Pipe/file input has no owner TTY. Do not leak input, including
+            // the synthetic ^D at EOF, into stdout or a viewer's replay.
+            let mut settings = tcgetattr(&slave)?;
+            settings
+                .local_modes
+                .remove(LocalModes::ECHO | LocalModes::ECHONL);
+            tcsetattr(&slave, OptionalActions::Now, &settings)?;
         }
         set_size(&master, &slave, spec.size)?;
 
@@ -74,9 +84,25 @@ impl Pty {
     pub async fn read(&self, buf: &mut [u8]) -> io::Result<usize> {
         loop {
             let mut guard = self.master.readable().await?;
-            match guard.try_io(|fd| read_master(fd.get_ref(), buf)) {
-                Ok(result) => return result,
-                Err(_would_block) => continue,
+            // A single burst can arrive as hundreds of tiny writes. Combine
+            // only bytes already available, never wait to fill the buffer.
+            // Bound the work per turn so typing still gets a chance.
+            let mut used = 0;
+            for _ in 0..16 {
+                match guard.try_io(|fd| read_master(fd.get_ref(), &mut buf[used..])) {
+                    Ok(Ok(0)) => return Ok(used),
+                    Ok(Ok(n)) => {
+                        used += n;
+                        if used == buf.len() {
+                            break;
+                        }
+                    }
+                    Ok(Err(e)) if used == 0 => return Err(e),
+                    Ok(Err(_)) | Err(_) => break,
+                }
+            }
+            if used > 0 {
+                return Ok(used);
             }
         }
     }

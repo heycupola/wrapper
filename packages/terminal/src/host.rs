@@ -229,6 +229,31 @@ struct Client {
     tx: mpsc::Sender<Message>,
 }
 
+/// One hot PTY can fill the entire bounded queue before Tokio schedules the
+/// socket writers on this thread. Give them one turn, shared across viewers.
+/// Never wait on an individual viewer or grow its queue.
+async fn queue_frame(clients: &[Client], message: Message) -> Vec<u64> {
+    let mut slow = Vec::new();
+    let mut yielded = false;
+    for client in clients {
+        match client.tx.try_send(message.clone()) {
+            Ok(()) => continue,
+            Err(TrySendError::Full(frame)) => {
+                if !yielded {
+                    tokio::task::yield_now().await;
+                    yielded = true;
+                }
+                if client.tx.try_send(frame).is_ok() {
+                    continue;
+                }
+            }
+            Err(TrySendError::Closed(_)) => {}
+        }
+        slow.push(client.id);
+    }
+    slow
+}
+
 /// A message held until the shell sits at a prompt.
 struct Note {
     text: String,
@@ -335,7 +360,7 @@ impl<H: GatewayHooks> Host<H> {
                     Ok(n) => self.owner_input(&in_buf[..n]),
                 },
                 read = self.pty.read(&mut out_buf), if pty_open && self.output.backlog() < OUTPUT_HIGH => match read {
-                    Ok(n) if n > 0 => self.program_output(&out_buf[..n]),
+                    Ok(n) if n > 0 => self.program_output(&out_buf[..n]).await,
                     _ => pty_open = false,
                 },
                 () = self.output.write_pending(), if self.output.backlog() > 0 => {}
@@ -366,7 +391,7 @@ impl<H: GatewayHooks> Host<H> {
     ) -> i32 {
         let (code, exit_code) = match end {
             End::Exited(status) => {
-                self.drain_pty();
+                self.drain_pty().await;
                 let code = status
                     .code()
                     .unwrap_or_else(|| 128 + status.signal().unwrap_or(0));
@@ -377,7 +402,7 @@ impl<H: GatewayHooks> Host<H> {
         };
         let mut tail = String::new();
         self.utf8.finish(&mut tail);
-        self.broadcast_text(&tail);
+        self.broadcast_text(&tail).await;
         if self.options.hud && self.output.is_tty() {
             self.output.push(CLEAR_TITLE);
         }
@@ -388,14 +413,10 @@ impl<H: GatewayHooks> Host<H> {
 
         self.server.0.abort();
         let closed = Message::text(self.frames.closed(exit_code));
-        let mut open = HashSet::new();
-        for client in self.clients.drain(..) {
-            let _ = client.tx.try_send(closed.clone());
-            let _ = client
-                .tx
-                .try_send(server::close(CLOSE_SESSION_ENDED, "session ended"));
-            open.insert(client.id);
-        }
+        self.broadcast(closed).await;
+        self.broadcast(server::close(CLOSE_SESSION_ENDED, "session ended"))
+            .await;
+        let mut open: HashSet<_> = self.clients.drain(..).map(|client| client.id).collect();
 
         if !matches!(end, End::Exited(_)) {
             self.pty.hangup();
@@ -426,21 +447,21 @@ impl<H: GatewayHooks> Host<H> {
         code
     }
 
-    fn drain_pty(&mut self) {
+    async fn drain_pty(&mut self) {
         let mut buf = vec![0u8; READ_BYTES];
         let mut total = 0;
         while total < DRAIN_CAP {
             match self.pty.try_read(&mut buf) {
                 Ok(Some(n)) if n > 0 => {
                     total += n;
-                    self.program_output(&buf[..n]);
+                    self.program_output(&buf[..n]).await;
                 }
                 _ => break,
             }
         }
     }
 
-    fn program_output(&mut self, bytes: &[u8]) {
+    async fn program_output(&mut self, bytes: &[u8]) {
         self.output.push(bytes);
         let scan = self.scanner.scan(bytes);
         self.title_dirty |= scan.title && self.options.hud;
@@ -454,32 +475,25 @@ impl<H: GatewayHooks> Host<H> {
             let mut text = std::mem::take(&mut self.text);
             text.clear();
             self.utf8.decode(bytes, &mut text);
-            self.broadcast_text(&text);
+            self.broadcast_text(&text).await;
             self.text = text;
         }
         self.last_output = Instant::now();
         self.flush_injected();
     }
 
-    fn broadcast_text(&mut self, text: &str) {
+    async fn broadcast_text(&mut self, text: &str) {
         if self.clients.is_empty() {
             return;
         }
         for chunk in chunks(text, FRAME_BYTES) {
-            self.broadcast(Message::text(self.frames.output(chunk)));
+            self.broadcast(Message::text(self.frames.output(chunk)))
+                .await;
         }
     }
 
-    fn broadcast(&mut self, message: Message) {
-        let mut slow = Vec::new();
-        for client in &self.clients {
-            if let Err(TrySendError::Full(_) | TrySendError::Closed(_)) =
-                client.tx.try_send(message.clone())
-            {
-                slow.push(client.id);
-            }
-        }
-        for id in slow {
+    async fn broadcast(&mut self, message: Message) {
+        for id in queue_frame(&self.clients, message).await {
             self.remove_client(id);
         }
     }
@@ -850,4 +864,33 @@ pub(crate) fn local_token() -> String {
         .iter()
         .map(|b| format!("{b:02x}"))
         .collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[tokio::test]
+    async fn burst_only_evicts_the_viewer_that_stays_full() {
+        let (active, mut active_rx) = mpsc::channel(1);
+        let (stalled, mut stalled_rx) = mpsc::channel(1);
+        let (ready, mut ready_rx) = mpsc::channel(2);
+        let clients = [
+            Client { id: 1, tx: ready },
+            Client { id: 2, tx: stalled },
+            Client { id: 3, tx: active },
+        ];
+        assert!(queue_frame(&clients, Message::text("a")).await.is_empty());
+        let mut next = std::pin::pin!(queue_frame(&clients, Message::text("b")));
+        // Simulate one writer running while the host yields. No timers or
+        // assumptions about how Tokio orders spawned tasks.
+        assert!(futures_util::poll!(&mut next).is_pending());
+        assert_eq!(active_rx.try_recv().unwrap(), Message::text("a"));
+        assert_eq!(next.await, [2]);
+        assert_eq!(active_rx.try_recv().unwrap(), Message::text("b"));
+        assert_eq!(stalled_rx.try_recv().unwrap(), Message::text("a"));
+        assert_eq!(ready_rx.try_recv().unwrap(), Message::text("a"));
+        assert_eq!(ready_rx.try_recv().unwrap(), Message::text("b"));
+        assert!(ready_rx.try_recv().is_err());
+    }
 }

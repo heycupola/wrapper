@@ -635,7 +635,7 @@ async fn pipes_carry_only_program_output() {
     let mut options = fx.options(&[
         "/bin/sh",
         "-c",
-        "stty -echo; printf 'bell\\007\\007'; read x; echo \"in:$x\"; cat; echo eof",
+        "printf 'bell\\007\\007'; read x; echo \"in:$x\"; cat; echo eof",
     ]);
     options.notify = true;
     let host = host::run(options, Hooks::default(), fx.env(console));
