@@ -70,6 +70,7 @@ function hkdf2(chainingKey: Uint8Array, ikm: Uint8Array): [Uint8Array, Uint8Arra
 export class CipherState {
   #key: Uint8Array | null;
   #nonce = 0n;
+  #destroyed = false;
 
   constructor(key: Uint8Array | null = null) {
     this.#key = key ? Uint8Array.from(key) : null;
@@ -85,6 +86,7 @@ export class CipherState {
   }
 
   encryptWithAd(ad: Uint8Array, plaintext: Uint8Array): Uint8Array {
+    if (this.#destroyed) throw new NoiseError("cipher state destroyed");
     if (!this.#key) return Uint8Array.from(plaintext);
     if (this.#nonce >= MAX_NONCE) throw new NoiseError("nonce exhausted");
     const out = aeadSeal(this.#key, nonceBytes(this.#nonce), ad, plaintext);
@@ -94,6 +96,7 @@ export class CipherState {
 
   /** The nonce only advances on success, as the spec requires. */
   decryptWithAd(ad: Uint8Array, ciphertext: Uint8Array): Uint8Array {
+    if (this.#destroyed) throw new NoiseError("cipher state destroyed");
     if (!this.#key) return Uint8Array.from(ciphertext);
     if (this.#nonce >= MAX_NONCE) throw new NoiseError("nonce exhausted");
     let out: Uint8Array;
@@ -121,9 +124,11 @@ export class CipherState {
     this.#nonce = n;
   }
 
+  /** Wipes the key. A destroyed state refuses to work instead of passing data through. */
   destroy(): void {
     this.#key?.fill(0);
     this.#key = null;
+    this.#destroyed = true;
   }
 }
 
