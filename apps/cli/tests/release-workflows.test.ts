@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
 const repositoryRoot = resolve(import.meta.dir, "..", "..", "..");
+const workflowsDir = resolve(repositoryRoot, ".github", "workflows");
 const releaseWorkflow = readFileSync(
   resolve(repositoryRoot, ".github", "workflows", "release-cli.yml"),
   "utf8",
@@ -138,5 +139,21 @@ describe("CLI release workflows", () => {
     expect(homebrewWorkflow).toContain("repos/heycupola/homebrew-tap");
     expect(homebrewWorkflow).toContain("def caveats");
     expect(homebrewWorkflow).toContain("$HOME/.wrapper/bin may shadow this");
+  });
+
+  test("no workflow deploys or depends on a hosted Wrapper service", () => {
+    const workflows = readdirSync(workflowsDir).toSorted();
+    expect(workflows).toEqual([
+      "ci.yml",
+      "release-cli.yml",
+      "release-dry-run.yml",
+      "update-homebrew-tap.yml",
+    ]);
+    for (const name of workflows) {
+      const contents = readFileSync(resolve(workflowsDir, name), "utf8");
+      expect(contents).not.toMatch(
+        /convex|better.?auth|posthog|flyctl|apps\/relay|packages\/backend/i,
+      );
+    }
   });
 });
