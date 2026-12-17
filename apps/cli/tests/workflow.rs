@@ -55,8 +55,13 @@ impl Computer {
     }
 
     fn start(&self, args: &[&str]) -> Session {
-        let mut child = self
-            .command(args)
+        Session::spawn(&mut self.command(args))
+    }
+}
+
+impl Session {
+    fn spawn(command: &mut Command) -> Self {
+        let mut child = command
             .stdin(Stdio::piped())
             .stdout(Stdio::piped())
             .spawn()
@@ -77,7 +82,9 @@ impl Computer {
             buffer: Vec::new(),
         }
     }
+}
 
+impl Computer {
     fn pair(&self, device: &Computer, viewer: bool) {
         let mut args = vec!["pair", "--uri-only"];
         if viewer {
@@ -276,7 +283,43 @@ fn local_only_and_profile_dry_run_are_network_free() {
     assert!(computer.run(&["--help"]).contains("share"));
 }
 
-/// `cargo test --release -p wrapper --test workflow -- --ignored --nocapture`
+/// Optional cross-language test. The peer is a local test executable built
+/// from the viewer sources, never a production device or a stored credential.
+/// It reads one ephemeral loopback URI on stdin and sends the line `interop`.
+#[test]
+#[ignore = "requires the separately built viewer test executable"]
+fn external_viewer_interop() {
+    let program = std::env::var_os("WRAPPER_TEST_VIEWER")
+        .expect("set WRAPPER_TEST_VIEWER to the local viewer test executable");
+    let host = Computer::new();
+    let mut session = host.start(&[
+        "share",
+        "--",
+        "/bin/sh",
+        "-c",
+        "stty -echo; echo READY; read x; echo reply:$x; read quit",
+    ]);
+    session.until("READY");
+    let mut ticket = host.start(&["pair", "--uri-only"]);
+    let uri = ticket.until("\n");
+    let guest = tempfile::tempdir().unwrap();
+    let mut client = Session::spawn(
+        Command::new(program)
+            .env_clear()
+            .env("HOME", guest.path())
+            .env("PATH", "/bin:/usr/bin")
+            .current_dir(guest.path()),
+    );
+    client.write(&uri);
+    client.child.stdin.take();
+    session.until("reply:interop");
+    client.wait(0);
+    ticket.wait(0);
+    session.write("quit\r");
+    session.wait(0);
+}
+
+/// `cargo test --release -p wrapper --test workflow measure_local_session -- --ignored --nocapture`
 /// Wall clock includes spawning the CLI and waiting for it. PTY measurements
 /// include both pipes and a real shell read/printf loop, not a mocked parser.
 #[test]

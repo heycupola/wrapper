@@ -233,6 +233,9 @@ impl Peer<'_> {
 pub async fn add(paths: &Paths, link: &str, alias: Option<&str>) -> Result<()> {
     let mut stdin = String::new();
     let uri = if link == "-" {
+        if ui::interactive() {
+            eprintln!("Paste the private pairing link and press Enter:");
+        }
         io::stdin()
             .lock()
             .take((MAX_URI_LEN * 4 + 1) as u64)
