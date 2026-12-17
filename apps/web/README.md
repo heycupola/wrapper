@@ -1,95 +1,78 @@
 # `web`
 
-The Wrapper web app. It is a Next.js (App Router) project deployed on Vercel.
-It is the human-facing side of the product and the browser half of the CLI
-login flow.
+The Wrapper website at `wrapper.sh`. It is a Next.js (App Router) project built
+as a fully static export: no server code, no accounts, no cookies, no analytics,
+and no third-party scripts. It needs no environment variables.
 
-## What it does
+## Routes
 
-- **Landing page** (`app/page.tsx` + `components/horizontal-landing.tsx`): a
-  five-part desktop product narrative covering the hero (with the install
-  command), connection path, explicit control, pricing, and a closing FAQ +
-  release-notes signup. At 1024px and above, a `100dvh`
-  sticky viewport maps each vertical scroll pixel directly to horizontal track
-  movement; Lenis smooths the native wheel input and
-  `requestAnimationFrame` writes the compositor-backed `translate3d`. The track
-  remains continuous and never snaps between scenes. Hash links map each
-  section back to its vertical document coordinate without adding visible
-  navigation chrome. Dashboard Install links remember the install scene and
-  open `/` without a hash, then lock that last scene until the track and Lenis
-  catch up. Install links point at `#intro`, where the hero shows the `curl`
-  command; the header's Install button collapses while that scene is active
-  and glides back to it when clicked. `#questions` opens the FAQ and signup
-  scene.
-  Below 1024px, and whenever reduced motion is requested, the same semantic DOM
-  becomes a normal vertical story with no pinning or smooth-scroll runtime.
-  Visual tokens, motion rules, and voice guidance live in [`BRAND.md`](BRAND.md).
-  The hero's install block is shaped like a terminal window: a header split
-  into two equal tabs (`curl`, `brew`) and a body with the command; pressing the
-  line copies it. It adds
-  an iOS viewer CTA labeled **Get iOS viewer**. While the viewer is in
-  TestFlight (or falling back to docs), the CTA keeps a Beta tag; the App Store
-  listing drops that tag. `NEXT_PUBLIC_IOS_APP_URL` should be the public
-  TestFlight join URL; otherwise it falls back to the mobile viewer docs.
-  Switch it to the App Store listing when that ships.
-- **Dashboard** (`app/dashboard`): a sidebar-based nested workspace with separate
-  profile, active sessions, billing, and data/deletion routes. `/dashboard`
-  opens the profile page, and incomplete onboarding redirects to the required
-  setup flow before dashboard content renders. Sessions use the real
-  `session:listActive` query, while billing reuses the existing protected
-  checkout and portal actions. Profile shows the current Free or Pro plan. Free
-  accounts pick Yearly ($99) or Monthly ($15) on the Pro card; yearly is
-  selected first and shows $8.25/month under the list price. Checkout follows
-  that interval. The workspace stays on a flat canvas and uses no invented
-  metrics.
-- **Device login approval** (`app/oauth/authorize`): the page the CLI and iOS
-  viewer send you to during device authorization. It reads the `user_code` from
-  the URL when present, confirms your identity through Better Auth, presents
-  the request as structured account information, and approves the device code so
-  the waiting client can finish signing in.
-- **Onboarding** (`app/onboarding`): install the CLI, `wrapper share` (does not
-  patch your shell config), then optional product-context questions. Required state is
-  persisted through the existing Convex `onboarding` handlers.
-- **Auth API** (`app/api/auth/[...all]/route.ts`): the Better Auth handler that
-  the client SDK talks to.
-- **Installer** (`app/install/route.ts`): canonical `https://wrapper.sh/install`
-  endpoint, serving the reviewed CLI installer source from the main branch.
-- **Legal and support** (`app/privacy-policy`, `app/terms-of-service`,
-  `app/support`): Wrapper-specific terminal data flow, service terms, support
-  channels, and private vulnerability reporting.
+| Path                                   | Source                                               |
+| -------------------------------------- | ---------------------------------------------------- |
+| `/`                                    | `app/page.tsx` → `components/horizontal-landing.tsx` |
+| `/privacy-policy`, `/terms-of-service` | `app/privacy-policy`, `app/terms-of-service`         |
+| `/support`                             | `app/support`                                        |
+| `/install`, `/install.sh`              | copy of `apps/cli/scripts/install.sh` (see below)    |
+| `/sitemap.xml`, `/robots.txt`          | `app/sitemap.ts`, `app/robots.ts`                    |
+| `/manifest.webmanifest`                | `app/manifest.ts`                                    |
+| `/opengraph-image`                     | `app/opengraph-image.tsx` (rendered at build time)   |
 
-The website uses Vercel Web Analytics for anonymized page views. Optional
-PostHog web analytics stays off while `NEXT_PUBLIC_POSTHOG_KEY` is empty.
+## Landing page
 
-## How it connects to the rest of Wrapper
+Five scenes, in order: `#intro` (hero, install command, interactive demo),
+`#connection` (how the phone reaches the computer), `#trust` (who can see and
+type), `#open-source` (license and what is free), and `#questions` (FAQ and
+footer). Scene copy lives inline in `components/horizontal-landing.tsx`; the FAQ
+lives in `lib/faq-content.ts` and is also emitted as FAQ JSON-LD. The hero demo
+is a reducer in `components/hero-demo/demo-session.ts`.
 
-- **Convex backend** (`@repo/backend`) for auth, onboarding state, and billing.
-- **Better Auth** for sessions and the device authorization approval step.
+At 1024px and above, a `100dvh` sticky viewport maps vertical scroll to
+horizontal track movement (`components/horizontal-scroll.tsx`, Lenis for wheel
+smoothing). Below 1024px, and whenever reduced motion is requested, the same DOM
+becomes a normal vertical page. Install links point at `#intro`; from other pages
+they open `/` and remember the target scene for a moment in `sessionStorage`.
 
-The canonical marketing domain is `wrapper.sh` (see `app/layout.tsx`). Optional
-landing video assets live in `public/` and are enabled with
-`NEXT_PUBLIC_WRAPPER_DEMO_VIDEO_URL` and `NEXT_PUBLIC_WRAPPER_DEMO_POSTER_URL`.
-`app/opengraph-image.tsx` generates the large social preview from the same visual
-system as the landing page.
+Visual tokens, motion rules, and voice guidance live in [`BRAND.md`](BRAND.md).
+
+## Install script
+
+`scripts/install-script.ts` copies `apps/cli/scripts/install.sh` to
+`public/install` and `public/install.sh` before `dev` and `build` (both are
+git-ignored). The served installer is therefore a snapshot of the commit that
+was built, not a live read of `main`.
+
+## Security headers
+
+Response headers live with the host in `vercel.json`: CSP, `X-Frame-Options`,
+HSTS, `nosniff`, referrer and permissions policies, plus `text/plain` for the
+installer and `image/png` for the extensionless OG image. Next.js inlines small
+scripts into each page, so the header CSP allows `'unsafe-inline'` scripts.
+After the build, `scripts/csp.ts` adds a per-page
+`<meta http-equiv="Content-Security-Policy">` that lists the SHA-256 hash of
+every inline script on that page. Browsers enforce both policies, so only those
+exact scripts run.
 
 ## Local development
 
 ```bash
-bun install                 # from the repo root
-bun run --cwd apps/web dev  # starts Next.js on http://localhost:3000
+bun install                  # from the repo root
+bun run --cwd apps/web dev   # http://localhost:3000
 ```
 
-Environment variables come from the shared and web-specific `.env` templates.
-The web app expects the Convex deployment URL and the Better Auth site URL to
-match the environment it runs against (local, dev, or prod). See
-[`../../ENVIRONMENTS.md`](../../ENVIRONMENTS.md) for the full matrix and the
-GitHub OAuth callback URLs per environment.
+## Checks
+
+```bash
+bun run --cwd apps/web check-types
+bun run --cwd apps/web lint
+bun run --cwd apps/web format:check
+bun run --cwd apps/web test
+```
 
 ## Build and deploy
 
 ```bash
-bun run --cwd apps/web build
+bun run --cwd apps/web build   # writes the static site to apps/web/out
 ```
 
-Deployment is handled by Vercel. Pushing to the tracked branches deploys the
-matching environment; production tracks `main`.
+Any static host can serve `out/`. It assumes clean URLs (`/support` serves
+`support.html`) and the headers in `vercel.json`; on another host, port those
+settings. The GitHub star count in the header is fetched once at build time.
