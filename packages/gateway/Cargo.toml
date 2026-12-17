@@ -1,0 +1,25 @@
+[package]
+name = "wrapper-gateway"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+anyhow.workspace = true
+axum.workspace = true
+base64.workspace = true
+futures-util.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+sha2.workspace = true
+subtle.workspace = true
+tokio.workspace = true
+tokio-tungstenite.workspace = true
+wrapper-protocol.workspace = true
+wrapper-state.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true
