@@ -11,11 +11,15 @@ anyhow.workspace = true
 axum.workspace = true
 base64.workspace = true
 futures-util.workspace = true
+# getifaddrs for the section 9 address list.
+libc = "0.2"
 rand.workspace = true
+rustix.workspace = true
 serde.workspace = true
 serde_json.workspace = true
 sha2.workspace = true
 subtle.workspace = true
+time.workspace = true
 tokio.workspace = true
 tokio-tungstenite.workspace = true
 wrapper-protocol.workspace = true
