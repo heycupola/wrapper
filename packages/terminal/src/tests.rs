@@ -336,10 +336,20 @@ async fn interactive_shell_owner_controls_and_registry() {
         term.expect("view-only devices can type").await;
         assert!(fx.session().await.guest_input);
 
+        term.keys(b"\x1cs").await;
+        term.expect("shared with 1 paired device").await;
+        assert!(fx.session().await.guest_input);
+
         term.keys(b"\x1cu").await;
         term.expect("session unshared").await;
         let record = fx.session().await;
         assert!(!record.shared && !record.guest_input);
+
+        term.keys(b"\x1cs\x1cu").await;
+        term.expect("sharing cancelled").await;
+        term.keys(b"\x1c?").await;
+        term.expect("not shared · gateway running").await;
+        assert!(!fx.session().await.shared);
 
         // <prefix><prefix> is a literal Ctrl+\ (SIGQUIT here); unknown keys pass through.
         term.keys(b"\x1cx").await;
@@ -350,7 +360,10 @@ async fn interactive_shell_owner_controls_and_registry() {
     })
     .await;
     assert_eq!(code, 3);
-    assert_eq!(*calls.lock().unwrap(), ["status", "ensure"]);
+    assert_eq!(
+        *calls.lock().unwrap(),
+        ["status", "ensure", "ensure", "ensure", "status"]
+    );
     assert!(fx.sessions().is_empty(), "session left in the registry");
     // The title HUD is cleared on exit.
     term.expect("\x1b]0;\x07").await;

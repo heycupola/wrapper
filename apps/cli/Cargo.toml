@@ -12,9 +12,13 @@ publish.workspace = true
 anyhow.workspace = true
 clap.workspace = true
 futures-util.workspace = true
-rustix.workspace = true
+qrcode = { version = "0.14", default-features = false }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
+rustix = { workspace = true, features = ["system"] }
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
 tokio.workspace = true
 tokio-tungstenite.workspace = true
 wrapper-gateway.workspace = true
@@ -22,5 +26,6 @@ wrapper-protocol.workspace = true
 wrapper-state.workspace = true
 wrapper-terminal.workspace = true
 
-[dev-dependencies]
-tempfile.workspace = true
+[target.'cfg(target_os = "macos")'.dependencies]
+flate2 = "1"
+tar = { version = "0.4", default-features = false }

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use std::fs::{self, DirBuilder, File};
 use std::io::{BufReader, BufWriter, ErrorKind, Read, Write};
 use std::os::unix::fs::{DirBuilderExt, MetadataExt, PermissionsExt};
+use std::os::unix::net::UnixDatagram;
 use std::path::Path;
 use tempfile::NamedTempFile;
 use time::{OffsetDateTime, format_description::well_known::Rfc3339};
@@ -114,6 +115,8 @@ struct Registry {
     sessions: Vec<SessionRecord>,
 }
 
+pub const REGISTRY_EVENTS: &str = "sessions.sock";
+
 pub fn list_sessions(state_dir: &Path) -> Result<Vec<SessionRecord>> {
     let path = state_dir.join("sessions.json");
     // Older CLIs created a zero-length registry before registering a session.
@@ -156,7 +159,17 @@ fn edit(
             version: 1,
             sessions,
         },
-    )
+    )?;
+    // A hint, not a second source of truth. Never wait for a gateway (or
+    // start one) on the host input path. Lost hints are covered by its stat.
+    let socket = state_dir.join(REGISTRY_EVENTS);
+    if socket.exists()
+        && let Ok(tx) = UnixDatagram::unbound()
+        && tx.set_nonblocking(true).is_ok()
+    {
+        let _ = tx.send_to(&[1], socket);
+    }
+    Ok(())
 }
 
 pub fn register(state_dir: &Path, record: SessionRecord) -> Result<()> {
@@ -187,4 +200,86 @@ pub fn unregister(state_dir: &Path, id: &str) -> Result<()> {
         sessions.retain(|s| s.id != id);
         Ok(())
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn record(n: u32) -> SessionRecord {
+        SessionRecord {
+            id: n.to_string(),
+            pid: std::process::id(),
+            port: 1000,
+            cwd: "/".into(),
+            shell: "sh".into(),
+            label: None,
+            created_at: now(),
+            shared: false,
+            guest_input: false,
+            local_token: "local".into(),
+        }
+    }
+
+    #[test]
+    fn simultaneous_hosts_do_not_lose_writes() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path().join("wrapper");
+        std::thread::scope(|scope| {
+            for n in 0..12 {
+                let dir = &dir;
+                scope.spawn(move || {
+                    register(dir, record(n)).unwrap();
+                    set_share(dir, &n.to_string(), n % 2 == 0, true).unwrap();
+                });
+            }
+        });
+        let sessions = list_sessions(&dir).unwrap();
+        assert_eq!(sessions.len(), 12);
+        assert!(
+            sessions.iter().all(|s| s.shared == s.guest_input
+                && s.shared == (s.id.parse::<u32>().unwrap() % 2 == 0))
+        );
+        assert!(register(&dir, record(0)).is_err());
+        assert_eq!(dir.metadata().unwrap().mode() & 0o777, 0o700);
+        assert_eq!(
+            dir.join("sessions.json").metadata().unwrap().mode() & 0o777,
+            0o600
+        );
+    }
+
+    #[test]
+    fn reject_symlinks_public_files_and_invalid_json_without_overwriting() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path();
+        let file = dir.join("sessions.json");
+        let other = dir.join("other");
+        write_private(&other, &42).unwrap();
+        std::os::unix::fs::symlink(&other, &file).unwrap();
+        assert!(register(dir, record(1)).is_err());
+        assert!(file.is_symlink());
+        assert_eq!(read_private::<u32>(&other).unwrap(), Some(42));
+        fs::remove_file(&file).unwrap();
+        fs::rename(&other, &file).unwrap();
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o644)).unwrap();
+        assert!(read_private::<u32>(&file).is_err());
+        fs::set_permissions(&file, fs::Permissions::from_mode(0o600)).unwrap();
+        assert!(register(dir, record(1)).is_err());
+        assert_eq!(fs::read_to_string(&file).unwrap(), "42");
+    }
+
+    #[test]
+    fn filters_dead_hosts_and_unshares_guest_access() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut stale = record(0);
+        stale.pid = 0;
+        register(dir.path(), stale).unwrap();
+        assert!(list_sessions(dir.path()).unwrap().is_empty());
+        register(dir.path(), record(1)).unwrap();
+        set_share(dir.path(), "1", true, true).unwrap();
+        set_share(dir.path(), "1", false, true).unwrap();
+        assert!(!list_sessions(dir.path()).unwrap()[0].guest_input);
+        unregister(dir.path(), "1").unwrap();
+        assert!(list_sessions(dir.path()).unwrap().is_empty());
+    }
 }

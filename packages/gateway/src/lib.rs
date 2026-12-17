@@ -63,3 +63,27 @@ pub struct GatewayState {
 pub async fn run(opts: GatewayOptions) -> Result<()> {
     daemon::run_with(opts, gateway::Tuning::default()).await
 }
+
+/// Inspect or revoke a pairing without opening a network listener. Taking the
+/// daemon's lock also closes the race with a concurrent `wrapper share`.
+pub fn offline_devices(
+    state_dir: &Path,
+    data_dir: &Path,
+    revoke: Option<&str>,
+) -> Result<Vec<DeviceInfo>> {
+    if !data_dir.try_exists()? && revoke.is_none() {
+        return Ok(Vec::new());
+    }
+    wrapper_state::private_dir(state_dir)?;
+    let lock = wrapper_state::lock_file(&state_dir.join("gateway.lock"))?;
+    lock.try_lock()
+        .map_err(|_| anyhow::anyhow!("gateway is starting or stopping; retry in a moment"))?;
+    let mut devices = store::DeviceStore::load(data_dir);
+    if let Some(id) = revoke {
+        let (_, saved) = devices
+            .revoke(id)
+            .ok_or_else(|| anyhow::anyhow!("unknown device"))?;
+        saved?;
+    }
+    Ok(devices.list().iter().map(|record| record.info(0)).collect())
+}

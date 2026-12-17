@@ -5,10 +5,11 @@ use anyhow::{Context, Result, bail};
 use axum::Router;
 use std::fs::TryLockError;
 use std::net::Ipv4Addr;
+use std::os::unix::fs::FileTypeExt;
 use std::path::PathBuf;
 use std::sync::Arc;
 use std::time::{Duration, SystemTime};
-use tokio::net::TcpListener;
+use tokio::net::{TcpListener, UnixDatagram};
 use tokio::signal::unix::{Signal, SignalKind, signal};
 use tokio::task::JoinHandle;
 use tokio::time::{Instant, sleep, sleep_until};
@@ -109,13 +110,13 @@ pub(crate) async fn run_with(opts: GatewayOptions, tuning: Tuning) -> Result<()>
     let outcome = match write_private(&state_path, &state) {
         Ok(()) => {
             let published = Published(state_path);
-            log!(
+            log!(3;
                 "listening on {} (control on 127.0.0.1:{})",
                 shared.cfg.bind,
                 state.control_port
             );
             let reason = supervise(&shared, opts.idle_timeout, &mut sigint, &mut sigterm).await;
-            log!("stopping: {reason}");
+            log!(3; "stopping: {reason}");
             shutdown(&shared, servers).await;
             drop(published);
             Ok(())
@@ -136,14 +137,14 @@ fn serve(listener: TcpListener, app: Router, shared: &Shared) -> JoinHandle<()> 
             let _ = stopping.wait_for(|&s| s).await;
         });
         if let Err(e) = server.await {
-            log!("listener failed: {e}");
+            log!(1; "listener failed: {e}");
         }
     })
 }
 
 /// Section 10: exits after `idle_timeout` with nothing shared, no pairing
-/// window and no connected device. The registry is a stat away, polled faster
-/// only while a device is connected.
+/// window and no connected device. Hosts wake us on registry changes. Keep
+/// a slow stat fallback for missed datagrams and long Unix socket paths.
 async fn supervise(
     shared: &Arc<Shared>,
     idle_timeout: Duration,
@@ -152,19 +153,30 @@ async fn supervise(
 ) -> &'static str {
     let t = &shared.cfg.tuning;
     let dir = &shared.cfg.state_dir;
-    let mut stamp = registry::stamp(dir);
+    let path = dir.join(wrapper_state::REGISTRY_EVENTS);
+    if path
+        .symlink_metadata()
+        .is_ok_and(|m| m.file_type().is_socket())
+    {
+        let _ = std::fs::remove_file(&path);
+    }
+    let mut events = UnixDatagram::bind(&path).ok();
+    let mut stamp = None;
+    let mut initial = true;
     let mut reloaded = Instant::now();
     let mut next_registry = Instant::now();
     let mut next_addresses = Instant::now() + t.address_refresh;
     let mut idle_since: Option<Instant> = None;
-    loop {
+    let reason = loop {
         let now = Instant::now();
         let active = shared.has_devices();
         if now >= next_registry {
             let current = registry::stamp(dir);
-            if current != stamp || now >= reloaded + t.registry_reload {
+            if initial || current != stamp || now >= reloaded + t.registry_reload {
+                initial = false;
                 stamp = current;
                 reloaded = now;
+                log!(4; "refreshing session registry");
                 shared.apply_sessions(registry::load(dir));
             }
             next_registry = now
@@ -188,7 +200,7 @@ async fn supervise(
             let since = *idle_since.get_or_insert(now);
             if let Some(exit_at) = since.checked_add(idle_timeout) {
                 if now >= exit_at {
-                    return "idle";
+                    break "idle";
                 }
                 wake = wake.min(exit_at);
             }
@@ -198,15 +210,29 @@ async fn supervise(
         if let Some(deadline) = pairing {
             wake = wake.min(Instant::from_std(deadline));
         }
+        let mut hint = [0u8];
         tokio::select! {
             biased;
-            _ = sigint.recv() => return "SIGINT",
-            _ = sigterm.recv() => return "SIGTERM",
-            _ = shared.stop.notified() => return "stop requested",
+            _ = sigint.recv() => break "SIGINT",
+            _ = sigterm.recv() => break "SIGTERM",
+            _ = shared.stop.notified() => break "stop requested",
+            result = async {
+                match &events {
+                    Some(socket) => socket.recv(&mut hint).await,
+                    None => std::future::pending().await,
+                }
+            } => {
+                if result.is_err() { events = None; }
+                next_registry = Instant::now();
+            }
             _ = shared.activity.notified() => {}
             _ = sleep_until(wake) => {}
         }
+    };
+    if events.is_some() {
+        let _ = std::fs::remove_file(path);
     }
+    reason
 }
 
 /// Channels close with 1001, long polls return, the tunnel helper is

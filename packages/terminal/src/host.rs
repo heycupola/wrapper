@@ -162,6 +162,7 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
         clients: Vec::new(),
         sizes,
         sharing: false,
+        share_epoch: 0,
         notes: Vec::new(),
         note_due: None,
         injected: Vec::new(),
@@ -219,7 +220,7 @@ impl Share {
 }
 
 enum HookResult {
-    Share(Result<String>),
+    Share(u64, Result<String>),
     Status(Result<String>),
 }
 
@@ -257,6 +258,7 @@ struct Host<H> {
     sizes: Consensus,
     share: Share,
     sharing: bool,
+    share_epoch: u64,
     notes: Vec<Note>,
     note_due: Option<Instant>,
     /// Wrapper's own bytes for the owner's screen, held while program output
@@ -574,14 +576,23 @@ impl<H: GatewayHooks> Host<H> {
     fn command(&mut self, command: Command) {
         let dir = self.options.state_dir.clone();
         let id = self.frames.id().to_owned();
+        // Unshare wins even if starting the daemon is still in flight.
+        if matches!(command, Command::Unshare) && self.sharing {
+            self.share_epoch += 1;
+            self.sharing = false;
+            if !self.share.shared {
+                self.announce("sharing cancelled".into());
+                return;
+            }
+        }
         match command {
-            Command::Share if self.share.shared => self.announce("already shared".into()),
             Command::Share if self.sharing => self.announce("sharing…".into()),
             Command::Share => {
                 self.sharing = true;
+                let epoch = self.share_epoch;
                 let (hooks, tx) = (self.hooks.clone(), self.hooks_tx.clone());
                 tokio::spawn(async move {
-                    let _ = tx.send(HookResult::Share(hooks.ensure().await));
+                    let _ = tx.send(HookResult::Share(epoch, hooks.ensure().await));
                 });
             }
             Command::Unshare if !self.share.shared => self.announce("not currently shared".into()),
@@ -627,9 +638,16 @@ impl<H: GatewayHooks> Host<H> {
 
     fn hook_done(&mut self, result: HookResult) {
         match result {
-            HookResult::Share(result) => {
+            HookResult::Share(epoch, _) if epoch != self.share_epoch => {}
+            HookResult::Share(_, result) => {
                 self.sharing = false;
-                let writable = self.options.writable;
+                // Sharing again restarts a stopped gateway without resetting
+                // the host's current choice about guest input.
+                let writable = if self.share.shared {
+                    self.share.guest
+                } else {
+                    self.options.writable
+                };
                 let shared = result.and_then(|advice| {
                     set_share(&self.options.state_dir, self.frames.id(), true, writable)?;
                     Ok(advice)

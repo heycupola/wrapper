@@ -6,10 +6,33 @@ use std::time::SystemTime;
 use subtle::ConstantTimeEq;
 use time::OffsetDateTime;
 
+pub(crate) fn level() -> u8 {
+    use std::{env, sync::OnceLock};
+    static LEVEL: OnceLock<u8> = OnceLock::new();
+    *LEVEL.get_or_init(|| match env::var("WRAPPER_LOG").as_deref() {
+        Ok("off") => 0,
+        Ok("error") => 1,
+        Ok("warn") => 2,
+        Ok("info") => 3,
+        Ok("debug") => 4,
+        _ if matches!(
+            env::var("WRAPPER_ENV").as_deref(),
+            Ok("development" | "test")
+        ) =>
+        {
+            3
+        }
+        _ => 2,
+    })
+}
+
 macro_rules! log {
-    ($($arg:tt)*) => {
-        eprintln!("wrapper-gateway: {}", format_args!($($arg)*))
-    };
+    ($level:literal; $($arg:tt)*) => {{
+        if $crate::util::level() >= $level {
+            eprintln!("wrapper-gateway: {}", format_args!($($arg)*));
+        }
+    }};
+    ($($arg:tt)*) => { $crate::util::log!(2; $($arg)*) };
 }
 pub(crate) use log;
 

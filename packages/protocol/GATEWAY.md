@@ -43,7 +43,7 @@ over `ws://` on a LAN and over `wss://` through a tunnel.
 Any other route returns `404`. The gateway accepts WebSocket **binary**
 messages only; a text message is a protocol error (close `4002`).
 
-Default port: `9727` (`9728` when `NODE_ENV=development`). Override with
+Default port: `9727` (`9728` when `WRAPPER_ENV=development` or `test`). Override with
 `WRAPPER_GATEWAY_PORT` or `gateway.port` in `config.json`. Default bind:
 `0.0.0.0`; override with `gateway.bind`.
 
@@ -429,7 +429,7 @@ every extra attempt counts against the window's wrong-code limit.
 | `wrapper gateway status`                | Running or not, port, addresses, connected devices.                                       |
 | `wrapper gateway stop`                  | Stop it. Shared sessions stay shared and the next share restarts it.                      |
 | `wrapper gateway run`                   | Internal: run in the foreground.                                                          |
-| `wrapper remote add <pairing-uri>`      | Pair this CLI with another machine's gateway.                                             |
+| `wrapper remote add <pairing-uri>`      | Pair with another computer. Use `-` to read a link from stdin and `--name` for an alias. |
 | `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
 
 `Ctrl+\` `s`, `u`, `w`, `?` keep their meaning: share, unshare, toggle guest

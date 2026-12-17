@@ -345,7 +345,7 @@ impl Shared {
             Ok((window, role)) => match st.devices.create(name, platform, role) {
                 Err(e) => {
                     st.pairing.abort(&window);
-                    log!("could not store a paired device: {e:#}");
+                    log!(1; "could not store a paired device: {e:#}");
                     Err(Refused("bad_request", "Could not pair this device.", 4003))
                 }
                 Ok((record, token)) => {
@@ -688,7 +688,7 @@ impl Shared {
 
     pub fn flush_devices(&self) {
         if let Err(e) = self.lock().devices.flush() {
-            log!("could not save devices.json: {e:#}");
+            log!(1; "could not save devices.json: {e:#}");
         }
     }
 
@@ -705,7 +705,7 @@ impl Shared {
             if info.status != status || info.error != error {
                 match &error {
                     Some(e) => log!("tunnel {status:?}: {e}"),
-                    None => log!("tunnel {status:?}"),
+                    None => log!(3; "tunnel {status:?}"),
                 }
             }
             info.status = status;

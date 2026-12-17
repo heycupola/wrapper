@@ -1,0 +1,364 @@
+//! Another computer is a device, just like the phone. Race connections, not
+//! pairing codes: only one authenticated Noise channel gets to send `pair`.
+
+use crate::{config, paths::Paths, ui};
+use anyhow::{Context, Result, bail, ensure};
+use futures_util::{SinkExt, StreamExt, stream::FuturesUnordered};
+use serde::{Deserialize, Serialize};
+use serde_json::{Value, json};
+use std::collections::BTreeMap;
+use std::io::{self, BufRead, Read};
+use std::time::Duration;
+use tokio::net::TcpStream;
+use tokio::sync::mpsc;
+use tokio::time::{sleep, timeout};
+use tokio_tungstenite::tungstenite::{Bytes, Message, protocol::WebSocketConfig};
+use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async_with_config};
+use wrapper_protocol::{
+    CHANNEL_PATH, CLOSE_DEVICE_REVOKED, CLOSE_SESSION_ENDED, CLOSE_SESSION_UNSHARED, MAX_ADDRESSES,
+    MAX_FRAGMENT, MAX_URI_LEN, Pairing, Transport, canonical_address, initiate, parse_control,
+    private_address, valid_frame, valid_name,
+};
+use wrapper_state::{lock_file, private_dir, read_private, write_private};
+
+const OPEN: Duration = Duration::from_secs(10);
+type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
+type Remotes = BTreeMap<String, Saved>;
+
+#[derive(Clone, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct Saved {
+    public_key: [u8; 32],
+    gateway_id: String,
+    addresses: Vec<String>,
+    device_id: String,
+    token: String,
+}
+
+fn load(paths: &Paths) -> Result<Remotes> {
+    Ok(read_private(&paths.config.join("remotes.json"))?.unwrap_or_default())
+}
+
+fn save(paths: &Paths, name: &str, record: &Saved) -> Result<()> {
+    private_dir(&paths.config)?;
+    let lock = lock_file(&paths.config.join("remotes.lock"))?;
+    lock.lock()?;
+    let mut records = load(paths)?;
+    ensure!(
+        records
+            .get(name)
+            .is_none_or(|r| r.public_key == record.public_key),
+        "that name belongs to another gateway; specify a different --name"
+    );
+    records.insert(name.into(), record.clone());
+    write_private(&paths.config.join("remotes.json"), &records)
+}
+
+struct Channel {
+    socket: Socket,
+    noise: Transport,
+}
+
+async fn binary(socket: &mut Socket) -> Result<Bytes> {
+    loop {
+        match socket.next().await.context("gateway disconnected")?? {
+            Message::Binary(data) => return Ok(data),
+            Message::Ping(_) => socket.flush().await?,
+            Message::Pong(_) => {}
+            Message::Close(frame) => {
+                let code = frame.map(|f| u16::from(f.code));
+                match code {
+                    Some(CLOSE_SESSION_UNSHARED) => bail!("the session was unshared"),
+                    Some(CLOSE_DEVICE_REVOKED) => bail!("this device was revoked"),
+                    Some(CLOSE_SESSION_ENDED) => bail!("session ended"),
+                    _ => bail!("the gateway closed the channel"),
+                }
+            }
+            _ => bail!("expected a binary gateway message"),
+        }
+    }
+}
+
+impl Channel {
+    async fn handshake(address: &str, key: &[u8; 32]) -> Result<Self> {
+        let address = canonical_address(address)?;
+        if !private_address(&address) {
+            sleep(Duration::from_millis(400)).await;
+        }
+        let limit = Some(MAX_FRAGMENT + 17);
+        let cfg = WebSocketConfig::default()
+            .max_message_size(limit)
+            .max_frame_size(limit);
+        let (mut socket, _) =
+            connect_async_with_config(format!("{address}{CHANNEL_PATH}"), Some(cfg), true).await?;
+        let (initiator, first) = initiate(key)?;
+        socket.send(Message::Binary(first.into())).await?;
+        let noise = initiator.finish(&binary(&mut socket).await?)?;
+        Ok(Self { socket, noise })
+    }
+
+    async fn send(&mut self, message: &Value) -> Result<()> {
+        for fragment in self.noise.encode(message)? {
+            self.socket.send(Message::Binary(fragment.into())).await?;
+        }
+        Ok(())
+    }
+
+    async fn recv(&mut self) -> Result<Value> {
+        loop {
+            let fragment = binary(&mut self.socket).await?;
+            let Some(value) = self.noise.receive(&fragment)? else {
+                continue;
+            };
+            if value["t"].is_string() {
+                let msg = parse_control(&value).context("malformed gateway control message")?;
+                match msg["t"].as_str() {
+                    Some("ping") => {
+                        let mut pong = json!({"t":"pong"});
+                        if let Some(id) = msg.get("id") {
+                            pong["id"] = id.clone();
+                        }
+                        self.send(&pong).await?;
+                    }
+                    Some("pong") => {}
+                    _ => return Ok(msg),
+                }
+            } else {
+                ensure!(value["type"].is_string(), "unknown gateway message");
+                if valid_frame(&value) {
+                    return Ok(value);
+                }
+            }
+        }
+    }
+
+    async fn request(&mut self, msg: Value, reply: &str, peer: &mut Peer<'_>) -> Result<Value> {
+        timeout(OPEN, async {
+            self.send(&msg).await?;
+            loop {
+                let value = self.recv().await?;
+                if value["t"] == "addresses" {
+                    peer.addresses(&value)?;
+                    continue;
+                }
+                check_error(&value)?;
+                ensure!(
+                    value["t"] == reply && value["id"] == msg["id"],
+                    "unexpected reply to {reply}"
+                );
+                return Ok(value);
+            }
+        })
+        .await
+        .context("gateway request timed out")?
+    }
+}
+
+fn check_error(value: &Value) -> Result<()> {
+    if value["t"] == "error" {
+        bail!(
+            "gateway: {} ({})",
+            ui::label(value["message"].as_str().unwrap_or_default()),
+            value["code"]
+        );
+    }
+    Ok(())
+}
+
+/// For an existing pairing race all the way through `auth`. For a new
+/// pairing stop at the handshake; dropping the other futures closes them.
+async fn connect(
+    addresses: &[String],
+    key: &[u8; 32],
+    saved: Option<&Saved>,
+) -> Result<(Channel, Option<Value>)> {
+    ensure!(
+        !addresses.is_empty() && addresses.len() <= MAX_ADDRESSES,
+        "no usable gateway addresses; pair again"
+    );
+    let mut attempts = FuturesUnordered::new();
+    for address in addresses {
+        attempts.push(timeout(OPEN, async move {
+            let mut channel = Channel::handshake(address, key).await?;
+            let response = if let Some(saved) = saved {
+                channel
+                    .send(&json!({"t":"auth","token":saved.token,"deviceId":saved.device_id}))
+                    .await?;
+                let msg = channel.recv().await?;
+                if msg["t"] != "error" {
+                    ensure!(
+                        msg["t"] == "ready" && msg["gateway"]["id"] == saved.gateway_id,
+                        "unexpected gateway identity"
+                    );
+                }
+                Some(msg)
+            } else {
+                None
+            };
+            anyhow::Ok((channel, response))
+        }));
+    }
+    let mut failure = None;
+    while let Some(attempt) = attempts.next().await {
+        if let Ok(Ok((channel, reply))) = attempt {
+            if reply.as_ref().is_some_and(|v| v["t"] == "error") {
+                failure = Some((channel, reply));
+            } else {
+                return Ok((channel, reply));
+            }
+        }
+    }
+    failure.context(
+        "could not reach the paired computer; check its network or scan a new pairing link",
+    )
+}
+
+struct Peer<'a> {
+    paths: &'a Paths,
+    name: &'a str,
+    saved: Saved,
+}
+
+impl Peer<'_> {
+    fn addresses(&mut self, reply: &Value) -> Result<()> {
+        let addresses: Vec<String> = serde_json::from_value(reply["addresses"].clone())?;
+        if addresses != self.saved.addresses {
+            self.saved.addresses = addresses;
+            save(self.paths, self.name, &self.saved)?;
+        }
+        Ok(())
+    }
+}
+
+pub async fn add(paths: &Paths, link: &str, alias: Option<&str>) -> Result<()> {
+    let mut stdin = String::new();
+    let uri = if link == "-" {
+        io::stdin()
+            .lock()
+            .take((MAX_URI_LEN * 4 + 1) as u64)
+            .read_line(&mut stdin)?;
+        stdin.trim_end()
+    } else {
+        link
+    };
+    let pairing = Pairing::parse(uri)?;
+    let name = alias.unwrap_or(&pairing.name);
+    ensure!(valid_name(name), "invalid computer name");
+    let mut saved = load(paths)?;
+    if let Some(mut known) = saved.remove(name) {
+        ensure!(
+            known.public_key == pairing.public_key,
+            "a different computer already uses this name; use --name"
+        );
+        let (_, response) = connect(&pairing.addresses, &known.public_key, Some(&known)).await?;
+        let reply = response.context("missing authentication response")?;
+        if reply["t"] == "ready" {
+            known.addresses = serde_json::from_value(reply["addresses"].clone())?;
+            save(paths, name, &known)?;
+            println!("Already paired with {name}. Updated its addresses.");
+            return Ok(());
+        }
+        if !matches!(reply["code"].as_str(), Some("unknown_device" | "revoked")) {
+            check_error(&reply)?;
+        }
+    }
+    let (mut channel, _) = connect(&pairing.addresses, &pairing.public_key, None).await?;
+    let reply = timeout(OPEN, async {
+        channel
+            .send(&json!({"t":"pair","code":pairing.code,
+            "device":{"name":config::hostname(),"platform":"cli","app":env!("CARGO_PKG_VERSION")}}))
+            .await?;
+        channel.recv().await
+    })
+    .await
+    .context("pairing timed out")??;
+    check_error(&reply)?;
+    ensure!(reply["t"] == "paired", "expected pairing confirmation");
+    let record = Saved {
+        public_key: pairing.public_key,
+        gateway_id: serde_json::from_value(reply["gateway"]["id"].clone())?,
+        addresses: serde_json::from_value(reply["addresses"].clone())?,
+        device_id: serde_json::from_value(reply["deviceId"].clone())?,
+        token: serde_json::from_value(reply["token"].clone())?,
+    };
+    save(paths, name, &record)?;
+    println!("Paired with {name}. Run `wrapper attach --remote {name:?}`.");
+    Ok(())
+}
+
+pub async fn attach(
+    paths: &Paths,
+    name: &str,
+    id: Option<&str>,
+    prefix: u8,
+    hud: bool,
+) -> Result<i32> {
+    let saved = load(paths)?
+        .remove(name)
+        .context("unknown computer; run `wrapper remote add` first")?;
+    let (mut channel, ready) = connect(&saved.addresses, &saved.public_key, Some(&saved)).await?;
+    let ready = ready.context("missing authentication response")?;
+    check_error(&ready)?;
+    let mut peer = Peer { paths, name, saved };
+    peer.addresses(&ready)?;
+    let list = channel
+        .request(json!({"t":"sessions.list","id":1}), "sessions", &mut peer)
+        .await?;
+    let sessions = list["sessions"]
+        .as_array()
+        .context("invalid session list")?;
+    let session = ui::select(
+        sessions,
+        id,
+        |s| s["id"].as_str().unwrap_or_default(),
+        |s| {
+            format!(
+                "{} · {}",
+                s["title"].as_str().unwrap_or_default(),
+                s["cwd"].as_str().unwrap_or_default()
+            )
+        },
+    )?;
+    let id = session["id"].as_str().context("missing session id")?;
+    let opened = channel
+        .request(
+            json!({"t":"session.open","sessionId":id,"id":2}),
+            "session.ready",
+            &mut peer,
+        )
+        .await?;
+    ensure!(
+        opened["sessionId"] == id,
+        "gateway opened the wrong session"
+    );
+
+    let (incoming, rx) = mpsc::channel(32);
+    let (tx, mut outgoing) = mpsc::channel(32);
+    let bridge = async move {
+        loop {
+            tokio::select! {
+                out = outgoing.recv() => {
+                    let Some(frame) = out else { break };
+                    timeout(OPEN, channel.send(&frame)).await??;
+                    if frame["type"] == "detach" { break; }
+                }
+                reply = channel.recv() => {
+                    let frame = reply?;
+                    if frame["t"] == "addresses" {
+                        peer.addresses(&frame)?;
+                    } else {
+                        check_error(&frame)?;
+                        if frame["sessionId"] == id && frame["type"].is_string() {
+                            let closed = frame["type"] == "session.closed";
+                            if timeout(OPEN, incoming.send(frame)).await?.is_err() || closed { break; }
+                        }
+                    }
+                }
+            }
+        }
+        anyhow::Ok(())
+    };
+    let (viewer, result) = tokio::join!(wrapper_terminal::view(id, prefix, hud, rx, tx), bridge);
+    result?;
+    viewer
+}
