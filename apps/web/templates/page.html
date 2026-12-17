@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+  <main id="main" class="prose">
+    <a class="text-link" href="/">← Wrapper</a>
+    <h1>{{ page.title }}</h1>
+    {% if page.updated %}<p class="fine">Updated {{ page.updated | date(format="%B %e, %Y") }}</p>{% endif %}
+    {{ page.content | safe }}
+  </main>
+{% endblock content %}

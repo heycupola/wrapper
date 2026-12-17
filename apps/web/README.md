@@ -1,78 +1,33 @@
-# `web`
+# wrapper.sh
 
-The Wrapper website at `wrapper.sh`. It is a Next.js (App Router) project built
-as a fully static export: no server code, no accounts, no cookies, no analytics,
-and no third-party scripts. It needs no environment variables.
+Static site built by [Zola](https://www.getzola.org/) 0.23.6. The horizontal
+desktop layout, mobile and reduced-motion layout, light theme and paired
+terminal examples use HTML and CSS. The published page has no executable
+scripts. FAQ text and structured data both come from `content/_index.md`.
 
-## Routes
+From the workspace root, with Zola and mdBook 0.5.4 on `PATH`:
 
-| Path                                   | Source                                               |
-| -------------------------------------- | ---------------------------------------------------- |
-| `/`                                    | `app/page.tsx` → `components/horizontal-landing.tsx` |
-| `/privacy-policy`, `/terms-of-service` | `app/privacy-policy`, `app/terms-of-service`         |
-| `/support`                             | `app/support`                                        |
-| `/install`, `/install.sh`              | copy of `apps/cli/scripts/install.sh` (see below)    |
-| `/sitemap.xml`, `/robots.txt`          | `app/sitemap.ts`, `app/robots.ts`                    |
-| `/manifest.webmanifest`                | `app/manifest.ts`                                    |
-| `/opengraph-image`                     | `app/opengraph-image.tsx` (rendered at build time)   |
-
-## Landing page
-
-Five scenes, in order: `#intro` (hero, install command, interactive demo),
-`#connection` (how the phone reaches the computer), `#trust` (who can see and
-type), `#open-source` (license and what is free), and `#questions` (FAQ and
-footer). Scene copy lives inline in `components/horizontal-landing.tsx`; the FAQ
-lives in `lib/faq-content.ts` and is also emitted as FAQ JSON-LD. The hero demo
-is a reducer in `components/hero-demo/demo-session.ts`.
-
-At 1024px and above, a `100dvh` sticky viewport maps vertical scroll to
-horizontal track movement (`components/horizontal-scroll.tsx`, Lenis for wheel
-smoothing). Below 1024px, and whenever reduced motion is requested, the same DOM
-becomes a normal vertical page. Install links point at `#intro`; from other pages
-they open `/` and remember the target scene for a moment in `sessionStorage`.
-
-Visual tokens, motion rules, and voice guidance live in [`BRAND.md`](BRAND.md).
-
-## Install script
-
-`scripts/install-script.ts` copies `apps/cli/scripts/install.sh` to
-`public/install` and `public/install.sh` before `dev` and `build` (both are
-git-ignored). The served installer is therefore a snapshot of the commit that
-was built, not a live read of `main`.
-
-## Security headers
-
-Response headers live with the host in `vercel.json`: CSP, `X-Frame-Options`,
-HSTS, `nosniff`, referrer and permissions policies, plus `text/plain` for the
-installer and `image/png` for the extensionless OG image. Next.js inlines small
-scripts into each page, so the header CSP allows `'unsafe-inline'` scripts.
-After the build, `scripts/csp.ts` adds a per-page
-`<meta http-equiv="Content-Security-Policy">` that lists the SHA-256 hash of
-every inline script on that page. Browsers enforce both policies, so only those
-exact scripts run.
-
-## Local development
-
-```bash
-bun install                  # from the repo root
-bun run --cwd apps/web dev   # http://localhost:3000
+```sh
+make -C apps/web serve    # local preview, including Zola's live reload
+make -C apps/web build    # production site in apps/web/public/
+mdbook build apps/docs
+cargo xtask check-sites   # offline links, anchors, images and installer checks
 ```
 
-## Checks
+Set `ZOLA=/path/to/zola` to use another binary. Only `build` copies the CLI
+installer to `/install` and `/install.sh`. Do not maintain separate copies.
+See the [brand guide](../../packages/brand/BRAND.md) for the SVGs, social
+images and bundled typefaces.
 
-```bash
-bun run --cwd apps/web check-types
-bun run --cwd apps/web lint
-bun run --cwd apps/web format:check
-bun run --cwd apps/web test
-```
+## Publishing checklist
 
-## Build and deploy
-
-```bash
-bun run --cwd apps/web build   # writes the static site to apps/web/out
-```
-
-Any static host can serve `out/`. It assumes clean URLs (`/support` serves
-`support.html`) and the headers in `vercel.json`; on another host, port those
-settings. The GitHub star count in the header is fetched once at build time.
+- Publish a verified single-binary CLI release **before** changing the
+  published installer. See [operations](../../OPERATIONS.md).
+- Have the owner review the support, privacy and terms pages before publishing.
+  Keep the iOS availability statement in sync with the private viewer.
+- Publish `public/` at the domain root. For Vercel, use `apps/web` as the
+  project root and include sources outside that directory so the build can
+  read `../cli/scripts/install.sh`. `make build-linux` downloads the pinned
+  x86_64 Linux Zola release and verifies its SHA-256 before running it.
+- For another static host, apply `static/_headers` or equivalent headers.
+  Both installer URLs must serve the unmodified script as plain text.

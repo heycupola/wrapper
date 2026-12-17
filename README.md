@@ -54,11 +54,12 @@ wrapper run -- htop      # one command, not shared
 In a running session, press `Ctrl+\` and then `s` to share, `u` to unshare,
 `w` to let view-only devices type, or `?` for status.
 
-On another computer, add the pairing link and attach:
+On another computer, paste the link when prompted, then attach. Reading
+the link from stdin keeps it out of shell history.
 
 ```bash
-wrapper remote add '<pairing-link>'
-wrapper attach --remote <name>
+wrapper remote add - --name work
+wrapper attach --remote work
 ```
 
 ## How devices reach your computer
@@ -103,7 +104,8 @@ touches a real installation.
 | `packages/gateway`  | Gateway for paired devices: pairing, devices, optional tunnel |
 | `packages/protocol` | Wire format; the spec is [`GATEWAY.md`](./packages/protocol/GATEWAY.md) |
 | `packages/state`    | Private, atomically written per-user files                   |
-| `apps/web`          | Static website for wrapper.sh (Zola: `make -C apps/web build`) |
+| `tools/xtask`       | Release packaging, site checks and brand asset generation    |
+| [`apps/web`](./apps/web/README.md) | Static website for wrapper.sh (Zola: `make -C apps/web build`) |
 | `apps/docs`         | Documentation (mdBook: `mdbook build apps/docs`)             |
 
 More reading:

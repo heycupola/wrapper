@@ -162,3 +162,17 @@ or any server we operate. Do not use "revolutionary", "effortless",
 supporting line in muted ink, and at most one amber element. The default
 headline is "Your terminal, on your phone." with the supporting line
 "Open source. No account. Runs on your machine."
+
+## Regenerating assets
+
+Run `cargo xtask brand` from the workspace root. The Rust generator in
+`tools/xtask/src/brand.rs` outlines the wordmark, rasterizes the icons and
+social cards, and updates the website, documentation and this directory.
+It reads the bundled Geist fonts and their OFL license from
+`apps/web/static/fonts/` and the adaptive favicon from `apps/docs/theme/`.
+It does not fetch fonts or depend on fonts installed on your computer.
+
+Maintainers with a separate private viewer checkout can use
+`cargo xtask brand /path/to/viewer` to also refresh its app icon, light and
+dark marks and fonts. Review changes in the two repositories separately.
+Build both sites and run `cargo xtask check-sites` after regenerating.

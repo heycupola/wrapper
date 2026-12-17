@@ -60,21 +60,22 @@ addresses in the code. See [Connection paths](../reference/transports.md).
 
 ## Pair another computer
 
-On the computer that will connect, add the pairing link. Quote it, because it
-contains `&` characters:
+On the computer that will connect, run this, paste the private link, and
+press Enter. The `-` keeps the link out of your shell's command history and
+the process list. `--name` is optional and sets a local alias.
 
 ```bash
-wrapper remote add 'wrapper://pair?v=1&k=...&c=...&n=...&a=...'
+wrapper remote add - --name work
 ```
 
 Then attach to a shared session there:
 
 ```bash
-wrapper attach --remote <name>
-wrapper attach --remote <name> --id <session-id>
+wrapper attach --remote work
+wrapper attach --remote work --id <session-id>
 ```
 
-`<name>` is the name of the paired computer. Detach with `Ctrl+\` then `d`.
+Without an alias, use the name of the paired computer. Detach with `Ctrl+\` then `d`.
 
 ## Who can type
 

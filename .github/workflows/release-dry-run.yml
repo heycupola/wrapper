@@ -1,144 +1,62 @@
 name: Release Dry Run
 
 on:
+  workflow_call:
   workflow_dispatch:
   pull_request:
     paths:
+      - "Cargo.*"
+      - ".cargo/**"
       - "apps/cli/**"
-      - ".github/workflows/release-cli.yml"
-      - ".github/workflows/release-dry-run.yml"
+      - "packages/**"
+      - "tools/xtask/**"
+      - ".github/workflows/release-*.yml"
       - ".github/workflows/update-homebrew-tap.yml"
 
 permissions:
   contents: read
 
-concurrency:
-  group: release-dry-run-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
-
 jobs:
-  build-cli:
-    name: Dry-run build (${{ matrix.platform }})
+  build:
+    name: Native ${{ matrix.platform }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 35
     strategy:
       fail-fast: false
       matrix:
         include:
-          - os: macos-latest
-            platform: darwin-arm64
-            target: bun-darwin-arm64
-            archive: wrapper-darwin-arm64.tar.gz
-            helper: wrapper-pty-helper-aarch64-macos-none
-          - os: macos-latest
-            platform: darwin-x64
-            target: bun-darwin-x64
-            archive: wrapper-darwin-x86_64.tar.gz
-            helper: wrapper-pty-helper-x86_64-macos-none
-          - os: ubuntu-latest
-            platform: linux-x64
-            target: bun-linux-x64
-            archive: wrapper-linux-x86_64.tar.gz
-            helper: wrapper-pty-helper-x86_64-linux-musl
-          - os: ubuntu-latest
-            platform: linux-arm64
-            target: bun-linux-arm64
-            archive: wrapper-linux-arm64.tar.gz
-            helper: wrapper-pty-helper-aarch64-linux-musl
-
+          - { os: macos-latest, platform: darwin-arm64 }
+          - { os: macos-15-intel, platform: darwin-x86_64 }
+          - { os: ubuntu-22.04, platform: linux-x86_64 }
+          - { os: ubuntu-22.04-arm, platform: linux-arm64 }
     steps:
       - uses: actions/checkout@v5
-
-      - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+      - run: rustup toolchain install 1.89.0 --profile minimal
+      - run: cargo +1.89.0 test --workspace --locked
+      - run: cargo +1.89.0 build --release --locked -p wrapper
+      - name: Check architecture and run the extracted binary in a fresh HOME
+        run: cargo +1.89.0 xtask package target/release/wrapper
+      - uses: actions/upload-artifact@v4
         with:
-          bun-version: "1.3.5"
-
-      - name: Install dependencies
-        run: bun install --frozen-lockfile --ignore-scripts
-
-      - name: Build standalone binary
-        run: |
-          mkdir -p dist
-          bun build \
-            --compile \
-            --env=disable \
-            --no-compile-autoload-dotenv \
-            --no-compile-autoload-bunfig \
-            --target="${{ matrix.target }}" \
-            apps/cli/index.ts \
-            --outfile dist/wrapper
-
-      - name: Verify native release version
-        if: matrix.platform == 'linux-x64'
-        run: |
-          dist/wrapper --version
-          test "$(dist/wrapper --version)" = "$(node -p "require('./apps/cli/package.json').version")"
-
-      - name: Package archive
-        run: |
-          test -x "apps/cli/bin/${{ matrix.helper }}"
-          mkdir -p staging/bin
-          cp dist/wrapper staging/bin/wrapper
-          chmod +x staging/bin/wrapper
-          cp "apps/cli/bin/${{ matrix.helper }}" "staging/bin/${{ matrix.helper }}"
-          COPYFILE_DISABLE=1 tar -czf "dist/${{ matrix.archive }}" -C staging .
-
-      - name: Verify archive layout
-        run: |
-          python3 apps/cli/scripts/verify-release-archive.py \
-            "dist/${{ matrix.archive }}" \
-            "${{ matrix.helper }}"
-
-      - name: Smoke native bundled helper
-        if: matrix.platform == 'linux-x64'
-        run: python3 apps/cli/scripts/smoke-release-binary.py staging/bin/wrapper
-
-      - name: Upload dry-run archive
-        uses: actions/upload-artifact@v4
-        with:
-          name: dry-run-${{ matrix.platform }}
-          path: dist/${{ matrix.archive }}
+          name: cli-${{ matrix.platform }}
+          path: dist/wrapper-${{ matrix.platform }}.tar.gz
           if-no-files-found: error
 
-  verify-release-set:
-    name: Verify release asset set
-    needs: build-cli
+  verify:
+    needs: build
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
-
-      - name: Download dry-run archives
-        uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v4
         with:
-          pattern: dry-run-*
+          pattern: cli-*
           path: dist
           merge-multiple: true
-
-      - name: Verify archives and checksums
-        run: |
-          python3 apps/cli/scripts/verify-release-archive.py \
-            dist/wrapper-darwin-arm64.tar.gz \
-            wrapper-pty-helper-aarch64-macos-none
-          python3 apps/cli/scripts/verify-release-archive.py \
-            dist/wrapper-darwin-x86_64.tar.gz \
-            wrapper-pty-helper-x86_64-macos-none
-          python3 apps/cli/scripts/verify-release-archive.py \
-            dist/wrapper-linux-arm64.tar.gz \
-            wrapper-pty-helper-aarch64-linux-musl
-          python3 apps/cli/scripts/verify-release-archive.py \
-            dist/wrapper-linux-x86_64.tar.gz \
-            wrapper-pty-helper-x86_64-linux-musl
-          cd dist
-          sha256sum \
-            wrapper-darwin-arm64.tar.gz \
-            wrapper-darwin-x86_64.tar.gz \
-            wrapper-linux-arm64.tar.gz \
-            wrapper-linux-x86_64.tar.gz > checksums.txt
-          sha256sum --check checksums.txt
-
-      - name: Upload dry-run checksums
-        uses: actions/upload-artifact@v4
+      - run: cargo xtask checksums
+      - run: cd dist && sha256sum --check checksums.txt
+      - uses: actions/upload-artifact@v4
         with:
-          name: dry-run-checksums
+          name: checksums
           path: dist/checksums.txt
           if-no-files-found: error

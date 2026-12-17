@@ -7,7 +7,7 @@ project publishes.
 
 ## Runtime: normal and development
 
-`WRAPPER_ENV` selects the mode. `NODE_ENV` has no effect.
+`WRAPPER_ENV` selects the mode. Variables must be exported by your shell.
 
 |                   | Normal (unset)            | `WRAPPER_ENV=development` or `test` |
 | ----------------- | ------------------------- | ----------------------------------- |
@@ -49,4 +49,5 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace --locked
 mdbook build apps/docs
 make -C apps/web build
+cargo xtask check-sites
 ```

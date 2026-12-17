@@ -1,0 +1,13 @@
+base_url = "https://wrapper.sh"
+title = "Wrapper"
+description = "Share your Mac or Linux terminal with your own devices. One Rust binary, end-to-end encryption, no account or hosted backend."
+default_language = "en"
+compile_sass = false
+generate_feeds = false
+generate_sitemap = true
+build_search_index = false
+minify_html = false
+
+[extra]
+docs = "https://docs.wrapper.sh"
+repo = "https://github.com/heycupola/wrapper"

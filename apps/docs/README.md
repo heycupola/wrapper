@@ -12,7 +12,8 @@ mdbook serve apps/docs    # preview at http://localhost:3000
 - `src/` holds the pages. `src/SUMMARY.md` defines the sidebar and page order.
 - `theme/` holds the template, styles, and favicons. It follows
   [`packages/brand/BRAND.md`](../../packages/brand/BRAND.md) and loads no
-  external assets: system fonts, no CDN, no analytics.
+  external assets: local Geist, no CDN, no analytics. Refresh the fonts,
+  marks and social images from the workspace root with `cargo xtask brand`.
 - `book.toml` sets redirects for removed pages. Keep existing page paths stable;
   other sites link to them.
 - Social previews use `src/og-docs.png` (1200 × 630), served at

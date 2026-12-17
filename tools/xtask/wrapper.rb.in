@@ -1,0 +1,45 @@
+# typed: false
+# frozen_string_literal: true
+
+# Maintained by the heycupola/wrapper release workflow.
+class Wrapper < Formula
+  desc "Share a terminal with your own paired devices"
+  homepage "https://wrapper.sh"
+  version "@VERSION@"
+  license "MIT"
+
+  on_macos do
+    if Hardware::CPU.arm?
+      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-darwin-arm64.tar.gz"
+      sha256 "@darwin-arm64@"
+    else
+      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-darwin-x86_64.tar.gz"
+      sha256 "@darwin-x86_64@"
+    end
+  end
+
+  on_linux do
+    if Hardware::CPU.arm?
+      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-linux-arm64.tar.gz"
+      sha256 "@linux-arm64@"
+    else
+      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-linux-x86_64.tar.gz"
+      sha256 "@linux-x86_64@"
+    end
+  end
+
+  def install
+    bin.install File.exist?("bin/wrapper") ? "bin/wrapper" : "wrapper"
+  end
+
+  def caveats
+    <<~EOS
+      If you also installed with curl, $HOME/.wrapper/bin may shadow this
+      binary. Check `command -v wrapper` before upgrading.
+    EOS
+  end
+
+  test do
+    assert_equal version.to_s, shell_output("#{bin}/wrapper --version").strip
+  end
+end

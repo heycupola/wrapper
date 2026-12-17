@@ -23,6 +23,7 @@ so a development build never touches a real installation.
 | `<state>/gateway.lock`              | Stops a second gateway from starting                           |
 | `<state>/logs/`                     | Log files                                                      |
 | `<config>/config.json`              | Optional settings (below)                                      |
+| `<config>/remotes.json`             | Other computers paired with this CLI, their addresses and device credentials |
 | `<config>/gateway/identity.json`    | Gateway key pair and name. Created once, never rotated by itself |
 | `<config>/gateway/devices.json`     | Paired devices. Stores only a hash of each device token        |
 
@@ -105,4 +106,4 @@ installation:
 - the gateway uses port `9728`;
 - logging defaults to `info`.
 
-`NODE_ENV` has no effect. See [Build from source](../development/setup.md).
+See [Build from source](../development/setup.md).

@@ -1,0 +1,50 @@
+{# The two screens render the same transcript. A native radio group switches
+   examples without connecting a browser to any real terminal. #}
+<figure class="demo">
+  <div class="devices" aria-hidden="true">
+    <div class="desktop">
+      <div class="titlebar">
+        <span class="dots"><i></i><i></i><i></i></span>
+        <span>atlas — zsh</span>
+        <span class="status"><i></i> shared</span>
+      </div>
+      <div class="desktop-screen">
+        <div><span class="path">~/atlas</span> <span class="hint">on</span> main</div>
+        <div><span class="prompt">❯</span> wrapper share</div>
+        <div class="hint">[wrapper] shared with paired devices</div>
+        <div class="space"></div>
+        {% include "transcript.html" %}
+      </div>
+    </div>
+
+    <div class="phone">
+      <div class="phone-status"><span>9:41</span><i></i>
+        <svg width="38" height="12" viewBox="0 0 38 12" fill="currentColor">
+          <path d="M1 7h2v4H1zm4-2h2v6H5zm4-2h2v8H9zm4-2h2v10h-2z"/>
+          <rect x="19" y="1.5" width="16" height="9" rx="2" stroke="currentColor" fill="none"/>
+          <rect x="21" y="3.5" width="12" height="5" rx=".7"/><path d="M36 4.5h1v3h-1z"/>
+        </svg>
+      </div>
+      <div class="phone-nav">
+        <span>‹</span>
+        <div>atlas<small><i></i> Local network</small></div>
+        <svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6">
+          <path d="M9 3H3v14h6M7 10h11m-4-4 4 4-4 4"/>
+        </svg>
+      </div>
+      <div class="phone-screen">
+        {% include "transcript.html" %}
+      </div>
+      <div class="keys"><span>esc</span><span>ctrl</span><span>⇥</span><span>←</span><span>↑</span><span>↓</span><span>→</span></div>
+      <div class="home-bar"></div>
+    </div>
+  </div>
+  <figcaption>
+    <fieldset>
+      <legend class="sr-only">Show the same example on both screens</legend>
+      <label><input type="radio" name="demo" value="test" checked><span>cargo test</span></label>
+      <label><input type="radio" name="demo" value="git"><span>git status</span></label>
+    </fieldset>
+    <a href="{{ config.extra.docs | safe }}/guides/mobile-viewer.html">iOS preview <span aria-hidden="true">↗</span></a>
+  </figcaption>
+</figure>

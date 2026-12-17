@@ -39,12 +39,12 @@ Installer settings:
 
 | Variable               | Meaning                          | Default             |
 | ---------------------- | -------------------------------- | ------------------- |
-| `WRAPPER_INSTALL_DIR`  | Install prefix                   | `~/.wrapper`        |
+| `WRAPPER_INSTALL_DIR`  | Custom prefix (manage `PATH` yourself) | `~/.wrapper`  |
 | `WRAPPER_VERSION`      | Release tag, such as `v0.3.0`    | `latest`            |
 | `WRAPPER_RELEASE_REPO` | GitHub repository to download from | `heycupola/wrapper` |
 
 ```bash
-WRAPPER_VERSION=v0.3.0 curl -fsSL https://wrapper.sh/install | bash
+curl -fsSL https://wrapper.sh/install | WRAPPER_VERSION=v0.3.0 bash
 ```
 
 Open a new terminal, then check:
@@ -52,6 +52,17 @@ Open a new terminal, then check:
 ```bash
 wrapper --version
 ```
+
+## Homebrew
+
+Once the release is in the tap, install or update the same binary with:
+
+```bash
+brew install heycupola/tap/wrapper
+brew upgrade heycupola/tap/wrapper
+```
+
+Use `command -v wrapper` if a previous curl install shadows Homebrew.
 
 ## Build from source
 
@@ -74,11 +85,14 @@ wrapper share
 ```
 
 This starts your shell in a session that is shared with paired devices. It does
-not change your shell config. The first time, Wrapper:
+not change your shell config. The first time in an interactive terminal, Wrapper:
 
 1. asks once whether to allow the optional Cloudflare quick tunnel, and saves
    your answer;
 2. shows a pairing QR code if no device is paired yet.
+
+In CI or a pipe there is no prompt, download or automatic pairing window.
+Run `wrapper pair` in a second terminal if needed.
 
 If you only want a local session, run a command without sharing it:
 

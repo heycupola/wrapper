@@ -24,15 +24,21 @@ installations keep working; only new installs and updates are affected.
 1. Make sure `cargo fmt --all -- --check`,
    `cargo clippy --workspace --all-targets -- -D warnings`, and
    `cargo test --workspace --locked` pass on the release commit.
-2. Build `cargo build --release --locked -p wrapper` for `darwin-arm64`,
-   `darwin-x86_64`, `linux-arm64`, and `linux-x86_64`.
-3. Publish one `wrapper-<platform>.tar.gz` per target and a `checksums.txt`
-   with their SHA-256 sums.
+2. Set a new `[workspace.package]` version in `Cargo.toml` and update
+   `Cargo.lock`. The dry run builds `cargo build --release --locked -p wrapper`
+   on native `darwin-arm64`, `darwin-x86_64`, `linux-arm64` and `linux-x86_64`
+   runners. `cargo xtask package target/release/wrapper` checks the architecture,
+   packages exactly `bin/wrapper` and smoke-tests the extracted CLI.
+3. `cargo xtask checksums` checks all four archives in `dist/`. The release
+   workflow on `main` publishes the archives and `checksums.txt`, then checks
+   the GitHub digests before updating the Homebrew tap. With no previous
+   workspace version the automatic release is skipped. Publish the first
+   single-binary version before deploying the matching install script.
 4. Check the published release with the install script on a clean machine for
    at least one macOS and one Linux target:
 
    ```bash
-   WRAPPER_VERSION=v<version> curl -fsSL https://wrapper.sh/install | bash
+   curl -fsSL https://wrapper.sh/install | WRAPPER_VERSION=v0.3.0 bash
    wrapper --version
    ```
 
