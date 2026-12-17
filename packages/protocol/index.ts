@@ -2,3 +2,8 @@ export * from "./session";
 export * from "./messages";
 export * from "./codec";
 export * from "./id";
+export * from "./gateway-constants";
+export * from "./gateway-encoding";
+export * from "./gateway-address";
+export * from "./gateway-pairing";
+export * from "./gateway-control";
