@@ -1,26 +1,90 @@
 # `@repo/cli` - Wrapper CLI
 
-Wrapper CLI is the runtime core of the product.
+Wrapper runs your shell (or one command) inside a PTY and serves that session
+on a local WebSocket. Other terminals on the same machine can attach to it.
 
-It wraps a shell or command (`wrapper share` / `wrapper run`) and exposes that
-live session over a local WebSocket endpoint so other clients can attach.
-`wrapper install` is optional: it patches your shell config so every new
-terminal is wrapped. Shared sessions can reach remote viewers over the relay,
-with a default direct WebRTC **P2P fast path** for lower latency (see
-[`transport/README.md`](./transport/README.md)).
+Wrapper has no accounts and no hosted services. It does not log in, does not
+collect telemetry, and does not connect to the internet. Session state lives
+in files on your machine.
 
-This README is a technical walkthrough so you can understand the system while
-building.
+`wrapper install` is optional. It patches your shell config so every new
+terminal is wrapped. `wrapper share` and `wrapper run` work without it.
 
-## Core roles
+## Commands
 
-- `shell-host` is the owner of a session.
-- `attach` is a viewer/controller of an existing session.
+```bash
+wrapper share                 # wrap $SHELL and mark the session shared
+wrapper share -- htop         # wrap one command and share it
+wrapper run -- claude         # wrap one command, not shared
+wrapper status                # list sessions on this machine
+wrapper attach                # attach this terminal to a session
+wrapper attach --id <id>      # attach to a specific session
+wrapper attach --port <port>  # attach by local port
+wrapper notify                # ring the session's doorbell
+wrapper logs --follow         # tail the log file
+```
 
-The host process owns PTY lifecycle, local server, and registry state. Attach
-clients are disposable.
+Wrap every new terminal (optional):
 
-## End-to-end architecture
+```bash
+wrapper install --dry-run
+wrapper install
+wrapper install --shell=zsh,bash
+wrapper uninstall
+wrapper init <shell>          # print the snippet that install adds
+```
+
+`wrapper shell-host` is the host process itself. `wrapper init` and
+`wrapper install` start it for you.
+
+## Sharing
+
+A session is either local or shared. Sharing is a flag on the session's entry
+in the session registry (`sessions.json`). A shared session is open to paired
+devices. Pairing and the gateway that serves paired devices are specified in
+[`packages/protocol/GATEWAY.md`](../../packages/protocol/GATEWAY.md); until the
+gateway ships, sharing changes the registry and nothing else.
+
+- `Ctrl+\` `s` shares the session. `wrapper share` shares it from the start.
+- `Ctrl+\` `u` unshares it. Unsharing also turns guest typing off.
+- `Ctrl+\` `w` toggles guest typing. With guest typing off, view-only devices
+  can watch but not type. `--writable` starts shares with guest typing on.
+
+All sharing goes through `share/controller.ts`. The host never edits the
+registry's share fields directly.
+
+## In-session keys
+
+The prefix is `Ctrl+\` by default. Set `WRAPPER_PREFIX` or `prefix` in
+`~/.config/wrapper/config.json` to change it.
+
+In the host terminal:
+
+| Keys              | Action                       |
+| ----------------- | ---------------------------- |
+| `Ctrl+\` `s`      | share                        |
+| `Ctrl+\` `u`      | unshare                      |
+| `Ctrl+\` `w`      | turn guest typing on or off  |
+| `Ctrl+\` `?`      | show session id, port, share |
+| `Ctrl+\` `Ctrl+\` | send a literal `Ctrl+\`      |
+| `Ctrl+\` `Esc`    | cancel                       |
+
+In an attached terminal:
+
+| Keys         | Action                                |
+| ------------ | ------------------------------------- |
+| `Ctrl+\` `d` | detach (the session keeps running)    |
+| `Ctrl+\` `?` | show session id, connection, and port |
+
+Wrapper prints a one-line controls hint at the first idle prompt. The window
+title shows the role, short session id, and `local` or `shared`. Pressing the
+prefix turns the title into a short controls menu. Set `WRAPPER_HUD=off` to
+turn title updates off.
+
+Wrapper does not reserve a row inside the terminal, because a fixed status bar
+conflicts with full-screen programs such as Vim, `less`, `htop`, and tmux.
+
+## How it works
 
 ```mermaid
 flowchart TD
@@ -43,332 +107,115 @@ flowchart TD
   wsServer --> attach
 ```
 
-## Session sequence
+`commands/shell-host.ts` runs one session:
 
-```mermaid
-sequenceDiagram
-  participant user as UserTerminal
-  participant host as wrapper_shell_host
-  participant pty as PtySession
-  participant ws as LocalWsServer
-  participant viewer as wrapper_attach
+1. Creates a session id and a random local token.
+2. Starts the PTY (`pty/session.ts`).
+3. Starts the WebSocket server on `127.0.0.1` (`server/local.ts`).
+4. Adds the session to the registry (`registry/sessions.ts`).
+5. Attaches its own terminal through the same client other viewers use
+   (`client/attach-client.ts`), with the prefix-key filter in front of stdin.
+6. On exit, stops the server, kills the PTY, and removes the registry entry.
 
-  user->>host: start shell via wrapper install
-  host->>pty: spawn inner shell
-  host->>ws: bind 127.0.0.1:port
-  host->>host: register sessions.json
-  viewer->>ws: connect
-  ws-->>viewer: session.opened (+size)
-  viewer->>ws: input/resize
-  ws->>pty: write/resize
-  pty-->>ws: output
-  ws-->>viewer: output broadcast
-  viewer->>ws: detach
-  Note over host,pty: host session keeps running
-  pty-->>host: exit
-  host->>ws: session.closed + shutdown
-```
+`commands/attach.ts` finds a session in the registry (by `--id`, `--port`, the
+only live session, or a picker) and connects with that session's token.
+Detaching closes only the viewer.
 
-## How `shell-host` actually works
+Messages use the `@repo/protocol` schema: `session.opened`, `input`, `resize`,
+`output`, `session.closed`, `error`, and `viewer.caps`.
 
-`commands/shell-host.ts` orchestrates the full host lifecycle:
+The PTY is sized to the smallest cols and rows across every connected display,
+the host terminal included. A large viewer never grows the PTY past the host
+window.
 
-1. Creates a `sessionId`.
-2. Starts `PtySession` (`pty/session.ts`).
-3. Starts local server (`server/local.ts`).
-4. Registers the session (`registry/sessions.ts`).
-5. Starts in-process attach bridge (`client/attach-client.ts`) so the current
-   terminal stays interactive.
-6. Installs signal handlers and deterministic shutdown.
-7. Unshared hosts send nothing to Convex. On share:
-   - `session:open` then heartbeat
-   - relay host ticket and bridge
-   - unshare/shutdown -> `session:close`
-8. It keeps a non-disruptive session HUD in the terminal title and reveals the
-   context-specific controls when `Ctrl+\` is armed.
+`WRAPPER_WRAPPED=1` stops the inner shell from wrapping itself again.
+`WRAPPER_NESTING_GUARD=1` stops a nested `shell-host` loop.
 
-Important safety guards:
+### Doorbell
 
-- `WRAPPER_WRAPPED=1` prevents recursive wrap in the inner shell.
-- `WRAPPER_NESTING_GUARD=1` kills accidental nested `shell-host` loops.
-
-## How `attach` works
-
-`commands/attach.ts` does:
-
-1. Resolve target session by `--id`, `--port`, or picker from registry.
-2. Local path: connect to `ws://127.0.0.1:<port>` with the registry token.
-   Convex is not required for unshared local attach.
-3. Relay path (`--relay` or no local match for `--id`): issue
-   `relay:issueViewerTicket`. The owner proceeds directly; a non-owner is
-   prompted for the share code without echoing it or placing it in shell history.
-   The client then connects to `WRAPPER_RELAY_URL/ws?ticket=...`.
-4. Bridge stdin/stdout via protocol messages.
-5. Support detach without ending host session (`Ctrl+\` then `d`).
-
-Detach semantics:
-
-- Detach closes only the viewer socket.
-- Host keeps running until inner shell exits.
-- Authorization failures are normalized with actionable hints (login required,
-  not shared, or session not active).
-
-## Protocol path in local phase
-
-Message types come from `@repo/protocol`.
-
-Main message flow used by CLI:
-
-- `session.opened`
-- `input`
-- `resize`
-- `output`
-- `session.closed`
-- `error`
-
-`server/local.ts` validates and routes these messages between clients and PTY.
-
-## Transports: relay + direct P2P
-
-Host and viewer are transport-agnostic, so they exchange `@repo/protocol` frames
-through a small `Transport` interface (`transport/transport.ts`), so the wire can
-be either:
-
-- **Relay WebSocket** (`WebSocketTransport`), always used, and it also carries WebRTC
-  signaling and is the fallback.
-- **WebRTC data channel** (`WebRtcDataChannelTransport`), a direct P2P connection
-  negotiated over the relay. It is **on by default** (opt out with
-  `WRAPPER_P2P=0`). When it opens, viewer input uses the direct low-latency path;
-  the host keeps relay output available for fallback and other viewers. If ICE
-  cannot connect, the session stays on the relay.
-
-Full design, security model, and testing steps live in
-[`transport/README.md`](./transport/README.md). P2P applies only to `--relay`
-attaches; local `127.0.0.1` attaches are already direct. A direct connection
-exposes each peer's IP to the other, so opt out if that matters for a session.
-
-The active path is visible in the session HUD as `local`, `connecting`, `relay`,
-`p2p`, or `offline`. If a P2P channel fails or stays disconnected, the viewer
-switches input and output back to the relay immediately. ICE candidates that
-arrive before the SDP offer or answer are queued instead of dropped. A live P2P
-channel can also keep running if the signaling WebSocket closes.
-
-## Sharing and access
-
-Sharing is capability-based, so only people you explicitly invite can join:
-
-- Pressing `Ctrl+\` `s` marks the session shared and prints a **share code** plus
-  the join command. The backend stores only the hash of that code.
-- The owner can attach to their own session from any device with no code.
-- Anyone else runs `wrapper attach --relay --id <sessionId>` and enters the code
-  in a hidden prompt. `--code` exists only for non-interactive automation because
-  command-line arguments can appear in process lists and shell history.
-- Knowing the session id alone is not enough, and guessing is rate limited per
-  account, per hashed target bucket, and globally without exposing whether a
-  target exists.
-- Pressing `Ctrl+\` `u` (or ending the shell) revokes access immediately by
-  clearing the stored code and shared flag.
-
-Behaviors to know once viewers join:
-
-- **Watch by default:** people who join with the share code see the screen and
-  cannot type unless you press `Ctrl+\` `w` or started with `--writable`. You
-  always type, including from your phone.
-- **Multiple viewers:** many viewers can attach to one session at once; host
-  output is broadcast to all of them (and fanned out over each P2P channel).
-- **Consensus resize:** the terminal is sized to the smallest cols and rows
-  across every display, the host's own terminal (or tmux pane) included. A
-  small viewer shrinks everyone's view; a wide one (a phone in landscape) can
-  never grow the PTY past the host window, and the size is restored when that
-  viewer leaves.
-- **One host per session:** a second host connecting to the same session id
-  replaces the first.
+When the wrapped program rings the terminal bell, the host shows a desktop
+notification (macOS `osascript`, Linux `notify-send`). The host skips it while
+you are typing and sends at most one every 30 seconds. `wrapper notify` rings
+the bell on purpose, for example `make; wrapper notify`. Set
+`WRAPPER_NOTIFY=off` to turn this off.
 
 ### Local attach security
 
-The local WebSocket server listens on `127.0.0.1`, which any process on the
-machine can reach. To stop another local user from attaching to your shell, the
-host generates a per-session loopback token, stores it only in the `0600`
-registry inside your `0700` config dir, and requires it as `?token=` on every
-local connection. `wrapper attach` reads the token from the registry, so only a
-user who can read your registry (you, or root) can attach locally. The token is
-redacted from logs.
+The WebSocket server listens only on `127.0.0.1`, but any local process can
+reach that address. Each session therefore has a 256-bit token. The token is
+stored only in the registry file (mode `0600`, in a `0700` directory), and the
+server rejects connections without `?token=<token>`. Only you and root can read
+the registry. The token is redacted from logs.
 
-Long-running hosts also keep their backend auth fresh: the short-lived Convex JWT
-is re-minted from the stored session token before it expires, so a session that
-runs for hours does not start failing its heartbeats.
+## Files
 
-## Commands
+| Path                                   | Contents                        |
+| -------------------------------------- | ------------------------------- |
+| `~/.local/state/wrapper/sessions.json` | session registry (mode `0600`)  |
+| `~/.local/state/wrapper/logs/`         | log files                       |
+| `~/.config/wrapper/config.json`        | optional settings (e.g. prefix) |
 
-### Daily usage
-
-```bash
-wrapper auth login
-wrapper share
-wrapper run -- claude
-wrapper status
-wrapper notify
-wrapper attach
-wrapper attach --id <sessionId>
-wrapper attach --port <port>
-wrapper attach --relay --id <sessionId>
-# Non-interactive automation only:
-wrapper attach --relay --id <sessionId> --code "$WRAPPER_SHARE_CODE"
-wrapper logs --follow
-```
-
-### Optional: wrap every new terminal
-
-```bash
-wrapper install --dry-run
-wrapper install
-wrapper install --all
-wrapper install --shell=zsh,bash
-wrapper uninstall
-wrapper init <shell>
-```
-
-### Internal
-
-```bash
-wrapper shell-host
-```
-
-### Local development helper
-
-```bash
-bun run dev:host
-```
-
-## In-session prefix shortcuts
-
-Wrapper prints a one-time controls hint when a host reaches its first idle
-prompt and when a viewer attaches. The terminal title then stays updated with
-the role, short session id, and active transport. Pressing the prefix key (`Ctrl+\` by default) changes the
-title into a context-aware controls menu for 1.5 seconds. Set `WRAPPER_PREFIX`
-or `prefix` in `~/.config/wrapper/config.json` to change the prefix.
-
-Wrapper does not reserve a permanent row inside the terminal. A fixed bottom
-bar would conflict with alternate-screen applications such as Vim, Neovim,
-`less`, `htop`, and tmux. The title-based HUD remains visible without changing
-PTY output, shell prompts, or full-screen layouts. If a shell or TUI writes its
-own OSC title, Wrapper repaints the session HUD immediately afterward. Set
-`WRAPPER_HUD=off` to disable title updates.
-
-Inside host shell:
-
-| Keys              | Action                     |
-| ----------------- | -------------------------- |
-| `Ctrl+\` `s`      | share + print share code   |
-| `Ctrl+\` `u`      | unshare + revoke access    |
-| `Ctrl+\` `w`      | allow or deny guest typing |
-| `Ctrl+\` `?`      | status overlay             |
-| `Ctrl+\` `Ctrl+\` | send literal control byte  |
-| `Ctrl+\` `Esc`    | cancel prefix mode         |
-
-Inside attach viewer:
-
-| Keys         | Action        |
-| ------------ | ------------- |
-| `Ctrl+\` `d` | detach viewer |
-| `Ctrl+\` `?` | viewer status |
-
-When shared and authenticated, `Ctrl+\` + `s` starts a relay bridge, prints a
-share code, and enables remote attach with
-`wrapper attach --relay --id <sessionId>`. Non-owner viewers receive a hidden
-share-code prompt.
-
-## Debugging workflow
-
-### Verify host is alive
-
-1. Open wrapped terminal (or run `wrapper shell-host` in dev).
-2. Run `wrapper status` from another terminal.
-3. Confirm `sessionId`, `pid`, and `port` appear.
-
-### Verify attach path
-
-1. Run `wrapper attach`.
-2. Type commands and confirm host shell receives output.
-3. Resize the attach terminal and confirm redraw behavior.
-
-### If attach fails
-
-- `wrapper logs --follow`
-- verify session registry exists and includes live entry
-- verify local port is reachable on `127.0.0.1`
-- re-check wrapper install is single and not duplicated
+`XDG_STATE_HOME` and `XDG_CONFIG_HOME` are respected. With
+`NODE_ENV=development` every path uses `wrapper-dev` instead of `wrapper`.
 
 ## Environment variables
 
-| Variable                | Description                                  | Default                                  |
-| ----------------------- | -------------------------------------------- | ---------------------------------------- |
-| `NODE_ENV`              | `development`/`test` enables isolated dev    | unset (production)                       |
-| `CI`                    | enable CI mode                               | unset                                    |
-| `WRAPPER_LOG`           | `debug/info/warn/error/off`                  | dev=`info`, prod=`warn`                  |
-| `WRAPPER_LOG_FILE`      | override log file path                       | platform default                         |
-| `WRAPPER_TELEMETRY`     | explicit telemetry override                  | disabled until user opts in              |
-| `WRAPPER_POSTHOG_KEY`   | PostHog key                                  | empty                                    |
-| `WRAPPER_TELEMETRY_URL` | telemetry endpoint                           | `https://telemetry.wrapper.sh`           |
-| `WRAPPER_RELAY_URL`     | relay endpoint override                      | dev localhost, prod Fly relay            |
-| `WRAPPER_AUTH_ORIGIN`   | auth callback origin                         | dev localhost, prod `https://wrapper.sh` |
-| `WRAPPER_HUD`           | session title + armed controls HUD           | `on`                                     |
-| `WRAPPER_PREFIX`        | in-session prefix (`ctrl+\`, `ctrl+g`)       | `Ctrl+\`                                 |
-| `WRAPPER_P2P`           | WebRTC P2P fast path; `0/false/off` opts out | on (relay is the fallback)               |
-| `WRAPPER_CONVEX_URL`    | Convex deployment URL for backend            | prod deployment; dev must set it         |
-| `WRAPPER_DISABLE`       | skip wrap in one terminal                    | unset                                    |
-| `WRAPPER_WRAPPED`       | set by `shell-host` in inner shell           | unset                                    |
+| Variable           | Description                                | Default                 |
+| ------------------ | ------------------------------------------ | ----------------------- |
+| `NODE_ENV`         | `development`/`test` selects the dev paths | unset (production)      |
+| `CI`               | CI mode                                    | unset                   |
+| `WRAPPER_LOG`      | `debug`, `info`, `warn`, `error`, or `off` | dev `info`, prod `warn` |
+| `WRAPPER_LOG_FILE` | log file path                              | platform default        |
+| `WRAPPER_HUD`      | window-title HUD; `off` disables           | on                      |
+| `WRAPPER_NOTIFY`   | doorbell notification; `off` disables      | on                      |
+| `WRAPPER_PREFIX`   | in-session prefix, e.g. `ctrl+\`, `ctrl+g` | `Ctrl+\`                |
+| `WRAPPER_DISABLE`  | skip wrapping in one terminal              | unset                   |
+| `WRAPPER_WRAPPED`  | set by `shell-host` for the inner shell    | unset                   |
 
-`NODE_ENV=development` redirects state into `wrapper-dev`, uses localhost defaults, and
-mirrors logs to stderr for easier local debugging.
+## Debugging
+
+1. Start a session: `wrapper share`, or `bun run dev:host` from this directory.
+2. In another terminal, run `wrapper status` and check the id, pid, and port.
+3. Run `wrapper attach`, type a command, and check that both terminals show it.
+4. If something fails, run `wrapper logs --follow`.
 
 ## Source map
 
 ```text
-index.ts                       commander entrypoint
+index.ts                 commander entry point
 commands/
-  shell-host.ts                host runtime orchestration
-  attach.ts                    viewer command
-  auth.ts                      device auth login/whoami/logout
-  install.ts                   rc install flow
-  uninstall.ts                 rc uninstall flow
-  init.ts                      snippet generator
-  status.ts                    list live sessions
-  logs.ts                      tail log file
+  shell-host.ts          host process for one session
+  attach.ts              attach to a local session
+  share.ts, run.ts       wrap a shell or command
+  install.ts, uninstall.ts, init.ts
+  notify.ts, status.ts, logs.ts
+share/
+  controller.ts          share, unshare, guest typing (the only sharing seam)
 client/
-  attach-client.ts             transport-agnostic viewer + tty bridge (WS/P2P)
+  attach-client.ts       WebSocket client and terminal bridge
 server/
-  local.ts                     local ws broker
+  local.ts               loopback WebSocket server for one PTY
 pty/
-  session.ts                   pty lifecycle + replay buffer
+  session.ts             PTY lifecycle, size consensus, replay buffer
 registry/
-  sessions.ts                  local session metadata
-relay/
-  host-bridge.ts               host relay bridge; per-viewer P2P negotiation
-transport/
-  transport.ts                 Transport interface + WebSocketTransport
-  webrtc.ts                    WebRTC P2P transport (werift, default-on)
-  README.md                    transport + P2P design/security/testing
+  sessions.ts            session registry (sessions.json)
 shell/
-  detect.ts                    shell detection
-  rc-edit.ts                   managed rc patcher
-  prefix.ts                    prefix parser
+  detect.ts, rc-edit.ts  shell detection and rc patching
+  prefix.ts              prefix-key parser
+  doorbell.ts            bell detection
+  terminal-responses.ts  filters terminal query responses from input
 util/
-  env.ts                       runtime env flags and defaults
-  paths.ts                     config/state path helpers
-  auth-session.ts              stored auth token + Convex URL resolution
-  convex-client.ts             shared authenticated Convex client helper
-  feedback.ts                  title/inline/bell notifications
-  signals.ts                   signal shutdown helper
+  env.ts, paths.ts       runtime flags and file locations
+  feedback.ts            window title, inline messages, notifications
+  prefix-config.ts       prefix key setting
+  signals.ts             shutdown on signals
+  ui.ts                  output helpers
 ```
 
-## Runtime requirements
+## Requirements
 
-- Bun >= 1.3.5
-- POSIX shells (macOS/Linux)
+- Bun 1.3.5 or later to run from source; release builds are standalone.
+- macOS or Linux with a POSIX shell.
 
-## Why `@repo/terminal` instead of node-pty
-
-`@repo/terminal` keeps PTY lifecycle in Bun-native code while using the
-committed `wrapper-pty-helper` binaries to provide real controlling terminals
-on macOS and Linux.
+`@repo/terminal` runs the PTY in Bun with the committed `wrapper-pty-helper`
+binaries instead of `node-pty`.
