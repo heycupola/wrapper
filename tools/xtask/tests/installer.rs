@@ -34,6 +34,10 @@ fn build(dir: &Path, members: &[&str]) -> String {
 }
 
 fn install(dir: &Path) -> Output {
+    install_version(dir, "v1.2.3", "latest")
+}
+
+fn install_version(dir: &Path, latest: &str, requested: &str) -> Output {
     let programs = [
         (
             "uname",
@@ -43,7 +47,7 @@ fn install(dir: &Path) -> Output {
             "curl",
             r#"while [ "$#" -gt 0 ]; do
   case $1 in
-    https://api.github.com/*) echo '{"tag_name":"v1.2.3"}'; exit ;;
+    https://api.github.com/*) printf '{"tag_name":"%s"}\n' "$TEST_LATEST"; exit ;;
     https://github.com/heycupola/wrapper/releases/download/v1.2.3/*) file=${1##*/} ;;
     -o) cp "$HOME/$file" "$2"; exit ;;
   esac
@@ -63,9 +67,27 @@ exit 1"#,
         .env("HOME", dir)
         .env("SHELL", "/bin/zsh")
         .env("TMPDIR", dir)
+        .env("TEST_LATEST", latest)
+        .env("WRAPPER_VERSION", requested)
         .env("PATH", format!("{}:/usr/bin:/bin", dir.display()))
         .output()
         .unwrap()
+}
+
+#[test]
+fn leaves_classic_in_place_for_both_latest_and_pinned_releases() {
+    let temp = tempfile::tempdir().unwrap();
+    let home = temp.path();
+    let bin = home.join(".wrapper/bin");
+    fs::create_dir_all(&bin).unwrap();
+    fs::write(bin.join("wrapper"), b"classic").unwrap();
+    for (latest, requested) in [("v0.2.4", "latest"), ("v1.2.3", "0.2.4")] {
+        let out = install_version(home, latest, requested);
+        assert!(!out.status.success());
+        assert!(String::from_utf8_lossy(&out.stderr).contains("Wrapper Classic"));
+        assert_eq!(fs::read(bin.join("wrapper")).unwrap(), b"classic");
+        assert!(!home.join(".zshrc").exists());
+    }
 }
 
 #[test]

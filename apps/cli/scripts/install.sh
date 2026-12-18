@@ -78,7 +78,12 @@ elif [[ "$VERSION" != v* ]]; then
 fi
 
 if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-  die "invalid Wrapper version '${VERSION}'; expected a tag such as v0.1.0"
+  die "invalid Wrapper version '${VERSION}'; expected a tag such as v0.3.0"
+fi
+# The Classic archive requires a separate PTY helper. Never silently install
+# a different product when GitHub's latest release still points to Classic.
+if [[ "$REPO" == heycupola/wrapper && "$VERSION" =~ ^v0\.[012]\. ]]; then
+  die "$VERSION is Wrapper Classic (deprecated). For Classic downloads or direct pairing, see https://docs.wrapper.sh/guides/classic.html"
 fi
 
 archive="wrapper-${platform}.tar.gz"
@@ -172,6 +177,7 @@ printf '%s\n' "  ██ ${c_amber}█████${c_reset}  Your terminal, on y
 printf '%s\n' "  ██ ${c_amber}█████${c_reset}"
 echo
 echo "Installed Wrapper ${VERSION} into ${INSTALL_DIR}"
+echo "License: Wrapper Source License 1.0 (wrapper license)"
 other_wrappers=""
 for brew_wrapper in \
   /opt/homebrew/bin/wrapper \
