@@ -595,7 +595,7 @@ impl<H: GatewayHooks> Host<H> {
             self.share_epoch += 1;
             self.sharing = false;
             if !self.share.shared {
-                self.announce("sharing cancelled".into());
+                self.announce("sharing canceled".into());
                 return;
             }
         }

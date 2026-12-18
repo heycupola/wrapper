@@ -159,7 +159,7 @@ impl Control {
                         return Ok(true);
                     }
                     PairingStatus::Expired => bail!("pairing expired; run `wrapper pair` again"),
-                    PairingStatus::Cancelled => bail!("pairing window was cancelled"),
+                    PairingStatus::Cancelled => bail!("pairing window was canceled"),
                     PairingStatus::Invalidated => {
                         bail!("too many wrong codes; run `wrapper pair` again")
                     }

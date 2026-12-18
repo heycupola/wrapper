@@ -1,6 +1,6 @@
 # wrapper-gateway
 
-The on-demand gateway that lets paired devices (the iOS app, another CLI) reach
+The on-demand gateway that lets paired devices (iOS, Android, another CLI) reach
 shared Wrapper sessions on this machine. It speaks the protocol in
 [`packages/protocol/GATEWAY.md`](../protocol/GATEWAY.md); that document is the
 contract, and this crate implements its server side (sections 1 to 9 and 12).
@@ -16,10 +16,10 @@ use std::time::Duration;
 use wrapper_gateway::{GatewayOptions, run};
 
 let opts = GatewayOptions {
-    state_dir,                          // holds sessions.json, gateway.json, gateway.lock
+    state_dir,                          // holds sessions-direct.json, gateway.json, gateway.lock
     data_dir,                           // holds identity.json, devices.json (<config>/gateway)
     bind: "0.0.0.0:9727".parse()?,      // the device listener; port 0 picks one
-    name: "Can's MacBook".into(),       // sanitised for the protocol's name rules
+    name: "Can's MacBook".into(),       // sanitized to meet the protocol's name rules
     hosts: vec![],                      // extra advertised addresses (config gateway.hosts)
     tunnel_enabled: false,              // start the quick tunnel at startup
     cloudflared: resolve_cloudflared,   // fn(&Path) -> Result<Option<PathBuf>>, given data_dir
@@ -41,7 +41,7 @@ Once both listeners are up it writes `<state>/gateway.json` (`GatewayState`:
 to the control API.
 
 The control API reply bodies are typed in `wrapper_gateway::api` (re-exported
-at the crate root) so the CLI can deserialise them: `GatewayStatus`,
+at the crate root) so the CLI can deserialize them: `GatewayStatus`,
 `TunnelInfo`/`TunnelStatus`, `PairingInfo`, `PairingTicket`, `PairingStatus`,
 `DeviceInfo`, `SessionInfo`, `Role` and `ControlError`.
 

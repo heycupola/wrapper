@@ -35,7 +35,7 @@ pub(crate) type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send>>;
 /// Checks that a tunnel URL reaches this gateway: `(url, gateway public key, local port)`.
 pub(crate) type Verify = fn(&str, [u8; 32], u16) -> BoxFuture<Result<()>>;
 
-/// Limits and intervals. `Default` is the GATEWAY.md behaviour; tests shrink them.
+/// Limits and intervals. `Default` matches GATEWAY.md; tests use smaller values.
 #[derive(Clone)]
 pub(crate) struct Tuning {
     pub handshake_timeout: Duration,
@@ -46,9 +46,9 @@ pub(crate) struct Tuning {
     pub dead_after: Duration,
     pub max_pending: usize,
     pub max_channels: usize,
-    /// Bytes queued towards a device before it counts as too slow (4008).
+    /// Bytes queued for a device before it counts as too slow (4008).
     pub device_buffer: usize,
-    /// Device input queued towards a session host before the channel closes (4008).
+    /// Device input queued for a session host before the channel closes (4008).
     pub host_buffer: usize,
     pub host_connect_timeout: Duration,
     pub auth_failures_per_minute: usize,
@@ -716,7 +716,7 @@ impl Shared {
     }
 
     /// `cloudflared` reaches the gateway on 127.0.0.1, so a bind to one
-    /// specific non-loopback address cannot be tunnelled.
+    /// specific non-loopback address cannot be tunneled.
     fn tunnel_reachable(&self) -> bool {
         let ip = self.cfg.bind.ip();
         ip.is_unspecified() || ip.is_loopback()

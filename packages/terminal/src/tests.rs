@@ -347,7 +347,7 @@ async fn interactive_shell_owner_controls_and_registry() {
         assert!(!record.shared && !record.guest_input);
 
         term.keys(b"\x1cs\x1cu").await;
-        term.expect("sharing cancelled").await;
+        term.expect("sharing canceled").await;
         term.keys(b"\x1c?").await;
         term.expect("not shared · gateway running").await;
         assert!(!fx.session().await.shared);

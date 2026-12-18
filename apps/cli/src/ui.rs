@@ -35,7 +35,7 @@ pub fn ask(question: &str) -> Result<String> {
     eprint!("{question} ");
     io::stderr().flush()?;
     let mut line = String::new();
-    ensure!(io::stdin().read_line(&mut line)? > 0, "cancelled");
+    ensure!(io::stdin().read_line(&mut line)? > 0, "canceled");
     Ok(line.trim().into())
 }
 

@@ -1,5 +1,5 @@
 //! Reply bodies of the local control API (GATEWAY.md section 12). The server
-//! serialises these; the CLI may deserialise them. Times are ISO 8601 strings.
+//! serializes these; the CLI may deserialize them. Times are ISO 8601 strings.
 
 use serde::{Deserialize, Serialize};
 

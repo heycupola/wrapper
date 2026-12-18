@@ -1,7 +1,7 @@
 # Wrapper Gateway Protocol v1
 
 Status: normative contract for the local-first rewrite. The CLI, the gateway
-library, and the iOS viewer are built against this document in parallel. If an
+library, and mobile viewers are built against this document in parallel. If an
 implementation needs to deviate, change this file first and say so in the
 commit message.
 
@@ -14,7 +14,7 @@ server.
 | ------------ | ------------------------------------------------------------------------------------------------ |
 | Session host | A `wrapper shell-host` process. Owns one PTY and a loopback WebSocket server (unchanged).        |
 | Gateway      | One process per user per machine. Lets paired devices reach **shared** sessions on that machine. |
-| Device       | A paired client: the iOS viewer, or another computer's `wrapper` CLI.                            |
+| Device       | A paired client: an iOS or Android viewer, or another computer's `wrapper` CLI.                |
 | Pairing      | One-time exchange that gives a device a credential for one gateway. Replaces login.              |
 
 Rules that never bend:
@@ -52,7 +52,7 @@ An **address** is a base URL without a path: `ws://192.168.1.20:9727`,
 append `/v1/channel`. An address has scheme `ws` or `wss`, a host, an optional
 port, and nothing else (no userinfo, path, query, or fragment), and is at most
 255 characters. Its canonical form has a lowercase scheme and host, no default
-port, and no trailing slash; receivers normalise before comparing or storing.
+port, and no trailing slash; receivers normalize before comparing or storing.
 
 ## 3. Encryption
 
@@ -322,7 +322,7 @@ Parsing rules, so every implementation accepts the same URIs:
 - `v`, `k`, `c`, and `n` appear exactly once. Unknown parameters are ignored.
 - `k` must be canonical (the unused low bits of its last character are zero).
 - `c` is 8 uppercase alphabet characters.
-- Addresses are normalised (section 2); duplicates are dropped.
+- Addresses are normalized (section 2); duplicates are dropped.
 - A URI is at most 2048 characters.
 
 Pairing code: 8 characters from `0123456789ABCDEFGHJKMNPQRSTVWXYZ`, shown as
@@ -338,7 +338,8 @@ A pairing window:
 The gateway accepts at most 10 `pair` attempts per minute in total.
 
 The device stores, per gateway: id, name, static public key, address list,
-device id, and token. On iOS the token lives in the Keychain. Scanning a
+device id, and token. On iOS the token lives in the Keychain. Android seals
+the pairing record with a key in Android Keystore. Scanning a
 pairing URI for a gateway that is already paired (same `k`) updates its address
 list and pairs again only if the stored credential is rejected.
 
@@ -370,7 +371,7 @@ lock paired devices out. At most 32 channels that have not finished opening
 
 ## 8. Shared sessions
 
-The gateway reads the session registry (`<state>/sessions.json`). It exposes a
+The gateway reads the session registry (`<state>/sessions-direct.json`). It exposes a
 record only while `shared` is `true`. The registry record gains:
 
 | Field        | Type    | Meaning                                            |
@@ -393,7 +394,7 @@ The address list is built in this order:
 
 Remote access is the `remote` key in `config.json`:
 
-| Value      | Behaviour                                                           |
+| Value      | Behavior                                                            |
 | ---------- | ------------------------------------------------------------------- |
 | `"ask"`    | Default. The first `wrapper share` asks once and stores the answer. |
 | `"tunnel"` | The gateway keeps a tunnel open while it runs.                      |
@@ -420,7 +421,7 @@ every extra attempt counts against the window's wrong-code limit.
 
 ## 10. CLI surface
 
-| Command                                 | Behaviour                                                                                 |
+| Command                                 | Behavior                                                                                  |
 | --------------------------------------- | ----------------------------------------------------------------------------------------- |
 | `wrapper share [command...]`            | Wrap and share. Starts the gateway if needed. Shows the pairing QR when no device exists. |
 | `wrapper pair [--view-only]`            | Open a pairing window, show QR and code, wait for the device.                             |
@@ -466,7 +467,7 @@ byte for byte.
 
 ## 12. Local control API (local only)
 
-Not part of the device protocol: devices never see it, and the iOS app does
+Not part of the device protocol: devices never see it, and mobile viewers do
 not implement it. It is how the CLI on the same machine drives its own gateway
 (`wrapper pair`, `devices`, `gateway status|stop`, the remote-access toggle).
 The CLI is its only client.

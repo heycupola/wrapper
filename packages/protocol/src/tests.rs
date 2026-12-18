@@ -152,7 +152,7 @@ fn transport_vectors_in_both_directions() {
         assert_eq!(
             serde_json::to_vec(&value).unwrap(),
             plaintext,
-            "serialisation is byte-exact"
+            "serialization is byte-exact"
         );
 
         let fragments = tx.encode(&value).unwrap();

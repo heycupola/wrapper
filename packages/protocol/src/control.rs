@@ -171,7 +171,7 @@ fn gateway(value: &Value) -> Option<Value> {
     gateway.done()
 }
 
-/// At most 6, each canonicalised. Duplicates are kept: only pairing URIs dedupe.
+/// Up to six canonicalized addresses. Only pairing URIs remove duplicates.
 fn addresses(value: &Value) -> Option<Value> {
     let list = value
         .as_array()
