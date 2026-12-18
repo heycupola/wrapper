@@ -283,6 +283,36 @@ fn local_only_and_profile_dry_run_are_network_free() {
     assert!(computer.run(&["--help"]).contains("share"));
 }
 
+#[test]
+fn license_prints_embedded_terms_without_touching_state() {
+    let computer = Computer::new();
+    let out = computer.command(&["license"]).output().unwrap();
+    assert!(out.status.success());
+    assert!(out.stderr.is_empty());
+    assert_eq!(out.stdout, include_bytes!("../../../LICENSE"));
+    assert!(computer.run(&["--help"]).contains("license"));
+    assert!(
+        computer
+            .run(&["license", "--help"])
+            .contains("license terms")
+    );
+    let entries: Vec<_> = std::fs::read_dir(computer.0.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(entries, ["config"]);
+    assert_eq!(
+        std::fs::read_dir(computer.0.path().join("config/wrapper"))
+            .unwrap()
+            .count(),
+        1
+    );
+    assert_eq!(
+        computer.run(&["--version"]),
+        format!("{}\n", env!("CARGO_PKG_VERSION"))
+    );
+}
+
 /// Optional cross-language test. The peer is a local test executable built
 /// from the viewer sources, never a production device or a stored credential.
 /// It reads one ephemeral loopback URI on stdin and sends the line `interop`.

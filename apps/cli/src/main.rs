@@ -19,6 +19,8 @@ use wrapper_gateway::Role;
 use wrapper_state::{SessionRecord, list_sessions};
 use wrapper_terminal::HostOptions;
 
+const LICENSE: &str = include_str!("../../../LICENSE");
+
 #[derive(Parser)]
 #[command(
     version,
@@ -105,6 +107,8 @@ enum Command {
     Uninstall(shell::Options),
     /// Print the shell startup snippet.
     Init { shell: shell::Shell },
+    /// Print the license terms that Wrapper is distributed under.
+    License,
     #[command(hide = true)]
     ShellHost {
         #[command(flatten)]
@@ -306,6 +310,14 @@ fn run() -> Result<i32> {
     let cli = Cli::from_arg_matches_mut(&mut cmd.get_matches())?;
     match cli.command {
         Command::Init { shell } => println!("{}", shell.snippet()),
+        Command::License => {
+            let mut out = io::stdout().lock();
+            if let Err(e) = out.write_all(LICENSE.as_bytes()).and_then(|()| out.flush())
+                && e.kind() != io::ErrorKind::BrokenPipe
+            {
+                return Err(e.into());
+            }
+        }
         Command::Notify => {
             if env::var("WRAPPER_WRAPPED").as_deref() != Ok("1") {
                 eprintln!("wrapper: run `wrapper notify` inside a wrapped terminal.");

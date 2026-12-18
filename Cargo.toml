@@ -11,10 +11,10 @@ members = [
 ]
 
 [workspace.package]
-version = "0.2.4"
+version = "0.3.0-dev.1"
 edition = "2024"
 rust-version = "1.89"
-license = "MIT"
+license-file = "LICENSE"
 repository = "https://github.com/heycupola/wrapper"
 publish = false
 

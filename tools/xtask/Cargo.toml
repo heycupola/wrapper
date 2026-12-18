@@ -4,7 +4,7 @@ description = "Offline Wrapper asset and release tooling (not linked into the CL
 edition.workspace = true
 version.workspace = true
 rust-version.workspace = true
-license.workspace = true
+license-file.workspace = true
 publish.workspace = true
 
 [dependencies]
