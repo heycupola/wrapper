@@ -1,6 +1,7 @@
-# Rust, Zola and mdBook
+# Rust, Astro and mdBook
 /target/
 /apps/web/public/
+/apps/web/.astro/
 /apps/docs/book/
 
 # Leftovers in pre-migration worktrees

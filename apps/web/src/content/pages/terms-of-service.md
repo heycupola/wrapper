@@ -1,28 +1,36 @@
-+++
-title = "Terms of Service"
-description = "Terms for the Wrapper CLI, iOS viewer and website, including the open-source license and your responsibilities when sharing a shell."
-updated = 2026-12-17
-+++
+---
+title: "Terms of Service"
+description: "Terms for the Wrapper CLI, mobile viewers and website, including the source license and your responsibilities when sharing a shell."
+updated: 2026-12-18
+---
 
-Cupola Labs, LLC publishes Wrapper. These terms cover the CLI, the iOS
-viewer and this website. You do not need a Wrapper account or subscription.
+Cupola Labs, LLC publishes Wrapper. These terms cover the local-first CLI,
+its iOS and Android viewers and this website. Direct pairing does not
+require a Wrapper account or subscription.
 
 ## License
 
-The public Wrapper CLI and its source code are available under the
-[MIT License](https://github.com/heycupola/wrapper/blob/main/LICENSE).
-It governs your rights to use, copy, modify and distribute that code.
-Nothing here limits those rights. The separately developed private iOS
-viewer is not covered by that license.
+The [Wrapper Source License 1.0](/license/) governs the local-first CLI.
+You can use it for free, including unmodified internal use at work. You
+cannot sell it, charge for access, offer a subscription or use a modified
+version commercially without separate written permission from Cupola Labs, LLC.
+
+The new license does not change rights to [Wrapper Classic](/classic/)
+or any material previously licensed under MIT. Mobile viewers are distributed
+separately and are not covered by the CLI license.
 
 The Wrapper name, logo and site content belong to Cupola Labs, LLC or
 their respective owners. Third-party materials retain their own licenses.
 
-## No hosted service or fees
+## Downloads and services
 
 The CLI is free. Your computer runs the sessions. We do not provide a
 hosted relay, storage or an availability guarantee. You are responsible
 for keeping your computer and network available.
+
+Mobile viewers may be offered as separate one-time purchases. The relevant
+store shows the price before purchase and handles payment and refunds.
+Beta access is not a purchase of a store release.
 
 Optional services such as a VPN or a Cloudflare quick tunnel are provided by
 third parties under their own terms. A tunnel address is temporary and may
@@ -49,7 +57,7 @@ what the hosting and network providers may see.
 
 Wrapper is provided “as is”, without warranty of any kind, express or
 implied, including warranties of merchantability, fitness for a particular
-purpose and noninfringement. See the MIT License for the full disclaimer
+purpose and noninfringement. See the [source license](/license/) for the full disclaimer
 applicable to the CLI.
 
 ## Limitation of liability

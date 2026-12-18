@@ -1,9 +1,11 @@
-{% extends "base.html" %}
-{% block head %}<meta name="robots" content="noindex">{% endblock head %}
-{% block content %}
+---
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Page not found" noindex>
   <main id="main" class="prose">
     <p class="eyebrow">404</p>
     <h1>Page not found.</h1>
     <a class="text-link" href="/">← Back to Wrapper</a>
   </main>
-{% endblock content %}
+</Base>

@@ -1,18 +1,21 @@
-+++
-title = "Privacy Policy"
-description = "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated = 2026-12-17
-+++
+---
+title: "Privacy Policy"
+description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
+updated: 2026-12-18
+---
 
-Cupola Labs, LLC publishes Wrapper. Your computer runs the terminal and
-the gateway. There are no Wrapper accounts, sign-ins, advertising partners
-or tracking services. The CLI, the iOS viewer and this site do not collect
-analytics or telemetry. We do not operate a server that receives your sessions.
+Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
+CLI and the iOS and Android viewers that pair directly with it. It does not
+describe [Wrapper Classic](/classic/) or the earlier sign-in beta. Your computer runs the terminal and the
+gateway. We do not operate a server that receives your sessions or collect
+analytics or advertising identifiers.
 
 ## This website
 
-These pages, the documentation and the installer at `/install` are static
+These pages, the documentation and the Bash and PowerShell installers are static
 files. The site sets no cookies and loads no third-party scripts or fonts.
+The GitHub star count is included when we build the site. Your browser
+does not contact GitHub to display it.
 Our hosting provider may keep standard request logs, including IP address,
 time, requested page and browser type, to operate and protect the site.
 
@@ -29,16 +32,19 @@ in private files under your user account. These may include:
 
 These files are not sent to us. The session host holds recent output in
 memory for reconnecting devices. The gateway does not save terminal content.
-Commands you run may independently write files or send data.
+Commands you run may independently write files or send data. For example,
+an AI coding tool may send prompts, files or terminal output to its own
+provider. Wrapper does not change that tool's settings or data policy.
 
 ## Your phone or tablet
 
-The iOS viewer is in private development. It keeps the computer's name,
-public key, network addresses and pairing details on your device. It stores
-the device credential in the iOS Keychain. When you choose to scan a pairing
-code, the app reads it on the device. This information is not sent to us.
+The viewers keep your computer's name, public key, network addresses and
+pairing details on your device. The iOS viewer stores its credential in the
+Keychain. The Android viewer encrypts pairing data using a key in Android
+Keystore. When you choose to scan a QR code, the app reads it on your device.
+The camera image is not sent to us. You can also paste the pairing link.
 
-The viewer keeps up to 20 diagnostic reports supplied by iOS in the app's
+The iOS viewer keeps up to 20 diagnostic reports supplied by iOS in the app's
 local cache. They may include stack traces and process metadata. The viewer
 does not send them to us automatically. You can choose to share them from
 Settings.
@@ -67,7 +73,12 @@ Use `wrapper remote off` to turn the tunnel off.
 
 ## Downloads and support
 
-The installer downloads releases from GitHub. Homebrew uses a tap on GitHub.
+Mobile downloads, purchases, beta feedback and platform diagnostics are
+handled by the relevant store or testing service under its own policies
+([Apple](https://www.apple.com/legal/privacy/), [Google](https://policies.google.com/privacy)).
+The viewers do not ask for payment details.
+
+The installers download releases from GitHub. Homebrew uses a tap on GitHub.
 [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 applies to those requests and to reports on GitHub. Issues and discussions are
 public. If you contact us directly, we receive the information you choose to
