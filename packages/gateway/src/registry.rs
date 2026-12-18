@@ -2,7 +2,7 @@
 
 use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use wrapper_state::{SessionRecord, list_sessions};
+use wrapper_state::{REGISTRY_FILE, SessionRecord, list_sessions};
 
 use crate::util::{clip_utf16, log};
 
@@ -17,9 +17,9 @@ pub(crate) fn load(state_dir: &Path) -> Vec<SessionRecord> {
     }
 }
 
-/// Cheap change detector for `sessions.json` (it is replaced by rename).
+/// Cheap change detector for the registry file (it is replaced by rename).
 pub(crate) fn stamp(state_dir: &Path) -> Option<(u64, u64, i64, i64)> {
-    let meta = state_dir.join("sessions.json").symlink_metadata().ok()?;
+    let meta = state_dir.join(REGISTRY_FILE).symlink_metadata().ok()?;
     Some((meta.ino(), meta.len(), meta.mtime(), meta.mtime_nsec()))
 }
 
@@ -57,5 +57,33 @@ mod tests {
         assert_eq!(title(&record(Some("build"), "/bin/zsh")), "build");
         assert_eq!(title(&record(None, "/opt/homebrew/bin/fish -l")), "fish");
         assert_eq!(title(&record(Some("  "), "")), "shell");
+    }
+
+    #[test]
+    fn ignores_classic_registry() {
+        let dir = tempfile::tempdir().unwrap();
+        let pid = std::process::id();
+        let classic = dir.path().join("sessions.json");
+        std::fs::write(
+            &classic,
+            format!(
+                r#"{{"version":1,"sessions":[{{"id":"CLASSICAAAAA","pid":{pid},"port":4100,"cwd":"/","shell":"sh","createdAt":"x","shared":true,"localToken":"t"}}]}}"#
+            ),
+        )
+        .unwrap();
+        std::fs::set_permissions(
+            &classic,
+            std::os::unix::fs::PermissionsExt::from_mode(0o600),
+        )
+        .unwrap();
+        assert!(stamp(dir.path()).is_none());
+        assert!(load(dir.path()).is_empty());
+
+        let mut native = record(None, "sh");
+        native.pid = pid;
+        wrapper_state::register(dir.path(), native).unwrap();
+        assert!(stamp(dir.path()).is_some());
+        let ids: Vec<_> = load(dir.path()).into_iter().map(|r| r.id).collect();
+        assert_eq!(ids, ["A"]);
     }
 }

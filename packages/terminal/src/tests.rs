@@ -215,7 +215,8 @@ fn assert_record(record: &SessionRecord, state_dir: &Path) {
     assert!(record.local_token.bytes().all(|b| b.is_ascii_hexdigit()));
     assert!(record.port > 0);
     assert_eq!(record.pid, std::process::id());
-    assert!(state_dir.join("sessions.json").exists());
+    assert!(state_dir.join(wrapper_state::REGISTRY_FILE).exists());
+    assert!(!state_dir.join("sessions.json").exists());
 }
 
 async fn connect(port: u16, token: &str) -> WsClient {

@@ -31,7 +31,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 pub struct GatewayOptions {
-    /// Per-user directory containing sessions.json and gateway.json.
+    /// Per-user directory containing sessions-direct.json and gateway.json.
     pub state_dir: PathBuf,
     /// Directory containing identity.json and devices.json (<config>/gateway).
     pub data_dir: PathBuf,

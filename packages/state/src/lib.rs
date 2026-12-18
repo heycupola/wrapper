@@ -115,10 +115,13 @@ struct Registry {
     sessions: Vec<SessionRecord>,
 }
 
+/// Wrapper Classic owns `sessions.json` in the same directory (with live
+/// share flags and optional tokens). Never read, write or migrate it here.
+pub const REGISTRY_FILE: &str = "sessions-direct.json";
 pub const REGISTRY_EVENTS: &str = "sessions.sock";
 
 pub fn list_sessions(state_dir: &Path) -> Result<Vec<SessionRecord>> {
-    let path = state_dir.join("sessions.json");
+    let path = state_dir.join(REGISTRY_FILE);
     // Older CLIs created a zero-length registry before registering a session.
     if path
         .symlink_metadata()
@@ -154,7 +157,7 @@ fn edit(
     let mut sessions = list_sessions(state_dir)?;
     change(&mut sessions)?;
     write_private(
-        &state_dir.join("sessions.json"),
+        &state_dir.join(REGISTRY_FILE),
         &Registry {
             version: 1,
             sessions,
@@ -243,7 +246,7 @@ mod tests {
         assert!(register(&dir, record(0)).is_err());
         assert_eq!(dir.metadata().unwrap().mode() & 0o777, 0o700);
         assert_eq!(
-            dir.join("sessions.json").metadata().unwrap().mode() & 0o777,
+            dir.join(REGISTRY_FILE).metadata().unwrap().mode() & 0o777,
             0o600
         );
     }
@@ -252,7 +255,7 @@ mod tests {
     fn reject_symlinks_public_files_and_invalid_json_without_overwriting() {
         let temp = tempfile::tempdir().unwrap();
         let dir = temp.path();
-        let file = dir.join("sessions.json");
+        let file = dir.join(REGISTRY_FILE);
         let other = dir.join("other");
         write_private(&other, &42).unwrap();
         std::os::unix::fs::symlink(&other, &file).unwrap();
@@ -281,5 +284,46 @@ mod tests {
         assert!(!list_sessions(dir.path()).unwrap()[0].guest_input);
         unregister(dir.path(), "1").unwrap();
         assert!(list_sessions(dir.path()).unwrap().is_empty());
+    }
+
+    #[test]
+    fn classic_registry_is_never_listed_or_rewritten() {
+        let temp = tempfile::tempdir().unwrap();
+        let dir = temp.path();
+        let classic = dir.join("sessions.json");
+        let pid = std::process::id();
+        let bytes = format!(
+            r#"{{"version":1,"sessions":[{{"id":"CLASSICAAAAA","pid":{pid},"port":4100,"cwd":"/","shell":"/bin/zsh","createdAt":"2026-01-01T00:00:00Z","shared":true,"guestInput":true,"localToken":"classic-token"}},{{"id":"CLASSICBBBBB","pid":{pid},"port":4101,"cwd":"/","shell":"/bin/zsh","createdAt":"2026-01-01T00:00:00Z","shared":true}}]}}"#
+        );
+        fs::write(&classic, &bytes).unwrap();
+        fs::set_permissions(&classic, fs::Permissions::from_mode(0o600)).unwrap();
+        let before = classic.symlink_metadata().unwrap();
+
+        assert!(list_sessions(dir).unwrap().is_empty());
+        assert!(set_share(dir, "CLASSICAAAAA", false, false).is_err());
+        assert!(set_share(dir, "CLASSICBBBBB", false, false).is_err());
+        register(dir, record(1)).unwrap();
+        let ids: Vec<_> = list_sessions(dir)
+            .unwrap()
+            .into_iter()
+            .map(|s| s.id)
+            .collect();
+        assert_eq!(ids, ["1"]);
+        unregister(dir, "CLASSICAAAAA").unwrap();
+        unregister(dir, "1").unwrap();
+        assert!(list_sessions(dir).unwrap().is_empty());
+
+        let after = classic.symlink_metadata().unwrap();
+        assert_eq!(fs::read(&classic).unwrap(), bytes.as_bytes());
+        assert_eq!(
+            (after.ino(), after.mtime(), after.mtime_nsec(), after.mode()),
+            (
+                before.ino(),
+                before.mtime(),
+                before.mtime_nsec(),
+                before.mode()
+            )
+        );
+        assert!(!dir.join("sessions.json.lock").exists());
     }
 }
