@@ -22,6 +22,13 @@ const FONTS: [&str; 5] = [
     "GeistMono-SemiBold.ttf",
     "OFL.txt",
 ];
+pub(super) const WEB_FONTS: [&str; 5] = [
+    "cal-sans-latin.woff2",
+    "manrope-latin.woff2",
+    "geist-mono-latin.woff2",
+    "WEBFONTS.txt",
+    "OFL.txt",
+];
 
 fn opaque([r, g, b]: Rgb) -> Color {
     Color::from_rgba8(r, g, b, 255)
@@ -197,9 +204,9 @@ fn social(mono: &Face<'_>, bold: &Face<'_>, regular: &Face<'_>, docs: bool) -> P
         )
     } else {
         (
-            "Your terminal,",
-            "on your phone.",
-            "Open source. No account. Runs on your machine.",
+            "Your AI agents,",
+            "from any device.",
+            "Run them on a VPS. Rejoin from a laptop or phone.",
         )
     };
     fill(
@@ -218,9 +225,9 @@ fn social(mono: &Face<'_>, bold: &Face<'_>, regular: &Face<'_>, docs: bool) -> P
     image
 }
 
-fn fonts(from: &Path, to: &Path) -> Result<()> {
+fn fonts(from: &Path, to: &Path, files: &[&str]) -> Result<()> {
     fs::create_dir_all(to)?;
-    for file in FONTS {
+    for file in files {
         fs::copy(from.join(file), to.join(file))?;
     }
     Ok(())
@@ -244,6 +251,7 @@ pub fn generate(root: &Path, mobile: Option<&String>) -> Result<()> {
         word.x, word.svg
     );
     fs::write(web.join("lockup.svg"), &logo)?;
+    fs::write(docs.join("images/lockup.svg"), &logo)?;
     fs::write(brand.join("lockup.svg"), &logo)?;
     let svg = |color: &str| {
         format!(
@@ -281,7 +289,7 @@ pub fn generate(root: &Path, mobile: Option<&String>) -> Result<()> {
         &docs.join("og-docs.png"),
         false,
     )?;
-    fonts(&source, &docs.join("fonts"))?;
+    fonts(&source, &docs.join("fonts"), &WEB_FONTS)?;
     if let Some(path) = mobile {
         let resources = Path::new(path).join("WrapperMobile/Resources");
         let assets = resources.join("Assets.xcassets");
@@ -299,7 +307,7 @@ pub fn generate(root: &Path, mobile: Option<&String>) -> Result<()> {
                 assets.join(format!("WrapperMark.imageset/wrapper-mark-{mode}.svg")),
             )?;
         }
-        fonts(&source, &resources.join("Fonts"))?;
+        fonts(&source, &resources.join("Fonts"), &FONTS)?;
     }
     Ok(())
 }

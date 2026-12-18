@@ -1,12 +1,13 @@
 # Wrapper brand
 
 This file is the source of truth for how Wrapper looks. The website, the docs,
-the CLI and the mobile app all take their logo, colours and type from this
+the CLI, and the mobile viewers all take their logo, colors, and type from this
 package. If a surface disagrees with this file, the surface is wrong.
 
-Wrapper is a terminal you own: it runs on your machine, it is free and open
-source, and nothing about it depends on a service we run. The brand should feel
-like a warm phosphor terminal: dark, quiet, one amber light that means
+The local-first CLI runs on your machine and does not depend on a service
+we run. It is [source-available](../../LICENSE), free for personal use and
+unmodified internal use. Mobile viewers are separate apps. The brand should
+feel like a warm phosphor terminal: dark, quiet, one amber light that means
 "this is live".
 
 ## The mark
@@ -27,14 +28,14 @@ The gap between them is 2 units. The ratio 4 : 2 : 10 never changes.
 
 Rules:
 
-- One flat colour. No gradients, shadows, glows, outlines, bevels or 3D.
+- One flat color. No gradients, shadows, glows, outlines, bevels, or 3D.
 - Square corners. Never round the mark itself.
 - Never rotate, mirror, stretch, or redraw it with different proportions.
 - Clear space on every side is 4 units (the corner's thickness).
 - Minimum size is 12px. Below 32px, render at a whole multiple of 8px so every
   edge lands on a pixel.
 
-Allowed colourings:
+Allowed colors:
 
 | Surface       | Mark                           |
 | ------------- | ------------------------------ |
@@ -71,13 +72,13 @@ In the lockup the mark sits to the left of the wordmark:
 
 - Mark side: 0.93 of the font size.
 - Gap between mark and wordmark: 0.85 of the mark side.
-- The mark is centred vertically on the middle of the x-height.
+- The mark is centered vertically on the middle of the x-height.
 
 Write "Wrapper" in prose and `wrapper` for the command.
 
 ## Icons
 
-App icon and favicon tiles are a flat rounded square with the mark centred.
+App icon and favicon tiles are flat, rounded squares with the mark centered.
 
 - Tile: canvas `#0F0D0A`, mark ink `#F3EDE0`. This is the default everywhere.
 - Light tile (`#F6F1E7`, mark `#1A1610`) only where a dark tile is not allowed.
@@ -89,7 +90,7 @@ App icon and favicon tiles are a flat rounded square with the mark centred.
 - The SVG favicon is the bare mark filling the 16-unit grid, ink that follows
   `prefers-color-scheme`.
 
-## Colour
+## Color
 
 The palette is called Amber phosphor. Everything is a flat fill.
 
@@ -109,19 +110,19 @@ The palette is called Amber phosphor. Everything is a flat fill.
 | Terminal canvas | `#0B0907` | `#0B0907` |
 | Terminal text   | `#F3EDE0` | `#F3EDE0` |
 
-Dark is the primary theme: it is what the social image, the app icon and the
-first paint of the site use. Light must still be complete and correct.
+Dark is the primary theme for the social image and the app icon. The website
+and docs follow the system appearance from the first paint.
 
 How to use amber:
 
 - Amber means live: the cursor, the one primary action in a view, a connected
   session, focus rings, the active item.
 - Never use amber as a background wash, a decorative stripe or a second-level
-  heading colour. One amber thing per view is the target.
-- Amber fills carry `#1A1204` text. On the light canvas, amber-coloured text
+  heading color. One amber thing per view is the target.
+- Amber fills carry `#1A1204` text. On the light canvas, amber text
   uses `#8A5A00`; `#F2A516` is for fills only.
 - There is no separate warning hue. A warning is ink text with a plain label.
-- Terminals keep their own ANSI colours. Those are not part of the palette.
+- Terminals keep their own ANSI colors. Those are not part of the palette.
 
 ## Type
 
@@ -140,36 +141,61 @@ nothing is loaded from a font CDN.
 - Base spacing unit 4px; scale 4, 8, 12, 16, 24, 32, 48, 64, 96, 128.
 - Radius 6, 10, 16, 24px. The brand is squarer than a typical SaaS site:
   prefer the small radii, and use full pills only for status chips.
-- Prefer a 1px border in the border colour over a shadow.
+- Prefer a 1px border in the border color over a shadow.
 - No gradients, glows, blurs or noise textures on any surface.
+
+## Website and docs
+
+Use a white or charcoal (`#101010`) canvas, Cal Sans headings and Manrope
+body text. Keep commands in Geist Mono. All three fonts are served locally.
+Use the same amber for the primary action, selected platform, active guide
+and highlighted keys. Use `#8A5000` for amber text on white. There is no
+appearance switch. The footer credit is “© 2026 Wrapper by Cupola” in one
+muted color.
+
+The devices can use shading, shadows, and color inside the display.
+Show a real task, not a row of vendor logos. Start with a coding agent and
+make it clear that any terminal command works. Match the visitor's platform
+where possible; Windows runs the CLI in WSL 2.
+
+Shelly, the [hermit crab](../../apps/web/static/shelly.svg), carries a
+terminal for a shell. The amber, ink and cream drawing belongs in empty
+states and help sections. Keep it separate from the mark and wordmark.
 
 ## Voice
 
-Short, literal sentences. Say the mechanism instead of the adjective.
+Use US English (`en-US`) for the CLI, website, mobile viewers, and docs.
+Keep commands, protocol values, and user-provided text intact.
+Write short, literal sentences. Say the mechanism instead of the adjective.
 
-- "Your terminal, on your phone."
-- "Open source. No account. Runs on your machine."
-- "Scan a code to pair. Nothing else to set up."
+- "Your AI agents, from any device."
+- "Run them on a VPS. Rejoin from a laptop or phone."
+- "Share any terminal. No Wrapper account."
+- "Scan the QR code and check that the codes match."
 - "Nothing leaves your machine until you share a session."
 
-Do not say or imply: accounts, sign-in, plans, pricing, Pro, a Wrapper cloud,
-or any server we operate. Do not use "revolutionary", "effortless",
+Do not imply the local-first CLI has accounts, sign-in, paid plans, Pro, a
+Wrapper cloud or any server we operate. Call the older account-based version
+“Wrapper Classic” and mark it deprecated. Describe store purchases separately
+from the CLI.
+Do not use "revolutionary", "effortless",
 "military-grade" or similar.
 
 ## Social image
 
 1200 × 630, dark canvas. Lockup top left, one headline in Geist SemiBold, one
 supporting line in muted ink, and at most one amber element. The default
-headline is "Your terminal, on your phone." with the supporting line
-"Open source. No account. Runs on your machine."
+headline is "Your AI agents, from any device." with the supporting line
+"Run them on a VPS. Rejoin from a laptop or phone."
 
 ## Regenerating assets
 
 Run `cargo xtask brand` from the workspace root. The Rust generator in
 `tools/xtask/src/brand.rs` outlines the wordmark, rasterizes the icons and
 social cards, and updates the website, documentation and this directory.
-It reads the bundled Geist fonts and their OFL license from
-`apps/web/static/fonts/` and the adaptive favicon from `apps/docs/theme/`.
+It reads the bundled Geist fonts and copies the docs' web fonts and license
+notices from `apps/web/static/fonts/`. The adaptive favicon comes from
+`apps/docs/theme/`.
 It does not fetch fonts or depend on fonts installed on your computer.
 
 Maintainers with a separate private viewer checkout can use
