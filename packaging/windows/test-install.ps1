@@ -308,8 +308,9 @@ exit 64
         $r = Invoke-Case
         Assert-Equal $r.Error '' 'installs through a real wsl.exe process'
         # Read-Calls returns one list of calls; @() would wrap it in a second array.
-        $calls = Read-Calls
-        Assert-Equal $calls[2][0..6] (Get-WrapperWslArgumentList 'Ubuntu' (Get-WrapperInstallScript) @('latest'))[0..6] 'wsl.exe receives the exact install arguments'
+        # Not named $calls: at script scope that is the list Invoke-Case records into.
+        $recorded = Read-Calls
+        Assert-Equal $recorded[2][0..6] (Get-WrapperWslArgumentList 'Ubuntu' (Get-WrapperInstallScript) @('latest'))[0..6] 'wsl.exe receives the exact install arguments'
         Assert-Equal ([System.IO.File]::ReadAllText((Join-Path $fakeDir 'last-script.sh'))) (Get-WrapperInstallScript) 'the install script arrives intact'
         [System.IO.File]::WriteAllText((Join-Path $fakeDir 'exit.txt'), '42')
         $r = Invoke-Case
