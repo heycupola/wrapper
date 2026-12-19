@@ -10,6 +10,8 @@ use std::path::Path;
 use std::process::Command;
 use tar::{Archive, Builder, Header};
 
+mod linux;
+
 const PLATFORMS: [&str; 4] = [
     "darwin-arm64",
     "darwin-x86_64",
@@ -17,6 +19,7 @@ const PLATFORMS: [&str; 4] = [
     "linux-x86_64",
 ];
 const MEMBER: &str = "bin/wrapper";
+const LICENSE: &str = include_str!("../../../LICENSE");
 
 fn filename(platform: &str) -> String {
     format!("wrapper-{platform}.tar.gz")
@@ -49,7 +52,8 @@ fn archive(binary: &Path, path: &Path) -> Result<()> {
     Ok(())
 }
 
-fn verify(file: &Path, target: &str) -> Result<()> {
+/// Checks the archive and returns the SHA-256 of its binary.
+fn verify(file: &Path, target: &str) -> Result<String> {
     let mut archive = Archive::new(GzDecoder::new(File::open(file)?));
     let mut entries = archive.entries()?;
     let mut item = entries.next().context("empty archive")??;
@@ -71,8 +75,10 @@ fn verify(file: &Path, target: &str) -> Result<()> {
     };
     ensure!(detected == target, "expected {target}, got {detected}");
     let remaining = item.size() - bytes.len() as u64;
+    let mut hash = Sha256::new();
+    hash.update(bytes);
     ensure!(
-        io::copy(&mut item, &mut io::sink())? == remaining,
+        io::copy(&mut item, &mut hash)? == remaining,
         "truncated binary"
     );
     ensure!(
@@ -80,7 +86,7 @@ fn verify(file: &Path, target: &str) -> Result<()> {
         "unexpected additional archive member"
     );
     io::copy(&mut archive.into_inner(), &mut io::sink())?;
-    Ok(())
+    Ok(format!("{:x}", hash.finalize()))
 }
 
 pub fn package(binary: &Path, dist: &Path) -> Result<()> {
@@ -114,6 +120,11 @@ pub fn package(binary: &Path, dist: &Path) -> Result<()> {
             && String::from_utf8(version.stdout)?.trim() == env!("CARGO_PKG_VERSION"),
         "incorrect CLI version"
     );
+    let license = run(&["license"])?;
+    ensure!(
+        license.status.success() && license.stdout == LICENSE.as_bytes(),
+        "archived CLI does not include the current license"
+    );
     let pty = run(&[
         "run",
         "--",
@@ -128,20 +139,29 @@ pub fn package(binary: &Path, dist: &Path) -> Result<()> {
     );
     fs::copy(&stage, &file)?;
     println!("{}  {}", digest(&file)?, file.display());
+    if target.starts_with("linux-") {
+        linux::package(&program, dist, target)?;
+    }
     Ok(())
 }
 
+/// `checksums.txt` lists exactly the four archives the installer and Homebrew
+/// use; the Linux packages get their own file.
 pub fn checksums(dist: &Path) -> Result<()> {
     let mut output = String::new();
+    let mut linux = BTreeMap::new();
     for target in PLATFORMS {
         let name = filename(target);
         let file = dist.join(&name);
-        verify(&file, target).with_context(|| format!("checking {name}"))?;
+        let binary = verify(&file, target).with_context(|| format!("checking {name}"))?;
+        if target.starts_with("linux-") {
+            linux.insert(target, binary);
+        }
         output.push_str(&format!("{}  {name}\n", digest(&file)?));
     }
     fs::write(dist.join("checksums.txt"), &output)?;
     print!("{output}");
-    Ok(())
+    linux::checksums(dist, &linux)
 }
 
 fn release_digests<'a>(checksums: &'a str, metadata: &Value) -> Result<BTreeMap<String, &'a str>> {
@@ -224,7 +244,7 @@ mod tests {
         header[18] = 183;
         fs::write(&bin, header).unwrap();
         archive(&bin, &tar).unwrap();
-        verify(&tar, "linux-arm64").unwrap();
+        assert_eq!(verify(&tar, "linux-arm64").unwrap(), digest(&bin).unwrap());
         assert!(verify(&tar, "linux-x86_64").is_err());
         fs::write(&bin, &header[..7]).unwrap();
         archive(&bin, &tar).unwrap();

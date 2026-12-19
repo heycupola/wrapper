@@ -1,0 +1,12 @@
+Package: wrapper
+Version: @VERSION@
+Architecture: @ARCH@
+Maintainer: Cupola Labs <can@wrapper.sh>
+Installed-Size: @SIZE@
+Depends: @DEPENDS@
+Section: utils
+Priority: optional
+Homepage: https://wrapper.sh
+Description: Share a terminal with your own paired devices
+ Wrapper shares a local terminal session with devices you pair yourself.
+ It runs entirely on your own computers.

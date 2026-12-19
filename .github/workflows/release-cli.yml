@@ -36,6 +36,12 @@ jobs:
           [[ "$GITHUB_REF" == refs/heads/main ]]
           version=$(cargo metadata --locked --no-deps --format-version 1 | jq -er '.packages[] | select(.name=="wrapper") | .version')
           [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ && "$version" != 0.0.0 ]]
+          # This job publishes "latest" and updates the default Homebrew tap.
+          # Prereleases belong in the dry run, never on the stable channel.
+          if [[ "$version" == *-* ]]; then
+            echo "Skipping prerelease $version"
+            exit 0
+          fi
           if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]]; then
             [[ "$version" == "$EXPECTED" ]]
           else
@@ -64,15 +70,20 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Publish the verified archives
+      - name: Publish the verified archives and Linux packages
         working-directory: dist
         env:
           VERSION: ${{ needs.candidate.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
-          sha256sum --check checksums.txt
+          set -euo pipefail
+          sha256sum --check checksums.txt linux-packages-checksums.txt
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Wrapper v$VERSION" --generate-notes wrapper-*.tar.gz checksums.txt
+            --title "Wrapper v$VERSION" --generate-notes wrapper-*.tar.gz checksums.txt \
+            wrapper-linux-*.deb wrapper-linux-*.rpm linux-packages-checksums.txt
+          gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq \
+            '.assets[] | select(.name | test("^wrapper-linux-(arm64|x86_64)\\.(deb|rpm)$")) | "\(.digest | ltrimstr("sha256:"))  \(.name)"' \
+            | sort -k2 | diff - <(sort -k2 linux-packages-checksums.txt)
 
   homebrew:
     needs: [candidate, publish]

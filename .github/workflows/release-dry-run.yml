@@ -9,6 +9,8 @@ on:
       - ".cargo/**"
       - "apps/cli/**"
       - "packages/**"
+      - "packaging/linux/**"
+      - "packaging/homebrew/**"
       - "tools/xtask/**"
       - ".github/workflows/release-*.yml"
       - ".github/workflows/update-homebrew-tap.yml"
@@ -34,12 +36,40 @@ jobs:
       - run: rustup toolchain install 1.89.0 --profile minimal
       - run: cargo +1.89.0 test --workspace --locked
       - run: cargo +1.89.0 build --release --locked -p wrapper
+      - if: runner.os == 'Linux'
+        name: Ensure dpkg-dev and rpm from the Ubuntu archive
+        run: |
+          if ! command -v dpkg-shlibdeps > /dev/null || ! command -v rpmbuild > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends dpkg-dev rpm
+          fi
       - name: Check architecture and run the extracted binary in a fresh HOME
         run: cargo +1.89.0 xtask package target/release/wrapper
+      - if: runner.os == 'Linux'
+        name: Install, run and remove the .deb with APT and the .rpm with DNF
+        env:
+          PLATFORM: ${{ matrix.platform }}
+          FEDORA: fedora:43@sha256:f01112b9a1f1d0504ad962d9adfa401425033f8ab067e0a821904ebdde5b8ca5
+        run: |
+          set -euo pipefail
+          expected=$(target/release/wrapper --version)
+          sudo apt-get install -y "./dist/wrapper-$PLATFORM.deb"
+          test "$(/usr/bin/wrapper --version)" = "$expected"
+          sudo apt-get remove -y wrapper
+          test ! -e /usr/bin/wrapper
+          docker run --rm --network none -v "$PWD/dist:/dist:ro" -e PLATFORM -e EXPECTED="$expected" "$FEDORA" bash -euxc '
+            dnf install -y --disablerepo="*" "/dist/wrapper-$PLATFORM.rpm"
+            test "$(wrapper --version)" = "$EXPECTED"
+            rpm -V wrapper
+            dnf remove -y wrapper
+            test ! -e /usr/bin/wrapper'
       - uses: actions/upload-artifact@v4
         with:
           name: cli-${{ matrix.platform }}
-          path: dist/wrapper-${{ matrix.platform }}.tar.gz
+          path: |
+            dist/wrapper-${{ matrix.platform }}.tar.gz
+            dist/wrapper-${{ matrix.platform }}.deb
+            dist/wrapper-${{ matrix.platform }}.rpm
           if-no-files-found: error
 
   verify:
@@ -48,15 +78,33 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - name: Verify the frozen Classic formula against the v0.2.4 assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          classic=packaging/homebrew/wrapper@0.2.rb
+          ruby -c "$classic"
+          gh release view v0.2.4 -R heycupola/wrapper --json assets --jq \
+            '.assets[] | select(.name | endswith(".tar.gz")) | "\(.digest | ltrimstr("sha256:"))  https://github.com/heycupola/wrapper/releases/download/v0.2.4/\(.name)"' \
+            | sort -k2 | diff - <(awk -F '"' '/^ *url "/ { url = $2 } /^ *sha256 "/ { print $2 "  " url }' "$classic" | sort -k2)
       - uses: actions/download-artifact@v4
         with:
           pattern: cli-*
           path: dist
           merge-multiple: true
+      - name: Ensure dpkg-dev and rpm from the Ubuntu archive
+        run: |
+          if ! command -v dpkg-deb > /dev/null || ! command -v rpm > /dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends dpkg-dev rpm
+          fi
       - run: cargo xtask checksums
-      - run: cd dist && sha256sum --check checksums.txt
+      - run: cd dist && sha256sum --check checksums.txt linux-packages-checksums.txt
       - uses: actions/upload-artifact@v4
         with:
           name: checksums
-          path: dist/checksums.txt
+          path: |
+            dist/checksums.txt
+            dist/linux-packages-checksums.txt
           if-no-files-found: error
