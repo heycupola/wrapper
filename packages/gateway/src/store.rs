@@ -422,9 +422,11 @@ mod tests {
         assert!(text.contains(&sha256_hex(&token)));
         assert_eq!(mode(&path), 0o600);
         assert!(store.verify(&device.id, &token).is_some());
+        // One token in sixteen already ends in `A`.
+        let last = if token.ends_with('A') { 'B' } else { 'A' };
         assert!(
             store
-                .verify(&device.id, &format!("{}A", &token[..42]))
+                .verify(&device.id, &format!("{}{last}", &token[..42]))
                 .is_none()
         );
         assert!(store.verify("dev_AAAAAAAAAAAA", &token).is_none());
