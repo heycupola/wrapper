@@ -547,8 +547,23 @@ async fn attach_shows_and_types_into_the_session() {
         let (code, ()) = tokio::join!(attached, script);
         assert_eq!(code.unwrap(), 0);
         assert!(!owner.everything().contains("5;5R"));
-        owner.keys(b"stty size\r").await;
-        owner.expect("40 120").await;
+        // The host gives the owner's size back after the viewer leaves, so a
+        // command typed straight away can still see the viewer's size.
+        let mut size = String::new();
+        for attempt in 0..50 {
+            owner
+                .keys(format!("stty size; echo siz\"\"e-{attempt}\r").as_bytes())
+                .await;
+            size = owner.expect(&format!("size-{attempt}\r\n")).await;
+            if size.contains("40 120") {
+                break;
+            }
+            tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+        }
+        assert!(
+            size.contains("40 120"),
+            "the owner's size was not restored: {size:?}"
+        );
         owner.keys(b"exit 0\r").await;
     })
     .await;
