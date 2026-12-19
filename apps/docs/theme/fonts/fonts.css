@@ -1,1 +1,2 @@
-/* wrapper.css loads the local OFL-licensed Geist fonts instead of mdBook's defaults. */
+/* Replaces mdBook's bundled fonts. wrapper.css loads the self-hosted, OFL-licensed
+   Cal Sans, Manrope and Geist Mono from src/fonts. */

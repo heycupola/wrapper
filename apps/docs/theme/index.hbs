@@ -17,7 +17,8 @@
 
         <meta name="description" content="{{ description }}">
         <meta name="viewport" content="width=device-width, initial-scale=1">
-        <meta name="theme-color" content="#F6F1E7">
+        <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff">
+        <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101010">
         <meta name="color-scheme" content="light dark">
 
         <meta property="og:type" content="website">
@@ -95,27 +96,34 @@
                 let theme = localStorage.getItem('mdbook-theme');
                 let sidebar = localStorage.getItem('mdbook-sidebar');
 
-                if (theme.startsWith('"') && theme.endsWith('"')) {
+                if (theme?.startsWith('"') && theme.endsWith('"')) {
                     localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
                 }
 
-                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                if (sidebar?.startsWith('"') && sidebar.endsWith('"')) {
                     localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
                 }
             } catch (e) { }
         </script>
 
-        <!-- Set the theme before any content is loaded, prevents flash -->
+        <!-- Match the website and follow the OS, including on first paint. -->
         <script>
             const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
-            let theme;
-            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
-            if (theme === null || theme === undefined) { theme = default_theme; }
             const html = document.documentElement;
-            html.classList.remove('{{ default_theme }}')
-            html.classList.add(theme);
-            html.classList.add("js");
+            html.classList.remove(default_light_theme);
+            html.classList.add(default_theme, "js");
         </script>
+
+        <!-- mdBook 0.5.4's bundled script requires these hooks to initialize
+             syntax highlighting, navigation and search. No button.theme
+             choices means it follows the OS even for returning visitors. -->
+        <div hidden inert>
+            <span id="mdbook-theme-toggle"></span>
+            <div id="mdbook-theme-list">
+                <button type="button" disabled id="mdbook-theme-{{ default_theme }}"></button>
+                <button type="button" disabled id="mdbook-theme-{{ preferred_dark_theme }}"></button>
+            </div>
+        </div>
 
         <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
 
@@ -158,46 +166,35 @@
                         <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
                             {{fa "solid" "bars"}}
                         </label>
-                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
-                            {{fa "solid" "paintbrush"}}
-                        </button>
-                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
-                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Dark</button></li>
-                        </ul>
-                        {{#if search_enabled}}
-                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
-                            {{fa "solid" "magnifying-glass"}}
-                        </button>
-                        {{/if}}
                     </div>
 
                     <p class="menu-title">
-                        <a class="brand" href="{{ path_to_root }}index.html">
-                            <svg class="brand-mark" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path d="M0 0H16V4H4V16H0ZM6 6H16V16H6Z"/></svg>
-                            <span class="brand-word">wrapper</span>
-                            <span class="brand-sub">docs</span>
+                        <a class="brand" href="{{ path_to_root }}index.html" aria-label="Wrapper docs home">
+                            <img src="{{ path_to_root }}images/lockup.svg" width="112" height="22" alt="Wrapper">
+                            <span class="brand-sub">Docs</span>
                         </a>
                     </p>
 
                     <div class="right-buttons">
+                        {{#if search_enabled}}
+                        <button id="mdbook-search-toggle" class="icon-button search-button" type="button" title="Search (/ or S)" aria-label="Search the docs" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            {{fa "solid" "magnifying-glass"}}
+                            <span class="search-label" aria-hidden="true">Search</span>
+                            <kbd aria-hidden="true">/</kbd>
+                        </button>
+                        {{/if}}
+                        <a class="menu-link site-link" href="https://wrapper.sh/">wrapper.sh</a>
+                        <a class="menu-link" href="https://wrapper.sh/#install">Install</a>
                         {{#if print_enable}}
-                        <a href="{{ path_to_root }}print.html" title="Print this book" aria-label="Print this book">
+                        <a class="print-link" href="{{ path_to_root }}print.html" title="Print all pages" aria-label="Print all pages">
                             {{fa "solid" "print" "print-button"}}
                         </a>
                         {{/if}}
                         {{#if git_repository_url}}
-                        <a href="{{git_repository_url}}" title="Git repository" aria-label="Git repository">
+                        <a href="{{git_repository_url}}" title="Source on GitHub" aria-label="Source on GitHub">
                             {{fa git_repository_icon_class git_repository_icon}}
                         </a>
                         {{/if}}
-                        {{#if git_repository_edit_url}}
-                        <a href="{{git_repository_edit_url}}" title="Suggest an edit" aria-label="Suggest an edit" rel="edit">
-                            {{fa "solid" "pencil" "git-edit-button"}}
-                        </a>
-                        {{/if}}
-
                     </div>
                 </div>
 
@@ -205,7 +202,7 @@
                 <div id="mdbook-search-wrapper" class="hidden">
                     <form id="mdbook-searchbar-outer" class="searchbar-outer">
                         <div class="search-wrapper">
-                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search the docs" aria-label="Search the docs" aria-controls="mdbook-searchresults-outer" aria-describedby="mdbook-searchresults-header">
                             <div class="spinner-wrapper">
                                 {{fa "solid" "spinner" "fa-spin"}}
                             </div>
@@ -233,34 +230,39 @@
                         {{{ content }}}
                     </main>
 
-                    <nav class="nav-wrapper" aria-label="Page navigation">
-                        <!-- Mobile navigation buttons -->
+                    <nav class="page-nav" aria-label="Previous and next page">
                         {{#if previous}}
-                            <a rel="prev" href="{{ path_to_root }}{{previous.link}}" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
-                                {{#if (eq ../text_direction "rtl")}}
-                                {{fa "solid" "angle-right"}}
-                                {{else}}
-                                {{fa "solid" "angle-left"}}
-                                {{/if}}
-                            </a>
+                        <a rel="prev" href="{{ path_to_root }}{{previous.link}}" class="page-turn previous" aria-keyshortcuts="Left">
+                            <span class="page-turn-dir">Previous</span>
+                            <span class="page-turn-name">{{previous.title}}</span>
+                        </a>
                         {{/if}}
-
                         {{#if next}}
-                            <a rel="next prefetch" href="{{ path_to_root }}{{next.link}}" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
-                                {{#if (eq ../text_direction "rtl")}}
-                                {{fa "solid" "angle-left"}}
-                                {{else}}
-                                {{fa "solid" "angle-right"}}
-                                {{/if}}
-                            </a>
+                        <a rel="next prefetch" href="{{ path_to_root }}{{next.link}}" class="page-turn next" aria-keyshortcuts="Right">
+                            <span class="page-turn-dir">Next</span>
+                            <span class="page-turn-name">{{next.title}}</span>
+                        </a>
                         {{/if}}
-
-                        <div style="clear: both"></div>
                     </nav>
+
+                    <footer class="docs-footer">
+                        <p>© 2026 Wrapper by <a href="https://cupo.la/">Cupola</a></p>
+                        <nav aria-label="Wrapper links">
+                            <a href="https://wrapper.sh/">wrapper.sh</a>
+                            <a href="https://wrapper.sh/#install">Install</a>
+                            {{#if git_repository_url}}
+                            <a href="{{git_repository_url}}">GitHub</a>
+                            {{/if}}
+                            {{#if git_repository_edit_url}}
+                            <a href="{{git_repository_edit_url}}" rel="edit">Edit this page</a>
+                            {{/if}}
+                        </nav>
+                    </footer>
                 </div>
             </div>
 
-            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+            <!-- Hidden by wrapper.css; book.js reads these for the arrow-key shortcuts. -->
+            <nav class="nav-wide-wrapper">
                 {{#if previous}}
                     <a rel="prev" href="{{ path_to_root }}{{previous.link}}" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
                         {{#if (eq ../text_direction "rtl")}}
@@ -333,6 +335,19 @@
         <script src="{{ resource "elasticlunr.min.js" }}"></script>
         <script src="{{ resource "mark.min.js" }}"></script>
         <script src="{{ resource "searcher.js" }}"></script>
+        <script>
+            // mdBook 0.5.4 listens only for keyup. Pasting via the context
+            // menu, dictation and some touch keyboards only send input.
+            const searchField = document.getElementById('mdbook-searchbar');
+            let pendingSearch;
+            searchField.addEventListener('input', event => {
+                clearTimeout(pendingSearch);
+                if (!event.isComposing) {
+                    pendingSearch = setTimeout(() => searchField.dispatchEvent(new Event('keyup')), 100);
+                }
+            });
+            searchField.addEventListener('keyup', () => clearTimeout(pendingSearch));
+        </script>
         {{/if}}
 
         <script src="{{ resource "clipboard.min.js" }}"></script>

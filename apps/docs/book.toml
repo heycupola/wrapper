@@ -3,8 +3,8 @@
 [book]
 title = "Wrapper docs"
 authors = ["Cupola Labs, LLC"]
-description = "Run your shell on your own machine and share it with your own devices. No account, no hosted service."
-language = "en"
+description = "Run your shell or AI coding CLI on your own machine and reach it from your own devices. No account, no hosted service."
+language = "en-US"
 src = "src"
 
 [build]
@@ -34,6 +34,6 @@ enable = true
 enable = true
 
 [output.html.redirect]
-"/guides/auth.html" = "../configuration/security.html#no-accounts"
+"/guides/auth.html" = "classic.html"
 "/reference/pricing.html" = "../introduction.html#what-it-costs"
 "/security.html" = "configuration/security.html"
