@@ -1,33 +1,104 @@
 # wrapper.sh
 
-Static site built by [Zola](https://www.getzola.org/) 0.23.6. The horizontal
-desktop layout, mobile and reduced-motion layout, light theme and paired
-terminal examples use HTML and CSS. The published page has no executable
-scripts. FAQ text and structured data both come from `content/_index.md`.
+Static site built with [Astro](https://astro.build/). Every page is
+prerendered HTML. Native controls and CSS handle the install options and
+FAQ. `static/demo.js` detects the OS, handles copying and runs the shortcut
+exercise. The FAQ and its structured data share one source, `src/questions.ts`.
+There is no storage, live shell or external script.
 
-From the workspace root, with Zola and mdBook 0.5.4 on `PATH`:
+The landing page plays three simulated sessions once: approving an edit in
+Claude Code, replying to Codex and following a deployment. `static/player.js`
+keeps the computer and phone in sync and pauses offscreen. With reduced motion
+enabled, use the playback control to switch between the prompt and the outcome.
+Without JavaScript, the first prompt and installation options remain visible.
+
+Choose a computer at `/#install` to change the preview, keyboard and install
+methods. Mobile (`/#viewer`) lists the viewers separately and lets you
+preview either phone with the selected computer.
+
+Practice sharing with a guest at `/#access`. Press Control and backslash
+together, release both, then press `S` to share. Repeat the prefix before
+`W` to toggle typing or `U` to disconnect. You can also tap a complete
+shortcut or individual keys. Escape cancels the prefix. Reset returns the
+preview to the owner examples.
+
+From the workspace root, with Bun and mdBook 0.5.4 on `PATH`:
 
 ```sh
-make -C apps/web serve    # local preview, including Zola's live reload
+make -C apps/web serve    # local preview with live reload
 make -C apps/web build    # production site in apps/web/public/
 mdbook build apps/docs
 cargo xtask check-sites   # offline links, anchors, images and installer checks
 ```
 
-Set `ZOLA=/path/to/zola` to use another binary. Only `build` copies the CLI
-installer to `/install` and `/install.sh`. Do not maintain separate copies.
-See the [brand guide](../../packages/brand/BRAND.md) for the SVGs, social
-images and bundled typefaces.
+Override `BUN` and `MDBOOK` to use other binary locations. The build copies
+the CLI installers to `/install`, `/install.sh` and `/install.ps1`. The
+dev server does not include them. Do not maintain separate copies.
+
+The site reads the public GitHub star count at build time, never in a
+visitor's browser. If GitHub is unavailable it uses the last verified count
+in `src/site.ts`. Set `WRAPPER_GITHUB_STARS` to an integer for an offline
+build. Run `cargo xtask brand` when changing the shared web fonts or the
+social image, then rebuild both sites before running `check-sites`.
+
+## Layout
+
+- `src/pages/`: the home page, the Markdown pages from `src/content/pages/`,
+  `sitemap.xml`, `robots.txt` and the per-page social images under `/og/`.
+- `src/site.ts`: URLs and release switches (see the publishing checklist).
+- `static/`: files served as-is. `cargo xtask brand` writes the icons,
+  `lockup.svg` and the home page's `og.png` here. See the
+  [brand guide](../../packages/brand/BRAND.md). Web fonts are served locally;
+  see `static/fonts/WEBFONTS.txt` for the font credits and license.
+
+Each page sets its title, description, canonical URL, Open Graph and Twitter
+tags. The home page also carries `WebSite`, `SoftwareApplication` and
+`FAQPage` structured data. The canonical host is `https://wrapper.sh`;
+`www.wrapper.sh` redirects to it.
+
+## Local download preview
+
+After `cargo xtask checksums`, use `dist/` or set `DIST` to another directory
+containing all four archives, four Linux packages and both checksum files.
+Relative paths are resolved from `apps/web`.
+
+```sh
+make -C apps/web preview
+cargo xtask check-sites
+python3 -m http.server 4186 --bind 127.0.0.1 --directory apps/web/public
+```
+
+This sets `WRAPPER_LOCAL_PREVIEW=1` for the build, links local `/docs/` and
+`/downloads/`, and checks the copied files with `shasum`. The preview calls
+`cargo xtask link-preview` to keep the guides' links to the website local
+and mark the copies `noindex`. Never publish preview output. Run a fresh
+`make -C apps/web build` for production.
 
 ## Publishing checklist
 
-- Publish a verified single-binary CLI release **before** changing the
-  published installer. See [operations](../../OPERATIONS.md).
-- Have the owner review the support, privacy and terms pages before publishing.
-  Keep the iOS availability statement in sync with the private viewer.
+- Publish a verified single-binary CLI release **before** deploying the
+  installers. See [operations](../../OPERATIONS.md). In `src/site.ts` set
+  `cliRelease` to its exact `v`-prefixed tag only after checking the
+  assets, tap and both installers. Empty means source instructions and a
+  Homebrew row without a copy button that says the tap still installs
+  Classic until the release. Never point the local-first installer
+  at Classic's assets. Update the installation guide, Classic guide
+  and root README at cutover, keeping `/classic/`, its pinned v0.2.4
+  downloads and the MIT notice intact. Verify `heycupola/tap/wrapper@0.2`
+  is available before recommending it.
+- Keep `testflightPairing` false until the public `testflight` invite
+  actually serves a QR-capable viewer (0.2.0+) with updated instructions.
+  Set `androidStore` only when a public Play URL works; empty offers an
+  email request. Store pricing is not controlled by this site.
+- Have the owner review support, privacy, terms, the [source license](../../LICENSE)
+  and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the
   project root and include sources outside that directory so the build can
-  read `../cli/scripts/install.sh`. `make build-linux` downloads the pinned
-  x86_64 Linux Zola release and verifies its SHA-256 before running it.
+  read `../cli/scripts/` and embed `../../LICENSE` on `/license/`.
+  `vercel.json` sets the install and build commands,
+  the security headers and the `www` redirect. Add both `wrapper.sh` and
+  `www.wrapper.sh` to the project, with `wrapper.sh` as the primary domain.
+- After the first deploy, submit `https://wrapper.sh/sitemap.xml` in Google
+  Search Console and check a page in a social preview debugger.
 - For another static host, apply `static/_headers` or equivalent headers.
-  Both installer URLs must serve the unmodified script as plain text.
+  All three installer URLs must serve the unmodified scripts as plain text.

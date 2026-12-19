@@ -28,10 +28,10 @@ reports as soon as we can and agree on a disclosure date with you.
 - the `wrapper` CLI, session host, and gateway in this repository;
 - the gateway protocol in
   [`packages/protocol/GATEWAY.md`](./packages/protocol/GATEWAY.md);
-- the install script and published release artifacts.
+- the Bash and PowerShell installers and published release artifacts.
 
-The iOS viewer is developed in a separate private repository. Report issues
-with it through the same private channels.
+The iOS and Android viewers are developed in a separate private repository.
+Report issues with either through the same private channels.
 
 ## Security model
 

@@ -28,18 +28,19 @@ Other variables (`WRAPPER_GATEWAY_PORT`, `WRAPPER_PREFIX`, `WRAPPER_LOG`,
 
 | Artifact      | Source       | Build                                  | Output             | Public location                       |
 | ------------- | ------------ | -------------------------------------- | ------------------ | ------------------------------------- |
-| CLI binaries  | `apps/cli`   | `cargo build --release --locked -p wrapper`, per target | release archives and `checksums.txt` | GitHub Releases |
-| Website       | `apps/web`   | `make -C apps/web build` (Zola)        | `apps/web/public/` | `https://wrapper.sh`                  |
-| Install script | `apps/cli/scripts/install.sh` | part of the website build | `/install`, `/install.sh` | `https://wrapper.sh/install`  |
+| CLI binaries  | `apps/cli`   | `cargo build --release --locked -p wrapper`, then `cargo xtask package target/release/wrapper` per target | archives, Linux packages and SHA-256 manifests | GitHub Releases |
+| Website       | `apps/web`   | `make -C apps/web build` (Astro)       | `apps/web/public/` | `https://wrapper.sh`                  |
+| Installers | `apps/cli/scripts/install.{sh,ps1}` | part of the website build | `/install`, `/install.sh`, `/install.ps1` | `https://wrapper.sh` |
 | Documentation | `apps/docs`  | `mdbook build apps/docs` (mdBook 0.5.4) | `apps/docs/book/` | `https://docs.wrapper.sh`             |
 
 Release targets: `darwin-arm64`, `darwin-x86_64`, `linux-arm64`,
-`linux-x86_64`.
+`linux-x86_64`. Windows uses Linux inside WSL 2.
 
 The website and the documentation are static files. They need no server code,
 environment variables, cookies, or analytics, and any static file host can serve
-them. The website serves the install script as it was when the site was
-built, so rebuild and republish the site after the script changes.
+them. Rebuild the website when either installer changes. Use the
+[preview target](apps/web/README.md#local-download-preview) only for local
+testing; its output includes unsigned binaries and a copy of the docs.
 
 ## Local checks
 

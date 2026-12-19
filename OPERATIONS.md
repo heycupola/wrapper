@@ -12,7 +12,8 @@ What remains for maintainers is keeping the published artifacts trustworthy.
 | Item                 | Where                                  | What can go wrong                          |
 | -------------------- | -------------------------------------- | ------------------------------------------ |
 | Release archives and `checksums.txt` | GitHub Releases for `heycupola/wrapper` | A wrong or tampered asset            |
-| Install script       | `https://wrapper.sh/install` and `/install.sh` | A script that does not match the repository |
+| Linux `.deb` and `.rpm` packages and `linux-packages-checksums.txt` | GitHub Releases for `heycupola/wrapper` | A wrong or tampered package, or one that no longer installs |
+| Installers           | `https://wrapper.sh/install`, `/install.sh` and `/install.ps1` | A script that does not match the repository |
 | Website              | `https://wrapper.sh`                   | Domain, DNS, or TLS lapses                 |
 | Documentation        | `https://docs.wrapper.sh`              | Domain, DNS, or TLS lapses; stale pages    |
 
@@ -28,12 +29,27 @@ installations keep working; only new installs and updates are affected.
    `Cargo.lock`. The dry run builds `cargo build --release --locked -p wrapper`
    on native `darwin-arm64`, `darwin-x86_64`, `linux-arm64` and `linux-x86_64`
    runners. `cargo xtask package target/release/wrapper` checks the architecture,
-   packages exactly `bin/wrapper` and smoke-tests the extracted CLI.
-3. `cargo xtask checksums` checks all four archives in `dist/`. The release
-   workflow on `main` publishes the archives and `checksums.txt`, then checks
-   the GitHub digests before updating the Homebrew tap. With no previous
-   workspace version the automatic release is skipped. Publish the first
-   single-binary version before deploying the matching install script.
+   packages exactly `bin/wrapper` and smoke-tests the extracted CLI. On Linux it
+   also wraps that same binary as `wrapper-linux-{arm64,x86_64}.deb` with
+   `dpkg-deb` (xz, `Depends` from `dpkg-shlibdeps`) and
+   `wrapper-linux-{arm64,x86_64}.rpm` with `rpmbuild`, using
+   [`packaging/linux/`](./packaging/linux), and checks each package's name,
+   version, native architecture, root-owned files and binary digest. The dry
+   run then installs, runs and removes the `.deb` with APT on the Ubuntu runner
+   and the `.rpm` with DNF in a digest-pinned Fedora container without network.
+3. `cargo xtask checksums` checks all four archives in `dist/` and writes
+   `checksums.txt`. It then checks every Linux package against the binary in
+   the matching archive and writes `linux-packages-checksums.txt`.
+   `checksums.txt` must keep listing exactly the four archives, because the
+   install script and Homebrew rely on it. The release
+   workflow on `main` publishes the archives, the Linux packages and both
+   checksum files, compares GitHub's package digests with
+   `linux-packages-checksums.txt`, then checks the archive digests before
+   updating the Homebrew tap. Development versions such as `0.3.0-dev.1`
+   never publish to the stable channel. With no previous workspace version
+   the automatic release is skipped: dispatch the first stable release
+   explicitly from `main`. Never reuse Classic's `v0.2.4` tag.
+   Publish the first single-binary version before deploying its installer.
 4. Check the published release with the install script on a clean machine for
    at least one macOS and one Linux target:
 
@@ -42,8 +58,50 @@ installations keep working; only new installs and updates are affected.
    wrapper --version
    ```
 
+   Then check one Linux package of each kind before linking to it. Use `arm64`
+   or `x86_64` to match `uname -m`, where `aarch64` means `arm64`:
+
+   ```bash
+   base=https://github.com/heycupola/wrapper/releases/download/v0.3.0
+   curl -fsSLO "$base/linux-packages-checksums.txt"
+   curl -fsSLO "$base/wrapper-linux-x86_64.deb"   # or wrapper-linux-x86_64.rpm
+   sha256sum --check --ignore-missing linux-packages-checksums.txt
+   sudo apt install ./wrapper-linux-x86_64.deb    # Debian, Ubuntu
+   sudo dnf install ./wrapper-linux-x86_64.rpm    # Fedora, RHEL 9+, compatible
+   wrapper --version
+   ```
+
+   The packages declare the glibc they need (2.34 at the time of writing,
+   from the Ubuntu 22.04 runners). They are unsigned files, not an APT
+   or DNF repository, so upgrading means installing the newer file. Keep them
+   behind `cliRelease` in `apps/web/src/site.ts` until a single-binary
+   release has been checked this way.
+5. Verify `install.ps1` on Windows using `-Check` and a WSL 2 distribution,
+   then install and run `wrapper share` in a disposable distribution. Confirm
+   that the tap, installers and archives are the same release. Verify that
+   `wrapper license` matches `LICENSE` and that the corresponding notices
+   are present in both Linux packages. Set the tag
+   and follow the [website publishing checklist](apps/web/README.md#publishing-checklist).
+
 Never replace an asset of a published release in place. Publish a new version
 instead.
+
+## Keeping Wrapper Classic available
+
+Keep the [v0.2.4 tag](https://github.com/heycupola/wrapper/tree/v0.2.4),
+its MIT notice, all [original release files](https://github.com/heycupola/wrapper/releases/tag/v0.2.4)
+and the [migration guide](apps/docs/src/guides/classic.md). Do not point the
+new installers at Classic: it has a different archive layout and uses sign-in.
+The tap job verifies the four frozen hashes and adds
+[`wrapper@0.2`](packaging/homebrew/wrapper@0.2.rb) alongside the new
+`wrapper` formula. Check that `brew info heycupola/tap/wrapper@0.2` resolves
+to v0.2.4 and that it is keg-only before announcing it.
+
+Classic's hosted login and relay are separate from preserving its code.
+Before replacing the old site, decide how to handle its account routes and
+communicate any service shutdown separately. The new static site does not
+serve those routes. The previous `/install` route reads `main`, so pin it
+to Classic during the transition or coordinate cutover with the release.
 
 ## Domains
 
