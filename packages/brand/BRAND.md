@@ -162,6 +162,19 @@ Shelly, the [hermit crab](../../apps/web/static/shelly.svg), carries a
 terminal for a shell. The amber, ink and cream drawing belongs in empty
 states and help sections. Keep it separate from the mark and wordmark.
 
+## Viewer apps
+
+The iOS and Android viewers follow the website, not the dark phosphor palette:
+a white or charcoal (`#101010`) canvas with neutral greys, Cal Sans for screen
+titles, the system typeface for everything else, and Geist Mono for commands,
+codes and the terminal. Each app is built from its platform's own components
+(SwiftUI system controls on iOS, Material 3 on Android).
+
+The apps are monochrome. The primary action is ink (`#1B1B1B` on light,
+`#F5F5F4` on dark) with the opposite color as its label. Amber appears only in
+the terminal cursor and the prompt glyph on a session, never on buttons, tiles,
+keys, links or tints. Shelly belongs on the welcome screen and in empty states.
+
 ## Voice
 
 Use US English (`en-US`) for the CLI, website, mobile viewers, and docs.
