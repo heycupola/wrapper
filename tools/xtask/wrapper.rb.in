@@ -6,7 +6,8 @@ class Wrapper < Formula
   desc "Share a terminal with your own paired devices"
   homepage "https://wrapper.sh"
   version "@VERSION@"
-  license "MIT"
+  # Wrapper Source License 1.0: source-available, not an SPDX or OSI license.
+  license :cannot_represent
 
   on_macos do
     if Hardware::CPU.arm?
@@ -34,6 +35,9 @@ class Wrapper < Formula
 
   def caveats
     <<~EOS
+      Wrapper is source-available under the Wrapper Source License 1.0,
+      not an open source license. Run `wrapper license` to read the terms.
+
       If you also installed with curl, $HOME/.wrapper/bin may shadow this
       binary. Check `command -v wrapper` before upgrading.
     EOS

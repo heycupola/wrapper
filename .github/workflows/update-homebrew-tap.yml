@@ -40,7 +40,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]
+          # Manual dispatch must not put a development build in the stable tap.
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9A-Za-z.]+)?$ ]]
           mkdir release-metadata
           gh release download "v$VERSION" -R heycupola/wrapper -p checksums.txt -D release-metadata
           gh release view "v$VERSION" -R heycupola/wrapper --json assets > release-metadata/assets.json
@@ -55,6 +56,16 @@ jobs:
         run: |
           cargo xtask formula > wrapper.rb
           ruby -c wrapper.rb
+      - name: Verify the frozen Classic formula against the v0.2.4 assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          classic=packaging/homebrew/wrapper@0.2.rb
+          ruby -c "$classic"
+          gh release view v0.2.4 -R heycupola/wrapper --json assets --jq \
+            '.assets[] | select(.name | endswith(".tar.gz")) | "\(.digest | ltrimstr("sha256:"))  https://github.com/heycupola/wrapper/releases/download/v0.2.4/\(.name)"' \
+            | sort -k2 | diff - <(awk -F '"' '/^ *url "/ { url = $2 } /^ *sha256 "/ { print $2 "  " url }' "$classic" | sort -k2)
       - uses: actions/checkout@v5
         with:
           repository: heycupola/homebrew-tap
@@ -63,10 +74,20 @@ jobs:
       - name: Update the formula
         working-directory: homebrew-tap
         run: |
+          set -euo pipefail
+          classic=Formula/wrapper@0.2.rb
+          message="chore: update wrapper to v${VERSION}"
+          if [[ ! -e "$classic" ]]; then
+            cp "../packaging/homebrew/wrapper@0.2.rb" "$classic"
+            message+=" and freeze Classic as wrapper@0.2"
+          elif ! cmp -s "../packaging/homebrew/wrapper@0.2.rb" "$classic"; then
+            echo "::error::The tap's $classic differs from packaging/homebrew/wrapper@0.2.rb. Refusing to overwrite it."
+            exit 1
+          fi
           cp ../wrapper.rb Formula/wrapper.rb
-          if git diff --quiet -- Formula/wrapper.rb; then exit 0; fi
+          git add Formula/wrapper.rb "$classic"
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/wrapper.rb
-          git commit -m "chore: update wrapper to v${VERSION}"
+          git commit -m "$message"
           git push
