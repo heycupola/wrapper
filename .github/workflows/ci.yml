@@ -40,8 +40,9 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
-      - name: Build with verified Zola
-        run: make -C apps/web build-linux
+      - uses: oven-sh/setup-bun@v2
+      - name: Build with Astro
+        run: make -C apps/web build
       - name: Install verified mdBook
         env:
           GH_TOKEN: ${{ github.token }}

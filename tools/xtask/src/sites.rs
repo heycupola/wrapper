@@ -19,13 +19,45 @@ fn pages(path: &Path, html: &mut HashMap<PathBuf, String>) -> Result<()> {
     Ok(())
 }
 
+/// Keep the copied guides in the same local preview as the downloads. Leave
+/// mdBook's production output, code examples and canonical metadata alone.
+pub fn link_preview(root: &Path) -> Result<()> {
+    let web = root.join("apps/web/public");
+    ensure!(
+        fs::read_to_string(web.join("robots.txt"))?
+            .lines()
+            .any(|line| line == "Disallow: /"),
+        "build a local preview first"
+    );
+    let mut html = HashMap::new();
+    pages(&web.join("docs"), &mut html)?;
+    for (file, page) in html {
+        let mut page = page
+            .replace("href=\"https://wrapper.sh/", "href=\"/")
+            .replace("href=\"https://docs.wrapper.sh/", "href=\"/docs/");
+        if !page.contains("name=\"robots\"") {
+            page = page.replacen(
+                "<head>",
+                "<head>\n<meta name=\"robots\" content=\"noindex\">",
+                1,
+            );
+        }
+        fs::write(file, page)?;
+    }
+    Ok(())
+}
+
 pub fn check(root: &Path) -> Result<()> {
     let web = root.join("apps/web/public");
     let docs = root.join("apps/docs/book");
-    let installer = fs::read(root.join("apps/cli/scripts/install.sh"))?;
-    for name in ["install", "install.sh"] {
+    let scripts = root.join("apps/cli/scripts");
+    for (name, source) in [
+        ("install", "install.sh"),
+        ("install.sh", "install.sh"),
+        ("install.ps1", "install.ps1"),
+    ] {
         ensure!(
-            fs::read(web.join(name))? == installer,
+            fs::read(web.join(name))? == fs::read(scripts.join(source))?,
             "{name} differs from CLI script"
         );
     }
@@ -35,6 +67,14 @@ pub fn check(root: &Path) -> Result<()> {
             bytes.get(16..24) == Some(&[0, 0, 4, 176, 0, 0, 2, 118]),
             "expected 1200×630: {}",
             file.display()
+        );
+    }
+    // Fonts referenced only from CSS aren't covered by the HTML link check.
+    for name in crate::brand::WEB_FONTS {
+        let asset = Path::new("fonts").join(name);
+        ensure!(
+            fs::read(web.join(&asset))? == fs::read(docs.join(&asset))?,
+            "{name} differs between the sites; run cargo xtask brand and rebuild"
         );
     }
     let mut html = HashMap::new();
@@ -91,7 +131,7 @@ pub fn check(root: &Path) -> Result<()> {
         }
     }
     println!(
-        "{} pages · {verified} local targets · both installer paths match",
+        "{} pages · {verified} local targets · fonts, shell and PowerShell installers match",
         html.len()
     );
     Ok(())
