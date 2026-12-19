@@ -5,10 +5,13 @@
 # Get started
 
 - [Installation](guides/installation.md)
+- [Windows with WSL 2](guides/windows.md)
 - [Troubleshooting](troubleshooting.md)
+- [Wrapper Classic](guides/classic.md)
 
 # Guides
 
+- [AI coding from your phone](guides/ai-coding.md)
 - [Local attach](guides/local-attach.md)
 - [Remote share](guides/remote-share.md)
 - [Mobile viewer](guides/mobile-viewer.md)

@@ -6,10 +6,11 @@ computer until you share it.
 
 ## No accounts
 
-Wrapper has no accounts, no login, no hosted backend, and no paid plan. The
-maintainers run no server that your sessions pass through. Pairing replaces
-login: each device gets its own credential for one computer, and you can
-revoke it there.
+There is no Wrapper account or hosted backend. The
+[mobile viewers](../guides/mobile-viewer.md) are distributed separately.
+Pairing replaces login: each device gets its own credential for one computer,
+and you can revoke it there. The iOS viewer uses Keychain; the Android
+viewer encrypts credentials with an Android Keystore key.
 
 Wrapper collects no telemetry and no analytics. The website and these docs are
 static pages without analytics or third-party scripts.
@@ -31,7 +32,7 @@ same files you can.
 ## Local sessions
 
 - Each session listens on `127.0.0.1` only, with its own random 256-bit token.
-- The token is stored only in `sessions.json` (mode `0600`, directory `0700`).
+- The token is stored only in `sessions-direct.json` (mode `0600`, directory `0700`).
 - A connection without the token is refused before it reaches the shell.
 - Tokens are removed from logs.
 
@@ -89,6 +90,9 @@ devices you own, and revoke a device you lose.
 
 The tunnel is off until you allow it. See
 [Connection paths](../reference/transports.md#cloudflare-quick-tunnel).
+
+Programs you run in a session, such as AI coding CLIs, send data under their
+own terms. See [AI coding privacy](../guides/ai-coding.md#privacy).
 
 ## Report a vulnerability
 

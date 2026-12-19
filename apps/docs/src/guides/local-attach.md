@@ -36,7 +36,9 @@ included. A large window never grows the session past the host window.
 
 ## In-session keys
 
-The prefix is `Ctrl+\`. Press it, then a letter.
+The prefix is `Ctrl+\`. Hold **Control**, press **backslash** (`\`, not `/`),
+then release both keys before pressing the letter. On a Mac, use Control,
+not Command. For example, `Ctrl+\` then `s` shares the current session.
 
 | Keys              | Host terminal                     | Attached terminal |
 | ----------------- | --------------------------------- | ----------------- |
@@ -59,7 +61,7 @@ such as Vim, `less`, `htop`, and tmux work as usual.
 
 - The session listens only on `127.0.0.1`.
 - Each session has its own random 256-bit token.
-- The token is stored only in the session registry, `sessions.json`, with mode
+- The token is stored only in the session registry, `sessions-direct.json`, with mode
   `0600` inside a `0700` directory.
 - A connection without the right token is refused before it reaches the shell.
 

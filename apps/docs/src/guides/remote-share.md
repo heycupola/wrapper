@@ -1,8 +1,8 @@
 # Remote share
 
-Sharing lets your paired devices open a session: the iOS viewer, or another
-computer running `wrapper`. Your computer is the server. There is no account
-and no hosted relay.
+Sharing lets your paired devices open a session: the [iOS or Android
+viewer](mobile-viewer.md), or another computer running `wrapper`.
+Your computer is the server. There is no account and no hosted relay.
 
 A session is either **local** or **shared**. A local session is reachable only
 from this computer. A shared session is also open to paired devices.
@@ -15,7 +15,10 @@ wrapper share -- claude      # share one command
 wrapper share --writable     # let view-only devices type from the start
 ```
 
-In a session that is already running, press `Ctrl+\` then `s`.
+For AI coding CLIs, see [AI coding from your phone](ai-coding.md).
+
+In a running Wrapper session, hold **Control**, press **backslash** (`\`),
+release both keys, then press `s`. The last key is a separate keystroke.
 
 When you share, Wrapper starts the **gateway** if it is not running. The gateway
 is one background process per user. It lets paired devices reach shared
@@ -43,7 +46,7 @@ wrapper pair --view-only   # new device can only watch
 ```
 
 Wrapper shows a QR code, a pairing link, and a code like `7N4K-W02M`. Scan the
-QR code with the iOS viewer, or paste the link on another computer.
+QR code in the viewer, or paste the link on another computer.
 
 A pairing window:
 

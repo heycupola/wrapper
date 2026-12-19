@@ -15,7 +15,7 @@ as your user. There is no hosted backend.
  |   PTY running your shell or command            |
  |   WebSocket on 127.0.0.1, per-session token    |
  +------------------------------------------------+
-      ^  registry: <state>/sessions.json
+      ^  registry: <state>/sessions-direct.json
       |
  +------------------------------------------------+
  | gateway (one per user, only while needed)      |
@@ -26,7 +26,7 @@ as your user. There is no hosted backend.
       ^
       | LAN, Tailscale, configured host, or optional quick tunnel
       |
- paired device: iOS viewer, or wrapper on another computer
+ paired device: iOS or Android viewer, or wrapper on another computer
 ```
 
 **Session host.** One process per session. It owns a PTY and runs your shell or
@@ -36,7 +36,7 @@ on `127.0.0.1` that requires the session's token. The PTY size is the smallest
 size among all connected displays. The host keeps recent output in memory so a
 new viewer sees the current screen.
 
-**Session registry.** `<state>/sessions.json` lists live sessions with their
+**Session registry.** `<state>/sessions-direct.json` lists live sessions with their
 port, local token, and share flags (`shared`, `guestInput`). Writers take a
 lock and replace the file atomically, so readers always see a complete file.
 
@@ -62,11 +62,11 @@ The repository is a Cargo workspace (edition 2024, Rust 1.89 or newer).
 | `packages/gateway`   | `wrapper-gateway`  | Gateway server, pairing, devices, tunnel provider       |
 | `packages/protocol`  | `wrapper-protocol` | Wire format shared by the gateway and device clients    |
 | `packages/state`     | `wrapper-state`    | Private, atomically written per-user files              |
-| `apps/web`           |                    | Static website for `wrapper.sh`, built with Zola        |
+| `apps/web`           |                    | Static website for `wrapper.sh`, built with Astro       |
 | `apps/docs`          |                    | This documentation, built with mdBook                   |
 
-The gateway uses Tokio and Axum for networking and `snow` for Noise. The iOS
-viewer is developed separately in a private repository.
+The gateway uses Tokio and Axum for networking and `snow` for Noise.
+The SwiftUI and Kotlin viewers live in a separate private repository.
 
 ## Protocol
 

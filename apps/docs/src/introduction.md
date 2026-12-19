@@ -1,18 +1,36 @@
 # Wrapper
 
-Wrapper runs your shell, or one command, inside a terminal session on your own
-computer. Other terminals on the same computer can attach to that session. When
-you choose to share it, devices you have paired can open it too.
+Wrapper lets you follow an AI coding agent and answer its prompts from your
+phone. Your code and tools stay on your computer. It works with any terminal
+command, from an editor to a test runner.
 
-Wrapper is one binary for macOS and Linux. It has no account, no login, and no
-hosted backend. The maintainers run no server that your terminal goes through.
+## Quick start
+
+[Install the CLI](guides/installation.md) on macOS, Linux or
+[Windows with WSL 2](guides/windows.md). In your project directory, share your
+shell:
+
+```bash
+wrapper share
+```
+
+The first time, choose whether to allow an optional tunnel. If no device
+is paired, scan the QR code with the [mobile viewer](guides/mobile-viewer.md)
+and check the matching code. You don't need a Wrapper account.
+
+Start Claude Code, Codex or another tool in that shell. To share only the
+agent instead, start a new session with `wrapper share -- claude`.
+[Learn how to approve changes remotely](guides/ai-coding.md).
+
+Does your CLI ask you to sign in? See [Wrapper Classic](guides/classic.md)
+for the deprecated v0.2.4 release.
 
 ## What you get
 
 - **Your real shell.** Your prompt, plugins, history, files, and credentials
   stay on your computer. Commands typed from anywhere run there.
-- **Local attach.** Open the same live session from a second terminal on the
-  same computer. Traffic stays on `127.0.0.1`.
+- **Local attach.** Run `wrapper attach` in a second terminal on the same
+  computer. Traffic stays on `127.0.0.1`.
 - **Sharing with your devices.** Pair a device once by scanning a QR code or
   pasting a pairing link. A paired device can open the sessions you share, and
   nothing else.
@@ -37,36 +55,32 @@ The network in between, including a tunnel, sees only ciphertext. See
 
 ## What it costs
 
-Nothing. The command-line tool is open source under the MIT license. There is no
-paid plan, no subscription, and no telemetry. Older releases had accounts and a
-paid plan for a hosted relay. Those are gone.
+The local-first CLI is source-available under the
+[Wrapper Source License 1.0](https://wrapper.sh/license/), copyright Cupola
+Labs, LLC. In short:
+
+- Free for personal use, and for unmodified internal use, including at work.
+- You may modify it for noncommercial use only.
+- You may not sell it, offer it as a paid hosted service or subscription, or
+  use modified copies commercially.
+
+The license text decides. Sharing and connecting from another computer need no
+subscription. [Wrapper Classic](guides/classic.md), v0.2.4 and earlier, stays
+under MIT. The [mobile viewers](guides/mobile-viewer.md) are separate apps
+with their own terms.
 
 ## Platforms
 
 | Part            | Status                                                                 |
 | --------------- | ---------------------------------------------------------------------- |
-| `wrapper` CLI   | macOS and Linux, on arm64 and x86_64. Native Windows is not supported. |
-| iOS viewer      | In private development. Not in the App Store. See [Mobile viewer](guides/mobile-viewer.md). |
+| `wrapper` CLI   | macOS, Linux and Windows via WSL 2 on arm64 and x86_64. |
+| Mobile viewer   | [iOS TestFlight and Android test access](guides/mobile-viewer.md). Only direct-pairing builds work. |
 | Another computer | Any computer with `wrapper` can pair and attach.                      |
 
-## Quick start
-
-```bash
-curl -fsSL https://wrapper.sh/install | bash
-wrapper share
-```
-
-`wrapper share` starts your shell in a shared session. The first time, it asks
-once whether to allow the optional tunnel, and it shows a pairing QR code if no
-device is paired yet. From another terminal on the same computer:
-
-```bash
-wrapper attach
-```
-
-Next:
+## Next steps
 
 - [Installation](guides/installation.md)
+- [AI coding from your phone](guides/ai-coding.md)
 - [Local attach](guides/local-attach.md)
 - [Remote share](guides/remote-share.md)
 - [Security and privacy](configuration/security.md)

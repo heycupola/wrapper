@@ -3,15 +3,17 @@
 ## Requirements
 
 - Rust 1.89 or newer, for example through [rustup](https://rustup.rs)
-- macOS or Linux
+- A C compiler: Xcode Command Line Tools on macOS, `build-essential` on
+  Debian and Ubuntu
+- macOS or Linux, including [WSL 2](../guides/windows.md)
 
 Nothing else is needed to build or run the CLI.
 
 ## Build and run
 
+Start in the root of the local-first checkout containing `Cargo.toml`:
+
 ```bash
-git clone https://github.com/heycupola/wrapper.git
-cd wrapper
 cargo build --release --locked -p wrapper
 ```
 
@@ -24,7 +26,8 @@ WRAPPER_ENV=development cargo run -p wrapper -- share
 ```
 
 `WRAPPER_ENV=development` moves state and config into `wrapper-dev`
-directories, moves the gateway to port `9728`, and logs at `info`. See
+directories, moves the gateway to port `9728`, keeps `wrapper install` away
+from your shell config, and logs at `info`. See
 [Development mode](../configuration/environment.md#development-mode).
 
 ## Checks
@@ -63,13 +66,15 @@ Pages live in `apps/docs/src/`, and `SUMMARY.md` sets the sidebar. The theme in
 
 ## Website
 
-The website at `wrapper.sh` is a static [Zola](https://www.getzola.org) site:
+The website at `wrapper.sh` is a static [Astro](https://astro.build) site. It
+needs [Bun](https://bun.sh):
 
 ```bash
 make -C apps/web build    # writes apps/web/public/
 ```
 
-It also serves the install script at `/install` and `/install.sh`.
+It also serves the Bash installer at `/install` and `/install.sh` and the
+PowerShell installer for WSL at `/install.ps1`.
 
 ## Protocol changes
 

@@ -6,12 +6,15 @@ box.
 
 ## Install
 
-On the Linux host:
+On the Linux host, [install the local-first CLI](installation.md#what-works-today).
+Today that means a Rust checkout, or a verified archive, `.deb` or `.rpm`.
+Check that you have the local-first CLI, not Classic:
 
 ```bash
-curl -fsSL https://wrapper.sh/install | bash
-wrapper --version
+wrapper --help   # lists pair, remote and gateway
 ```
+
+An always-on host suits long [AI coding](ai-coding.md) runs.
 
 Supported: `linux-arm64` and `linux-x86_64`.
 

@@ -18,7 +18,7 @@ so a development build never touches a real installation.
 
 | File                                | Contents                                                      |
 | ----------------------------------- | ------------------------------------------------------------- |
-| `<state>/sessions.json`             | Session registry: live sessions, local tokens, share flags     |
+| `<state>/sessions-direct.json`      | Session registry: live sessions, local tokens, share flags     |
 | `<state>/gateway.json`              | Running gateway: process id, ports, local control token        |
 | `<state>/gateway.lock`              | Stops a second gateway from starting                           |
 | `<state>/logs/`                     | Log files                                                      |
@@ -104,6 +104,9 @@ installation:
 
 - state and config live in `wrapper-dev` directories;
 - the gateway uses port `9728`;
+- `wrapper install` and `wrapper uninstall` edit a test file under the
+  development state directory, not your shell config;
 - logging defaults to `info`.
 
-See [Build from source](../development/setup.md).
+See [Build from source](../development/setup.md). The same mode lets you
+[try the local-first CLI next to Classic](../guides/classic.md#try-the-local-first-cli-next-to-classic).

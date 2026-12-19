@@ -1,7 +1,12 @@
 # CLI
 
 Run `wrapper --help` or `wrapper <command> --help` for the options of your
-installed version.
+installed version. If the help lists `auth`, you are running
+[Wrapper Classic](../guides/classic.md#identify-classic).
+
+`wrapper --version` prints the build version. `wrapper license` prints the
+source license embedded in that binary, without reading your configuration
+or starting a session.
 
 ## Sessions
 
@@ -66,7 +71,8 @@ no device is paired.
 
 ## In-session keys
 
-Press the prefix (`Ctrl+\` by default), then a key.
+Hold Control and press backslash (`\`), then release both keys. Press the
+letter for the action you want. Start each shortcut with `Ctrl+\` again.
 
 | Keys              | Host terminal                     | Attached terminal |
 | ----------------- | --------------------------------- | ----------------- |
@@ -80,7 +86,7 @@ Press the prefix (`Ctrl+\` by default), then a key.
 
 ## Removed commands
 
-These existed in 0.2 and are gone with the hosted service:
+These exist only in [Wrapper Classic](../guides/classic.md), v0.2.4 and earlier:
 
 - `wrapper auth login`, `wrapper auth whoami`, `wrapper auth logout`
 - `wrapper telemetry`

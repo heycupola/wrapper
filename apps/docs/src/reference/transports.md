@@ -29,6 +29,8 @@ The most reliable path. The device and the computer must be able to reach each
 other directly.
 
 - Guest Wi-Fi, "client isolation", and many office networks block this.
+- WSL 2's default NAT hides the Linux address from other devices. See
+  [Windows networking](../guides/windows.md#network).
 - The macOS firewall may ask whether to allow incoming connections for
   `wrapper`. Allow it, or pairing over the local network fails.
 - Nothing leaves your network.
@@ -44,6 +46,11 @@ For any other VPN, or a private DNS name, add the address to `gateway.hosts`:
 ```json
 { "gateway": { "hosts": ["ws://devbox.example.internal:9727"] } }
 ```
+
+On iOS use the LAN or Tailscale IPv4 address, a `.local` name, or a
+`wss://` endpoint with a trusted certificate. iOS blocks plain `ws://` to
+other fully qualified hostnames, including MagicDNS names. Wrapper's own
+end-to-end encryption applies in every case.
 
 Tailscale's own encryption and coordination apply in addition to Wrapper's. The
 VPN provider sees what its service normally records.

@@ -13,7 +13,9 @@ wrapper logs --follow
 
 1. Open a new terminal. The installer adds `~/.wrapper/bin` to `PATH` in your
    shell profile, and that only applies to new shells.
-2. Check that the binary exists: `ls ~/.wrapper/bin/wrapper`.
+2. Check that the binary exists: `ls ~/.wrapper/bin/wrapper`. With
+   `cargo install` it is `~/.cargo/bin/wrapper`; with a package,
+   `/usr/bin/wrapper`.
 3. If you set `WRAPPER_INSTALL_DIR`, add `<dir>/bin` to `PATH` yourself.
 
 ## `wrapper --version` shows an old version
@@ -22,12 +24,15 @@ Another copy is earlier on your `PATH`, often an older Homebrew or manual
 install.
 
 1. Run `which -a wrapper`. The first path is the one that runs.
-2. Remove the copy you do not want, or run the install script again.
+2. Remove the copy you do not want, or reinstall with your usual method.
+
+Previews can show the same version as Classic. If `wrapper --help` lists
+`auth`, the copy that runs is [Wrapper Classic](guides/classic.md#identify-classic).
 
 ## A command from an old guide fails
 
 `wrapper auth`, `wrapper telemetry`, `wrapper attach --relay`, and `--code`
-were removed with the hosted service. See
+exist only in [Wrapper Classic](guides/classic.md). See
 [Upgrading from 0.2](guides/installation.md#upgrading-from-02).
 
 ## No sessions listed
