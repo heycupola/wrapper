@@ -10,6 +10,9 @@ if (control && panel && main) {
   const markdown = control.querySelector('[data-view="markdown"]');
   const output = panel.querySelector("pre");
   let loaded = false;
+  let request;
+  // The view the visitor asked for last. A slow download must not undo a later choice.
+  let wanted = false;
 
   const show = (on) => {
     main.hidden = on;
@@ -20,8 +23,23 @@ if (control && panel && main) {
     }
   };
 
+  const load = () =>
+    (request ??= fetch(markdown.href, { headers: { Accept: "text/markdown" } })
+      .then((response) => {
+        if (!response.ok) throw new Error(String(response.status));
+        return response.text();
+      })
+      .then((text) => {
+        output.textContent = text;
+        loaded = true;
+      })
+      .finally(() => {
+        request = undefined;
+      }));
+
   person.addEventListener("click", (event) => {
     event.preventDefault();
+    wanted = false;
     show(false);
     scrollTo(0, 0);
   });
@@ -30,17 +48,16 @@ if (control && panel && main) {
     // Leave new tabs, new windows and downloads to the link itself.
     if (event.button || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
     event.preventDefault();
+    wanted = true;
     if (!loaded) {
       try {
-        const response = await fetch(markdown.href, { headers: { Accept: "text/markdown" } });
-        if (!response.ok) throw new Error(String(response.status));
-        output.textContent = await response.text();
-        loaded = true;
+        await load();
       } catch {
-        location.href = markdown.href;
+        if (wanted) location.href = markdown.href;
         return;
       }
     }
+    if (!wanted) return;
     show(true);
     scrollTo(0, 0);
     // Reading continues in the text, not back at the switch in the footer.
@@ -49,8 +66,10 @@ if (control && panel && main) {
 
   // The sections a link points to are hidden in the Markdown view.
   addEventListener("click", (event) => {
-    if (panel.hidden || !(event.target instanceof Element)) return;
+    if (!(event.target instanceof Element)) return;
     const link = event.target.closest('a[href^="#"]');
-    if (link && !control.contains(link) && link.getAttribute("href") !== "#top") show(false);
+    if (!link || control.contains(link) || link.getAttribute("href") === "#top") return;
+    wanted = false;
+    if (!panel.hidden) show(false);
   });
 }
