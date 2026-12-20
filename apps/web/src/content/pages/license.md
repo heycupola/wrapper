@@ -26,7 +26,7 @@ a modified version commercially. For permission, [contact Cupola](mailto:support
 ## What about earlier versions?
 
 [Wrapper Classic](/classic/) and previously released MIT material keep
-their original terms. Third-party assets and the separate mobile viewers
+their original terms. Third-party assets and the separate iOS viewer
 have their own terms.
 
 ## Full terms

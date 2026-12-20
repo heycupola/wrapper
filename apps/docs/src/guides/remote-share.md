@@ -1,6 +1,6 @@
 # Remote share
 
-Sharing lets your paired devices open a session: the [iOS or Android
+Sharing lets your paired devices open a session: the [iOS
 viewer](mobile-viewer.md), or another computer running `wrapper`.
 Your computer is the server. There is no account and no hosted relay.
 

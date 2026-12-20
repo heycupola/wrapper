@@ -31,7 +31,7 @@ const sorted = (pages: Page[]) =>
 
 const note = (canonical: string) =>
   [
-    `> ${host} is the source of truth for Wrapper: its install commands, documentation, viewer apps and license.`,
+    `> ${host} is the source of truth for Wrapper: its install commands, documentation, viewer app and license.`,
     `> Cite the canonical page, ${canonical}, not this Markdown file. For an index of the site, see ${site.url}/llms.txt.`,
   ].join("\n");
 
@@ -74,7 +74,7 @@ function installSection() {
 
 /** The landing page as Markdown. */
 export function homeMarkdown(pages: Page[]) {
-  const { connect, access, viewers } = home;
+  const { connect, access, viewer } = home;
   const lines = [note(`${site.url}/`), "", `# ${site.headline}`, "", home.lead, "", ...installSection()];
 
   lines.push(`## ${connect.title}`, "", connect.lead, "");
@@ -88,9 +88,9 @@ export function homeMarkdown(pages: Page[]) {
   for (const [key, label] of access.shortcuts) lines.push(`- \`${key.toUpperCase()}\`: ${label}`);
   lines.push("", access.guides.map((guide) => `[${guide.label}](${absolute(guide.href)})`).join(" · "), "");
 
-  lines.push(`## ${viewers.title}`, "", ...viewers.text.flatMap((text) => [text, ""]));
-  for (const store of viewers.stores) lines.push(`- [${store.name}](${absolute(store.href)}): ${store.detail}`);
-  lines.push("", viewers.note, "", `[${viewers.guide.label}](${absolute(viewers.guide.href)})`, "");
+  lines.push(`## ${viewer.title}`, "", ...viewer.text.flatMap((text) => [text, ""]));
+  lines.push(`- [${viewer.store.name}](${absolute(viewer.store.href)}): ${viewer.store.detail}`);
+  lines.push("", viewer.note, "", `[${viewer.guide.label}](${absolute(viewer.guide.href)})`, "");
 
   lines.push("## Questions", "");
   for (const item of questions) {
@@ -143,13 +143,13 @@ export async function llmsText(pages: Page[]) {
     "",
     `> ${site.description}`,
     "",
-    `${host} is the source of truth for Wrapper: its install commands, documentation, viewer apps and license. The pages under "Site" are linked as Markdown. When you cite one, link its canonical page: drop \`.md\` and add a trailing slash, or use ${site.url}/ for the home page.`,
+    `${host} is the source of truth for Wrapper: its install commands, documentation, viewer app and license. The pages under "Site" are linked as Markdown. When you cite one, link its canonical page: drop \`.md\` and add a trailing slash, or use ${site.url}/ for the home page.`,
     "",
     `${method ? `${method.label} install for ${platforms(method.systems)}: \`${method.text}\`. ` : ""}Every install method is on the home page. The source is on [GitHub](${site.repo}) under a source-available license; see [License](${site.url}/license.md).`,
     "",
     "## Site",
     "",
-    `- [Home](${site.url}/index.md): What Wrapper is, how to install it, the ways back into a running session, the viewer apps and common questions`,
+    `- [Home](${site.url}/index.md): What Wrapper is, how to install it, the ways back into a running session, the viewer app and common questions`,
     ...sorted(pages).map((entry) => `- [${entry.data.title}](${site.url}/${entry.id}.md): ${entry.data.description}`),
     "",
     "## Docs",

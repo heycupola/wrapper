@@ -6,7 +6,7 @@ description: "The deprecated account-based Wrapper CLI. Find the original v0.2.4
 Wrapper Classic is the **deprecated** account-based version of Wrapper.
 Its last release is **v0.2.4**. The original files are still available.
 Remote sharing depends on the old sign-in service and relay, which may
-no longer be available. Classic cannot pair with the new mobile viewers.
+no longer be available. Classic cannot pair with the new iOS viewer.
 
 ## Keep your current setup
 

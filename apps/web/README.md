@@ -13,8 +13,7 @@ enabled, use the playback control to switch between the prompt and the outcome.
 Without JavaScript, the first prompt and installation options remain visible.
 
 Choose a computer at `/#install` to change the preview, keyboard and install
-methods. Mobile (`/#viewer`) lists the viewers separately and lets you
-preview either phone with the selected computer.
+methods. The iOS viewer has its own section at `/#viewer`.
 
 Practice sharing with a guest at `/#access`. Press Control and backslash
 together, release both, then press `S` to share. Repeat the prefix before
@@ -98,8 +97,7 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   is available before recommending it.
 - Keep `testflightPairing` false until the public `testflight` invite
   actually serves a QR-capable viewer (0.2.0+) with updated instructions.
-  Set `androidStore` only when a public Play URL works; empty offers an
-  email request. Store pricing is not controlled by this site.
+  Store pricing is not controlled by this site.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the

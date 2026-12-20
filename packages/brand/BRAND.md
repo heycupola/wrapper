@@ -1,12 +1,12 @@
 # Wrapper brand
 
 This file is the source of truth for how Wrapper looks. The website, the docs,
-the CLI, and the mobile viewers all take their logo, colors, and type from this
+the CLI, and the iOS viewer all take their logo, colors, and type from this
 package. If a surface disagrees with this file, the surface is wrong.
 
 The local-first CLI runs on your machine and does not depend on a service
 we run. It is [source-available](../../LICENSE), free for personal use and
-unmodified internal use. Mobile viewers are separate apps. The brand should
+unmodified internal use. The iOS viewer is a separate app. The brand should
 feel like a warm phosphor terminal: dark, quiet, one amber light that means
 "this is live".
 
@@ -162,22 +162,22 @@ Shelly, the [hermit crab](../../apps/web/static/shelly.svg), carries a
 terminal for a shell. The amber, ink and cream drawing belongs in empty
 states and help sections. Keep it separate from the mark and wordmark.
 
-## Viewer apps
+## Viewer app
 
-The iOS and Android viewers follow the website, not the dark phosphor palette:
+The iOS viewer follows the website, not the dark phosphor palette:
 a white or charcoal (`#101010`) canvas with neutral greys, Cal Sans for screen
 titles, the system typeface for everything else, and Geist Mono for commands,
-codes and the terminal. Each app is built from its platform's own components
-(SwiftUI system controls on iOS, Material 3 on Android).
+codes and the terminal. It is built from the platform's own components
+(SwiftUI system controls).
 
-The apps are monochrome. The primary action is ink (`#1B1B1B` on light,
+The app is monochrome. The primary action is ink (`#1B1B1B` on light,
 `#F5F5F4` on dark) with the opposite color as its label. Amber appears only in
 the terminal cursor and the prompt glyph on a session, never on buttons, tiles,
 keys, links or tints. Shelly belongs on the welcome screen and in empty states.
 
 ## Voice
 
-Use US English (`en-US`) for the CLI, website, mobile viewers, and docs.
+Use US English (`en-US`) for the CLI, website, iOS viewer, and docs.
 Keep commands, protocol values, and user-provided text intact.
 Write short, literal sentences. Say the mechanism instead of the adjective.
 

@@ -21,8 +21,8 @@
 
 Wrapper runs your shell, or one command, in a terminal session on your machine.
 Other terminals on the same machine can attach to it. When you share it, devices
-you have paired can open it too: another computer running `wrapper`, or a
-[mobile viewer](#mobile-viewers).
+you have paired can open it too: another computer running `wrapper`, or the
+[iOS viewer](#ios-viewer).
 
 - **Your real shell.** Prompt, plugins, history, files, and credentials stay on
   your computer.
@@ -87,12 +87,11 @@ wrapper attach --remote work
 There is no relay run by the maintainers. See
 [Connection paths](https://docs.wrapper.sh/reference/transports.html).
 
-## Mobile viewers
+## iOS viewer
 
-The native viewers are separate apps. On iPhone and iPad,
-[open TestFlight](https://testflight.apple.com/join/EcExtPqx) and check for
-**0.2.0 or later**. The earlier sign-in build cannot pair by QR. On Android,
-[request test access](mailto:support@wrapper.sh?subject=Wrapper%20for%20Android%20early%20access).
+The native viewer for iPhone and iPad is a separate app.
+[Open TestFlight](https://testflight.apple.com/join/EcExtPqx) and check for
+**0.2.0 or later**. The earlier sign-in build cannot pair by QR.
 See [Mobile viewer](./apps/docs/src/guides/mobile-viewer.md) for requirements.
 
 ## Build from source
@@ -143,6 +142,6 @@ Contact [support@wrapper.sh](mailto:support@wrapper.sh) for licensing.
 
 This is not an OSI open source license. [Classic's MIT license](https://github.com/heycupola/wrapper/blob/v0.2.4/LICENSE)
 and existing grants for MIT material remain intact. Third-party assets
-retain their own terms. The private mobile viewers are separate.
+retain their own terms. The private iOS viewer is separate.
 
 Report security issues privately as described in [`SECURITY.md`](./SECURITY.md).

@@ -23,8 +23,6 @@ For other questions, email [support@wrapper.sh](mailto:support@wrapper.sh).
 [Open TestFlight](https://testflight.apple.com/join/EcExtPqx) on iPhone or
 iPad. QR pairing needs viewer **0.2.0 or later**. If the build asks you to
 sign in, it is the older beta and cannot pair with the local-first CLI.
-[Request Android access](mailto:support@wrapper.sh?subject=Wrapper%20for%20Android%20early%20access)
-by email. Include your Android version, never a pairing link.
 
 See the [pairing guide](https://docs.wrapper.sh/guides/mobile-viewer.html)
 or [pair a second computer](https://docs.wrapper.sh/guides/remote-share.html#pair-another-computer)
@@ -65,8 +63,5 @@ practical and coordinate disclosure when a fix is available.
 by the Cargo contributors ([MIT notice](/cargo-license.txt)).
 Tux by Larry Ewing, created with GIMP.
 
-The Android robot is reproduced or modified from work created and shared by
-Google and used according to terms described in the
-[Creative Commons 3.0 Attribution License](https://creativecommons.org/licenses/by/3.0/).
 Third-party names and marks identify the tools and platforms shown.
 They do not imply endorsement.

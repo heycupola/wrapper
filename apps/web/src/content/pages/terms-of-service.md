@@ -1,11 +1,11 @@
 ---
 title: "Terms of Service"
-description: "Terms for the Wrapper CLI, mobile viewers and website, including the source license and your responsibilities when sharing a shell."
-updated: 2026-12-18
+description: "Terms for the Wrapper CLI, iOS viewer and website, including the source license and your responsibilities when sharing a shell."
+updated: 2026-12-20
 ---
 
 Cupola Labs, LLC publishes Wrapper. These terms cover the local-first CLI,
-its iOS and Android viewers and this website. Direct pairing does not
+its iOS viewer and this website. Direct pairing does not
 require a Wrapper account or subscription.
 
 ## License
@@ -16,8 +16,8 @@ cannot sell it, charge for access, offer a subscription or use a modified
 version commercially without separate written permission from Cupola Labs, LLC.
 
 The new license does not change rights to [Wrapper Classic](/classic/)
-or any material previously licensed under MIT. Mobile viewers are distributed
-separately and are not covered by the CLI license.
+or any material previously licensed under MIT. The iOS viewer is distributed
+separately and is not covered by the CLI license.
 
 The Wrapper name, logo and site content belong to Cupola Labs, LLC or
 their respective owners. Third-party materials retain their own licenses.
@@ -28,8 +28,8 @@ The CLI is free. Your computer runs the sessions. We do not provide a
 hosted relay, storage or an availability guarantee. You are responsible
 for keeping your computer and network available.
 
-Mobile viewers may be offered as separate one-time purchases. The relevant
-store shows the price before purchase and handles payment and refunds.
+The iOS viewer may be offered as a separate one-time purchase. The App
+Store shows the price before purchase and handles payment and refunds.
 Beta access is not a purchase of a store release.
 
 Optional services such as a VPN or a Cloudflare quick tunnel are provided by

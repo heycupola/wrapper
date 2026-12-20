@@ -86,7 +86,7 @@ const logo = lockup.replace(
       <a class="logo" aria-label="Wrapper home" href={home ? "#top" : "/"} set:html={logo} />
       <nav aria-label="Main">
         <a href={home ? "#connect" : "/#install"}>{home ? "How it works" : "Install"}</a>
-        <a class="nav-apps" href={`${local}#viewer`}>Apps</a>
+        <a class="nav-app" href={`${local}#viewer`}>App</a>
         <a href={`${docs}/`}>Docs</a>
         <a href={site.repo} class="repo" aria-label={`Wrapper on GitHub, ${stars} ${stars === 1 ? "star" : "stars"}`}>
           <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor">

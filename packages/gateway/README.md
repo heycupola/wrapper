@@ -1,6 +1,6 @@
 # wrapper-gateway
 
-The on-demand gateway that lets paired devices (iOS, Android, another CLI) reach
+The on-demand gateway that lets paired devices (the iOS viewer, another CLI) reach
 shared Wrapper sessions on this machine. It speaks the protocol in
 [`packages/protocol/GATEWAY.md`](../protocol/GATEWAY.md); that document is the
 contract, and this crate implements its server side (sections 1 to 9 and 12).

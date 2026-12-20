@@ -19,7 +19,7 @@ Sources checked 2026-12-18.
   `viewBox="0 0 716 716"` with black or white fill according to system appearance.
 - Cargo: crop transparent margins, resize to 72 × 72 and encode lossless
   WebP. Source Git blob: `e3a99208c287bc3fba67de085255df1b4ad22c0a`.
-- `src/components/OsIcon.astro` uses the Apple, Android and Linux paths from
+- `src/components/OsIcon.astro` uses the Apple and Linux paths from
   [Simple Icons](https://github.com/simple-icons/simple-icons/tree/f2d2ed1f1615f6a07958b923cad9454c6961e352/icons)
   and the four-square Windows symbol. These are platform labels, not badges.
 
