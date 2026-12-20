@@ -1,0 +1,415 @@
+/* The OS, package and processor controls are native radios, including offline. */
+fieldset { min-width: 0; border: 0; padding: 0; }
+label { position: relative; cursor: pointer; user-select: none; }
+label input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+.hero, .spread {
+  display: grid;
+  grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+  column-gap: clamp(44px, 6.8vw, 100px);
+  align-items: start;
+}
+.hero {
+  grid-template-areas: "demo intro" "demo install";
+  align-content: center;
+  align-items: center;
+  padding-block: clamp(44px, 8svh, 96px) clamp(44px, 7svh, 84px);
+  min-height: min(100svh - 96px, 56vw, 830px);
+}
+.showcase { grid-area: demo; min-width: 0; }
+.intro { grid-area: intro; align-self: end; }
+.intro h1 { font-size: clamp(3rem, 4.92vw, 4.625rem); line-height: 1.02; letter-spacing: -.018em; }
+.intro p, .description p {
+  margin-top: 20px;
+  color: var(--muted);
+  font-size: clamp(1rem, 1.34vw, 1.19rem);
+  line-height: 1.58;
+  text-wrap: pretty;
+  max-width: 43ch;
+}
+/* First session and help */
+.spread { padding-block: clamp(66px, 6.2vw, 94px); border-top: 1px solid var(--line); }
+.description p { font-size: clamp(1rem, 1.22vw, 1.125rem); max-width: 37ch; }
+.description p a { text-decoration: underline; text-underline-offset: 3px; }
+.description .text-link { margin-top: 12px; }
+.description code {
+  padding: .16em .45em;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--well);
+  color: var(--ink);
+  white-space: nowrap;
+}
+@media (prefers-color-scheme: dark) {
+  .description code { background: var(--surface); border-color: transparent; }
+}
+.guides { display: flex; flex-wrap: wrap; gap: 0 22px; }
+.guides a + a { color: var(--muted); font-weight: 540; }
+.guides a:hover { color: var(--accent); }
+
+/* Ways back into a running session */
+.paths { padding-block: clamp(66px, 6.2vw, 94px); border-top: 1px solid var(--line); }
+.paths .description {
+  display: grid;
+  grid-template-columns: minmax(0, 54fr) minmax(0, 46fr);
+  column-gap: clamp(44px, 6.8vw, 100px);
+  align-items: end;
+}
+.paths .description p { margin-top: 0; max-width: 43ch; }
+.path-list {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+  margin: clamp(32px, 4vw, 52px) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.path-list li {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  padding: 24px 24px 12px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.path-list .eyebrow { font: 600 .75rem/1.3 var(--mono); letter-spacing: 0; }
+.path-list h3 { margin-top: 12px; font-size: clamp(1.3rem, 1.75vw, 1.6rem); }
+.path-list p { margin: 10px 0 22px; color: var(--muted); font-size: .98rem; line-height: 1.55; text-wrap: pretty; }
+.path-list pre {
+  margin: auto 0 0;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: var(--well);
+  overflow-x: auto;
+}
+.path-list pre code { display: grid; color: var(--ink); font-size: .8rem; }
+.path-list pre span::before { content: "$ "; color: var(--muted); user-select: none; }
+.path-list .text-link { margin-top: 8px; }
+
+/* Viewer apps are a separate purchase from the free CLI. */
+.viewers { align-items: center; }
+.stores { display: grid; gap: 12px; }
+.store {
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 16px;
+  min-height: 78px;
+  padding: 14px 14px 14px 22px;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+}
+.store > svg { width: 22px; height: 22px; }
+.store:hover { color: inherit; border-color: var(--muted); }
+.store-name { font-size: 1.1rem; font-weight: 680; line-height: 1.3; }
+.store-name small { display: block; margin-top: 2px; color: var(--muted); font-size: .84rem; font-weight: 530; }
+.store.primary .action { background: var(--amber); border-color: transparent; color: var(--on-amber); }
+.store.primary:hover .action { background: #ffc454; }
+.store:focus-visible { outline-offset: 2px; }
+.stores .fine { margin: 4px 2px 0; font-size: .84rem; line-height: 1.5; text-wrap: pretty; }
+
+/* Each platform has a compact stack of methods, one action per row. */
+.installer {
+  grid-area: install;
+  align-self: start;
+  container: installer / inline-size;
+  /* Reserve three rows so the tabs don't move under the pointer. */
+  min-height: 17.75rem;
+  margin-top: 30px;
+  scroll-margin-top: min(44svh, 420px);
+}
+.systems, .choices {
+  padding: 4px;
+  color: var(--muted);
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  font-size: .875rem;
+  font-weight: 640;
+  line-height: 1.25;
+}
+.systems {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  width: min(100%, 24rem);
+}
+.choices { display: flex; width: fit-content; padding: 2px; font-size: .79rem; border-radius: 8px; }
+.installer label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 9px;
+  min-height: 36px;
+  white-space: nowrap;
+  scroll-margin-top: min(44svh, 420px);
+}
+.choices label { padding-inline: 10px; min-height: 27px; border-radius: 6px; }
+.installer label:hover { color: var(--ink); }
+.installer label:has(:checked) {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #80808018, var(--raised);
+}
+.systems svg { width: 16px; height: 16px; }
+.systems label:first-child svg { margin-top: -2px; }
+.systems label:has(:checked) svg { color: var(--amber); }
+.systems label:nth-child(2) svg { width: 14px; }
+.installer:has([value="mac"]:checked) [data-systems]:not([data-systems~="mac"]),
+.installer:has([value="win"]:checked) [data-systems]:not([data-systems~="win"]),
+.installer:has([value="linux"]:checked) [data-systems]:not([data-systems~="linux"]),
+.installer:has([name="darwin"][value="arm64"]:checked) [data-darwin="x86_64"],
+.installer:has([name="darwin"][value="x86_64"]:checked) [data-darwin="arm64"],
+.installer:has([name="linux"][value="arm64"]:checked) [data-linux="x86_64"],
+.installer:has([name="linux"][value="x86_64"]:checked) [data-linux="arm64"],
+.installer:has([value="deb"]:checked) [data-format]:not([data-format="deb"]),
+.installer:has([value="rpm"]:checked) [data-format]:not([data-format="rpm"]),
+.installer:has([value="brew"]:checked) [data-format]:not([data-format="brew"]) { display: none; }
+.methods {
+  display: grid;
+  gap: 1px;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  background: var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.method {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: clamp(88px, 21cqw, 118px) minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  min-height: 58px;
+  padding: 8px 10px 8px 18px;
+  background: var(--canvas);
+  color: var(--muted);
+  font-size: .86rem;
+  line-height: 1.4;
+}
+.method-title { color: var(--ink); font-size: .91rem; font-weight: 660; }
+.method-title small { display: block; font-size: .72rem; font-weight: 530; color: var(--muted); }
+.method-title small a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 2px; }
+.method-title small a:hover { text-decoration-color: currentColor; }
+.file { display: flex; align-items: center; gap: 8px; }
+.file { gap: 14px; font-size: .81rem; white-space: nowrap; justify-self: end; }
+.package { grid-template-columns: clamp(88px, 21cqw, 118px) auto minmax(0, 1fr); }
+.package .command { grid-column: 3; }
+.action {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  font-size: 1.12rem;
+  font-weight: 700;
+  border: 1px solid var(--line);
+  color: var(--ink);
+}
+.action svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.file[download] .action { background: var(--amber); border-color: transparent; color: var(--on-amber); }
+.file[download]:hover .action { background: #ffc454; }
+.file:focus-visible .action { outline: 2px solid var(--accent); outline-offset: 2px; }
+.command {
+  grid-column: 2 / -1;
+  position: relative;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+/* A soft field, so the command reads as one thing to type next to its label. */
+.command code {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--well);
+  color: var(--ink);
+  font-size: clamp(.75rem, 2.32cqw, .875rem);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  -webkit-user-select: all;
+  user-select: all;
+  cursor: text;
+}
+.command code:focus { white-space: normal; overflow-wrap: anywhere; text-overflow: clip; }
+.command[data-pending] code { color: var(--muted); white-space: normal; }
+.pending {
+  flex: none;
+  display: grid;
+  place-items: center;
+  min-width: 38px;
+  height: 26px;
+  padding-inline: 10px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  color: var(--muted);
+  font: 600 .7rem/1 var(--mono);
+}
+.copy:hover, .build-guide:hover .action { background: var(--well); }
+.copy.copied { color: var(--accent); }
+.copy:not(.copied) svg > path, .copy.copied g { display: none; }
+.command output { position: absolute; }
+.command output:not(:empty) {
+  right: 46px;
+  max-width: calc(100% - 46px);
+  border-radius: 6px;
+  padding: 4px 8px;
+  background: var(--ink);
+  color: var(--canvas);
+  font-size: .76rem;
+  pointer-events: none;
+}
+.install-meta {
+  display: flex;
+  align-items: center;
+  gap: 0 14px;
+  flex-wrap: wrap;
+  margin: 6px 2px 0;
+  font-size: .78rem;
+  color: var(--muted);
+  line-height: 1.38;
+}
+.install-meta > * { display: flex; align-items: center; min-height: 32px; }
+.install-meta a { font-weight: 620; }
+.install-meta a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.install-meta .guide { margin-left: auto; color: var(--ink); }
+.hashes { gap: 8px; }
+.hashes a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
+
+/* FAQ */
+.faq .description {
+  display: grid;
+  grid-template-columns: max-content auto;
+  column-gap: 26px;
+  align-items: center;
+}
+.faq .description img {
+  width: clamp(86px, 10vw, 144px);
+  height: auto;
+  grid-area: 1 / 2 / 3;
+}
+.questions { align-self: start; }
+.questions p { color: var(--muted); font-size: 1rem; max-width: 56ch; padding: 0 28px 22px 0; }
+.questions p a { white-space: nowrap; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
+.questions details { border-bottom: 1px solid var(--line); }
+.questions details:first-child summary { padding-top: 5px; }
+summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 21px 0;
+  font-size: clamp(1rem, 1.3vw, 1.2rem);
+  font-weight: 650;
+  line-height: 1.4;
+  letter-spacing: -.025em;
+  list-style: none;
+  cursor: pointer;
+}
+summary::-webkit-details-marker { display: none; }
+summary::after { content: "+"; font: 400 1.3rem/1 var(--mono); color: var(--muted); }
+details[open] summary::after { content: "−"; }
+
+@container installer (max-width: 465px) {
+  .systems label { font-size: .8rem; gap: 5px; }
+  .method { padding-inline: 12px 8px; min-height: 56px; gap: 5px; }
+  .method-title { font-size: .85rem; }
+  .method-title small { font-size: .69rem; }
+  .file { gap: 8px; font-size: .75rem; }
+  .choices label { padding-inline: 7px; font-size: .75rem; }
+  .install-meta { font-size: .74rem; gap: 0 10px; }
+  .install-meta > * { min-height: 28px; }
+}
+/* Keep the architecture or command underneath the package choices on mobile. */
+@container installer (max-width: 425px) {
+  .package {
+    position: relative;
+    grid-template-columns: 88px minmax(0, 1fr);
+    padding-right: 56px;
+    row-gap: 3px;
+  }
+  .package .method-title { grid-row: span 2; }
+  .package .command, .package .file {
+    position: static;
+    grid-column: 2;
+    justify-self: stretch;
+    padding-left: 6px;
+    min-height: 19px;
+  }
+  .package .action { position: absolute; inset: 0 8px 0 auto; margin-block: auto; }
+  .package .command output { right: 54px; }
+}
+@container installer (max-width: 376px) {
+  .systems { grid-template-columns: 1fr 1.18fr .9fr; padding: 3px; }
+  .systems label { font-size: .75rem; gap: 4px; }
+  .method { grid-template-columns: 80px minmax(0, 1fr) auto; font-size: .79rem; }
+  .method-title { font-size: .79rem; }
+  .command code { padding-inline: 9px; }
+  .install-meta:has(.hashes) { justify-content: space-between; }
+  .installer:has([value="win"]:checked, [value="linux"]:checked) .hashes {
+    order: 1;
+    flex-basis: 100%;
+  }
+}
+@container installer (max-width: 344px) {
+  .systems label { font-size: .7rem; }
+  .systems svg, .systems label:nth-child(2) svg { width: 12px; height: 12px; }
+  .method { padding-left: 9px; }
+  .package { grid-template-columns: 70px minmax(0, 1fr); }
+  .choices label { padding-inline: 5px; font-size: .71rem; }
+  .file[data-darwin] > span:first-child { display: none; }
+  .install-meta { gap: 0 8px; }
+}
+@media (max-width: 69rem) {
+  .hero, .spread { column-gap: 4vw; }
+  .installer { min-height: 19.5rem; }
+}
+@media (max-width: 59rem) {
+  .hero, .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 60px; min-height: 0; }
+  .hero { grid-template-areas: "intro" "demo" "install"; }
+  .intro { text-align: center; }
+  .intro h1 { font-size: min(10.5vw, 4.25rem); }
+  .intro p { margin: 16px auto 0; font-size: 1.1rem; }
+  .installer, .showcase { width: min(100%, 560px); justify-self: center; margin-top: 0; min-height: 0; }
+  .systems { margin-inline: auto; }
+  .description p { margin-top: 12px; max-width: 50ch; }
+  .description .text-link { margin-top: 2px; }
+  .questions p { max-width: none; }
+  .paths { padding-block: 60px; }
+  .paths .description { grid-template-columns: minmax(0, 1fr); }
+  .paths .description p { margin-top: 12px; max-width: 50ch; }
+  .path-list { grid-template-columns: minmax(0, 1fr); margin-top: 28px; }
+}
+@media (max-width: 40rem) {
+  .hero { gap: 24px; padding-block: 26px 42px; }
+  .intro h1 { font-size: 11.4vw; }
+  .intro p { font-size: .98rem; max-width: 38ch; }
+  .spread, .paths { padding-block: 42px; gap: 22px; }
+  .path-list li { padding: 20px 18px 10px; }
+  .store { padding-left: 18px; gap: 14px; }
+  .description .text-link { font-size: .9rem; }
+  .faq .description img { justify-self: end; }
+  .questions p { font-size: .94rem; padding-right: 16px; }
+  summary { padding-block: 17px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .action, .installer label { transition: transform .14s, background-color .16s, box-shadow .16s, color .16s; }
+  .action:active, .installer label:active { transform: scale(.97); }
+  .faq .description img { transition: transform .25s ease-out; }
+  .faq .description:hover img { transform: rotate(-6deg) translateY(-3px); }
+  details[open] p, .keyboard { animation: expand .2s ease-out; }
+  @keyframes expand { from { opacity: .3; transform: translateY(-3px); } }
+}
+@media (forced-colors: active) {
+  label:has(:checked) { outline: 2px solid Highlight; }
+}

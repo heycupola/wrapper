@@ -1,0 +1,43 @@
+<div class="example" data-program="claude" data-caption="Approve a checkout fix in Claude Code">
+  <div><span class="prompt">❯</span> claude</div>
+  <div class="line">› Stop double orders</div>
+  <div><em>+ if (busy) return;</em></div>
+  <div class="terminal-pending line">
+    <div>Edit <span class="path">checkout.ts</span>?</div>
+    <div><b>❯ 1. Yes</b></div>
+    <div class="hint">&nbsp; 2. No</div>
+  </div>
+  <div class="working line">Editing <span class="path">checkout.ts</span>…</div>
+  <div class="result line">
+    <div>Edited <span class="path">checkout.ts</span></div>
+    <div><em>✓ 18 tests passed</em></div>
+    <div class="line">› <i class="cursor"></i></div>
+  </div>
+</div>
+<div class="example" data-program="codex" data-caption="Tell Codex which fields to export" data-reply="name and email" hidden>
+  <div><span class="prompt">❯</span> codex</div>
+  <div class="line">› Export users</div>
+  <div>Which CSV columns?</div>
+  <div class="line">› <b data-typed></b><i class="terminal-pending cursor"></i></div>
+  <div class="working line hint">Exporting…</div>
+  <div class="result line">
+    <div><em>✓ Wrote users.csv</em></div>
+    <div class="hint">84 rows, 2 columns</div>
+  </div>
+</div>
+<div class="example" data-program="gh" data-caption="Watch a deploy on the way home" data-reply="gh run watch" hidden>
+  <div><span class="prompt">❯</span> git push</div>
+  <div class="hint">c24d81a&nbsp; main → main</div>
+  <div class="line"><span class="prompt">❯</span> <span data-typed></span><i class="terminal-pending cursor"></i></div>
+  <div class="working line">
+    <div class="path">Deploy #318</div>
+    <div><em>✓</em> Build</div>
+    <div><b>●</b> Deploying…</div>
+  </div>
+  <div class="result line">
+    <div class="path">Deploy #318</div>
+    <div><em>✓</em> Build <span class="hint">in 42s</span></div>
+    <div><em>✓</em> Deploy <span class="hint">in 8s</span></div>
+    <div class="line"><span class="prompt">❯</span> <i class="cursor"></i></div>
+  </div>
+</div>

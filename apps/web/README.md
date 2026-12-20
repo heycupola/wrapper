@@ -1,95 +1,104 @@
-# `web`
+# wrapper.sh
 
-The Wrapper web app. It is a Next.js (App Router) project deployed on Vercel.
-It is the human-facing side of the product and the browser half of the CLI
-login flow.
+Static site built with [Astro](https://astro.build/). Every page is
+prerendered HTML. Native controls and CSS handle the install options and
+FAQ. `static/demo.js` detects the OS, handles copying and runs the shortcut
+exercise. The FAQ and its structured data share one source, `src/questions.ts`.
+There is no storage, live shell or external script.
 
-## What it does
+The landing page plays three simulated sessions once: approving an edit in
+Claude Code, replying to Codex and following a deployment. `static/player.js`
+keeps the computer and phone in sync and pauses offscreen. With reduced motion
+enabled, use the playback control to switch between the prompt and the outcome.
+Without JavaScript, the first prompt and installation options remain visible.
 
-- **Landing page** (`app/page.tsx` + `components/horizontal-landing.tsx`): a
-  five-part desktop product narrative covering the hero (with the install
-  command), connection path, explicit control, pricing, and a closing FAQ +
-  release-notes signup. At 1024px and above, a `100dvh`
-  sticky viewport maps each vertical scroll pixel directly to horizontal track
-  movement; Lenis smooths the native wheel input and
-  `requestAnimationFrame` writes the compositor-backed `translate3d`. The track
-  remains continuous and never snaps between scenes. Hash links map each
-  section back to its vertical document coordinate without adding visible
-  navigation chrome. Dashboard Install links remember the install scene and
-  open `/` without a hash, then lock that last scene until the track and Lenis
-  catch up. Install links point at `#intro`, where the hero shows the `curl`
-  command; the header's Install button collapses while that scene is active
-  and glides back to it when clicked. `#questions` opens the FAQ and signup
-  scene.
-  Below 1024px, and whenever reduced motion is requested, the same semantic DOM
-  becomes a normal vertical story with no pinning or smooth-scroll runtime.
-  Visual tokens, motion rules, and voice guidance live in [`BRAND.md`](BRAND.md).
-  The hero's install block is shaped like a terminal window: a header split
-  into two equal tabs (`curl`, `brew`) and a body with the command; pressing the
-  line copies it. It adds
-  an iOS viewer CTA labeled **Get iOS viewer**. While the viewer is in
-  TestFlight (or falling back to docs), the CTA keeps a Beta tag; the App Store
-  listing drops that tag. `NEXT_PUBLIC_IOS_APP_URL` should be the public
-  TestFlight join URL; otherwise it falls back to the mobile viewer docs.
-  Switch it to the App Store listing when that ships.
-- **Dashboard** (`app/dashboard`): a sidebar-based nested workspace with separate
-  profile, active sessions, billing, and data/deletion routes. `/dashboard`
-  opens the profile page, and incomplete onboarding redirects to the required
-  setup flow before dashboard content renders. Sessions use the real
-  `session:listActive` query, while billing reuses the existing protected
-  checkout and portal actions. Profile shows the current Free or Pro plan. Free
-  accounts pick Yearly ($99) or Monthly ($15) on the Pro card; yearly is
-  selected first and shows $8.25/month under the list price. Checkout follows
-  that interval. The workspace stays on a flat canvas and uses no invented
-  metrics.
-- **Device login approval** (`app/oauth/authorize`): the page the CLI and iOS
-  viewer send you to during device authorization. It reads the `user_code` from
-  the URL when present, confirms your identity through Better Auth, presents
-  the request as structured account information, and approves the device code so
-  the waiting client can finish signing in.
-- **Onboarding** (`app/onboarding`): install the CLI, `wrapper share` (does not
-  patch your shell config), then optional product-context questions. Required state is
-  persisted through the existing Convex `onboarding` handlers.
-- **Auth API** (`app/api/auth/[...all]/route.ts`): the Better Auth handler that
-  the client SDK talks to.
-- **Installer** (`app/install/route.ts`): canonical `https://wrapper.sh/install`
-  endpoint, serving the reviewed CLI installer source from the main branch.
-- **Legal and support** (`app/privacy-policy`, `app/terms-of-service`,
-  `app/support`): Wrapper-specific terminal data flow, service terms, support
-  channels, and private vulnerability reporting.
+Choose a computer at `/#install` to change the preview, keyboard and install
+methods. Mobile (`/#viewer`) lists the viewers separately and lets you
+preview either phone with the selected computer.
 
-The website uses Vercel Web Analytics for anonymized page views. Optional
-PostHog web analytics stays off while `NEXT_PUBLIC_POSTHOG_KEY` is empty.
+Practice sharing with a guest at `/#access`. Press Control and backslash
+together, release both, then press `S` to share. Repeat the prefix before
+`W` to toggle typing or `U` to disconnect. You can also tap a complete
+shortcut or individual keys. Escape cancels the prefix. Reset returns the
+preview to the owner examples.
 
-## How it connects to the rest of Wrapper
+From the workspace root, with Bun and mdBook 0.5.4 on `PATH`:
 
-- **Convex backend** (`@repo/backend`) for auth, onboarding state, and billing.
-- **Better Auth** for sessions and the device authorization approval step.
-
-The canonical marketing domain is `wrapper.sh` (see `app/layout.tsx`). Optional
-landing video assets live in `public/` and are enabled with
-`NEXT_PUBLIC_WRAPPER_DEMO_VIDEO_URL` and `NEXT_PUBLIC_WRAPPER_DEMO_POSTER_URL`.
-`app/opengraph-image.tsx` generates the large social preview from the same visual
-system as the landing page.
-
-## Local development
-
-```bash
-bun install                 # from the repo root
-bun run --cwd apps/web dev  # starts Next.js on http://localhost:3000
+```sh
+make -C apps/web serve    # local preview with live reload
+make -C apps/web build    # production site in apps/web/public/
+mdbook build apps/docs
+cargo xtask check-sites   # offline links, anchors, images and installer checks
 ```
 
-Environment variables come from the shared and web-specific `.env` templates.
-The web app expects the Convex deployment URL and the Better Auth site URL to
-match the environment it runs against (local, dev, or prod). See
-[`../../ENVIRONMENTS.md`](../../ENVIRONMENTS.md) for the full matrix and the
-GitHub OAuth callback URLs per environment.
+Override `BUN` and `MDBOOK` to use other binary locations. The build copies
+the CLI installers to `/install`, `/install.sh` and `/install.ps1`. The
+dev server does not include them. Do not maintain separate copies.
 
-## Build and deploy
+The site reads the public GitHub star count at build time, never in a
+visitor's browser. If GitHub is unavailable it uses the last verified count
+in `src/site.ts`. Set `WRAPPER_GITHUB_STARS` to an integer for an offline
+build. Run `cargo xtask brand` when changing the shared web fonts or the
+social image, then rebuild both sites before running `check-sites`.
 
-```bash
-bun run --cwd apps/web build
+## Layout
+
+- `src/pages/`: the home page, the Markdown pages from `src/content/pages/`,
+  `sitemap.xml`, `robots.txt` and the per-page social images under `/og/`.
+- `src/site.ts`: URLs and release switches (see the publishing checklist).
+- `static/`: files served as-is. `cargo xtask brand` writes the icons,
+  `lockup.svg` and the home page's `og.png` here. See the
+  [brand guide](../../packages/brand/BRAND.md). Web fonts are served locally;
+  see `static/fonts/WEBFONTS.txt` for the font credits and license.
+
+Each page sets its title, description, canonical URL, Open Graph and Twitter
+tags. The home page also carries `WebSite`, `SoftwareApplication` and
+`FAQPage` structured data. The canonical host is `https://wrapper.sh`;
+`www.wrapper.sh` redirects to it.
+
+## Local download preview
+
+After `cargo xtask checksums`, use `dist/` or set `DIST` to another directory
+containing all four archives, four Linux packages and both checksum files.
+Relative paths are resolved from `apps/web`.
+
+```sh
+make -C apps/web preview
+cargo xtask check-sites
+python3 -m http.server 4186 --bind 127.0.0.1 --directory apps/web/public
 ```
 
-Deployment is handled by Vercel. Pushing to the tracked branches deploys the
-matching environment; production tracks `main`.
+This sets `WRAPPER_LOCAL_PREVIEW=1` for the build, links local `/docs/` and
+`/downloads/`, and checks the copied files with `shasum`. The preview calls
+`cargo xtask link-preview` to keep the guides' links to the website local
+and mark the copies `noindex`. Never publish preview output. Run a fresh
+`make -C apps/web build` for production.
+
+## Publishing checklist
+
+- Publish a verified single-binary CLI release **before** deploying the
+  installers. See [operations](../../OPERATIONS.md). In `src/site.ts` set
+  `cliRelease` to its exact `v`-prefixed tag only after checking the
+  assets, tap and both installers. Empty means source instructions and a
+  Homebrew row without a copy button that says the tap still installs
+  Classic until the release. Never point the local-first installer
+  at Classic's assets. Update the installation guide, Classic guide
+  and root README at cutover, keeping `/classic/`, its pinned v0.2.4
+  downloads and the MIT notice intact. Verify `heycupola/tap/wrapper@0.2`
+  is available before recommending it.
+- Keep `testflightPairing` false until the public `testflight` invite
+  actually serves a QR-capable viewer (0.2.0+) with updated instructions.
+  Set `androidStore` only when a public Play URL works; empty offers an
+  email request. Store pricing is not controlled by this site.
+- Have the owner review support, privacy, terms, the [source license](../../LICENSE)
+  and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
+- Publish `public/` at the domain root. For Vercel, use `apps/web` as the
+  project root and include sources outside that directory so the build can
+  read `../cli/scripts/` and embed `../../LICENSE` on `/license/`.
+  `vercel.json` sets the install and build commands,
+  the security headers and the `www` redirect. Add both `wrapper.sh` and
+  `www.wrapper.sh` to the project, with `wrapper.sh` as the primary domain.
+- After the first deploy, submit `https://wrapper.sh/sitemap.xml` in Google
+  Search Console and check a page in a social preview debugger.
+- For another static host, apply `static/_headers` or equivalent headers.
+  All three installer URLs must serve the unmodified scripts as plain text.

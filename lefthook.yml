@@ -1,19 +1,12 @@
 pre-commit:
-  parallel: true
   commands:
-    oxfmt:
-      glob: "*.{js,jsx,ts,tsx,json,jsonc}"
-      run: bunx oxfmt --ignore-path .oxfmtignore --no-error-on-unmatched-pattern {staged_files}
-      stage_fixed: true
-    oxlint:
-      glob: "*.{js,jsx,ts,tsx}"
-      run: bunx oxlint --fix {staged_files}
-      stage_fixed: true
+    format:
+      glob: "*.rs"
+      run: cargo fmt --all -- --check
 
 pre-push:
-  parallel: true
   commands:
-    check-types:
-      run: bun run check-types
     lint:
-      run: bun run lint
+      run: cargo clippy --locked --workspace --all-targets -- -D warnings
+    test:
+      run: cargo test --locked --workspace

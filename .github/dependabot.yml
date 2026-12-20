@@ -1,8 +1,8 @@
 version: 2
 
-# Keep routine updates grouped and weekly; CI's `bun audit` remains the advisory gate.
+# Keep routine updates grouped and weekly.
 updates:
-  - package-ecosystem: "bun"
+  - package-ecosystem: "cargo"
     directory: "/"
     target-branch: "dev"
     schedule:
@@ -12,7 +12,7 @@ updates:
       timezone: "Europe/Istanbul"
     open-pull-requests-limit: 4
     groups:
-      bun-minor-and-patch:
+      cargo-minor-and-patch:
         patterns:
           - "*"
         update-types:
@@ -22,9 +22,6 @@ updates:
       - dependency-name: "*"
         update-types:
           - "version-update:semver-major"
-      # @convex-dev/better-auth@0.12.5 only accepts better-auth <1.7.0
-      - dependency-name: "better-auth"
-        versions: [">=1.7.0"]
     commit-message:
       prefix: "chore(deps)"
 

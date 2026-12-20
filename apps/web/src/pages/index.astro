@@ -1,0 +1,166 @@
+---
+import Demo from "../components/Demo.astro";
+import Install from "../components/Install.astro";
+import Keyboard from "../components/Keyboard.astro";
+import OsIcon from "../components/OsIcon.astro";
+import Base from "../layouts/Base.astro";
+import { questions } from "../questions";
+import { docs, site } from "../site";
+
+const android = site.androidStore || "mailto:support@wrapper.sh?subject=Wrapper%20for%20Android%20%E2%80%94%20early%20access";
+const paths = [
+  {
+    device: "Another laptop",
+    title: "Rejoin from any computer.",
+    text: "Pair it once with a private link. Attach from its terminal, detach when you’re done, and the session keeps running.",
+    commands: ["wrapper remote add - --name work", "wrapper attach --remote work"],
+    href: `${docs}/guides/remote-share.html#pair-another-computer`,
+    link: "Pair another computer",
+  },
+  {
+    device: "A server or VPS",
+    title: "Let agents run while your laptop sleeps.",
+    text: "Install Wrapper on a Linux host and share over SSH. Reach it through Tailscale, your own VPN or a quick tunnel.",
+    commands: ["ssh devbox", "wrapper share -- claude"],
+    href: `${docs}/guides/linux-remote.html`,
+    link: "Always-on Linux host",
+  },
+  {
+    device: "Your phone",
+    title: "Answer prompts away from your desk.",
+    text: "Scan the QR code in the iOS or Android viewer. Watch the run, approve the edit and type when you need to.",
+    commands: ["wrapper pair", "wrapper share -- codex"],
+    href: "#viewer",
+    link: "Get a viewer app",
+  },
+];
+
+const publisher = { "@type": "Organization", name: "Cupola Labs, LLC", url: "https://cupo.la/" };
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "Wrapper", url: `${site.url}/`, publisher },
+    {
+      "@type": "SoftwareApplication",
+      name: "Wrapper CLI",
+      description: site.description,
+      operatingSystem: "macOS, Linux, Windows via WSL 2",
+      applicationCategory: "DeveloperApplication",
+      license: `${site.url}/license/`,
+      url: `${site.url}/`,
+      image: `${site.url}/og.png`,
+      publisher,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: questions.map((item) => ({
+        "@type": "Question",
+        name: item.title,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};
+---
+
+<Base layout="landing" home>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/landing.css" />
+    <link rel="stylesheet" href="/devices.css" />
+    <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="/player.js" />
+    <script is:inline type="module" src="/demo.js"></script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <main id="main">
+    <section id="overview" class="hero" aria-labelledby="title" data-session="owner">
+      <div class="intro">
+        <h1 id="title">Start here.<br />Pick up anywhere.</h1>
+        <p>Run Claude Code, Codex or any terminal command on your Mac, Linux box or VPS. Rejoin the same live session from another laptop or your phone. No Wrapper account in between.</p>
+      </div>
+      <Demo />
+      <Install />
+    </section>
+
+    <section id="connect" class="paths" aria-labelledby="connect-title">
+      <div class="description">
+        <h2 id="connect-title">One session. Three ways back in.</h2>
+        <p>The session keeps running where you started it. Each device pairs once with a code you confirm, and the terminal traffic is end-to-end encrypted.</p>
+      </div>
+      <ul class="path-list">
+        {paths.map((path) => (
+          <li>
+            <span class="eyebrow">{path.device}</span>
+            <h3>{path.title}</h3>
+            <p>{path.text}</p>
+            <pre><code>{path.commands.map((line) => <span>{line}</span>)}</code></pre>
+            <a class="text-link" href={path.href}>{path.link} <span aria-hidden="true">{path.href.startsWith("#") ? "↓" : "↗"}</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="access" class="spread" aria-labelledby="access-title">
+      <div class="description">
+        <h2 id="access-title">Share a terminal.</h2>
+        <p>Run <code>wrapper share</code> on your computer or server. Scan the QR code in a <a href="#viewer">viewer app</a>, or paste the link on another computer, then confirm the matching code.</p>
+        <p>Your own devices can type right away. For a guest, use <code>wrapper pair --view-only</code>. You decide when they can type.</p>
+        <div class="guides">
+          <a class="text-link" href={`${docs}/guides/mobile-viewer.html`}>Pairing guide <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href={`${docs}/guides/ai-coding.html`}>AI coding guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <Keyboard />
+      <noscript><a class="text-link" href={`${docs}/guides/local-attach.html#in-session-keys`}>Keyboard shortcuts ↗</a></noscript>
+    </section>
+
+    <section id="viewer" class="spread viewers" aria-labelledby="viewer-title">
+      <div class="description">
+        <h2 id="viewer-title">The viewer apps.</h2>
+        <p>Native viewers for iPhone and Android. Pair with a QR code, then follow long runs, approve edits and type from your phone.</p>
+        <p>The CLI on your computer stays free. The viewers are a one-time purchase in the App Store and Google Play. No subscription and no Wrapper account.</p>
+        <div class="guides">
+          <a class="text-link" href={`${docs}/guides/mobile-viewer.html`}>Pairing guide <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="stores">
+        <a class="store primary" href={site.testflight}>
+          <OsIcon name="apple" />
+          <span class="store-name">iPhone<small>TestFlight beta · free · iOS 18+</small></span>
+          <span class="action" aria-hidden="true">↗</span>
+        </a>
+        <a class="store" href={android}>
+          <OsIcon name="android" />
+          <span class="store-name">Android<small>{site.androidStore ? "Google Play · Android 9+" : "Request early access · Android 9+"}</small></span>
+          <span class="action" aria-hidden="true">↗</span>
+        </a>
+        <p class="fine">
+          The viewers open sessions on computers you pair. Nothing runs on the phone itself.
+          {!site.testflightPairing && " QR pairing needs viewer 0.2.0 or later."}
+        </p>
+      </div>
+    </section>
+
+    <section id="questions" class="spread faq" aria-labelledby="questions-title">
+      <div class="description">
+        <h2 id="questions-title">Questions?</h2>
+        <a class="text-link" href="/support/">Get support <span aria-hidden="true">→</span></a>
+        <img src="/shelly.svg" width="196" height="154" alt="" loading="lazy" />
+      </div>
+      <div class="questions">
+        {
+          questions.map((item) => (
+            <details name="faq">
+              <summary>{item.title}</summary>
+              <p>
+                {item.answer}
+                {item.guide && <> <a href={`${docs}/guides/${item.guide}.html`}>{item.link} ↗</a></>}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Base>

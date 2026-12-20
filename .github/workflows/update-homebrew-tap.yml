@@ -4,29 +4,23 @@ on:
   workflow_call:
     inputs:
       version:
+        type: string
         required: true
-        type: string
-      sha_darwin_arm64:
-        required: false
-        type: string
-      sha_darwin_x64:
-        required: false
-        type: string
-      sha_linux_arm64:
-        required: false
-        type: string
-      sha_linux_x64:
-        required: false
-        type: string
+      compare_build:
+        type: boolean
+        default: false
     secrets:
       HOMEBREW_TAP_TOKEN:
         required: true
   workflow_dispatch:
     inputs:
       version:
-        description: Release version without leading v
-        required: true
+        description: Published workspace version without leading v
         type: string
+        required: true
+
+permissions:
+  contents: read
 
 concurrency:
   group: update-homebrew-tap
@@ -34,194 +28,66 @@ concurrency:
 
 jobs:
   update:
-    name: Update wrapper formula
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
     env:
       VERSION: ${{ inputs.version }}
-      SHA_DARWIN_ARM64: ${{ inputs.sha_darwin_arm64 }}
-      SHA_DARWIN_X64: ${{ inputs.sha_darwin_x64 }}
-      SHA_LINUX_ARM64: ${{ inputs.sha_linux_arm64 }}
-      SHA_LINUX_X64: ${{ inputs.sha_linux_x64 }}
-
     steps:
-      - name: Validate Homebrew tap token
-        env:
-          GH_TOKEN: ${{ secrets.HOMEBREW_TAP_TOKEN }}
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::HOMEBREW_TAP_TOKEN is required"
-            exit 1
-          fi
-          if ! gh api repos/heycupola/homebrew-tap >/dev/null; then
-            echo "::error::HOMEBREW_TAP_TOKEN was rejected. Create a PAT that can push to heycupola/homebrew-tap and store it as the HOMEBREW_TAP_TOKEN Actions secret."
-            exit 1
-          fi
-
-      - name: Validate release version
-        run: |
-          if [[ ! "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-            echo "::error::Version must not include v and must look like 0.1.0 (got '${VERSION}')."
-            exit 1
-          fi
-
-      - name: Resolve and verify release digests
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - name: Fetch published checksums and GitHub asset digests
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p release-metadata
-          gh release download "v${VERSION}" \
-            --repo heycupola/wrapper \
-            --pattern checksums.txt \
-            --dir release-metadata \
-            --clobber
-          RELEASE_JSON=$(gh release view "v${VERSION}" --repo heycupola/wrapper --json assets)
-          export RELEASE_JSON
-          python3 - <<'PY' >> "$GITHUB_ENV"
-          import json
-          import os
-          import re
-          from pathlib import Path
-
-          assets = {
-              asset["name"]: (asset.get("digest") or "").removeprefix("sha256:")
-              for asset in json.loads(os.environ["RELEASE_JSON"])["assets"]
-          }
-          required = {
-              "wrapper-darwin-arm64.tar.gz": "SHA_DARWIN_ARM64",
-              "wrapper-darwin-x86_64.tar.gz": "SHA_DARWIN_X64",
-              "wrapper-linux-arm64.tar.gz": "SHA_LINUX_ARM64",
-              "wrapper-linux-x86_64.tar.gz": "SHA_LINUX_X64",
-          }
-          checksums = {}
-          for line in Path("release-metadata/checksums.txt").read_text(encoding="utf-8").splitlines():
-              parts = line.split()
-              if len(parts) != 2:
-                  raise SystemExit(f"Malformed checksums.txt line: {line!r}")
-              digest, name = parts
-              name = name.removeprefix("*")
-              if name in checksums:
-                  raise SystemExit(f"Duplicate checksum for: {name}")
-              if not re.fullmatch(r"[0-9a-f]{64}", digest):
-                  raise SystemExit(f"Invalid SHA-256 for: {name}")
-              checksums[name] = digest
-
-          unexpected = sorted(set(checksums) - set(required))
-          if unexpected:
-              raise SystemExit(
-                  f"Unexpected entries in checksums.txt: {', '.join(unexpected)}"
-              )
-
-          missing = []
-          for name, env_name in required.items():
-              checksum_digest = checksums.get(name, "")
-              asset_digest = assets.get(name, "")
-              if not checksum_digest or not asset_digest:
-                  missing.append(name)
-                  continue
-              if checksum_digest != asset_digest:
-                  raise SystemExit(
-                      f"Digest mismatch for {name}: checksums.txt={checksum_digest}, "
-                      f"GitHub={asset_digest}"
-                  )
-              provided_digest = os.environ.get(env_name, "")
-              if provided_digest and provided_digest != checksum_digest:
-                  raise SystemExit(
-                      f"Caller digest mismatch for {name}: caller={provided_digest}, "
-                      f"release={checksum_digest}"
-                  )
-              print(f"{env_name}={checksum_digest}")
-
-          if missing:
-              raise SystemExit(f"Missing release digests for: {', '.join(missing)}")
-          PY
-
-      - name: Checkout Homebrew tap
-        uses: actions/checkout@v5
+          # Manual dispatch must not put a development build in the stable tap.
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9A-Za-z.]+)?$ ]]
+          mkdir release-metadata
+          gh release download "v$VERSION" -R heycupola/wrapper -p checksums.txt -D release-metadata
+          gh release view "v$VERSION" -R heycupola/wrapper --json assets > release-metadata/assets.json
+      - if: inputs.compare_build
+        uses: actions/download-artifact@v4
+        with:
+          name: checksums
+          path: dist
+      - if: inputs.compare_build
+        run: cmp dist/checksums.txt release-metadata/checksums.txt
+      - name: Verify the release and generate its formula
+        run: |
+          cargo xtask formula > wrapper.rb
+          ruby -c wrapper.rb
+      - name: Verify the frozen Classic formula against the v0.2.4 assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          classic=packaging/homebrew/wrapper@0.2.rb
+          ruby -c "$classic"
+          gh release view v0.2.4 -R heycupola/wrapper --json assets --jq \
+            '.assets[] | select(.name | endswith(".tar.gz")) | "\(.digest | ltrimstr("sha256:"))  https://github.com/heycupola/wrapper/releases/download/v0.2.4/\(.name)"' \
+            | sort -k2 | diff - <(awk -F '"' '/^ *url "/ { url = $2 } /^ *sha256 "/ { print $2 "  " url }' "$classic" | sort -k2)
+      - uses: actions/checkout@v5
         with:
           repository: heycupola/homebrew-tap
           token: ${{ secrets.HOMEBREW_TAP_TOKEN }}
           path: homebrew-tap
-
-      - name: Update Formula/wrapper.rb
+      - name: Update the formula
         working-directory: homebrew-tap
         run: |
-          python3 - <<'PY'
-          import os
-          from pathlib import Path
-
-          lines = [
-              "# typed: false",
-              "# frozen_string_literal: true",
-              "",
-              "# This formula is maintained via the heycupola/wrapper release workflow.",
-              "class Wrapper < Formula",
-              '  desc "Securely host and attach your terminal sessions across devices"',
-              '  homepage "https://www.wrapper.sh"',
-              f'  version "{os.environ["VERSION"]}"',
-              '  license "MIT"',
-              "",
-              "  on_macos do",
-              "    if Hardware::CPU.arm?",
-              '      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-darwin-arm64.tar.gz"',
-              f'      sha256 "{os.environ["SHA_DARWIN_ARM64"]}"',
-              "    else",
-              '      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-darwin-x86_64.tar.gz"',
-              f'      sha256 "{os.environ["SHA_DARWIN_X64"]}"',
-              "    end",
-              "  end",
-              "",
-              "  on_linux do",
-              "    if Hardware::CPU.arm?",
-              '      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-linux-arm64.tar.gz"',
-              f'      sha256 "{os.environ["SHA_LINUX_ARM64"]}"',
-              "    else",
-              '      url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-linux-x86_64.tar.gz"',
-              f'      sha256 "{os.environ["SHA_LINUX_X64"]}"',
-              "    end",
-              "  end",
-              "",
-              "  def install",
-              '    # Homebrew flattens a single top-level directory, so `bin/` archives',
-              "    # stage as `wrapper` + helper at the root.",
-              '    cd "bin" if File.exist?("bin/wrapper")',
-              '    bin.install "wrapper"',
-              '    helpers = Dir["wrapper-pty-helper-*"]',
-              '    odie "missing wrapper-pty-helper binary" if helpers.empty?',
-              "    bin.install helpers",
-              "  end",
-              "",
-              "  def caveats",
-              "    <<~EOS",
-              "      If you previously installed with curl, $HOME/.wrapper/bin may shadow this",
-              "      Homebrew binary. `wrapper --version` then keeps reporting the curl version",
-              "      after `brew upgrade`. Re-run the curl installer, or remove $HOME/.wrapper",
-              "      and its PATH entry, then restart your shell.",
-              "    EOS",
-              "  end",
-              "",
-              "  test do",
-              '    assert_match version.to_s, shell_output("#{bin}/wrapper --version")',
-              "  end",
-              "end",
-              "",
-          ]
-
-          Path("Formula/wrapper.rb").write_text("\n".join(lines), encoding="utf-8")
-          PY
-          ruby -c Formula/wrapper.rb
-
-      - name: Commit and push formula update
-        working-directory: homebrew-tap
-        run: |
-          if git diff --quiet -- Formula/wrapper.rb; then
-            echo "Formula already up to date."
-            exit 0
+          set -euo pipefail
+          classic=Formula/wrapper@0.2.rb
+          message="chore: update wrapper to v${VERSION}"
+          if [[ ! -e "$classic" ]]; then
+            cp "../packaging/homebrew/wrapper@0.2.rb" "$classic"
+            message+=" and freeze Classic as wrapper@0.2"
+          elif ! cmp -s "../packaging/homebrew/wrapper@0.2.rb" "$classic"; then
+            echo "::error::The tap's $classic differs from packaging/homebrew/wrapper@0.2.rb. Refusing to overwrite it."
+            exit 1
           fi
-
+          cp ../wrapper.rb Formula/wrapper.rb
+          git add Formula/wrapper.rb "$classic"
+          if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add Formula/wrapper.rb
-          git commit -m "chore: update wrapper to v${VERSION}"
+          git commit -m "$message"
           git push

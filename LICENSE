@@ -1,3 +1,86 @@
+Wrapper Source License 1.0
+Copyright (c) 2026 Cupola Labs, LLC
+LicenseRef-Cupola-Wrapper-1.0
+
+1. Scope
+
+This license covers the local-first Wrapper software, source code, binaries
+and documentation that Cupola Labs, LLC ("Cupola") makes available under
+these terms (the "Software"). It is a source-available license, not an
+open source license. It does not cover the separately distributed mobile
+viewers. Third-party materials, including libraries, fonts and logos, remain
+subject to their own terms. No trademark rights are granted.
+
+2. Permissions
+
+Subject to the conditions below, Cupola grants you a worldwide, royalty-free,
+non-exclusive, non-transferable and non-sublicensable copyright license to:
+
+  a. inspect, download, copy, build and run the unmodified Software for
+     personal use or your own organization's internal use, including at work;
+  b. modify the Software and use your modifications for noncommercial
+     purposes only; and
+  c. share copies of the Software, with or without modifications, at no
+     charge for noncommercial purposes, including contributing changes back.
+
+Building unmodified source, packaging it without changing its functionality,
+and configuring it through its supported settings are not modifications.
+Using the unmodified Software as a tool in your own work, including paid
+work, is permitted. You may charge for the results of that work, such as
+your own applications, if they do not include or provide access to the
+Software. This license does not apply to your terminal contents or output.
+
+3. Restrictions
+
+Unless separately authorized in writing by Cupola, you may not, directly
+or indirectly:
+
+  a. sell, resell, rent, lease, license for a fee or otherwise charge for
+     the Software or access to it, alone or as part of a bundle;
+  b. offer the Software or its functionality to others as a paid or
+     commercially monetized product or service, including through a
+     subscription, hosted or managed service, API or white-label offering;
+  c. modify the Software for commercial purposes, or use or distribute a
+     modified version for commercial purposes, including internally in a
+     business or in providing services to clients; or
+  d. remove or obscure copyright, attribution or license notices.
+
+These restrictions apply to the Software and to all modified versions,
+including forks and derivative works. "Noncommercial" means not primarily
+intended for or directed toward commercial advantage or compensation.
+Charging for access is prohibited even if no profit is made.
+
+4. Distribution
+
+Include this entire license and all applicable notices with each copy you
+distribute. Identify changes prominently, including who made them and when.
+Do not present a modified version as an official Cupola release. Recipients
+receive the same rights to the Software directly from Cupola under this
+license. You may not offer Cupola's code under different terms.
+
+5. Other rights and termination
+
+All rights not expressly granted are reserved. Nothing in this license
+restricts rights you have under applicable law or a separate license.
+If you breach these terms your rights under this license terminate
+automatically. For commercial licensing, contact support@wrapper.sh.
+
+6. Disclaimer
+
+TO THE EXTENT PERMITTED BY LAW, THE SOFTWARE IS PROVIDED "AS IS", WITHOUT
+WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL
+CUPOLA OR THE CONTRIBUTORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN CONTRACT, TORT OR OTHERWISE, ARISING FROM OR IN
+CONNECTION WITH THE SOFTWARE OR ITS USE.
+
+------------------------------------------------------------------------
+Prior MIT-licensed material only
+
+Wrapper Classic (including v0.2.4) and other material previously distributed
+under MIT retain their original terms. The following notice is preserved for
+that material only. It does not license new work under MIT.
+
 MIT License
 
 Copyright (c) 2026 Cupola Labs, LLC
