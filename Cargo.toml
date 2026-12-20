@@ -1,0 +1,47 @@
+[workspace]
+resolver = "3"
+default-members = ["apps/cli"]
+members = [
+    "apps/cli",
+    "packages/gateway",
+    "packages/protocol",
+    "packages/state",
+    "packages/terminal",
+    "tools/xtask",
+]
+
+[workspace.package]
+version = "0.3.0"
+edition = "2024"
+rust-version = "1.89"
+license-file = "LICENSE"
+repository = "https://github.com/heycupola/wrapper"
+publish = false
+
+[workspace.dependencies]
+wrapper-gateway = { path = "packages/gateway" }
+wrapper-protocol = { path = "packages/protocol" }
+wrapper-state = { path = "packages/state" }
+wrapper-terminal = { path = "packages/terminal" }
+anyhow = "1"
+axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query", "ws"] }
+base64 = "0.22"
+clap = { version = "4.5", features = ["derive"] }
+futures-util = { version = "0.3", features = ["sink"] }
+rand = "0.9"
+rustix = { version = "1", features = ["fs", "process", "termios"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+snow = { version = "0.10", default-features = false, features = ["std", "use-chacha20poly1305", "use-curve25519", "use-getrandom", "use-sha2"] }
+subtle = "2"
+tempfile = "3"
+time = { version = "0.3", features = ["formatting", "parsing"] }
+tokio = { version = "1", features = ["rt", "macros", "net", "io-util", "process", "signal", "sync", "time"] }
+tokio-tungstenite = { version = "0.29", features = ["rustls-tls-webpki-roots"] }
+url = "2"
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+strip = "symbols"

@@ -1,0 +1,39 @@
+# Built with mdBook 0.5.4: `mdbook build apps/docs` writes apps/docs/book/.
+
+[book]
+title = "Wrapper docs"
+authors = ["Cupola Labs, LLC"]
+description = "Run your shell or AI coding CLI on your own machine and reach it from your own devices. No account, no hosted service."
+language = "en-US"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "coal"
+additional-css = ["theme/wrapper.css"]
+no-section-label = true
+smart-punctuation = true
+admonitions = true
+mathjax-support = false
+site-url = "/"
+git-repository-url = "https://github.com/heycupola/wrapper"
+git-repository-icon = "fab-github"
+edit-url-template = "https://github.com/heycupola/wrapper/edit/main/apps/docs/{path}"
+
+[output.html.playground]
+runnable = false
+
+[output.html.search]
+enable = true
+
+[output.html.print]
+enable = true
+
+[output.html.redirect]
+"/guides/auth.html" = "classic.html"
+"/reference/pricing.html" = "../introduction.html#what-it-costs"
+"/security.html" = "configuration/security.html"

@@ -1,0 +1,67 @@
+---
+// Shortcut practice for an already wrapped, initially private session.
+import { home as copy } from "../home";
+
+const { shortcuts } = copy.access;
+const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
+const top = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"];
+const home = ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"];
+const bottom = ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"];
+---
+
+<section id="practice" class="keyboard" aria-label="Practice in-session shortcuts" data-session="private" hidden>
+  <div class="demo-bar">
+    <span>Practice guest shortcuts<span id="layout"></span></span>
+    <button type="button" id="reset" hidden>Reset</button>
+  </div>
+  <div role="status" aria-atomic="true">
+    <h3 id="session"></h3>
+    <p id="feedback"></p>
+  </div>
+
+  <p class="sr-only" id="key-help">Tap the keys in order, or use your keyboard. Use the left and right arrows to move between keys. Escape cancels.</p>
+  <fieldset class="board" aria-label="Practice Wrapper shortcuts" aria-describedby="key-help">
+    <button type="button" data-key="escape" class="escape" aria-label="Escape">
+      <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0H16V4H4V16H0ZM6 6H16V16H6Z"></path></svg>
+    </button>
+    {digits.map((key) => <button type="button" data-key={key}>{key}</button>)}
+    <button type="button" data-key="backspace" class="backspace" aria-label="Backspace"><span class="mac">⌫</span><span class="pc">backspace</span></button>
+
+    <button type="button" data-key="tab" class="tab">tab</button>
+    {top.map((key) => <button type="button" data-key={key.toLowerCase()}>{key}</button>)}
+    <button type="button" data-key="backslash" class="prefix" aria-label="Backslash">\</button>
+
+    <button type="button" data-key="capslock" class="caps">caps lock</button>
+    {home.map((key) => <button type="button" data-key={key.toLowerCase()}>{key}</button>)}
+    <button type="button" data-key="enter" class="enter"><span class="mac">return</span><span class="pc">enter</span></button>
+
+    <button type="button" data-key="shift" class="shift">shift</button>
+    {bottom.map((key) => <button type="button" data-key={key.toLowerCase()}>{key}</button>)}
+    <button type="button" data-key="shift" class="right-shift">shift</button>
+
+    <button type="button" data-key="fn" class="mod mac">fn</button>
+    <button type="button" data-key="control" class="ctrl">ctrl</button>
+    <button type="button" data-key="meta" class="mod pc"><span class="win">win</span><span class="linux">super</span></button>
+    <button type="button" data-key="alt" class="mod mac" aria-label="Option">⌥</button>
+    <button type="button" data-key="meta" class="mod mac" aria-label="Command">⌘</button>
+    <button type="button" data-key="alt" class="mod pc">alt</button>
+    <button type="button" data-key="space" class="space" aria-label="Space"></button>
+    <button type="button" data-key="meta" class="mod mac" aria-label="Command">⌘</button>
+    <button type="button" data-key="alt" class="mod mac" aria-label="Option">⌥</button>
+    <button type="button" data-key="altgraph" class="mod pc">alt gr</button>
+    <button type="button" data-key="fn" class="mod pc">fn</button>
+    <button type="button" data-key="contextmenu" class="mod pc">menu</button>
+    <button type="button" data-key="control" class="mod">ctrl</button>
+  </fieldset>
+
+  <div class="shortcuts">
+    {shortcuts.map(([key, label]) => (
+      <button type="button" data-action={key} aria-controls="demo session" hidden>
+        <span>{label}</span>
+        <span class="chord">
+          <kbd>Ctrl</kbd> + <kbd aria-label="backslash">\</kbd> then <kbd>{key.toUpperCase()}</kbd>
+        </span>
+      </button>
+    ))}
+  </div>
+</section>

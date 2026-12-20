@@ -1,0 +1,14 @@
+The following web fonts are distributed under the SIL Open Font License,
+Version 1.1. See OFL.txt in this directory for the full license.
+
+Cal Sans (cal-sans-latin.woff2)
+Copyright 2021 The Cal Sans Project Authors (https://github.com/calcom/sans)
+
+Manrope (manrope-latin.woff2)
+Copyright 2018 The Manrope Project Authors (https://github.com/googlefonts/manrope)
+
+Caveat (caveat-latin.woff2, subset for the demo hand lettering)
+Copyright 2014 The Caveat Project Authors (https://github.com/googlefonts/caveat)
+
+Geist Mono (geist-mono-latin.woff2)
+Copyright 2024 The Geist Project Authors (https://github.com/vercel/geist-font.git)

@@ -1,0 +1,503 @@
+# Wrapper Gateway Protocol v1
+
+Status: normative contract for the local-first rewrite. The CLI, the gateway
+library, and mobile viewers are built against this document in parallel. If an
+implementation needs to deviate, change this file first and say so in the
+commit message.
+
+## 1. Model
+
+Wrapper has no accounts and no hosted services. The user's machine is the
+server.
+
+| Term         | Meaning                                                                                          |
+| ------------ | ------------------------------------------------------------------------------------------------ |
+| Session host | A `wrapper shell-host` process. Owns one PTY and a loopback WebSocket server (unchanged).        |
+| Gateway      | One process per user per machine. Lets paired devices reach **shared** sessions on that machine. |
+| Device       | A paired client: the iOS viewer, or another computer's `wrapper` CLI.                            |
+| Pairing      | One-time exchange that gives a device a credential for one gateway. Replaces login.              |
+
+Rules that never bend:
+
+- An unshared session is reachable only on loopback with its registry token.
+  The gateway never exposes it.
+- The gateway listens only while a session is shared, a pairing window is open,
+  or a device is connected.
+- Every byte between a device and the gateway is end-to-end encrypted with
+  Noise (section 3). The network path (LAN, VPN, or a third-party tunnel) is
+  untrusted and sees only ciphertext.
+- The gateway stores no terminal content. It keeps a static key pair and a list
+  of device token hashes.
+
+## 2. Transport
+
+The gateway serves plain HTTP and WebSocket. Confidentiality and
+authentication come from section 3, not from TLS, so the same protocol runs
+over `ws://` on a LAN and over `wss://` through a tunnel.
+
+| Route             | Purpose                                                                   |
+| ----------------- | ------------------------------------------------------------------------- |
+| `GET /healthz`    | `200 {"ok":true,"service":"wrapper-gateway"}`. No other information.      |
+| `GET /v1/channel` | WebSocket upgrade. Everything else happens inside this encrypted channel. |
+
+Any other route returns `404`. The gateway accepts WebSocket **binary**
+messages only; a text message is a protocol error (close `4002`).
+
+Default port: `9727` (`9728` when `WRAPPER_ENV=development` or `test`). Override with
+`WRAPPER_GATEWAY_PORT` or `gateway.port` in `config.json`. Default bind:
+`0.0.0.0`; override with `gateway.bind`.
+
+An **address** is a base URL without a path: `ws://192.168.1.20:9727`,
+`ws://100.101.102.103:9727`, or `wss://example.trycloudflare.com`. Clients
+append `/v1/channel`. An address has scheme `ws` or `wss`, a host, an optional
+port, and nothing else (no userinfo, path, query, or fragment), and is at most
+255 characters. Its canonical form has a lowercase scheme and host, no default
+port, and no trailing slash; receivers normalize before comparing or storing.
+
+## 3. Encryption
+
+### 3.1 Handshake
+
+`Noise_NK_25519_ChaChaPoly_SHA256`, exactly as defined by the Noise Protocol
+Framework, revision 34. No PSK.
+
+- Initiator: the device. Responder: the gateway.
+- Responder static key: the gateway's X25519 public key, known to the device
+  from the pairing URI (section 6). This is what authenticates the gateway.
+- Prologue: the 17 ASCII bytes `wrapper-gateway/1`.
+- Handshake payloads are empty in v1. A peer MUST fail the handshake if a
+  decrypted handshake payload is not empty.
+
+Each handshake message is one WebSocket binary message, with no framing byte:
+
+| #   | Direction        | Tokens  | Bytes                                     |
+| --- | ---------------- | ------- | ----------------------------------------- |
+| 1   | device → gateway | `e, es` | 32 (ephemeral public key) + 16 (tag) = 48 |
+| 2   | gateway → device | `e, ee` | 32 (ephemeral public key) + 16 (tag) = 48 |
+
+After message 2 both sides call `Split()`. The first CipherState encrypts
+device → gateway, the second gateway → device. Nonces follow the Noise rule for
+ChaChaPoly: 4 zero bytes followed by the 64-bit little-endian counter.
+Transport-phase associated data is empty. There is no rekey in v1.
+
+The gateway closes the socket (`4002`) if message 1 is not exactly 48 bytes,
+fails to decrypt, or does not arrive within 10 seconds. Likewise the device
+fails the handshake if message 2 is not exactly 48 bytes or does not decrypt.
+
+### 3.2 Framing
+
+After the handshake every WebSocket binary message is one **fragment**:
+
+```
+fragment = flags (1 byte) || noise_ciphertext
+flags    = 0x01 if this is the last fragment of a logical message, else 0x00
+```
+
+- All other flag bits are reserved and MUST be zero.
+- Plaintext per fragment: at most 32768 bytes (ciphertext at most 32784).
+- A **logical message** is the concatenation of fragment plaintexts up to and
+  including the fragment with `0x01`. It is one UTF-8 JSON object.
+- A logical message is at most 131072 bytes (`MAX_MESSAGE`). A sender
+  never exceeds it; a receiver that would exceed it closes with `4002`.
+- Fragments of different logical messages never interleave.
+- Any decryption failure, reserved flag bit, or invalid JSON closes with `4002`.
+  Invalid JSON includes invalid UTF-8 (including a leading byte order mark) and
+  any JSON value that is not an object. Reassemble the bytes of all fragments
+  before decoding UTF-8: a multi-byte character may span two fragments.
+
+### 3.3 Message kinds
+
+A logical message is one of two things, told apart by which key is present:
+
+- A **control message** has a string `t` (section 4).
+- A **session frame** has a string `type` and is one of the frames in
+  section 5.1.
+
+A message with both or neither is a protocol error.
+
+A message with a string `t` that is not a valid control message (unknown `t`,
+missing or invalid fields) is answered with `error` `bad_request`; during
+opening (4.1) that error is followed by close `4003`. A session frame that is
+not valid under section 5.1 is dropped.
+
+## 4. Control messages
+
+Field names and string values are exact. Unknown fields are ignored. Any
+control message may carry a numeric `id` (an integer from 0 to 2^53 − 1); a
+direct reply echoes it.
+
+### 4.1 Opening
+
+The first logical message from the device MUST be `pair` or `auth`, sent
+within 10 seconds of the handshake; otherwise the gateway closes with `4008`.
+
+```jsonc
+// device → gateway: first contact
+{ "t": "pair", "code": "7N4KW02M", "device": { "name": "Can's iPhone", "platform": "ios", "app": "1.0.0" } }
+
+// gateway → device: the only time `token` is ever sent
+{ "t": "paired", "deviceId": "dev_3fK9pQ2xLmA1", "token": "<43 chars>", "role": "owner",
+  "gateway": { "id": "gw_...", "name": "cans-macbook", "version": "0.3.0", "protocol": 1 },
+  "addresses": ["ws://192.168.1.20:9727", "wss://example.trycloudflare.com"] }
+```
+
+```jsonc
+// device → gateway: every later connection
+{ "t": "auth", "deviceId": "dev_3fK9pQ2xLmA1", "token": "<43 chars>" }
+
+// gateway → device
+{ "t": "ready", "role": "owner",
+  "gateway": { "id": "gw_...", "name": "cans-macbook", "version": "0.3.0", "protocol": 1 },
+  "addresses": ["ws://192.168.1.20:9727", "wss://example.trycloudflare.com"] }
+```
+
+- `device.platform` is `"ios"`, `"cli"`, or another short lowercase string
+  (`[a-z][a-z0-9-]{0,15}`). `device.name` is 1 to 64 characters. `device.app`
+  (the client version, at most 32 characters) is optional.
+- Every name (`device.name`, `gateway.name`, the pairing URI `n`) counts
+  Unicode code points, is not blank, and contains no control characters
+  (U+0000–U+001F, U+007F–U+009F) and no bidi overrides or isolates
+  (U+202A–U+202E, U+2066–U+2069). Names are printed in terminals, so these are
+  refused, not stripped.
+- `gateway.id` is `gw_` followed by 12 base64url characters. `token` is the
+  canonical 43-character base64url form of 32 bytes.
+- `role` is `"owner"` or `"viewer"` (section 7).
+- After `paired` the channel is authenticated as the new device; no `auth` is
+  needed on that connection.
+- `addresses` is the gateway's current list in preference order, at most 6
+  entries (here and in `addresses`). The device replaces its stored list with
+  it.
+
+On failure the gateway sends `error` (4.4) and closes with `4003`.
+
+### 4.2 Sessions
+
+```jsonc
+{ "t": "sessions.list", "id": 1 }
+{ "t": "sessions", "id": 1, "sessions": [
+  { "id": "4J8K2PQ7XYZA", "title": "zsh", "shell": "/bin/zsh", "cwd": "/Users/can/dev/wrapper",
+    "createdAt": "2026-12-17T19:23:11.000Z", "access": "rw" } ] }
+
+{ "t": "sessions.watch" }     // gateway sends `sessions` now and again on every change
+{ "t": "sessions.unwatch" }
+```
+
+Only shared sessions are listed. `access` is `"rw"` or `"view"` for this
+device. `title` is the registry label when present, otherwise the basename of
+the shell or wrapped command.
+
+### 4.3 Opening a session
+
+```jsonc
+{ "t": "session.open", "id": 2, "sessionId": "4J8K2PQ7XYZA" }
+{ "t": "session.ready", "id": 2, "sessionId": "4J8K2PQ7XYZA", "access": "rw" }
+```
+
+After `session.ready` the channel carries session frames for that session
+(section 5). A channel carries at most one session for its lifetime. To leave,
+the device closes the WebSocket. A device that wants the live list and a
+terminal at once opens two channels.
+
+If the session is unknown or not shared the gateway replies `error` with
+`not_found` and keeps the channel open.
+
+### 4.4 Other
+
+```jsonc
+{ "t": "ping" }                                   // either direction, at most every 25 s when idle
+{ "t": "pong" }
+{ "t": "addresses", "addresses": ["..."] }        // gateway → device when its address list changes
+{ "t": "error", "id": 2, "code": "not_found", "message": "Session is not shared." }
+```
+
+| `code`           | When                                                |
+| ---------------- | --------------------------------------------------- |
+| `bad_request`    | Malformed or unexpected control message             |
+| `invalid_code`   | Pairing code wrong, used, or no pairing window open |
+| `expired_code`   | Pairing window closed                               |
+| `unknown_device` | `deviceId` not found or token mismatch              |
+| `revoked`        | Device was revoked                                  |
+| `rate_limited`   | Too many attempts                                   |
+| `not_found`      | Session unknown or not shared                       |
+| `forbidden`      | Action not allowed for this role                    |
+
+`unknown_device` covers both an unknown id and a wrong token so the two cannot
+be told apart.
+
+Liveness: the gateway also sends WebSocket ping frames on idle channels and
+closes a channel from which it has received nothing, not even a WebSocket
+pong, for 60 seconds. Standard WebSocket clients answer pings automatically,
+so a device does not have to send `ping` just to stay connected.
+
+## 5. Session frames
+
+The gateway proxies the session host's loopback server
+(`ws://127.0.0.1:<port>?token=<localToken>` from the session registry).
+
+Gateway → device, in order after `session.ready`:
+
+1. `viewer.caps` with `peerId` = the device id, `canInput` = (`access` is
+   `rw`), `isOwner` = (`role` is `owner`).
+2. Everything the session host sends: `session.opened`, replayed `output`,
+   live `output`, `error`, and finally `session.closed`.
+
+Device → gateway: `input`, `resize`, `detach`. The gateway:
+
+- drops `input` when the device's access is `view`;
+- forwards `resize` and `detach` unchanged;
+- ignores every other frame type from a device.
+
+When access changes while attached (the host toggled guest typing) the gateway
+sends a new `viewer.caps`.
+
+A device that does not keep up (the gateway's send buffer for its channel
+passes a fixed bound) is closed with `4008`; reconnecting gives it a fresh
+replay. A host `output` frame too large for one logical message is split into
+several `output` frames, never cut inside a character.
+
+### 5.1 Frames
+
+This is the session host's loopback protocol, carried unchanged inside the
+channel. A frame is a JSON object with a string `type`; unknown fields are
+ignored. `protocolVersion` is optional and must be `1` when present: senders
+include it, and frames without it (v0) stay valid.
+
+String limits count UTF-16 code units (names in section 4.1 are the only
+fields measured in code points). `sessionId` is 1 to 64 units; `from`, `to`,
+and `peerId` are 1 to 128. Integers are within ±(2^53 − 1). A `size` is
+`{ "cols", "rows" }`, both positive integers.
+
+| `type`           | Direction      | Fields (`?` = optional)                                                                         |
+| ---------------- | -------------- | ----------------------------------------------------------------------------------------------- |
+| `input`          | device → host  | `sessionId`, `data` (at most 65536), `from?`                                                    |
+| `resize`         | device → host  | `sessionId`, `size`, `from?`                                                                    |
+| `detach`         | device → host  | `sessionId`, `from?`                                                                            |
+| `viewer.caps`    | → device       | `sessionId`, `peerId`, `canInput` (boolean), `isOwner?` (boolean)                               |
+| `session.opened` | host → device  | `sessionId`, `size`                                                                             |
+| `output`         | host → device  | `sessionId`, `data` (at most 65536), `to?`                                                      |
+| `error`          | host → device  | `sessionId?`, `code` (`bad_message`, `wrong_session`, `internal`), `message` (at most 1024)     |
+| `session.closed` | host → device  | `sessionId`, `exitCode` (integer or `null`; required)                                           |
+| `attach`         | legacy         | `sessionId`                                                                                     |
+| `signal`         | legacy         | `sessionId`, `to`, `from`, `kind` (`offer`, `answer`, `ice`, `bye`), `data` (at most 65536)     |
+
+`from` and `to` were stamped by the retired relay; devices do not set them.
+`attach` and `signal` come from the relay and WebRTC era. They remain valid
+frames so older peers still parse, but the gateway never sends them and
+ignores them from devices. `fixtures/wire-v1.json` holds valid and invalid
+examples.
+
+### Close codes
+
+| Code   | Meaning                            |
+| ------ | ---------------------------------- |
+| `1001` | Gateway is shutting down           |
+| `4001` | Session ended                      |
+| `4002` | Protocol error                     |
+| `4003` | Unauthorized                       |
+| `4008` | Timed out or rate limited          |
+| `4011` | Session was unshared               |
+| `4012` | Device was revoked while connected |
+
+## 6. Pairing
+
+`wrapper pair` opens a **pairing window** on the gateway and shows a pairing
+URI as a QR code and as text.
+
+```
+wrapper://pair?v=1&k=<key>&c=<code>&n=<name>&a=<address>&a=<address>
+```
+
+| Param | Value                                                                         |
+| ----- | ----------------------------------------------------------------------------- |
+| `v`   | `1`                                                                           |
+| `k`   | Gateway static public key: 32 bytes, base64url, no padding (43 characters)    |
+| `c`   | Pairing code: 8 characters, no dash                                           |
+| `n`   | Gateway display name, percent-encoded                                         |
+| `a`   | One address (section 2), percent-encoded. Repeated, preference order, 1 to 6. |
+
+Parsing rules, so every implementation accepts the same URIs:
+
+- Values are percent-decoded; `+` is a literal plus, not a space. Encoders
+  write spaces as `%20`.
+- `v`, `k`, `c`, and `n` appear exactly once. Unknown parameters are ignored.
+- `k` must be canonical (the unused low bits of its last character are zero).
+- `c` is 8 uppercase alphabet characters.
+- Addresses are normalized (section 2); duplicates are dropped.
+- A URI is at most 2048 characters.
+
+Pairing code: 8 characters from `0123456789ABCDEFGHJKMNPQRSTVWXYZ`, shown as
+`XXXX-XXXX`. Matching ignores case, dashes, and spaces.
+
+A pairing window:
+
+- lasts 5 minutes and is consumed by the first successful `pair`;
+- is invalidated after 5 wrong codes;
+- carries the role the new device will get (`owner` by default,
+  `viewer` with `wrapper pair --view-only`).
+
+The gateway accepts at most 10 `pair` attempts per minute in total.
+
+The device stores, per gateway: id, name, static public key, address list,
+device id, and token. On iOS the token lives in the Keychain. Scanning a
+pairing URI for a gateway that is already paired (same `k`) updates its address
+list and pairs again only if the stored credential is rejected.
+
+## 7. Devices and access
+
+| Role     | Sessions listed | Typing                                                    |
+| -------- | --------------- | --------------------------------------------------------- |
+| `owner`  | All shared      | Always (`rw`)                                             |
+| `viewer` | All shared      | Only while the session has guest typing on (`Ctrl+\` `w`) |
+
+- Device id: `dev_` followed by 12 base64url characters.
+- Device token: 32 random bytes, base64url, no padding. The gateway stores only
+  its SHA-256 (lowercase hex of the hash of the token's 43 ASCII characters)
+  and compares in constant time.
+- `<config>/gateway/devices.json`, mode `0600`:
+  `{ "version": 1, "devices": [{ "id", "name", "platform", "role", "tokenHash", "createdAt", "lastSeenAt" }] }`
+- `<config>/gateway/identity.json`, mode `0600`:
+  `{ "version": 1, "gatewayId", "name", "privateKey", "publicKey", "createdAt" }`
+  with keys as base64url. Created on first start and never rotated implicitly.
+- Revoking a device removes its record and closes its channels with `4012`.
+  A later `auth` with the revoked credential gets `revoked` at least until the
+  gateway restarts, and `unknown_device` after that.
+
+Rate limits: 10 failed `auth` attempts per minute in total, then
+`rate_limited` and close `4008`. While limited, an `auth` with a valid
+credential is still accepted, so nobody who can reach a public address can
+lock paired devices out. At most 32 channels that have not finished opening
+(4.1) at once.
+
+## 8. Shared sessions
+
+The gateway reads the session registry (`<state>/sessions-direct.json`). It exposes a
+record only while `shared` is `true`. The registry record gains:
+
+| Field        | Type    | Meaning                                            |
+| ------------ | ------- | -------------------------------------------------- |
+| `guestInput` | boolean | Viewers may type in this session. Default `false`. |
+
+When a record stops being shared or disappears, the gateway closes every
+channel attached to it (`4011` unshared, `4001` ended) and pushes a fresh
+`sessions` to watchers.
+
+## 9. Reaching the gateway
+
+The address list is built in this order:
+
+1. Private LAN IPv4 addresses of active interfaces, as `ws://<ip>:<port>`.
+2. A Tailscale address when one exists (an interface address in
+   `100.64.0.0/10`), as `ws://<ip>:<port>`.
+3. Hosts from `gateway.hosts` in `config.json`, as given.
+4. The tunnel URL, when remote access is on.
+
+Remote access is the `remote` key in `config.json`:
+
+| Value      | Behavior                                                            |
+| ---------- | ------------------------------------------------------------------- |
+| `"ask"`    | Default. The first `wrapper share` asks once and stores the answer. |
+| `"tunnel"` | The gateway keeps a tunnel open while it runs.                      |
+| `"off"`    | LAN, VPN, and configured hosts only.                                |
+
+The v1 tunnel provider is a Cloudflare quick tunnel
+(`cloudflared tunnel --url http://127.0.0.1:<port>`): no account, a random
+`https://*.trycloudflare.com` URL that lasts as long as the process. The
+provider sits behind an interface so others can be added. Because of section 3
+the tunnel operator sees only ciphertext.
+
+The tunnel URL changes when the gateway restarts. A device learns the new one
+from `ready`/`addresses` whenever it connects by any path, or from a fresh
+pairing URI.
+
+Device connection strategy: try every stored address; start private addresses
+(`ws://` to RFC 1918, `100.64.0.0/10`, `.local`) immediately and the rest
+after 400 ms; the first channel to complete `auth` wins and the others are
+closed. Classification looks at the host only; loopback (`127.0.0.0/8`,
+`localhost`) also counts as private. When pairing, the race ends at the
+handshake: the device sends `pair` on the first channel whose handshake
+completes and closes the others, because a pairing code is single use and
+every extra attempt counts against the window's wrong-code limit.
+
+## 10. CLI surface
+
+| Command                                 | Behavior                                                                                  |
+| --------------------------------------- | ----------------------------------------------------------------------------------------- |
+| `wrapper share [command...]`            | Wrap and share. Starts the gateway if needed. Shows the pairing QR when no device exists. |
+| `wrapper pair [--view-only]`            | Open a pairing window, show QR and code, wait for the device.                             |
+| `wrapper devices`                       | List paired devices.                                                                      |
+| `wrapper devices revoke <id>`           | Revoke one.                                                                               |
+| `wrapper gateway status`                | Running or not, port, addresses, connected devices.                                       |
+| `wrapper gateway stop`                  | Stop it. Shared sessions stay shared and the next share restarts it.                      |
+| `wrapper gateway run`                   | Internal: run in the foreground.                                                          |
+| `wrapper remote add <pairing-uri>`      | Pair with another computer. Use `-` to read a link from stdin and `--name` for an alias. |
+| `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
+
+`Ctrl+\` `s`, `u`, `w`, `?` keep their meaning: share, unshare, toggle guest
+typing, status. Removed: `wrapper auth *`, `wrapper telemetry *`,
+`wrapper attach --relay`, `--code`.
+
+Gateway process state lives in `<state>/gateway.json`
+(`{ "pid", "port", "startedAt", "version", "controlPort", "controlToken" }`,
+mode `0600`; the last two are for section 12). It is written once both
+listeners are up and removed on exit; `<state>/gateway.lock` keeps a second
+gateway from starting. The gateway exits 60 seconds after the last shared
+session, pairing window, and connected device are gone.
+
+## 11. Fixtures
+
+`fixtures/gateway-v1.json` holds, for the Rust (`wrapper-protocol`) and Swift
+implementations:
+
+- Noise NK handshake and transport vectors (fixed static and ephemeral keys,
+  the two handshake messages, and several transport ciphertexts in each
+  direction), checked against the published Noise test vectors;
+- fragmentation cases, including a logical message that spans three fragments;
+- every control message in section 4;
+- pairing URIs with their parsed form, plus URIs that must be rejected.
+
+An implementation is conformant when it reproduces every vector byte for byte.
+`cargo test -p wrapper-protocol` replays every section, plus
+`fixtures/wire-v1.json` for section 5.1.
+
+Both files are checked in and never regenerated implicitly; change this
+document before changing them. The `conventions` field explains the encoding;
+the structure only grows. Control message JSON is compared structurally, not
+byte for byte.
+
+## 12. Local control API (local only)
+
+Not part of the device protocol: devices never see it, and mobile viewers do
+not implement it. It is how the CLI on the same machine drives its own gateway
+(`wrapper pair`, `devices`, `gateway status|stop`, the remote-access toggle).
+The CLI is its only client.
+
+- A separate HTTP listener bound to `127.0.0.1` only, on any free port,
+  published as `controlPort` in `<state>/gateway.json`.
+- Every request carries `Authorization: Bearer <controlToken>` (32 random
+  bytes, base64url, new on every start; compared in constant time). Missing or
+  wrong: `401`.
+- Requests with an `Origin` header, or whose `Host` is not `127.0.0.1` or
+  `localhost` (any port), get `403`, so web pages cannot reach the API, even
+  through DNS rebinding.
+- Bodies are JSON objects with `Content-Type: application/json`, at most
+  4096 bytes. Unknown body fields are a `400`.
+- Errors: `{ "error": { "code", "message" } }`, where `code` is one of
+  `unauthorized`, `forbidden`, `not_found`, `method_not_allowed`,
+  `bad_request`, `payload_too_large`, `too_many_requests`, `no_addresses`,
+  `not_configured`, `unavailable`, or `internal`.
+
+| Request                                | Body                               | Reply                                                                                                                                                                                                                                                           |
+| -------------------------------------- | ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `GET /v1/status`                       |                                    | pid, version, gateway id, name, public key, port, addresses, tunnel, pairing, connected devices, shared sessions                                                                                                                                                |
+| `POST /v1/pairing`                     | `{ "role"?: "owner" \| "viewer" }` | `{ windowId, role, code, formattedCode, uri, expiresAt, addresses }`. Cancels any open window. `409 no_addresses` when the address list is empty.                                                                                                               |
+| `GET /v1/pairing/<windowId>[?wait=ms]` |                                    | `{ "status": { "state": "open", "expiresAt" } }`, or `paired` (with `deviceId`), `expired`, `cancelled`, `invalidated`. With `wait`, holds the request until the state leaves `open` or the wait ends (at most 60000 ms; at most 16 waits at once, then `429`). |
+| `DELETE /v1/pairing/<windowId>`        |                                    | `{ "ok": true }`; `404` if that window is not open.                                                                                                                                                                                                             |
+| `GET /v1/devices`                      |                                    | `{ "devices": [{ id, name, platform, role, createdAt, lastSeenAt, channels }] }`. Never includes token hashes.                                                                                                                                                  |
+| `PATCH /v1/devices/<id>`               | `{ "name" }`                       | `{ "ok": true }`. Name rules as in 4.1.                                                                                                                                                                                                                         |
+| `DELETE /v1/devices/<id>`              |                                    | `{ "ok": true }`. Revokes it and closes its channels with `4012`.                                                                                                                                                                                               |
+| `GET /v1/tunnel`                       |                                    | `{ "tunnel": { status, url, error, enabled } }`                                                                                                                                                                                                                 |
+| `PUT /v1/tunnel`                       | `{ "enabled": boolean }`           | Same as `GET`. `409 unavailable` when no verified `cloudflared` exists (downloading it needs the user's consent, which only the CLI can ask for); `409 not_configured` without a tunnel provider.                                                               |
+| `POST /v1/stop`                        |                                    | `{ "ok": true }`, then the gateway shuts down (channels close with `1001`).                                                                                                                                                                                     |
+
+Times are ISO 8601 strings. `status` is `starting`, `running`, `restarting`,
+`error`, or `off`.

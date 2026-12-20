@@ -1,0 +1,59 @@
+---
+// The methods live in `src/install.ts` so `/index.md` lists the same ones.
+import { brew, brewNote, brewPending, brewToday, commands, guide, release, tag, windows } from "../install";
+import { preview } from "../site";
+import InstallCommand from "./InstallCommand.astro";
+import InstallFiles from "./InstallFiles.astro";
+import OsIcon from "./OsIcon.astro";
+---
+
+<section class="installer" id="install" aria-label="Install the Wrapper CLI">
+  <svg class="sr-only" aria-hidden="true">
+    <symbol id="download-icon" viewBox="0 0 20 20">
+      <path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" />
+    </symbol>
+  </svg>
+  <fieldset class="systems">
+    <legend class="sr-only">Choose the computer that runs your sessions</legend>
+    <label><input type="radio" name="os" value="mac" checked /><OsIcon name="apple" />macOS</label>
+    <label><input type="radio" name="os" value="win" /><OsIcon name="windows" />Windows</label>
+    <label><input type="radio" name="os" value="linux" /><OsIcon name="linux" />Linux</label>
+  </fieldset>
+
+  <div class="methods">
+    {release && <InstallFiles url={release} platform="darwin" />}
+    {commands.map(command => (
+      <div class="method" data-systems={command.systems}>
+        <span class="method-title">
+          {command.label}
+          {command.detail && <small><a href={command.guide}>{command.detail}</a></small>}
+        </span>
+        <InstallCommand label={command.detail ? `${command.label} (${command.detail})` : command.label} text={command.text} />
+      </div>
+    ))}
+    <div class="method" data-systems="mac">
+      <span class="method-title">Homebrew<small><a href={`${guide}#homebrew`}>{brewNote}</a></small></span>
+      <InstallCommand label="Homebrew" text={brew} pending={brewPending} pendingNote={brewToday} />
+    </div>
+    <InstallFiles url={release} platform="linux">
+      <a slot="brew-guide" data-format="brew" href={`${guide}#homebrew`}>{brewNote}</a>
+      <InstallCommand label="Homebrew" text={brew} format="brew" pending={brewPending} pendingNote={brewToday} />
+    </InstallFiles>
+  </div>
+
+  <div class="install-meta">
+    {release ? (
+      <>
+        <span>{preview ? "Unsigned preview" : tag}</span>
+        <a data-systems="mac" href={`${release}/checksums.txt`}>SHA-256</a>
+        <span class="hashes" data-systems="linux win">
+          SHA-256:
+          <a href={`${release}/linux-packages-checksums.txt`}>Packages</a>
+          <a href={`${release}/checksums.txt`}>Binaries</a>
+        </span>
+      </>
+    ) : <span>Free CLI · Rust 1.89+ to build today</span>}
+    <a class="guide" data-systems="mac linux" href={guide}>Install guide ↗</a>
+    <a class="guide" data-systems="win" href={windows}>Install in WSL 2 ↗</a>
+  </div>
+</section>

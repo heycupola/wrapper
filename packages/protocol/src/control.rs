@@ -1,0 +1,198 @@
+use serde_json::{Map, Value};
+
+use crate::check::{one, one_of, optional, safe_int, string};
+use crate::text::{base64url_char, valid_name};
+use crate::{ERROR_CODES, MAX_ADDRESSES, PROTOCOL_VERSION, canonical_address};
+
+type Object = Map<String, Value>;
+
+const ROLES: &[&str] = &["owner", "viewer"];
+const ACCESS: &[&str] = &["rw", "view"];
+const MAX_SESSIONS: usize = 1024;
+const MAX_ERROR_MESSAGE: usize = 1024;
+
+/// Validates a control message (section 4) in either direction and returns it
+/// with unknown fields removed and addresses in canonical form. `None` means
+/// the message is not a valid control message: answer `bad_request` when it
+/// has a string `t` and no string `type`, otherwise it is a protocol error.
+///
+/// Direction is the caller's concern: a gateway refuses `t` values that only
+/// a gateway sends, and a device the reverse.
+pub fn parse_control(value: &Value) -> Option<Value> {
+    let input = value.as_object()?;
+    let t = input.get("t")?.as_str()?;
+    if input.get("type").is_some_and(Value::is_string) {
+        return None;
+    }
+    let mut message = Fields::new(input);
+    message.out.insert("t".to_owned(), t.into());
+    message.optional("id", |v| message_id(v).map(Value::from))?;
+    match t {
+        "pair" => {
+            message.required("code", |v| text(v, 1, 32))?;
+            message.required("device", device)?;
+        }
+        "auth" => {
+            message.required("deviceId", device_id)?;
+            message.required("token", token)?;
+        }
+        "sessions.list" | "sessions.watch" | "sessions.unwatch" | "ping" | "pong" => {}
+        "session.open" => message.required("sessionId", session_id)?,
+        "paired" => {
+            message.required("deviceId", device_id)?;
+            message.required("token", token)?;
+            message.required("role", |v| one_of(v, ROLES).map(Value::from))?;
+            message.required("gateway", gateway)?;
+            message.required("addresses", addresses)?;
+        }
+        "ready" => {
+            message.required("role", |v| one_of(v, ROLES).map(Value::from))?;
+            message.required("gateway", gateway)?;
+            message.required("addresses", addresses)?;
+        }
+        "sessions" => message.required("sessions", sessions)?,
+        "session.ready" => {
+            message.required("sessionId", session_id)?;
+            message.required("access", access)?;
+        }
+        "addresses" => message.required("addresses", addresses)?,
+        "error" => {
+            message.required("code", |v| one_of(v, &ERROR_CODES).map(Value::from))?;
+            message.required("message", |v| text(v, 0, MAX_ERROR_MESSAGE))?;
+        }
+        _ => return None,
+    }
+    Some(Value::Object(message.out))
+}
+
+/// Copies checked fields, in schema order, into a fresh object.
+struct Fields<'a> {
+    input: &'a Object,
+    out: Object,
+}
+
+impl<'a> Fields<'a> {
+    fn new(input: &'a Object) -> Self {
+        Fields {
+            input,
+            out: Object::new(),
+        }
+    }
+
+    fn of(value: &'a Value) -> Option<Self> {
+        value.as_object().map(Fields::new)
+    }
+
+    fn required(&mut self, key: &str, check: impl FnOnce(&Value) -> Option<Value>) -> Option<()> {
+        let value = check(self.input.get(key)?)?;
+        self.out.insert(key.to_owned(), value);
+        Some(())
+    }
+
+    fn optional(&mut self, key: &str, check: impl FnOnce(&Value) -> Option<Value>) -> Option<()> {
+        if let Some(value) = optional(self.input, key, check)? {
+            self.out.insert(key.to_owned(), value);
+        }
+        Some(())
+    }
+
+    fn done(self) -> Option<Value> {
+        Some(Value::Object(self.out))
+    }
+}
+
+/// An integer from 0 to 2^53 − 1, echoed by direct replies.
+fn message_id(value: &Value) -> Option<u64> {
+    safe_int(value).and_then(|n| u64::try_from(n).ok())
+}
+
+fn text(value: &Value, min: usize, max: usize) -> Option<Value> {
+    string(value, min, max).map(Value::from)
+}
+
+fn matching(value: &Value, rule: fn(&str) -> bool) -> Option<Value> {
+    value.as_str().filter(|s| rule(s)).map(Value::from)
+}
+
+fn prefixed_id(s: &str, prefix: &str) -> bool {
+    s.strip_prefix(prefix)
+        .is_some_and(|rest| rest.len() == 12 && rest.bytes().all(base64url_char))
+}
+
+fn device_id(value: &Value) -> Option<Value> {
+    matching(value, |s| prefixed_id(s, "dev_"))
+}
+
+/// 32 bytes as canonical base64url: the last of 43 characters carries 2 zero bits.
+fn token(value: &Value) -> Option<Value> {
+    matching(value, |s| {
+        let bytes = s.as_bytes();
+        bytes.len() == 43
+            && bytes[..42].iter().all(|&b| base64url_char(b))
+            && b"AEIMQUYcgkosw048".contains(&bytes[42])
+    })
+}
+
+fn platform(s: &str) -> bool {
+    let bytes = s.as_bytes();
+    (1..=16).contains(&bytes.len())
+        && bytes[0].is_ascii_lowercase()
+        && bytes[1..]
+            .iter()
+            .all(|&b| b.is_ascii_lowercase() || b.is_ascii_digit() || b == b'-')
+}
+
+fn name(value: &Value) -> Option<Value> {
+    matching(value, valid_name)
+}
+
+fn session_id(value: &Value) -> Option<Value> {
+    text(value, 1, 64)
+}
+
+fn access(value: &Value) -> Option<Value> {
+    one_of(value, ACCESS).map(Value::from)
+}
+
+fn device(value: &Value) -> Option<Value> {
+    let mut device = Fields::of(value)?;
+    device.required("name", name)?;
+    device.required("platform", |v| matching(v, platform))?;
+    device.optional("app", |v| text(v, 1, 32))?;
+    device.done()
+}
+
+fn gateway(value: &Value) -> Option<Value> {
+    let mut gateway = Fields::of(value)?;
+    gateway.required("id", |v| matching(v, |s| prefixed_id(s, "gw_")))?;
+    gateway.required("name", name)?;
+    gateway.required("version", |v| text(v, 1, 32))?;
+    gateway.required("protocol", |v| one(v).map(|()| PROTOCOL_VERSION.into()))?;
+    gateway.done()
+}
+
+/// Up to six canonicalized addresses. Only pairing URIs remove duplicates.
+fn addresses(value: &Value) -> Option<Value> {
+    let list = value
+        .as_array()
+        .filter(|list| list.len() <= MAX_ADDRESSES)?;
+    list.iter()
+        .map(|v| canonical_address(v.as_str()?).ok().map(Value::from))
+        .collect()
+}
+
+fn sessions(value: &Value) -> Option<Value> {
+    let list = value.as_array().filter(|list| list.len() <= MAX_SESSIONS)?;
+    list.iter().map(session).collect()
+}
+
+fn session(value: &Value) -> Option<Value> {
+    let mut session = Fields::of(value)?;
+    session.required("id", session_id)?;
+    session.required("title", |v| text(v, 0, 256))?;
+    session.required("shell", |v| text(v, 0, 1024))?;
+    session.required("cwd", |v| text(v, 0, 4096))?;
+    session.required("createdAt", |v| text(v, 0, 64))?;
+    session.required("access", access)?;
+    session.done()
+}

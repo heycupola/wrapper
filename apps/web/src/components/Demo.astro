@@ -1,0 +1,126 @@
+---
+// Two views of one example. Nothing in the browser connects to a terminal.
+import DesktopBar from "./DesktopBar.astro";
+import DeviceClock from "./DeviceClock.astro";
+import Transcript from "./Transcript.astro";
+
+const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
+---
+
+<figure id="demo" class="showcase" aria-label="Simulated terminal on a computer and a paired phone">
+  <div class="devices" aria-hidden="true">
+    <div class="laptop">
+      <div class="display">
+        <DesktopBar />
+        <div class="window">
+          <div class="titlebar">
+            <span class="mac-only lights"></span>
+            <svg class="linux-only new-tab" viewBox="0 0 20 20">
+              <rect x="1" y="2" width="18" height="16" rx="3"/><path d="M5 10h10M10 5v10"/>
+            </svg>
+            <span class="window-tab">
+              <svg class="win-only" viewBox="0 0 18 18">
+                <rect x="0" y="1" width="18" height="16" rx="3" fill="#e95420" stroke="none"/>
+                <path d="m4 6 3 3-3 3m5 0h5"/>
+              </svg>
+              <span data-window-name>wrapper • host • 4J8K2P • shared • view</span>
+              <svg class="win-only" viewBox="0 0 18 18"><path d="m5 5 8 8m0-8-8 8"/></svg>
+            </span>
+            <svg class="win-only" viewBox="0 0 42 18"><path d="M2 9h14M9 2v14m20-9 5 5 5-5"/></svg>
+            <svg class="win-only window-controls" viewBox="0 0 94 18">
+              <path d="M1 9h12m28-6h12v12H41Zm40 0 12 12m0-12L81 15"/>
+            </svg>
+            <svg class="linux-only window-controls" viewBox="0 0 108 20">
+              <circle cx="7" cy="9" r="5"/><path d="m11 13 4 4M24 5h12m-12 5h12m-12 5h12m14-2h9m10-7h8v8h-8Z"/>
+              <circle cx="98" cy="10" r="10" fill="#575459" stroke="none"/>
+              <path d="m94 6 8 8m0-8-8 8"/>
+          </svg>
+          </div>
+          <div class="shell">
+            <Transcript />
+          </div>
+        </div>
+        <div class="mac-only dock">
+          <img src="/finder.webp" width="88" height="88" alt="">
+          <img src="/terminal.webp" width="88" height="88" alt="">
+          <span class="dock-mark"><svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 0H16V4H4V16H0ZM6 6H16V16H6Z"/></svg></span>
+        </div>
+      </div>
+      <div class="laptop-base"></div>
+    </div>
+    <div class="phone">
+      <div class="phone-glass">
+        <div class="phone-status">
+          <DeviceClock />
+          <i></i>
+          <svg viewBox="0 0 58 12" fill="currentColor">
+            <path d="M1 7h2v4H1zm4-2h2v6H5zm4-2h2v8H9zm4-2h2v10h-2z"/>
+            <path d="M18 4a10 10 0 0 1 14 0l-1.6 1.6a8 8 0 0 0-10.8 0ZM21 7q4-4 8 0l-1.6 1.6a3.5 3.5 0 0 0-4.8 0Zm2.5 2.5q1.5-1.5 3 0L25 11Z"/>
+            <rect x="35" y="1.5" width="19" height="9" rx="2.5" stroke="currentColor" fill="none"/>
+            <rect x="37" y="3.5" width="15" height="5" rx="1"/><path d="M56 4.5h1v3h-1z"/>
+          </svg>
+        </div>
+        <div class="sessions disconnected">
+          <strong>Terminals</strong>
+          <div class="paired">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
+              <rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M1 20h22"/>
+            </svg>
+            <div><span data-host-name>MacBook Pro</span><small>Local network</small></div>
+          </div>
+          <div class="welcome">
+            <img src="/shelly.svg" width="196" height="154" alt="Shelly, a hermit crab carrying a terminal" decoding="async">
+            <strong>No shared sessions</strong>
+            <span>Share a terminal from your computer to see it here.</span>
+          </div>
+        </div>
+        <div class="phone-nav connected">
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m5 6 4 4-4 4m6 0h4"/></svg>
+          <div><span data-program-name>claude</span><small data-host-name>MacBook Pro</small></div>
+        </div>
+        <div class="phone-screen connected">
+          <Transcript />
+        </div>
+        <div class="watching">View only</div>
+        <!-- Part of the illustration. Playback controls are outside the phone. -->
+        <div class="touch-keys connected">
+          {rows.map((row, index) => (
+            <div>
+              {index === 2 && <span class="modifier"><svg viewBox="0 0 16 16"><path d="M1 9 8 2l7 7h-4v5H5V9Z"/></svg></span>}
+              {[...row].map(key => <span data-letter={key}>{key}</span>)}
+              {index === 2 && <span class="modifier"><svg viewBox="0 0 16 16"><path d="M1 8 5 3h10v10H5Zm6-2 5 4m0-4-5 4"/></svg></span>}
+            </div>
+          ))}
+          <div>
+            <span class="modifier">123</span>
+            <span data-letter=" ">space</span>
+            <span class="modifier" data-letter="enter">return</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <figcaption>
+    <span id="transcript-label" class="sr-only" aria-live="off" aria-atomic="true">Claude Code asks to edit checkout.ts. The same prompt appears on the phone.</span>
+    <div class="player" role="group" aria-label="Terminal examples" hidden>
+      <button class="playback" type="button" aria-label="Play examples">
+        <svg viewBox="0 0 20 20" aria-hidden="true">
+          <path class="play" d="M5 4a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 5 16Z" />
+          <path class="pause" d="M4.5 3h4v14h-4zm7 0h4v14h-4z" />
+          <path class="again" d="M3 9a7 7 0 1 1 1 4M3 4v5h5" />
+        </svg>
+      </button>
+      <span class="story-caption" id="caption"></span>
+      <button class="previous" type="button" aria-label="Previous example">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg>
+      </button>
+      <button class="next" type="button" aria-label="Next example">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg>
+      </button>
+    </div>
+    <div class="guest-caption" hidden>
+      <span></span>
+      <button type="button">Back to examples</button>
+    </div>
+  </figcaption>
+</figure>

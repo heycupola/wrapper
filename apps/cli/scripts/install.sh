@@ -24,7 +24,7 @@ INSTALL_DIR="${WRAPPER_INSTALL_DIR:-${HOME}/.wrapper}"
 BIN_DIR="${INSTALL_DIR}/bin"
 
 missing_commands=()
-for required in curl tar grep sed uname mktemp mkdir chmod cp mv rm; do
+for required in curl tar grep sed uname mktemp mkdir chmod mv rm; do
   if ! command -v "$required" >/dev/null 2>&1; then
     missing_commands+=("$required")
   fi
@@ -46,19 +46,15 @@ arch="$(uname -m)"
 case "${os}/${arch}" in
 Darwin/arm64 | Darwin/aarch64)
   platform="darwin-arm64"
-  helper="wrapper-pty-helper-aarch64-macos-none"
   ;;
 Darwin/x86_64 | Darwin/amd64)
   platform="darwin-x86_64"
-  helper="wrapper-pty-helper-x86_64-macos-none"
   ;;
 Linux/arm64 | Linux/aarch64)
   platform="linux-arm64"
-  helper="wrapper-pty-helper-aarch64-linux-musl"
   ;;
 Linux/x86_64 | Linux/amd64)
   platform="linux-x86_64"
-  helper="wrapper-pty-helper-x86_64-linux-musl"
   ;;
 *)
   die "unsupported platform: ${os} ${arch}; supported targets are macOS/Linux on arm64 or x86_64"
@@ -67,7 +63,7 @@ esac
 
 if [ "$VERSION" = "latest" ]; then
   latest_url="https://api.github.com/repos/${REPO}/releases/latest"
-  if ! latest_release="$(curl --fail --silent --show-error --location --retry 2 "$latest_url")"; then
+  if ! latest_release="$(curl --proto '=https' --fail --silent --show-error --location --retry 2 "$latest_url")"; then
     die "could not query ${latest_url}; the repository may not have a published release yet"
   fi
   VERSION="$(
@@ -82,7 +78,12 @@ elif [[ "$VERSION" != v* ]]; then
 fi
 
 if [[ ! "$VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+([-+][0-9A-Za-z.-]+)?$ ]]; then
-  die "invalid Wrapper version '${VERSION}'; expected a tag such as v0.1.0"
+  die "invalid Wrapper version '${VERSION}'; expected a tag such as v0.3.0"
+fi
+# The Classic archive requires a separate PTY helper. Never silently install
+# a different product when GitHub's latest release still points to Classic.
+if [[ "$REPO" == heycupola/wrapper && "$VERSION" =~ ^v0\.[012]\. ]]; then
+  die "$VERSION is Wrapper Classic (deprecated). For Classic downloads or direct pairing, see https://docs.wrapper.sh/guides/classic.html"
 fi
 
 archive="wrapper-${platform}.tar.gz"
@@ -91,11 +92,9 @@ if ! tmp_dir="$(mktemp -d 2>/dev/null)"; then
   die "could not create a temporary directory"
 fi
 wrapper_tmp=""
-helper_tmp=""
 cleanup() {
   rm -rf "$tmp_dir"
   [ -z "$wrapper_tmp" ] || rm -f "$wrapper_tmp"
-  [ -z "$helper_tmp" ] || rm -f "$helper_tmp"
 }
 trap cleanup EXIT
 
@@ -112,7 +111,7 @@ sha256_of() {
 download() {
   local url="$1"
   local destination="$2"
-  if ! curl --fail --silent --show-error --location --retry 2 "$url" -o "$destination"; then
+  if ! curl --proto '=https' --fail --silent --show-error --location --retry 2 "$url" -o "$destination"; then
     die "failed to download ${url}"
   fi
 }
@@ -146,77 +145,39 @@ if [ "$expected" != "$actual" ]; then
   exit 1
 fi
 
-if ! tar -tvzf "${tmp_dir}/${archive}" >"${tmp_dir}/archive-list.txt"; then
-  die "could not read ${archive}"
-fi
-seen_wrapper=0
-seen_helper=0
-while IFS= read -r listing; do
-  entry_type="${listing:0:1}"
-  entry="${listing##* }"
-  case "${entry_type}:${entry}" in
-  "d:." | "d:./" | "d:bin" | "d:bin/" | "d:./bin" | "d:./bin/")
-    ;;
-  "-:bin/wrapper" | "-:./bin/wrapper")
-    seen_wrapper=$((seen_wrapper + 1))
-    ;;
-  "-:bin/${helper}" | "-:./bin/${helper}")
-    seen_helper=$((seen_helper + 1))
-    ;;
-  *)
-    die "${archive} contains an unexpected or unsafe entry: ${entry}"
-    ;;
-  esac
-done <"${tmp_dir}/archive-list.txt"
-if [ "$seen_wrapper" -ne 1 ] || [ "$seen_helper" -ne 1 ]; then
-  die "${archive} must contain exactly bin/wrapper and bin/${helper}"
-fi
-
-mkdir -p "${tmp_dir}/extracted"
-if ! tar -xzf "${tmp_dir}/${archive}" -C "${tmp_dir}/extracted"; then
-  die "could not extract ${archive}"
-fi
-if [ ! -f "${tmp_dir}/extracted/bin/wrapper" ] ||
-  [ -L "${tmp_dir}/extracted/bin/wrapper" ] ||
-  [ ! -f "${tmp_dir}/extracted/bin/${helper}" ] ||
-  [ -L "${tmp_dir}/extracted/bin/${helper}" ]; then
-  die "${archive} did not extract the expected regular files"
+# Stream only the named member, never extract paths or links onto disk.
+if ! names="$(tar -tzf "${tmp_dir}/${archive}")" || [ "$names" != bin/wrapper ] ||
+  ! listing="$(tar -tvzf "${tmp_dir}/${archive}")" || [ "${listing:0:1}" != "-" ]; then
+  die "${archive} must contain only the regular file bin/wrapper. Use a single-binary release."
 fi
 
 mkdir -p "$BIN_DIR"
-wrapper_tmp="${BIN_DIR}/.wrapper.new.$$"
-helper_tmp="${BIN_DIR}/.${helper}.new.$$"
-cp "${tmp_dir}/extracted/bin/wrapper" "$wrapper_tmp"
-cp "${tmp_dir}/extracted/bin/${helper}" "$helper_tmp"
-chmod 755 "$wrapper_tmp" "$helper_tmp"
+wrapper_tmp="$(mktemp "${BIN_DIR}/.wrapper.XXXXXXXX")"
+if ! tar -xOzf "${tmp_dir}/${archive}" bin/wrapper >"$wrapper_tmp" || [ ! -s "$wrapper_tmp" ]; then
+  die "could not extract bin/wrapper"
+fi
+chmod 755 "$wrapper_tmp"
+[ ! -d "${BIN_DIR}/wrapper" ] || die "${BIN_DIR}/wrapper is a directory"
 mv -f "$wrapper_tmp" "${BIN_DIR}/wrapper"
 wrapper_tmp=""
-mv -f "$helper_tmp" "${BIN_DIR}/${helper}"
-helper_tmp=""
 
-if [ -t 1 ] && [ -z "${NO_COLOR:-}" ]; then
+if [ -t 1 ] && [ -z "${NO_COLOR+x}" ] && [ "${TERM:-}" != dumb ]; then
   c_reset=$'\033[0m'
   c_dim=$'\033[2m'
-  c_cyan=$'\033[36m'
-  c_cyan_bright=$'\033[96m'
-  c_blue=$'\033[34m'
-  c_blue_bright=$'\033[94m'
-  c_magenta=$'\033[35m'
-  c_green=$'\033[32m'
+  c_amber=$'\033[33m'
+  case "${COLORTERM:-}" in truecolor | 24bit) c_amber=$'\033[38;2;255;178;36m' ;; esac
 else
-  c_reset="" c_dim="" c_cyan="" c_cyan_bright="" c_blue="" c_blue_bright="" c_magenta="" c_green=""
+  c_reset="" c_dim="" c_amber=""
 fi
 
 echo
-printf '%s\n' "  ${c_cyan_bright}__      __ _ __   __ _  _ __   _ __    ___  _ __ ${c_reset}"
-printf '%s\n' "  ${c_cyan}\\ \\ /\\ / /| '__| / _\` || '_ \\ | '_ \\  / _ \\| '__|${c_reset}"
-printf '%s\n' "  ${c_blue_bright} \\ V  V / | |   | (_| || |_) || |_) ||  __/| |   ${c_reset}"
-printf '%s\n' "  ${c_blue}  \\_/\\_/  |_|    \\__,_|| .__/ | .__/  \\___||_|   ${c_reset}"
-printf '%s\n' "  ${c_magenta}                       |_|    |_|                ${c_reset}"
+printf '%s\n' '  ████████'
+printf '%s\n' "  ██ ${c_amber}▄▄▄▄▄${c_reset}  wrapper ${c_dim}${VERSION}${c_reset}"
+printf '%s\n' "  ██ ${c_amber}█████${c_reset}  Your terminal, on your phone."
+printf '%s\n' "  ██ ${c_amber}█████${c_reset}"
 echo
-printf '%s\n' "  ${c_dim}Bring your terminal to your phone, on demand.${c_reset}  ${c_dim}${VERSION}${c_reset}"
-echo
-echo "${c_green}✓${c_reset} Installed Wrapper ${VERSION} into ${INSTALL_DIR}"
+echo "Installed Wrapper ${VERSION} into ${INSTALL_DIR}"
+echo "License: Wrapper Source License 1.0 (wrapper license)"
 other_wrappers=""
 for brew_wrapper in \
   /opt/homebrew/bin/wrapper \
@@ -228,11 +189,16 @@ for brew_wrapper in \
 done
 if [ -n "$other_wrappers" ]; then
   echo "Note: Homebrew Wrapper is also installed (${other_wrappers})."
-  echo "${BIN_DIR} is earlier on PATH, so \`wrapper --version\` uses this curl install."
+  echo "Use \`command -v wrapper\` to check which copy is on PATH first."
   echo "Re-run this installer to update it. \`brew upgrade\` updates Homebrew's copy only."
 fi
-if [[ ":$PATH:" != *":${BIN_DIR}:"* ]]; then
-  shell_name="${SHELL##*/}"
+if [ -n "${WRAPPER_INSTALL_DIR:-}" ]; then
+  echo "Custom prefix: add ${BIN_DIR} to PATH if needed."
+elif [[ ":$PATH:" != *":${BIN_DIR}:"* ]]; then
+  shell_name="${SHELL:-sh}"
+  shell_name="${shell_name##*/}"
+  quoted_bin=${BIN_DIR//\'/\'\\\'\'}
+  path_line="export PATH='${quoted_bin}':\"\$PATH\""
   case "$shell_name" in
   zsh) profile="$HOME/.zshrc" ;;
   bash)
@@ -245,11 +211,10 @@ if [[ ":$PATH:" != *":${BIN_DIR}:"* ]]; then
   fish)
     profile="$HOME/.config/fish/config.fish"
     mkdir -p "${profile%/*}"
-    path_line="fish_add_path ${BIN_DIR}"
+    path_line="fish_add_path '${quoted_bin}'"
     ;;
   *) profile="$HOME/.profile" ;;
   esac
-  path_line="${path_line:-export PATH=\"${BIN_DIR}:\$PATH\"}"
   if ! grep -Fqx "$path_line" "$profile" 2>/dev/null; then
     printf "\n%s\n" "$path_line" >>"$profile"
   fi
@@ -259,8 +224,7 @@ fi
 
 echo
 echo "  Get started"
-echo "    ${c_dim}\$${c_reset} ${c_cyan}wrapper auth login${c_reset}   Sign in with your Wrapper account"
-echo "    ${c_dim}\$${c_reset} ${c_cyan}wrapper share${c_reset}        Wrap this shell and share it"
-echo "    ${c_dim}\$${c_reset} ${c_cyan}wrapper --help${c_reset}       See all commands"
+echo "    ${c_dim}\$${c_reset} wrapper share        Wrap this shell and share it"
+echo "    ${c_dim}\$${c_reset} wrapper --help       See all commands"
 echo
 echo "  ${c_dim}Sharing does not patch your shell config. Optional: wrapper install --dry-run${c_reset}"

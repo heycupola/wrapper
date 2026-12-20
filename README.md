@@ -1,228 +1,147 @@
 <p align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="./apps/web/public/wrapper-icon-light.svg">
-    <source media="(prefers-color-scheme: light)" srcset="./apps/web/public/wrapper-icon-dark.svg">
-    <img alt="Wrapper" src="./apps/web/public/wrapper-icon-dark.svg" width="48">
+    <source media="(prefers-color-scheme: dark)" srcset="./apps/docs/src/images/mark-on-dark.svg">
+    <img alt="Wrapper" src="./apps/docs/src/images/mark-on-light.svg" width="48" height="48">
   </picture>
 </p>
 
+<h1 align="center">Wrapper</h1>
+
 <p align="center">
-  <strong>Your terminal. On your phone. Only when you share.</strong><br>
-  Keep the real shell on your machine. Open it from an authenticated device when you choose.
+  Follow a coding agent or any terminal session from your phone.<br>
+  Your computer runs the commands. No Wrapper account or hosted relay.
 </p>
 
 <p align="center">
-  <a href="https://github.com/heycupola/wrapper/stargazers"><img src="https://img.shields.io/github/stars/heycupola/wrapper?style=flat" alt="GitHub Stars"></a>
-  <a href="https://github.com/heycupola/wrapper/blob/dev/LICENSE"><img src="https://img.shields.io/github/license/heycupola/wrapper" alt="License"></a>
-  <a href="https://docs.wrapper.sh"><img src="https://img.shields.io/badge/docs-docs.wrapper.sh-blue" alt="Docs"></a>
-  <a href="https://github.com/heycupola/wrapper/releases/tag/v0.2.4"><img src="https://img.shields.io/badge/release-v0.2.4-informational" alt="Latest release"></a>
+  <a href="https://docs.wrapper.sh">Docs</a> ·
+  <a href="https://wrapper.sh">Website</a> ·
+  <a href="./LICENSE">Source license</a> ·
+  <a href="./apps/docs/src/guides/classic.md">Wrapper Classic</a>
 </p>
 
-<p align="center">
-  <a href="https://wrapper.sh"><img src="./apps/docs/images/wrapper-session-overview.webp" alt="A macOS terminal running wrapper share next to an iPhone viewing the same session" width="800"></a>
-</p>
+Wrapper runs your shell, or one command, in a terminal session on your machine.
+Other terminals on the same machine can attach to it. When you share it, devices
+you have paired can open it too: another computer running `wrapper`, or the
+[iOS viewer](#ios-viewer).
 
-`wrapper share` wraps one shell (or `wrapper run -- claude` wraps one command)
-so an authenticated device can mirror it. Your prompt, plugins, and history
-behave as before. A session never leaves your machine until you share it.
-Unshare tears the tunnel down.
+- **Your real shell.** Prompt, plugins, history, files, and credentials stay on
+  your computer.
+- **One binary.** macOS and Linux, arm64 and x86_64. Windows runs the Linux
+  binary inside [WSL 2](./apps/docs/src/guides/windows.md).
+- **No account.** Pairing with a QR code or link replaces login. The maintainers
+  run no server, and Wrapper collects no telemetry.
+- **Encrypted end to end.** Devices talk to your computer over a Noise-encrypted
+  channel, so the network in between sees only ciphertext.
 
 ## Install
 
-Checksum-verified installer:
+**Wrapper Classic is deprecated.** The [v0.2.4 release](https://github.com/heycupola/wrapper/releases/tag/v0.2.4),
+[source](https://github.com/heycupola/wrapper/tree/v0.2.4) and
+[original docs](https://github.com/heycupola/wrapper/tree/v0.2.4/apps/docs)
+are still available. The public Homebrew tap still installs Classic, which
+uses sign-in rather than QR pairing. [Try both without replacing Classic](./apps/docs/src/guides/classic.md).
+
+For direct pairing, run this from the local-first checkout with Rust 1.89+:
 
 ```bash
-curl -fsSL https://wrapper.sh/install | bash
+cargo install --locked --path apps/cli
 ```
 
-Homebrew:
+See [Installation](./apps/docs/src/guides/installation.md) for verified
+archives, standalone APT and DNF packages, and installer requirements.
+
+## Use
+
+Start a coding session with `wrapper share -- claude` or `wrapper share -- codex`.
+Open it on a paired device to review changes and answer prompts. Wrapper
+shares the terminal; it doesn't require an integration with the tool.
+See [AI coding from your phone](./apps/docs/src/guides/ai-coding.md).
 
 ```bash
-brew install heycupola/tap/wrapper
+wrapper share            # start your shell in a shared session
+wrapper attach           # from another terminal on the same machine
+wrapper pair             # pair another device (QR code and link)
+wrapper run -- htop      # one command, not shared
 ```
 
-Supported installer targets: `darwin-arm64`, `darwin-x86_64`, `linux-arm64`,
-and `linux-x86_64`. Windows: use [WSL](https://learn.microsoft.com/windows/wsl/).
+In a running session, hold Control and press backslash (`\`). Release both,
+then press `s` to share, `u` to unshare, `w` to toggle guest typing, or `?`
+for status. Start each shortcut with `Ctrl+\`.
 
-More install options: [docs.wrapper.sh/guides/installation](https://docs.wrapper.sh/guides/installation).
-Latest CLI: [v0.2.4](https://github.com/heycupola/wrapper/releases/tag/v0.2.4).
-
-## 60 seconds
+On another computer, paste the link when prompted, then attach. Reading
+the link from stdin keeps it out of shell history.
 
 ```bash
-curl -fsSL https://wrapper.sh/install | bash
-wrapper auth login
-wrapper share
+wrapper remote add - --name work
+wrapper attach --remote work
 ```
 
-`wrapper share` wraps your real shell and opens a relay tunnel. It prints a
-share code. Join from another local terminal with `wrapper attach`, or from
-another device with the printed join command and share code. Owners skip the
-code; guests enter it in a hidden prompt.
+## How devices reach your computer
 
-In a running host: `Ctrl+\` then `s` shares, `Ctrl+\` then `u` unshares.
-Local attach stays on `127.0.0.1` and does not need Pro. Remote share requires
-Pro. Details: [docs.wrapper.sh](https://docs.wrapper.sh).
+1. Your local network, first.
+2. Tailscale or another private network you already use.
+3. An optional Cloudflare quick tunnel, only after you agree. Its address is
+   temporary, it can fail, and nobody guarantees it stays up. Cloudflare sees
+   connection metadata but not terminal content.
 
-## How it works
+There is no relay run by the maintainers. See
+[Connection paths](https://docs.wrapper.sh/reference/transports.html).
 
-1. You run `wrapper share`. It spawns your real shell inside a PTY and starts
-   a tiny local WebSocket server bound to `127.0.0.1`. Nothing is exposed until
-   share completes; metadata stays off Convex until then.
-2. From the same machine, `wrapper attach` connects to that local server and
-   mirrors the session. The transport stays on loopback and does not need the
-   relay, Pro, or a Convex session row.
-3. When you share, the CLI opens a Convex session, asks for a short-lived
-   host ticket, connects to the relay on Fly.io, and prints a secret share
-   code. You join your own devices with
-   `wrapper attach --relay --id <id>`; anyone else enters the code in a hidden
-   prompt, so knowing the session id alone is not enough.
-4. By default viewer input prefers a direct WebRTC data channel for lower
-   latency. The host keeps relay output available for fallback and mixed
-   viewers, and you can force relay-only mode with `WRAPPER_P2P=0`.
+## iOS viewer
 
-## Repository layout
+The native viewer for iPhone and iPad is a separate app.
+[Open TestFlight](https://testflight.apple.com/join/EcExtPqx) and check for
+**0.2.0 or later**. The earlier sign-in build cannot pair by QR.
+See [Mobile viewer](./apps/docs/src/guides/mobile-viewer.md) for requirements.
 
-This is a Bun and Turborepo monorepo.
+## Build from source
 
-```
-apps/
-  cli/      Wrapper CLI: shell wrapping, session registry, local + relay attach, device auth, default-on P2P
-  relay/    Relay service: authenticated WebSocket routing for shared sessions, deployed on Fly.io
-  web/      Next.js app on Vercel: landing page, device-login approval, onboarding, Pro upgrade
-  docs/     Mintlify documentation source, published at docs.wrapper.sh
-  mobile/   Git submodule pointer to the native SwiftUI iPhone/iPad viewer repository
-packages/
-  protocol/           Zod wire schema shared by every wrapper component (JSON frames + WebRTC signal)
-  backend/            Convex backend: Better Auth, session lifecycle, relay tickets, onboarding, billing
-  terminal/           Bun-native PTY layer using the wrapper-pty-helper binary
-  logger/             Consola logging plus opt-in PostHog telemetry
-  typescript-config/  Single-source tsconfig presets
-tools/
-  pty-helper/         C source and Makefile for the wrapper-pty-helper binary shipped with the CLI
+Requires Rust 1.89 or newer.
+
+```bash
+cargo build --release --locked -p wrapper    # target/release/wrapper
+cargo test --workspace --locked
+cargo clippy --workspace --all-targets -- -D warnings
+cargo fmt --all -- --check
 ```
 
-The CLI is the heart of the project. See
-[`apps/cli/README.md`](./apps/cli/README.md) for how the wrapping flow works
-and what every command does. The transport layer (relay WebSocket and the
-default direct WebRTC path) is documented in
-[`apps/cli/transport/README.md`](./apps/cli/transport/README.md).
+Run a development build with `WRAPPER_ENV=development`. It uses separate
+`wrapper-dev` state and config directories and gateway port `9728`, so it never
+touches a real installation.
 
-## Where to read next
+## Repository
 
-| Topic                                             | Document                                                         |
-| ------------------------------------------------- | ---------------------------------------------------------------- |
-| CLI commands, keystrokes, env vars                | [`apps/cli/README.md`](./apps/cli/README.md)                     |
-| Relay + direct P2P transports                     | [`apps/cli/transport/README.md`](./apps/cli/transport/README.md) |
-| Relay service and Fly deploy                      | [`apps/relay/README.md`](./apps/relay/README.md)                 |
-| Convex backend (auth, sessions, tickets, billing) | [`packages/backend/README.md`](./packages/backend/README.md)     |
-| Wire protocol                                     | [`packages/protocol/README.md`](./packages/protocol/README.md)   |
-| PTY internals                                     | [`packages/terminal/README.md`](./packages/terminal/README.md)   |
-| Logging and telemetry                             | [`packages/logger/README.md`](./packages/logger/README.md)       |
-| Dev and prod environments, deploy automation      | [`ENVIRONMENTS.md`](./ENVIRONMENTS.md)                           |
-| Production operations, incidents, backups, SLOs   | [`OPERATIONS.md`](./OPERATIONS.md)                               |
-| Public documentation                              | [`docs.wrapper.sh`](https://docs.wrapper.sh)                     |
-| Documentation source                              | [`apps/docs`](./apps/docs) (run `bun run --cwd apps/docs dev`)   |
+| Path                | Contents                                                     |
+| ------------------- | ------------------------------------------------------------ |
+| `apps/cli`          | The `wrapper` binary                                         |
+| `packages/terminal` | Native session host and PTY                                  |
+| `packages/gateway`  | Gateway for paired devices: pairing, devices, optional tunnel |
+| `packages/protocol` | Wire format; the spec is [`GATEWAY.md`](./packages/protocol/GATEWAY.md) |
+| `packages/state`    | Private, atomically written per-user files                   |
+| `tools/xtask`       | Release packaging, site checks and brand asset generation    |
+| [`apps/web`](./apps/web/README.md) | Static website for wrapper.sh (Astro: `make -C apps/web build`) |
+| `apps/docs`         | Documentation (mdBook: `mdbook build apps/docs`)             |
 
-`https://wrapper.sh` is the canonical production website, auth, installer,
-legal, and support origin. `https://docs.wrapper.sh` is the canonical public
-documentation origin.
+More reading:
 
-## Status
+- [Documentation](https://docs.wrapper.sh) (source in [`apps/docs/src`](./apps/docs/src))
+- [CLI reference](https://docs.wrapper.sh/reference/cli.html)
+- [Brand](./packages/brand/BRAND.md)
+- [Environments](./ENVIRONMENTS.md) and [operations](./OPERATIONS.md)
 
-The CLI core, the Convex auth and backend, the relay transport, and the web
-onboarding flow are implemented in this repository. Sharing attempts a direct
-WebRTC P2P data path by default, with the relay kept online for signaling and
-automatic fallback (`WRAPPER_P2P=0` forces relay-only mode). The terminal title
-shows the role, session, and active transport without reserving a screen row.
-CLI `v0.2.4` is the current share-first CLI release.
+## License and security
 
-The native iPhone/iPad viewer lives in the `apps/mobile` submodule (Simulator /
-TestFlight path). Do not treat App Store availability as the primary install
-path until a public TestFlight or App Store URL is published.
+The local-first CLI is source-available under the
+[Wrapper Source License 1.0](./LICENSE) © 2026 Cupola Labs, LLC. Run
+`wrapper license` for the full text. Personal use and unmodified internal
+use at work are free. Modifications and free redistribution are allowed for
+noncommercial purposes under the license. Selling Wrapper, charging for
+access (including subscriptions or hosting), or using a modified version
+commercially requires separate written permission from Cupola Labs, LLC.
+Contact [support@wrapper.sh](mailto:support@wrapper.sh) for licensing.
 
-The active focus is operational hardening:
+This is not an OSI open source license. [Classic's MIT license](https://github.com/heycupola/wrapper/blob/v0.2.4/LICENSE)
+and existing grants for MIT material remain intact. Third-party assets
+retain their own terms. The private iOS viewer is separate.
 
-- rotate `HOMEBREW_TAP_TOKEN` so release workflow can keep the tap in sync
-- keep dependency audit, lint, format, types, auth, and relay checks green
-- complete the TestFlight public beta for the iOS viewer, then App Store review
-- finish the remaining hosted-ops items in [`OPERATIONS.md`](./OPERATIONS.md)
-
-## Local development
-
-Requirements:
-
-- **Bun 1.3.5 or newer** for runtime, package management, and bundling.
-- **A POSIX system** (macOS or Linux). On Windows, run Wrapper inside
-  [WSL](https://learn.microsoft.com/windows/wsl/).
-
-Environment templates are included:
-
-- `.env.example` (shared)
-- `apps/cli/.env.example`
-- `apps/relay/.env.example`
-- `packages/backend/.env.example`
-
-Clone with the mobile submodule:
-
-```sh
-git clone --recurse-submodules https://github.com/heycupola/wrapper.git
-cd wrapper
-
-# For an existing clone:
-git submodule update --init --recursive
-```
-
-The mobile repository has its own git history. The parent repository tracks
-only its commit pointer. For mobile development on macOS, install the
-prerequisites in [`apps/mobile/README.md`](./apps/mobile/README.md), then
-generate the ignored Xcode project:
-
-```sh
-make -C apps/mobile bootstrap
-```
-
-```sh
-bun install            # one-time
-bun run check-types    # typecheck every package
-bun run lint           # oxlint
-bun run format         # oxfmt --write
-
-# try the wrapping flow locally
-cd apps/cli && NODE_ENV=development bun run index.ts shell-host
-```
-
-`NODE_ENV=development` moves every on-disk path into a `wrapper-dev` namespace
-under XDG state (or `%APPDATA%\wrapper-dev\` on Windows), points the relay and
-auth URLs at localhost, mirrors logs to stderr, and writes shell-config patches into
-a throwaway directory. A developer running the CLI locally can never corrupt a
-real installation's registry, logs, or shell config.
-
-Setting `CI` to any value disables telemetry and console output. For the full
-list of CLI environment variables, see
-[`apps/cli/README.md`](./apps/cli/README.md#environment-variables).
-
-## Tooling
-
-- **Bun** for runtime, package management, and bundling.
-- **Turborepo** for task orchestration and caching.
-- **oxlint and oxfmt** for linting and formatting (no ESLint, no Prettier).
-- **Lefthook** for git hooks (pre-commit oxfmt and oxlint, pre-push checks).
-- **Catalog dependencies** so shared packages such as `react`, `next`, `zod`,
-  and `typescript` use a single pinned version across the workspace.
-- **`bun run audit`** for advisory checks. Werift's abandoned `ip` dependency is
-  replaced by the tested `packages/ip` compatibility shim backed by
-  `ipaddr.js`. The audit script ignores only Bun's name-based false positive for
-  that private shim.
-
-## License
-
-This repository is [MIT](./LICENSE) © 2026 Cupola Labs, LLC.
-
-The iOS app in [`apps/mobile`](./apps/mobile) is a separate repository and is
-**not** covered by this MIT license.
-
-Security issues must be reported privately according to [`SECURITY.md`](./SECURITY.md).
-Hosted-service policies are published at
-[wrapper.sh/privacy-policy](https://wrapper.sh/privacy-policy) and
-[wrapper.sh/terms-of-service](https://wrapper.sh/terms-of-service).
+Report security issues privately as described in [`SECURITY.md`](./SECURITY.md).

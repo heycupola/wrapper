@@ -1,0 +1,77 @@
+---
+import * as install from "../install";
+import { docs } from "../site";
+
+interface Props {
+  url: string;
+  platform: "darwin" | "linux";
+}
+const { url, platform } = Astro.props;
+const mac = platform === "darwin";
+const systems = mac ? "mac" : "linux win";
+const arches = install.arches[platform];
+const { packages } = install;
+const file = (arch: string, extension: string) => install.file(url, platform, arch, extension);
+---
+
+{!mac && (
+  <div class="method package" data-systems={systems}>
+    <span class="method-title">
+      Package
+      <small>
+        {packages.map(pkg => (
+          <a data-format={pkg.value} href={`${docs}/guides/installation.html#${pkg.guide}`}>{pkg.manager} guide ↗</a>
+        ))}
+        <slot name="brew-guide" />
+      </small>
+    </span>
+    <fieldset class="choices">
+      <legend class="sr-only">Linux package manager</legend>
+      {packages.map((pkg, i) => (
+        <label title={pkg.title}>
+          <input type="radio" name="package" value={pkg.value} aria-label={pkg.title} checked={i === 0} />
+          {pkg.label}
+        </label>
+      ))}
+      <label title="Homebrew on Linux">
+        <input type="radio" name="package" value="brew" aria-label="Homebrew on Linux" />
+        Brew
+      </label>
+    </fieldset>
+    {url ? packages.map(pkg => arches.map(arch => (
+      <a class="file" data-format={pkg.value} data-linux={arch.value} href={file(arch.value, pkg.value)}
+         aria-label={`Download ${pkg.title} package for ${arch.label} (.${pkg.value})`} download>
+        <span>{arch.label} · .{pkg.value}</span>
+        <span class="action"><svg aria-hidden="true"><use href="#download-icon" /></svg></span>
+      </a>
+    ))) : packages.map(pkg => (
+      <a class="file build-guide" data-format={pkg.value} href={`${docs}/guides/installation.html#build-packages-locally`}>
+        <span>Build .{pkg.value}</span>
+        <span class="action" aria-hidden="true">↗</span>
+      </a>
+    ))}
+    <slot />
+  </div>
+)}
+{url && (
+  <div class="method" data-systems={systems}>
+    <span class="method-title">{mac ? "Download" : "Binary"}</span>
+    <fieldset class="choices">
+      <legend class="sr-only">{mac ? "Mac processor" : "Architecture for both Linux package and binary"}</legend>
+      {arches.map((arch, i) => (
+        <label>
+          <input type="radio" name={platform} value={arch.value} checked={i === 0} />
+          {arch.label}
+        </label>
+      ))}
+    </fieldset>
+    {arches.map(arch => (
+      <a class="file" data-darwin={mac ? arch.value : undefined} data-linux={mac ? undefined : arch.value}
+         href={file(arch.value, "tar.gz")} download
+         aria-label={`Download Wrapper for ${mac ? "macOS" : "Linux"} ${arch.label} (.tar.gz)`}>
+        <span>.tar.gz</span>
+        <span class="action"><svg aria-hidden="true"><use href="#download-icon" /></svg></span>
+      </a>
+    ))}
+  </div>
+)}
