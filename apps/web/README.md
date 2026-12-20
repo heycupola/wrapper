@@ -104,9 +104,11 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   project root and include sources outside that directory so the build can
   read `../cli/scripts/` and `../docs/src/SUMMARY.md` and embed
   `../../LICENSE` on `/license/`.
-  `vercel.json` sets the install and build commands,
-  the security headers and the `www` redirect. Add both `wrapper.sh` and
-  `www.wrapper.sh` to the project, with `wrapper.sh` as the primary domain.
+  `vercel.json` sets the install and build commands and the security
+  headers. Add both `wrapper.sh` and `www.wrapper.sh` to the project, with
+  `wrapper.sh` as the primary domain, so Vercel redirects `www` to it. Keep
+  that redirect a domain setting: a second one in `vercel.json` loops with a
+  project whose primary domain is still `www`.
 - After the first deploy, submit `https://wrapper.sh/sitemap.xml` in Google
   Search Console and check a page in a social preview debugger.
 - For another static host, apply `static/_headers` or equivalent headers.

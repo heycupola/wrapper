@@ -5,14 +5,6 @@
   "buildCommand": "bun run build",
   "outputDirectory": "public",
   "cleanUrls": true,
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [{ "type": "host", "value": "www.wrapper.sh" }],
-      "destination": "https://wrapper.sh/:path*",
-      "permanent": true
-    }
-  ],
   "rewrites": [{ "source": "/opengraph-image", "destination": "/og.png" }],
   "headers": [
     {
