@@ -1,27 +1,10 @@
 ---
-import { docs, preview, site } from "../site";
+// The methods live in `src/install.ts` so `/index.md` lists the same ones.
+import { brew, brewNote, brewPending, brewToday, commands, guide, release, tag, windows } from "../install";
+import { preview } from "../site";
 import InstallCommand from "./InstallCommand.astro";
 import InstallFiles from "./InstallFiles.astro";
 import OsIcon from "./OsIcon.astro";
-
-const tag = site.cliRelease;
-const published = Boolean(tag) && !preview;
-const release = preview ? "/downloads" : tag ? `${site.repo}/releases/download/${tag}` : "";
-const guide = `${docs}/guides/installation.html`;
-const windows = `${docs}/guides/windows.html`;
-const commands = published ? [
-  { systems: "win", label: "PowerShell", detail: "WSL 2 only", guide: windows, text: "irm https://wrapper.sh/install.ps1 | iex" },
-  { systems: "linux", label: "Script", text: "curl -fsSL https://wrapper.sh/install | bash" },
-] : [
-  { systems: "win", label: "PowerShell", detail: "Set up WSL 2", guide: `${windows}#requirements`, text: "wsl --install -d Ubuntu" },
-  { systems: preview ? "linux" : "mac win linux", label: "Source", detail: "From checkout", guide: `${guide}#build-from-source`, text: "cargo install --locked --path apps/cli" },
-];
-// The tap serves Classic v0.2.4 until the first local-first release replaces
-// the formula. Until then the command is shown but not offered for copying.
-const brew = "brew install heycupola/tap/wrapper";
-const brewPending = published ? undefined : "Soon";
-const brewToday = "Until v0.3.0 is released, this formula installs Wrapper Classic v0.2.4.";
-const brewNote = published ? "Brew guide ↗" : "Arrives in v0.3.0";
 ---
 
 <section class="installer" id="install" aria-label="Install the Wrapper CLI">

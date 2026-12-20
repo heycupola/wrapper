@@ -1,4 +1,5 @@
 ---
+import * as install from "../install";
 import { docs } from "../site";
 
 interface Props {
@@ -8,14 +9,9 @@ interface Props {
 const { url, platform } = Astro.props;
 const mac = platform === "darwin";
 const systems = mac ? "mac" : "linux win";
-const arches = mac
-  ? [{ value: "arm64", label: "Apple silicon" }, { value: "x86_64", label: "Intel" }]
-  : [{ value: "x86_64", label: "x64" }, { value: "arm64", label: "ARM64" }];
-const packages = [
-  { value: "deb", label: "Debian", title: "Debian and Ubuntu", guide: "debian-and-ubuntu", manager: "APT" },
-  { value: "rpm", label: "Fedora", title: "Fedora and RHEL", guide: "fedora-and-rhel", manager: "DNF" },
-];
-const file = (arch: string, extension: string) => `${url}/wrapper-${platform}-${arch}.${extension}`;
+const arches = install.arches[platform];
+const { packages } = install;
+const file = (arch: string, extension: string) => install.file(url, platform, arch, extension);
 ---
 
 {!mac && (

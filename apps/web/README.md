@@ -22,6 +22,12 @@ together, release both, then press `S` to share. Repeat the prefix before
 shortcut or individual keys. Escape cancels the prefix. Reset returns the
 preview to the owner examples.
 
+Every page has a Markdown twin for language models: `/index.md` for the home
+page, `/<page>.md` for the others and a site index at `/llms.txt`. They are
+built from the same data as the HTML, so they change with it. The switch in
+the footer shows the twin in place. `static/view.js` fetches it on demand and
+stores nothing. Without JavaScript the switch is a link to the file.
+
 From the workspace root, with Bun and mdBook 0.5.4 on `PATH`:
 
 ```sh
@@ -46,6 +52,10 @@ social image, then rebuild both sites before running `check-sites`.
 - `src/pages/`: the home page, the Markdown pages from `src/content/pages/`,
   `sitemap.xml`, `robots.txt` and the per-page social images under `/og/`.
 - `src/site.ts`: URLs and release switches (see the publishing checklist).
+- `src/home.ts`, `src/install.ts`: the landing page's copy and install
+  methods, shared by the page and `/index.md`.
+- `src/markdown.ts`: builds the Markdown twins and `llms.txt`. The docs list
+  in `llms.txt` comes from `../docs/src/SUMMARY.md`.
 - `static/`: files served as-is. `cargo xtask brand` writes the icons,
   `lockup.svg` and the home page's `og.png` here. See the
   [brand guide](../../packages/brand/BRAND.md). Web fonts are served locally;
@@ -94,11 +104,13 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the
   project root and include sources outside that directory so the build can
-  read `../cli/scripts/` and embed `../../LICENSE` on `/license/`.
+  read `../cli/scripts/` and `../docs/src/SUMMARY.md` and embed
+  `../../LICENSE` on `/license/`.
   `vercel.json` sets the install and build commands,
   the security headers and the `www` redirect. Add both `wrapper.sh` and
   `www.wrapper.sh` to the project, with `wrapper.sh` as the primary domain.
 - After the first deploy, submit `https://wrapper.sh/sitemap.xml` in Google
   Search Console and check a page in a social preview debugger.
 - For another static host, apply `static/_headers` or equivalent headers.
-  All three installer URLs must serve the unmodified scripts as plain text.
+  All three installer URLs must serve the unmodified scripts as plain text,
+  and the `.md` files must be served as `text/markdown`.

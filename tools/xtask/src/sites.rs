@@ -104,35 +104,74 @@ pub fn check(root: &Path) -> Result<()> {
                     continue;
                 }
                 let url = base.join(raw)?;
-                let dir = match url.host_str() {
-                    Some("wrapper.sh" | "www.wrapper.sh") => &web,
-                    Some("docs.wrapper.sh") => &docs,
-                    _ => {
-                        ensure!(key == " href=\"", "external resource on {base}: {raw}");
-                        continue;
-                    }
+                let Some(dest) = local(&url, &web, &docs) else {
+                    ensure!(key == " href=\"", "external resource on {base}: {raw}");
+                    continue;
                 };
-                let mut dest = dir.join(url.path().trim_start_matches('/'));
-                if dest.is_dir() {
-                    dest.push("index.html");
-                }
-                ensure!(dest.is_file(), "{base} links to missing {url}");
-                if let Some(id) = url.fragment().filter(|s| !s.is_empty())
-                    && let Some(contents) = html.get(&dest)
-                {
-                    ensure!(
-                        contents.contains(&format!("id=\"{id}\""))
-                            || contents.contains(&format!("name=\"{id}\"")),
-                        "{base} links to missing anchor {url}"
-                    );
-                }
+                target(&url, &dest, &html).with_context(|| format!("on {base}"))?;
+                verified += 1;
+            }
+        }
+    }
+    // Language models follow the links in the Markdown twins and llms.txt.
+    let mut twins = 0;
+    for name in ["index.md", "llms.txt"] {
+        ensure!(web.join(name).is_file(), "{name} is missing");
+    }
+    for entry in fs::read_dir(&web)? {
+        let file = entry?.path();
+        let name = file.file_name().and_then(|s| s.to_str()).unwrap_or("");
+        if !name.ends_with(".md") && name != "llms.txt" {
+            continue;
+        }
+        twins += 1;
+        for link in fs::read_to_string(&file)?.split("](").skip(1) {
+            let Some((raw, _)) = link.split_once(')') else {
+                continue;
+            };
+            if raw.contains(char::is_whitespace) {
+                continue;
+            }
+            let url =
+                Url::parse(raw).with_context(|| format!("{name} has a relative link: {raw}"))?;
+            if let Some(dest) = local(&url, &web, &docs) {
+                target(&url, &dest, &html).with_context(|| format!("in {name}"))?;
                 verified += 1;
             }
         }
     }
     println!(
-        "{} pages · {verified} local targets · fonts, shell and PowerShell installers match",
+        "{} pages · {twins} Markdown twins · {verified} local targets · fonts, shell and PowerShell installers match",
         html.len()
     );
+    Ok(())
+}
+
+/// The built file a URL on either site points to, or `None` for another host.
+fn local(url: &Url, web: &Path, docs: &Path) -> Option<PathBuf> {
+    let dir = match url.host_str() {
+        Some("wrapper.sh" | "www.wrapper.sh") => web,
+        Some("docs.wrapper.sh") => docs,
+        _ => return None,
+    };
+    let mut dest = dir.join(url.path().trim_start_matches('/'));
+    if dest.is_dir() {
+        dest.push("index.html");
+    }
+    Some(dest)
+}
+
+/// Checks that `dest` exists and, for a page, that it has the URL's anchor.
+fn target(url: &Url, dest: &Path, html: &HashMap<PathBuf, String>) -> Result<()> {
+    ensure!(dest.is_file(), "a link to missing {url}");
+    if let Some(id) = url.fragment().filter(|s| !s.is_empty())
+        && let Some(contents) = html.get(dest)
+    {
+        ensure!(
+            contents.contains(&format!("id=\"{id}\""))
+                || contents.contains(&format!("name=\"{id}\"")),
+            "a link to missing anchor {url}"
+        );
+    }
     Ok(())
 }
