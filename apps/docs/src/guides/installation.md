@@ -3,24 +3,25 @@
 Wrapper is a single binary. It needs nothing else to run: no runtime, no helper
 program, no service.
 
-## What works today
+## Install options
 
-These instructions cover the local-first CLI. The public **v0.2.4** release is
-[Wrapper Classic](classic.md), the older account-based CLI. No local-first
-release is published yet.
+These instructions cover the local-first CLI. Its releases start at
+**v0.3.0**. Release **v0.2.4** and earlier are
+[Wrapper Classic](classic.md), the older account-based CLI.
 
-| Method                                            | Local-first CLI                                           |
-| ------------------------------------------------- | --------------------------------------------------------- |
-| [Build from source](#build-from-source)           | Now, on macOS, Linux and WSL 2                            |
-| [Archive](#manual-installation)                   | Now, only from a verified build with its `checksums.txt`  |
-| [DEB or RPM](#linux-packages)                     | Now, only from a verified build or [built locally](#build-packages-locally) |
-| [Install script](#install-script)                 | After the first verified release, not before |
-| [Homebrew](#homebrew)                             | After the tap is updated. Today it installs Classic v0.2.4 |
-| [PowerShell for WSL](windows.md#install-from-powershell) | After the first verified release                   |
+| Method                                                   | For                                      |
+| -------------------------------------------------------- | ---------------------------------------- |
+| [Install script](#install-script)                        | macOS and Linux                          |
+| [Homebrew](#homebrew)                                    | macOS and Linux                          |
+| [DEB or RPM](#linux-packages)                            | Debian, Ubuntu, Fedora and RHEL          |
+| [Archive](#manual-installation)                          | macOS and Linux, installed by hand       |
+| [Build from source](#build-from-source)                  | macOS and Linux, with Rust 1.89 or newer |
+| [PowerShell for WSL](windows.md#install-from-powershell) | Windows, into a WSL 2 distribution       |
 
-Early previews can report the same version number as Classic. `wrapper --help` tells
-them apart: see [Identify Classic](classic.md#identify-classic). To keep
-Classic while you test, see
+Classic and the local-first CLI use the same command name. `wrapper --help`
+tells them apart: see [Identify Classic](classic.md#identify-classic). The
+install script and Homebrew replace a Classic copy that was installed the same
+way. To keep Classic while you test, see
 [Try the local-first CLI next to Classic](classic.md#try-the-local-first-cli-next-to-classic).
 
 ## Requirements
@@ -32,11 +33,6 @@ Classic while you test, see
   another private network) or `cloudflared` for a quick tunnel
 
 ## Install script
-
-> [!NOTE]
-> Available after the first verified local-first release. Until then this
-> script cannot install the local-first CLI. Use
-> [another method](#what-works-today).
 
 ```bash
 curl -fsSL https://wrapper.sh/install | bash
@@ -81,21 +77,22 @@ wrapper --version
 
 ## Homebrew
 
-For macOS and Linux. Today the tap installs Classic v0.2.4. Once the
-local-first release is in the tap, install or update it with:
+For macOS and Linux. Install or update the local-first CLI with:
 
 ```bash
 brew install heycupola/tap/wrapper
 brew upgrade heycupola/tap/wrapper
 ```
 
-Use `command -v wrapper` if a previous curl install shadows Homebrew. To
-keep the older version installed, see [Stay on Classic](classic.md#stay-on-classic).
+Use `command -v wrapper` if a previous curl install shadows Homebrew. Classic
+v0.2.4 is the separate formula `heycupola/tap/wrapper@0.2`: see
+[Stay on Classic](classic.md#stay-on-classic).
 
 ## Manual installation
 
-Download **one** `.tar.gz` archive and `checksums.txt` from the same verified
-local-first build. Archives attached to v0.2.4 and earlier are Classic, with
+Download **one** `.tar.gz` archive and `checksums.txt` from the same
+[release](https://github.com/heycupola/wrapper/releases/latest), v0.3.0 or
+later. Archives attached to v0.2.4 and earlier are Classic, with
 the same file names; these steps do not apply to them. Apple silicon uses `darwin-arm64`, Intel Macs use `darwin-x86_64`. On Linux,
 `uname -m` reports `aarch64` for `linux-arm64` or `x86_64` for `linux-x86_64`.
 
@@ -117,16 +114,20 @@ install -m 755 bin/wrapper "$HOME/.local/bin/wrapper"
 "$HOME/.local/bin/wrapper" --version
 ```
 
-Add `~/.local/bin` to your shell's `PATH` if necessary. Local previews are
-unsigned. If macOS blocks one, build from the Rust checkout instead.
+Add `~/.local/bin` to your shell's `PATH` if necessary.
+
+The macOS archives are not notarized. macOS blocks a binary that came from an
+archive a browser downloaded. Use the [install script](#install-script) or
+[Homebrew](#homebrew) instead, or download the archive with `curl`.
 
 ## Linux packages
 
 The `.deb` and `.rpm` are standalone packages, not a repository. They install
-`/usr/bin/wrapper`. None is published yet: use a verified build, or
+`/usr/bin/wrapper`. Download one from a
+[release](https://github.com/heycupola/wrapper/releases/latest), or
 [build them locally](#build-packages-locally). Use a new download directory
 for each release and verify
-the package against `linux-packages-checksums.txt` **from the same build**.
+the package against `linux-packages-checksums.txt` **from the same release**.
 The examples use `x86_64`; substitute `arm64` on ARM.
 
 ### Debian and Ubuntu

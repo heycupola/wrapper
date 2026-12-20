@@ -26,25 +26,16 @@ Open Ubuntu from the Start menu once to create your Linux user.
 Windows support means WSL 2 only. There is no native Windows build or store
 package. Inside the distribution, in this order:
 
-**Now:**
-
-1. [Build from source](installation.md#build-from-source). Install
+1. [The PowerShell installer](#install-from-powershell).
+2. [The Linux installer from the WSL shell](#install-from-the-wsl-shell).
+3. A `.deb`, `.rpm` or archive from a release. See
+   [Package managers](#package-managers).
+4. [Homebrew](installation.md#homebrew) in WSL.
+5. [Build from source](installation.md#build-from-source). Install
    `build-essential` and Rust in the distribution first, and keep the checkout
    in your Linux home, not under `/mnt/c`.
-2. A verified `.deb`, `.rpm` or archive. See [Package managers](#package-managers).
-
-**After the first verified local-first release:**
-
-3. [The PowerShell installer](#install-from-powershell).
-4. [The Linux installer from the WSL shell](#install-from-the-wsl-shell).
-5. [Homebrew](installation.md#homebrew) in WSL, once the tap is updated.
-   Today it installs [Wrapper Classic](classic.md) v0.2.4.
 
 ## Install from PowerShell
-
-> [!NOTE]
-> Available after the first verified local-first release. Until then, use an
-> option that [works now](#install-options).
 
 In Windows Terminal or a PowerShell window, as your normal user:
 
@@ -88,8 +79,8 @@ notepad wrapper-install.ps1
 
 ## Install from the WSL shell
 
-Available after the first verified local-first release. Then you can also
-skip PowerShell. Open your distribution and run the Linux installer:
+You can also skip PowerShell. Open your distribution and run the Linux
+installer:
 
 ```bash
 curl -fsSL https://wrapper.sh/install | bash
@@ -98,16 +89,17 @@ curl -fsSL https://wrapper.sh/install | bash
 ## Package managers
 
 Use the package manager **inside your distribution**. The `.deb` and `.rpm`
-are standalone files from a verified build, not a repository. For Ubuntu,
-download the `.deb` and `linux-packages-checksums.txt` together. From WSL,
-change to their folder (e.g. `/mnt/c/Users/YourName/Downloads`) and follow the
+are standalone files from a
+[release](https://github.com/heycupola/wrapper/releases/latest), not a
+repository. For Ubuntu, download the `.deb` and
+`linux-packages-checksums.txt` together. From WSL, change to their folder
+(e.g. `/mnt/c/Users/YourName/Downloads`) and follow the
 [APT instructions](installation.md#debian-and-ubuntu). Fedora users can use
-the [RPM with DNF](installation.md#fedora-and-rhel) instead. A verified
+the [RPM with DNF](installation.md#fedora-and-rhel) instead. A release
 archive works too: see [Manual installation](installation.md#manual-installation).
 
-[Homebrew](installation.md#homebrew) in WSL installs Classic v0.2.4 until the
-local-first release is in the tap. There is no native WinGet, Scoop or
-Chocolatey package.
+[Homebrew](installation.md#homebrew) in WSL installs the local-first CLI.
+There is no native WinGet, Scoop or Chocolatey package.
 
 ## Start a session
 
@@ -175,10 +167,10 @@ set `autoProxy=true` under `[wsl2]` on Windows 11 22H2 or newer.
 
 ## Update
 
-Use the same method you installed with. From source, pull and run
-`cargo install --locked --path apps/cli` again. For APT or DNF, install the
-newer package file. After the first verified release, run the PowerShell
-command or the Linux installer again, or `brew upgrade heycupola/tap/wrapper`.
+Use the same method you installed with. Run the PowerShell command or the
+Linux installer again, or `brew upgrade heycupola/tap/wrapper`. For APT or
+DNF, install the newer package file. From source, pull and run
+`cargo install --locked --path apps/cli` again.
 Running sessions keep the old version until they exit.
 
 ## Uninstall

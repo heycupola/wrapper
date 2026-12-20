@@ -55,13 +55,10 @@ function installSection() {
   );
   if (release) {
     lines.push("", "Downloads:", "");
-    for (const arch of install.arches.darwin) {
-      lines.push(`- [macOS, ${arch.label} (.tar.gz)](${absolute(install.file(release, "darwin", arch.value, "tar.gz"))})`);
-    }
-    for (const arch of install.arches.linux) {
-      lines.push(`- [Linux, ${arch.label} (.tar.gz)](${absolute(install.file(release, "linux", arch.value, "tar.gz"))})`);
+    for (const arch of install.arches) {
+      lines.push(`- [Linux, ${arch.label} (.tar.gz)](${absolute(install.file(release, arch.value, "tar.gz"))})`);
       for (const pkg of install.packages) {
-        lines.push(`- [${pkg.title}, ${arch.label} (.${pkg.value})](${absolute(install.file(release, "linux", arch.value, pkg.value))})`);
+        lines.push(`- [${pkg.title}, ${arch.label} (.${pkg.value})](${absolute(install.file(release, arch.value, pkg.value))})`);
       }
     }
     lines.push(
