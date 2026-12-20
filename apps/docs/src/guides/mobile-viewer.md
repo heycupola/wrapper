@@ -1,35 +1,33 @@
 # Mobile viewer
 
-The native iOS and Android viewers open sessions shared by the
+The native iOS viewer opens sessions shared by the
 [CLI on your computer](installation.md). Your shell, files and processes
 stay on that computer. Commands typed on your phone run there too.
 
 ## Availability
 
-- **iPhone and iPad (iOS 18+):** [Open TestFlight](https://testflight.apple.com/join/EcExtPqx).
-  For QR pairing, use **viewer 0.2.0 or later**. Check the version in
-  TestFlight before installing. If the only build asks for a Wrapper account
-  or `wrapper auth login`, it belongs to [Wrapper Classic](classic.md) and
-  cannot pair. Wait for the direct-pairing build.
-- **Android (9+):** [Request test access by email](mailto:support@wrapper.sh?subject=Wrapper%20for%20Android%20early%20access).
-  There is no public Play Store download yet.
+The viewer runs on iPhone and iPad with iOS 18 or later.
+[Open TestFlight](https://testflight.apple.com/join/EcExtPqx) to install it.
+For QR pairing, use **viewer 0.2.0 or later**. Check the version in
+TestFlight before installing. If the only build asks for a Wrapper account
+or `wrapper auth login`, it belongs to [Wrapper Classic](classic.md) and
+cannot pair. Wait for the direct-pairing build.
 
-Both apps are distributed separately, with their own terms. Their source is
+The app is distributed separately, with its own terms. Its source is
 private and not covered by the CLI's license. Another computer running the same CLI can
-[pair as a viewer](remote-share.md#pair-another-computer) without either app.
+[pair as a viewer](remote-share.md#pair-another-computer) without the app.
 
 > [!IMPORTANT]
 > A pairing QR code grants access to a computer. It is **not** an app
 > download link. Only scan codes from a computer you trust. Never send a
-> pairing code, pairing link or terminal screenshot with an access request.
+> pairing code, pairing link or terminal screenshot in a support request.
 
 ## How the viewer connects
 
 1. On your computer, run `wrapper share` (it shows a QR code if nothing is
    paired yet) or `wrapper pair`.
 2. Scan the QR code in the viewer or paste the pairing link. Check the
-   computer name and code. Credentials are kept in the iOS Keychain or
-   encrypted locally with an Android Keystore key.
+   computer name and code. Credentials are kept in the iOS Keychain.
 3. The viewer lists the sessions you share. Open one to watch it, or to type if
    you are allowed to.
 

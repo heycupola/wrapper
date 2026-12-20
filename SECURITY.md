@@ -30,8 +30,8 @@ reports as soon as we can and agree on a disclosure date with you.
   [`packages/protocol/GATEWAY.md`](./packages/protocol/GATEWAY.md);
 - the Bash and PowerShell installers and published release artifacts.
 
-The iOS and Android viewers are developed in a separate private repository.
-Report issues with either through the same private channels.
+The iOS viewer is developed in a separate private repository.
+Report issues with it through the same private channels.
 
 ## Security model
 

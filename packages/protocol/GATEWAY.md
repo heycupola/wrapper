@@ -14,7 +14,7 @@ server.
 | ------------ | ------------------------------------------------------------------------------------------------ |
 | Session host | A `wrapper shell-host` process. Owns one PTY and a loopback WebSocket server (unchanged).        |
 | Gateway      | One process per user per machine. Lets paired devices reach **shared** sessions on that machine. |
-| Device       | A paired client: an iOS or Android viewer, or another computer's `wrapper` CLI.                |
+| Device       | A paired client: the iOS viewer, or another computer's `wrapper` CLI.                            |
 | Pairing      | One-time exchange that gives a device a credential for one gateway. Replaces login.              |
 
 Rules that never bend:
@@ -338,8 +338,7 @@ A pairing window:
 The gateway accepts at most 10 `pair` attempts per minute in total.
 
 The device stores, per gateway: id, name, static public key, address list,
-device id, and token. On iOS the token lives in the Keychain. Android seals
-the pairing record with a key in Android Keystore. Scanning a
+device id, and token. On iOS the token lives in the Keychain. Scanning a
 pairing URI for a gateway that is already paired (same `k`) updates its address
 list and pairs again only if the stored credential is rejected.
 

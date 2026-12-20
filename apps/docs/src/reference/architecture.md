@@ -26,7 +26,7 @@ as your user. There is no hosted backend.
       ^
       | LAN, Tailscale, configured host, or optional quick tunnel
       |
- paired device: iOS or Android viewer, or wrapper on another computer
+ paired device: the iOS viewer, or wrapper on another computer
 ```
 
 **Session host.** One process per session. It owns a PTY and runs your shell or
@@ -66,7 +66,7 @@ The repository is a Cargo workspace (edition 2024, Rust 1.89 or newer).
 | `apps/docs`          |                    | This documentation, built with mdBook                   |
 
 The gateway uses Tokio and Axum for networking and `snow` for Noise.
-The SwiftUI and Kotlin viewers live in a separate private repository.
+The SwiftUI viewer lives in a separate private repository.
 
 ## Protocol
 

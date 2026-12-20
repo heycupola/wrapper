@@ -66,15 +66,15 @@ Labs, LLC. In short:
 
 The license text decides. Sharing and connecting from another computer need no
 subscription. [Wrapper Classic](guides/classic.md), v0.2.4 and earlier, stays
-under MIT. The [mobile viewers](guides/mobile-viewer.md) are separate apps
-with their own terms.
+under MIT. The [iOS viewer](guides/mobile-viewer.md) is a separate app
+with its own terms.
 
 ## Platforms
 
 | Part            | Status                                                                 |
 | --------------- | ---------------------------------------------------------------------- |
 | `wrapper` CLI   | macOS, Linux and Windows via WSL 2 on arm64 and x86_64. |
-| Mobile viewer   | [iOS TestFlight and Android test access](guides/mobile-viewer.md). Only direct-pairing builds work. |
+| Mobile viewer   | [iPhone and iPad, through TestFlight](guides/mobile-viewer.md). Only direct-pairing builds work. |
 | Another computer | Any computer with `wrapper` can pair and attach.                      |
 
 ## Next steps

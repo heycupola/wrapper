@@ -7,10 +7,10 @@ computer until you share it.
 ## No accounts
 
 There is no Wrapper account or hosted backend. The
-[mobile viewers](../guides/mobile-viewer.md) are distributed separately.
+[iOS viewer](../guides/mobile-viewer.md) is distributed separately.
 Pairing replaces login: each device gets its own credential for one computer,
-and you can revoke it there. The iOS viewer uses Keychain; the Android
-viewer encrypts credentials with an Android Keystore key.
+and you can revoke it there. The iOS viewer keeps its credential in the
+Keychain.
 
 Wrapper collects no telemetry and no analytics. The website and these docs are
 static pages without analytics or third-party scripts.
