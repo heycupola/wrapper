@@ -67,7 +67,8 @@ Labs, LLC. In short:
 The license text decides. Sharing and connecting from another computer need no
 subscription. [Wrapper Classic](guides/classic.md), v0.2.4 and earlier, stays
 under MIT. The [iOS viewer](guides/mobile-viewer.md) is a separate app
-with its own terms.
+with its own terms. In the App Store it will be a yearly subscription; the
+TestFlight beta is free.
 
 ## Platforms
 
