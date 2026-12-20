@@ -23,3 +23,12 @@ mdbook serve apps/docs    # preview at http://localhost:3000
   other sites link to them.
 - Social previews use `src/og-docs.png` (1200 × 630), served at
   `https://docs.wrapper.sh/og-docs.png`.
+
+## Publishing
+
+[`.github/workflows/docs.yml`](../../.github/workflows/docs.yml) builds the
+book with the same verified mdBook as CI and publishes it to GitHub Pages
+whenever a push to `main` changes `apps/docs/`. It can also be started by
+hand from the Actions tab. The custom domain is a repository setting (Pages),
+and the `docs` DNS record is a CNAME to `heycupola.github.io`. Pages sends
+no custom headers, so the book must keep loading nothing from other hosts.

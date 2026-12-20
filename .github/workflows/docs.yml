@@ -1,0 +1,51 @@
+name: Docs
+
+# Publishes apps/docs (mdBook) to GitHub Pages, served at docs.wrapper.sh.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "apps/docs/**"
+      - ".github/workflows/docs.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: docs-pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install verified mdBook
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd "$RUNNER_TEMP"
+          gh release download v0.5.4 -R rust-lang/mdBook -p mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+          echo '3f28de05dafca9d0f2eab99c662116b0e37b89b1d96a08f8f430b9eeae958cd7  mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz' | sha256sum -c
+          tar xzf mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
+          echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
+      - run: mdbook build apps/docs
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: apps/docs/book
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
