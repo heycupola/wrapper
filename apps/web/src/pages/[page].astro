@@ -16,7 +16,7 @@ const license = entry.id === "license" ? await readFile("../../LICENSE", "utf8")
 const date = updated?.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 ---
 
-<Base title={title} description={description} image={`/og/${entry.id}.png`}>
+<Base title={title} description={description} image={`/og/${entry.id}.png`} markdown={`/${entry.id}.md`}>
   <main id="main" class="prose">
     <a class="text-link" href="/">← Wrapper</a>
     <h1>{title}</h1>
