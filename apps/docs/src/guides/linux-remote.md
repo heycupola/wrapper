@@ -6,8 +6,9 @@ box.
 
 ## Install
 
-On the Linux host, [install the local-first CLI](installation.md#what-works-today).
-Today that means a Rust checkout, or a verified archive, `.deb` or `.rpm`.
+On the Linux host, [install the local-first CLI](installation.md), for
+example with the [install script](installation.md#install-script) or a
+[`.deb` or `.rpm`](installation.md#linux-packages).
 Check that you have the local-first CLI, not Classic:
 
 ```bash
