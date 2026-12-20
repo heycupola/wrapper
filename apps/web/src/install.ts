@@ -12,7 +12,8 @@ export const commands = published ? [
   { systems: "mac linux", label: "Script", text: "curl -fsSL https://wrapper.sh/install | bash" },
 ] : [
   { systems: "win", label: "PowerShell", detail: "Set up WSL 2", guide: `${windows}#requirements`, text: "wsl --install -d Ubuntu" },
-  { systems: preview ? "linux" : "mac win linux", label: "Source", detail: "From checkout", guide: `${guide}#build-from-source`, text: "cargo install --locked --path apps/cli" },
+  // A rehearsal offers its local Linux files on the Windows tab, so the source build is for macOS and Linux there.
+  { systems: preview ? "mac linux" : "mac win linux", label: "Source", detail: "From checkout", guide: `${guide}#build-from-source`, text: "cargo install --locked --path apps/cli" },
 ];
 
 // The tap serves Classic v0.2.4 until the first local-first release replaces
