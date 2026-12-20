@@ -160,7 +160,6 @@ label input {
 }
 .systems svg { width: 16px; height: 16px; }
 .systems label:first-child svg { margin-top: -2px; }
-.systems label:has(:checked) svg { color: var(--amber); }
 .systems label:nth-child(2) svg { width: 14px; }
 .installer:has([value="mac"]:checked) [data-systems]:not([data-systems~="mac"]),
 .installer:has([value="win"]:checked) [data-systems]:not([data-systems~="win"]),
