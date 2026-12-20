@@ -165,6 +165,8 @@ board.addEventListener("keydown", event => {
 // when the lesson isn't in view, or when someone is using another control.
 function inView() {
   const rect = practice.getBoundingClientRect();
+  // A hidden lesson has no box, for example while the page is shown as Markdown.
+  if (!rect.height) return false;
   return Math.min(rect.bottom, innerHeight) - Math.max(rect.top, 0) >= .35 * Math.min(rect.height, innerHeight);
 }
 document.addEventListener("keydown", event => {
