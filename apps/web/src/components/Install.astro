@@ -21,7 +21,6 @@ import OsIcon from "./OsIcon.astro";
   </fieldset>
 
   <div class="methods">
-    {release && <InstallFiles url={release} platform="darwin" />}
     {commands.map(command => (
       <div class="method" data-systems={command.systems}>
         <span class="method-title">
@@ -35,7 +34,7 @@ import OsIcon from "./OsIcon.astro";
       <span class="method-title">Homebrew<small><a href={`${guide}#homebrew`}>{brewNote}</a></small></span>
       <InstallCommand label="Homebrew" text={brew} pending={brewPending} pendingNote={brewToday} />
     </div>
-    <InstallFiles url={release} platform="linux">
+    <InstallFiles url={release}>
       <a slot="brew-guide" data-format="brew" href={`${guide}#homebrew`}>{brewNote}</a>
       <InstallCommand label="Homebrew" text={brew} format="brew" pending={brewPending} pendingNote={brewToday} />
     </InstallFiles>

@@ -114,9 +114,11 @@ install -m 755 bin/wrapper "$HOME/.local/bin/wrapper"
 "$HOME/.local/bin/wrapper" --version
 ```
 
-Add `~/.local/bin` to your shell's `PATH` if necessary. If macOS blocks the
-binary, use the [install script](#install-script) or [Homebrew](#homebrew)
-instead.
+Add `~/.local/bin` to your shell's `PATH` if necessary.
+
+The macOS archives are not notarized. macOS blocks a binary that came from an
+archive a browser downloaded. Use the [install script](#install-script) or
+[Homebrew](#homebrew) instead, or download the archive with `curl`.
 
 ## Linux packages
 

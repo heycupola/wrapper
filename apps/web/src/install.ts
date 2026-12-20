@@ -9,7 +9,7 @@ export const windows = `${docs}/guides/windows.html`;
 
 export const commands = published ? [
   { systems: "win", label: "PowerShell", detail: "WSL 2 only", guide: windows, text: "irm https://wrapper.sh/install.ps1 | iex" },
-  { systems: "linux", label: "Script", text: "curl -fsSL https://wrapper.sh/install | bash" },
+  { systems: "mac linux", label: "Script", text: "curl -fsSL https://wrapper.sh/install | bash" },
 ] : [
   { systems: "win", label: "PowerShell", detail: "Set up WSL 2", guide: `${windows}#requirements`, text: "wsl --install -d Ubuntu" },
   { systems: preview ? "linux" : "mac win linux", label: "Source", detail: "From checkout", guide: `${guide}#build-from-source`, text: "cargo install --locked --path apps/cli" },
@@ -22,13 +22,11 @@ export const brewPending = published ? undefined : "Soon";
 export const brewToday = "Until v0.3.0 is released, this formula installs Wrapper Classic v0.2.4.";
 export const brewNote = published ? "Brew guide ↗" : "Arrives in v0.3.0";
 
-export const arches = {
-  darwin: [{ value: "arm64", label: "Apple silicon" }, { value: "x86_64", label: "Intel" }],
-  linux: [{ value: "x86_64", label: "x64" }, { value: "arm64", label: "ARM64" }],
-};
+// The site offers files for Linux only. The macOS archives are not notarized,
+// so a copy downloaded by a browser is blocked; the script and Homebrew are not.
+export const arches = [{ value: "x86_64", label: "x64" }, { value: "arm64", label: "ARM64" }];
 export const packages = [
   { value: "deb", label: "Debian", title: "Debian and Ubuntu", guide: "debian-and-ubuntu", manager: "APT" },
   { value: "rpm", label: "Fedora", title: "Fedora and RHEL", guide: "fedora-and-rhel", manager: "DNF" },
 ];
-export const file = (url: string, platform: "darwin" | "linux", arch: string, extension: string) =>
-  `${url}/wrapper-${platform}-${arch}.${extension}`;
+export const file = (url: string, arch: string, extension: string) => `${url}/wrapper-linux-${arch}.${extension}`;
