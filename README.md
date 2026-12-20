@@ -35,20 +35,36 @@ you have paired can open it too: another computer running `wrapper`, or the
 
 ## Install
 
-**Wrapper Classic is deprecated.** The [v0.2.4 release](https://github.com/heycupola/wrapper/releases/tag/v0.2.4),
-[source](https://github.com/heycupola/wrapper/tree/v0.2.4) and
-[original docs](https://github.com/heycupola/wrapper/tree/v0.2.4/apps/docs)
-are still available. The public Homebrew tap still installs Classic, which
-uses sign-in rather than QR pairing. [Try both without replacing Classic](./apps/docs/src/guides/classic.md).
+On macOS or Linux:
 
-For direct pairing, run this from the local-first checkout with Rust 1.89+:
+```bash
+curl -fsSL https://wrapper.sh/install | bash
+```
+
+Or with Homebrew:
+
+```bash
+brew install heycupola/tap/wrapper
+```
+
+On Windows, run `irm https://wrapper.sh/install.ps1 | iex` in PowerShell. It
+installs Wrapper inside [WSL 2](./apps/docs/src/guides/windows.md).
+
+To build from source instead, run this from a checkout with Rust 1.89+:
 
 ```bash
 cargo install --locked --path apps/cli
 ```
 
-See [Installation](./apps/docs/src/guides/installation.md) for verified
+See [Installation](./apps/docs/src/guides/installation.md) for release
 archives, standalone APT and DNF packages, and installer requirements.
+
+**Wrapper Classic is deprecated.** The [v0.2.4 release](https://github.com/heycupola/wrapper/releases/tag/v0.2.4),
+[source](https://github.com/heycupola/wrapper/tree/v0.2.4) and
+[original docs](https://github.com/heycupola/wrapper/tree/v0.2.4/apps/docs)
+are still available. In the Homebrew tap, Classic is now
+`heycupola/tap/wrapper@0.2`. It uses sign-in rather than QR pairing.
+[Try both without replacing Classic](./apps/docs/src/guides/classic.md).
 
 ## Use
 

@@ -1,11 +1,11 @@
 # Release notes
 
-## Local-first CLI (unreleased)
+## 0.3.0
 
 ### Added
 
 - Pair a phone or another computer directly, then [follow a coding agent](apps/docs/src/guides/ai-coding.md) or any other shared terminal.
-- Choose a [macOS or Linux archive, standalone DEB or RPM, or Windows via WSL 2](apps/docs/src/guides/installation.md) once the matching release is available.
+- Choose a [macOS or Linux archive, standalone DEB or RPM, or Windows via WSL 2](apps/docs/src/guides/installation.md).
 - Run `wrapper license` to read the terms shipped with the binary.
 
 ### Changed

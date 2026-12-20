@@ -18,8 +18,8 @@ or stop without notice.
 
 ## Identify Classic
 
-Current local-first builds start at `0.3.0-dev.1`. Some earlier previews
-reported the same version number as Classic. Check the command list:
+Local-first releases start at **v0.3.0**. Some early previews reported the
+same version number as Classic. Check the command list:
 
 ```bash
 wrapper --help
@@ -45,10 +45,10 @@ installed, put the new binary somewhere else, and run it by its full path with
    next="$PWD/target/release/wrapper"
    ```
 
-   A verified [preview archive](installation.md#manual-installation) in its
-   own folder works too. Do not use the install script, Homebrew or
-   `cargo install` for this test: they put a second `wrapper` in Classic's
-   place or on your `PATH`.
+   A [release archive](installation.md#manual-installation) extracted in its
+   own folder works too: set `next` to its `bin/wrapper`. Do not use the
+   install script, Homebrew or `cargo install` for this test: they put a
+   second `wrapper` in Classic's place or on your `PATH`.
 2. Check it, then share:
 
    ```bash
@@ -74,8 +74,8 @@ after you switch.
 ## Switch from Classic
 
 1. Exit your Classic sessions.
-2. Install the local-first CLI with a method that
-   [works today](installation.md#what-works-today). Check it with
+2. Install the local-first CLI with one of the
+   [install options](installation.md#install-options). Check it with
    `wrapper --help`.
 3. Pair each device again with [`wrapper pair`](remote-share.md#pair-a-device).
    Accounts, sign-ins and relay links do not carry over. Phones need a
@@ -102,20 +102,20 @@ cleanup in [Uninstall](installation.md#uninstall).
 
 ## Stay on Classic
 
-- **Homebrew:** `brew install heycupola/tap/wrapper` installs Classic v0.2.4
-  today. Run `brew pin heycupola/tap/wrapper` to keep it when the tap moves to
-  the local-first CLI.
-- **After the tap switches:** once `brew info heycupola/tap/wrapper@0.2`
-  shows v0.2.4, use the versioned formula. It stays off your `PATH` so it
-  won't replace the new CLI:
+- **Homebrew:** `brew install heycupola/tap/wrapper` now installs the
+  local-first CLI, and `brew upgrade` replaces a Classic copy installed from
+  that formula. To keep that copy, run `brew pin heycupola/tap/wrapper` before
+  you upgrade.
+- **Versioned formula:** `heycupola/tap/wrapper@0.2` is Classic v0.2.4. It
+  stays off your `PATH` so it won't replace the new CLI:
 
   ```bash
   brew install heycupola/tap/wrapper@0.2
   "$(brew --prefix heycupola/tap/wrapper@0.2)/bin/wrapper" --help
   ```
-- **Install script:** after the cutover, `https://wrapper.sh/install` installs
-  the local-first CLI. To reinstall Classic, use the installer from the tag
-  with the version pinned:
+- **Install script:** `https://wrapper.sh/install` installs the local-first
+  CLI. To reinstall Classic, use the installer from the tag with the version
+  pinned:
 
   ```bash
   curl -fsSL https://raw.githubusercontent.com/heycupola/wrapper/v0.2.4/apps/cli/scripts/install.sh | WRAPPER_VERSION=v0.2.4 bash

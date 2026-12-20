@@ -37,3 +37,4 @@ enable = true
 "/guides/auth.html" = "classic.html"
 "/reference/pricing.html" = "../introduction.html#what-it-costs"
 "/security.html" = "configuration/security.html"
+"/guides/installation.html#what-works-today" = "installation.html#install-options"

@@ -88,13 +88,13 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
 - Publish a verified single-binary CLI release **before** deploying the
   installers. See [operations](../../OPERATIONS.md). In `src/site.ts` set
   `cliRelease` to its exact `v`-prefixed tag only after checking the
-  assets, tap and both installers. Empty means source instructions and a
-  Homebrew row without a copy button that says the tap still installs
-  Classic until the release. Never point the local-first installer
-  at Classic's assets. Update the installation guide, Classic guide
-  and root README at cutover, keeping `/classic/`, its pinned v0.2.4
-  downloads and the MIT notice intact. Verify `heycupola/tap/wrapper@0.2`
-  is available before recommending it.
+  assets, tap and both installers. Empty is the state before the first
+  release: source instructions and a Homebrew row without a copy button
+  that says the tap still installs Classic. The installation guide,
+  Classic guide and root README no longer describe that state. Never point
+  the local-first installer at Classic's assets. Keep `/classic/`, its
+  pinned v0.2.4 downloads and the MIT notice intact. The guides recommend
+  `heycupola/tap/wrapper@0.2` for Classic, so keep that formula available.
 - Keep `testflightPairing` false until the public `testflight` invite
   actually serves a QR-capable viewer (0.2.0+) with updated instructions.
   Store pricing is not controlled by this site.

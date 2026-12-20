@@ -165,8 +165,6 @@ label input {
 .installer:has([value="mac"]:checked) [data-systems]:not([data-systems~="mac"]),
 .installer:has([value="win"]:checked) [data-systems]:not([data-systems~="win"]),
 .installer:has([value="linux"]:checked) [data-systems]:not([data-systems~="linux"]),
-.installer:has([name="darwin"][value="arm64"]:checked) [data-darwin="x86_64"],
-.installer:has([name="darwin"][value="x86_64"]:checked) [data-darwin="arm64"],
 .installer:has([name="linux"][value="arm64"]:checked) [data-linux="x86_64"],
 .installer:has([name="linux"][value="x86_64"]:checked) [data-linux="arm64"],
 .installer:has([value="deb"]:checked) [data-format]:not([data-format="deb"]),
@@ -367,7 +365,6 @@ details[open] summary::after { content: "−"; }
   .method { padding-left: 9px; }
   .package { grid-template-columns: 70px minmax(0, 1fr); }
   .choices label { padding-inline: 5px; font-size: .71rem; }
-  .file[data-darwin] > span:first-child { display: none; }
   .install-meta { gap: 0 8px; }
 }
 @media (max-width: 69rem) {
