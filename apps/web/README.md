@@ -97,7 +97,11 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   `heycupola/tap/wrapper@0.2` for Classic, so keep that formula available.
 - Keep `testflightPairing` false until the public `testflight` invite
   actually serves a QR-capable viewer (0.2.0+) with updated instructions.
-  Store pricing is not controlled by this site.
+- The viewer is a yearly subscription. `viewerPrice` repeats its US price
+  from App Store Connect in the landing page and the FAQ. When the app is on
+  sale, set `appStore` to its App Store URL: the copy drops the future tense
+  and the card links to the store. Then update the mobile viewer guide, the
+  introduction and the root README, which still describe the beta.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the

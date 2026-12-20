@@ -13,6 +13,10 @@ TestFlight before installing. If the only build asks for a Wrapper account
 or `wrapper auth login`, it belongs to [Wrapper Classic](classic.md) and
 cannot pair. Wait for the direct-pairing build.
 
+The TestFlight beta is free. In the App Store the viewer will be a yearly
+subscription, and it will need an active subscription before it can pair
+with a computer. The price is on [wrapper.sh](https://wrapper.sh/#viewer).
+
 The app is distributed separately, with its own terms. Its source is
 private and not covered by the CLI's license. Another computer running the same CLI can
 [pair as a viewer](remote-share.md#pair-another-computer) without the app.
