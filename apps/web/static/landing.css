@@ -135,11 +135,30 @@ label input {
   font-weight: 640;
   line-height: 1.25;
 }
+/* One pill slides under the checked OS. --a, --b and --c mirror the column
+   fractions so the pill matches uneven columns on narrow screens. */
 .systems {
+  --a: 1; --b: 1; --c: 1; --pad: 4px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(100%, 24rem);
+  padding: var(--pad);
 }
+.systems::before {
+  --unit: calc((100% - 2 * var(--pad)) / (var(--a) + var(--b) + var(--c)));
+  content: "";
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: calc(var(--pad) + var(--unit) * var(--offset, 0));
+  width: calc(var(--unit) * var(--span, var(--a)));
+  background: var(--surface);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #80808018, var(--raised);
+}
+.systems:has([value="win"]:checked) { --offset: var(--a); --span: var(--b); }
+.systems:has([value="linux"]:checked) { --offset: calc(var(--a) + var(--b)); --span: var(--c); }
 .choices { display: flex; width: fit-content; padding: 2px; font-size: .79rem; border-radius: 8px; }
 .installer label {
   display: flex;
@@ -150,14 +169,18 @@ label input {
   min-height: 36px;
   white-space: nowrap;
   scroll-margin-top: min(44svh, 420px);
+  -webkit-tap-highlight-color: transparent;
 }
 .choices label { padding-inline: 10px; min-height: 27px; border-radius: 6px; }
-.installer label:hover { color: var(--ink); }
+@media (hover: hover) {
+  .installer label:hover { color: var(--ink); }
+}
 .installer label:has(:checked) {
   background: var(--surface);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px #80808018, var(--raised);
 }
+.systems label:has(:checked) { background: none; box-shadow: none; }
 .systems svg { width: 16px; height: 16px; }
 .systems label:first-child svg { margin-top: -2px; }
 .systems label:nth-child(2) svg { width: 14px; }
@@ -347,7 +370,7 @@ details[open] summary::after { content: "−"; }
   .package .command output { right: 54px; }
 }
 @container installer (max-width: 376px) {
-  .systems { grid-template-columns: 1fr 1.18fr .9fr; padding: 3px; }
+  .systems { --b: 1.18; --c: .9; --pad: 3px; grid-template-columns: 1fr 1.18fr .9fr; }
   .systems label { font-size: .75rem; gap: 4px; }
   .method { grid-template-columns: 80px minmax(0, 1fr) auto; font-size: .79rem; }
   .method-title { font-size: .79rem; }
@@ -399,8 +422,10 @@ details[open] summary::after { content: "−"; }
   summary { padding-block: 17px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .action, .installer label { transition: transform .14s, background-color .16s, box-shadow .16s, color .16s; }
-  .action:active, .installer label:active { transform: scale(.97); }
+  .action { transition: transform .14s, background-color .16s, box-shadow .16s, color .16s; }
+  .action:active { transform: scale(.97); }
+  .installer label { transition: background-color .16s, box-shadow .16s, color .16s; }
+  .systems::before { transition: left .3s cubic-bezier(.3, .8, .3, 1), width .3s cubic-bezier(.3, .8, .3, 1); }
   .faq .description img { transition: transform .25s ease-out; }
   .faq .description:hover img { transform: rotate(-6deg) translateY(-3px); }
   details[open] p, .keyboard { animation: expand .2s ease-out; }
