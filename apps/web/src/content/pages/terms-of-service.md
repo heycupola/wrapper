@@ -5,8 +5,8 @@ updated: 2026-12-20
 ---
 
 Cupola Labs, LLC publishes Wrapper. These terms cover the local-first CLI,
-its iOS viewer and this website. Direct pairing does not
-require a Wrapper account or subscription.
+its iOS viewer and this website. Pairing does not require a Wrapper account.
+The CLI needs no subscription. The iOS viewer does, as described below.
 
 ## License
 
@@ -28,9 +28,14 @@ The CLI is free. Your computer runs the sessions. We do not provide a
 hosted relay, storage or an availability guarantee. You are responsible
 for keeping your computer and network available.
 
-The iOS viewer may be offered as a separate one-time purchase. The App
-Store shows the price before purchase and handles payment and refunds.
-Beta access is not a purchase of a store release.
+In the App Store, the iOS viewer is a subscription that is billed once a
+year. It renews automatically until you cancel it in your Apple Account
+settings. Cancelling stops the next renewal, and access continues until the
+end of the year you paid for. The App Store shows the price before you
+subscribe and handles payment, renewal, cancellation and refunds under
+Apple's terms. Without an active subscription the viewer cannot pair with a
+computer or open sessions. Beta access through TestFlight is free and is not
+a subscription.
 
 Optional services such as a VPN or a Cloudflare quick tunnel are provided by
 third parties under their own terms. A tunnel address is temporary and may

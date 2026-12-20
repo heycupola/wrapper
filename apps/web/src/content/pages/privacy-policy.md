@@ -72,10 +72,12 @@ Use `wrapper remote off` to turn the tunnel off.
 
 ## Downloads and support
 
-Viewer downloads, purchases, beta feedback and platform diagnostics are
+Viewer downloads, subscriptions, beta feedback and platform diagnostics are
 handled by the App Store and TestFlight under
 [Apple's privacy policy](https://www.apple.com/legal/privacy/).
-The viewer does not ask for payment details.
+The App Store version of the viewer asks the App Store, on your device,
+whether your subscription is active. The viewer does not ask for payment
+details, and the sales reports Apple gives us do not identify you.
 
 The installers download releases from GitHub. Homebrew uses a tap on GitHub.
 The documentation is served by GitHub Pages.

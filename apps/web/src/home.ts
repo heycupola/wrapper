@@ -1,4 +1,4 @@
-import { docs, site } from "./site";
+import { docs, site, viewerCost } from "./site";
 
 /**
  * The landing page's copy, shared by `pages/index.astro` and its Markdown
@@ -59,12 +59,14 @@ export const home = {
     title: "The viewer app.",
     text: [
       "A native viewer for iPhone and iPad. Pair with a QR code, then follow long runs, approve edits and type from your phone.",
-      "The CLI on your computer stays free. The viewer is a one-time purchase in the App Store. No subscription and no Wrapper account.",
+      `The CLI on your computer stays free. The viewer ${viewerCost} No Wrapper account.`,
     ],
     guide: { label: "Pairing guide", href: `${docs}/guides/mobile-viewer.html` },
-    store: { name: "iPhone and iPad", detail: "TestFlight beta · free · iOS 18+", href: site.testflight },
+    store: site.appStore
+      ? { name: "iPhone and iPad", detail: `App Store · ${site.viewerPrice} · iOS 18+`, href: site.appStore }
+      : { name: "iPhone and iPad", detail: "TestFlight beta · free · iOS 18+", href: site.testflight },
     note: `The viewer opens sessions on computers you pair. Nothing runs on the phone itself.${
-      site.testflightPairing ? "" : " QR pairing needs viewer 0.2.0 or later."
+      site.appStore || site.testflightPairing ? "" : " QR pairing needs viewer 0.2.0 or later."
     }`,
   },
   questions: { title: "Questions?", support: { label: "Get support", href: "/support/" } },

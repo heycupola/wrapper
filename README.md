@@ -107,7 +107,8 @@ There is no relay run by the maintainers. See
 
 The native viewer for iPhone and iPad is a separate app.
 [Open TestFlight](https://testflight.apple.com/join/EcExtPqx) and check for
-**0.2.0 or later**. The earlier sign-in build cannot pair by QR.
+**0.2.0 or later**. The earlier sign-in build cannot pair by QR. The beta is
+free; in the App Store the viewer will be a yearly subscription.
 See [Mobile viewer](./apps/docs/src/guides/mobile-viewer.md) for requirements.
 
 ## Build from source
