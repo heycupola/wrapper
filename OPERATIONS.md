@@ -15,7 +15,7 @@ What remains for maintainers is keeping the published artifacts trustworthy.
 | Linux `.deb` and `.rpm` packages and `linux-packages-checksums.txt` | GitHub Releases for `heycupola/wrapper` | A wrong or tampered package, or one that no longer installs |
 | Installers           | `https://wrapper.sh/install`, `/install.sh` and `/install.ps1` | A script that does not match the repository |
 | Website              | `https://wrapper.sh`                   | Domain, DNS, or TLS lapses                 |
-| Documentation        | `https://docs.wrapper.sh`              | Domain, DNS, or TLS lapses; stale pages    |
+| Documentation        | `https://docs.wrapper.sh`, GitHub Pages from `main` | Domain, DNS, or TLS lapses; stale pages |
 
 Users' sessions do not depend on any of these. If the website is down, existing
 installations keep working; only new installs and updates are affected.

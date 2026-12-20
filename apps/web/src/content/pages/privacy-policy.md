@@ -16,7 +16,7 @@ These pages, the documentation and the Bash and PowerShell installers are static
 files. The site sets no cookies and loads no third-party scripts or fonts.
 The GitHub star count is included when we build the site. Your browser
 does not contact GitHub to display it.
-Our hosting provider may keep standard request logs, including IP address,
+Our hosting providers may keep standard request logs, including IP address,
 time, requested page and browser type, to operate and protect the site.
 
 ## Your computer
@@ -78,6 +78,7 @@ handled by the App Store and TestFlight under
 The viewer does not ask for payment details.
 
 The installers download releases from GitHub. Homebrew uses a tap on GitHub.
+The documentation is served by GitHub Pages.
 [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)
 applies to those requests and to reports on GitHub. Issues and discussions are
 public. If you contact us directly, we receive the information you choose to
