@@ -52,21 +52,13 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
       <div class="phone-glass">
         <div class="phone-status">
           <DeviceClock />
-          <svg class="android-only" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5">
-            <rect x="1" y="2" width="14" height="12" rx="2"/><path d="m4 6 2 2-2 2m4 0h4"/>
-          </svg>
           <i></i>
-          <svg class="ios-only" viewBox="0 0 58 12" fill="currentColor">
+          <svg viewBox="0 0 58 12" fill="currentColor">
             <path d="M1 7h2v4H1zm4-2h2v6H5zm4-2h2v8H9zm4-2h2v10h-2z"/>
             <path d="M18 4a10 10 0 0 1 14 0l-1.6 1.6a8 8 0 0 0-10.8 0ZM21 7q4-4 8 0l-1.6 1.6a3.5 3.5 0 0 0-4.8 0Zm2.5 2.5q1.5-1.5 3 0L25 11Z"/>
             <rect x="35" y="1.5" width="19" height="9" rx="2.5" stroke="currentColor" fill="none"/>
             <rect x="37" y="3.5" width="15" height="5" rx="1"/><path d="M56 4.5h1v3h-1z"/>
           </svg>
-          <svg class="android-only phone-radio" viewBox="0 0 48 16" fill="currentColor">
-            <path d="M0 5Q8-2 16 5l-8 10ZM20 15 34 1v14Z"/>
-            <path d="M40 4V2h2V0h4v2h2v2Z" opacity=".55"/><path d="M40 4h8v12h-8Z"/>
-          </svg>
-          <span class="android-only">85%</span>
         </div>
         <div class="sessions disconnected">
           <strong>Terminals</strong>
@@ -105,9 +97,6 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
             <span class="modifier" data-letter="enter">return</span>
           </div>
         </div>
-        <svg class="android-only phone-navigation" viewBox="0 0 142 16" fill="currentColor">
-          <path d="M1 8 14 1v14Z"/><circle cx="71" cy="8" r="7"/><rect x="128" y="1" width="13" height="13" rx="2"/>
-        </svg>
       </div>
     </div>
   </div>
@@ -133,10 +122,5 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
       <span></span>
       <button type="button">Back to examples</button>
     </div>
-    <fieldset class="phone-preview" hidden>
-      <legend class="sr-only">Phone preview</legend>
-      <label><input type="radio" name="preview-phone" value="ios" />iPhone</label>
-      <label><input type="radio" name="preview-phone" value="android" />Android</label>
-    </fieldset>
   </figcaption>
 </figure>

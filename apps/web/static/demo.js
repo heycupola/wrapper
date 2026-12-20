@@ -31,13 +31,6 @@ function selectSystem(os) {
 selectSystem(layout);
 systems.addEventListener("change", event => selectSystem(event.target.value));
 
-// Match the visitor's platform once. The phone is independent of the host and session.
-const phones = hero.querySelector(".phone-preview");
-hero.dataset.viewer = apple ? "ios" : "android";
-phones.querySelector(`[value="${hero.dataset.viewer}"]`).checked = true;
-phones.addEventListener("change", event => { hero.dataset.viewer = event.target.value; });
-phones.hidden = false;
-
 const directions = {
   private: mobile
     ? "Tap Ctrl, then \\ (backslash), then S to share with a guest."

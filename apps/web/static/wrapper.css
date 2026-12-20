@@ -212,7 +212,7 @@ nav a { min-height: 44px; gap: 8px; }
 }
 @media (max-width: 23rem) {
   .mast nav { font-size: .78rem; gap: 2.6vw; }
-  .nav-apps { display: none; }
+  .nav-app { display: none; }
   .mast .logo { width: 23vw; }
   .repo { border: 0; padding: 0; box-shadow: none; }
   .foot nav { gap: 0 13px; }

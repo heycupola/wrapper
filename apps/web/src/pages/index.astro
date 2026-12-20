@@ -9,7 +9,7 @@ import Base from "../layouts/Base.astro";
 import { questions } from "../questions";
 import { docs, site } from "../site";
 
-const { connect, access, viewers } = home;
+const { connect, access, viewer } = home;
 
 const publisher = { "@type": "Organization", name: "Cupola Labs, LLC", url: "https://cupo.la/" };
 const structuredData = {
@@ -91,23 +91,21 @@ const structuredData = {
       <noscript><a class="text-link" href={`${docs}/guides/local-attach.html#in-session-keys`}>Keyboard shortcuts ↗</a></noscript>
     </section>
 
-    <section id="viewer" class="spread viewers" aria-labelledby="viewer-title">
+    <section id="viewer" class="spread viewer" aria-labelledby="viewer-title">
       <div class="description">
-        <h2 id="viewer-title">{viewers.title}</h2>
-        {viewers.text.map((text) => <p>{text}</p>)}
+        <h2 id="viewer-title">{viewer.title}</h2>
+        {viewer.text.map((text) => <p>{text}</p>)}
         <div class="guides">
-          <a class="text-link" href={viewers.guide.href}>{viewers.guide.label} <span aria-hidden="true">↗</span></a>
+          <a class="text-link" href={viewer.guide.href}>{viewer.guide.label} <span aria-hidden="true">↗</span></a>
         </div>
       </div>
-      <div class="stores">
-        {viewers.stores.map((store, index) => (
-          <a class:list={["store", { primary: index === 0 }]} href={store.href}>
-            <OsIcon name={store.os} />
-            <span class="store-name">{store.name}<small>{store.detail}</small></span>
-            <span class="action" aria-hidden="true">↗</span>
-          </a>
-        ))}
-        <p class="fine">{viewers.note}</p>
+      <div class="store-link">
+        <a class="store" href={viewer.store.href}>
+          <OsIcon name="apple" />
+          <span class="store-name">{viewer.store.name}<small>{viewer.store.detail}</small></span>
+          <span class="action" aria-hidden="true">↗</span>
+        </a>
+        <p class="fine">{viewer.note}</p>
       </div>
     </section>
 

@@ -37,6 +37,6 @@ export const questions = [
   {
     title: "What does Wrapper cost?",
     answer:
-      "The CLI is free for personal and unmodified internal use, including at work. You can’t sell Wrapper, charge for access or use a modified version commercially without permission. The iOS and Android viewers are separate apps, sold as a one-time purchase with no subscription. The TestFlight beta is free.",
+      "The CLI is free for personal and unmodified internal use, including at work. You can’t sell Wrapper, charge for access or use a modified version commercially without permission. The iOS viewer is a separate app, sold as a one-time purchase with no subscription. The TestFlight beta is free.",
   },
 ];

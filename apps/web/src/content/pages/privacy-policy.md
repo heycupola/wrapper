@@ -1,11 +1,11 @@
 ---
 title: "Privacy Policy"
 description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated: 2026-12-18
+updated: 2026-12-20
 ---
 
 Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
-CLI and the iOS and Android viewers that pair directly with it. It does not
+CLI and the iOS viewer that pairs directly with it. It does not
 describe [Wrapper Classic](/classic/) or the earlier sign-in beta. Your computer runs the terminal and the
 gateway. We do not operate a server that receives your sessions or collect
 analytics or advertising identifiers.
@@ -38,13 +38,12 @@ provider. Wrapper does not change that tool's settings or data policy.
 
 ## Your phone or tablet
 
-The viewers keep your computer's name, public key, network addresses and
-pairing details on your device. The iOS viewer stores its credential in the
-Keychain. The Android viewer encrypts pairing data using a key in Android
-Keystore. When you choose to scan a QR code, the app reads it on your device.
+The iOS viewer keeps your computer's name, public key, network addresses and
+pairing details on your device. It stores its credential in the Keychain.
+When you choose to scan a QR code, the app reads it on your device.
 The camera image is not sent to us. You can also paste the pairing link.
 
-The iOS viewer keeps up to 20 diagnostic reports supplied by iOS in the app's
+The viewer keeps up to 20 diagnostic reports supplied by iOS in the app's
 local cache. They may include stack traces and process metadata. The viewer
 does not send them to us automatically. You can choose to share them from
 Settings.
@@ -73,10 +72,10 @@ Use `wrapper remote off` to turn the tunnel off.
 
 ## Downloads and support
 
-Mobile downloads, purchases, beta feedback and platform diagnostics are
-handled by the relevant store or testing service under its own policies
-([Apple](https://www.apple.com/legal/privacy/), [Google](https://policies.google.com/privacy)).
-The viewers do not ask for payment details.
+Viewer downloads, purchases, beta feedback and platform diagnostics are
+handled by the App Store and TestFlight under
+[Apple's privacy policy](https://www.apple.com/legal/privacy/).
+The viewer does not ask for payment details.
 
 The installers download releases from GitHub. Homebrew uses a tap on GitHub.
 [GitHub's privacy policy](https://docs.github.com/en/site-policy/privacy-policies/github-general-privacy-statement)

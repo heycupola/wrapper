@@ -3,7 +3,7 @@ export const site = {
   name: "Wrapper",
   headline: "Wrapper — Start here. Pick up anywhere.",
   description:
-    "Share any terminal session from macOS, Linux, a VPS or Windows via WSL 2. Rejoin it from another computer or the iOS and Android viewers. No Wrapper account.",
+    "Share any terminal session from macOS, Linux, a VPS or Windows via WSL 2. Rejoin it from another computer or the iOS viewer. No Wrapper account.",
   docs: "https://docs.wrapper.sh",
   repo: "https://github.com/heycupola/wrapper",
   // Set this to the verified v-prefixed single-binary release tag after the
@@ -11,7 +11,6 @@ export const site = {
   cliRelease: "",
   testflight: "https://testflight.apple.com/join/EcExtPqx",
   testflightPairing: false,
-  androidStore: "",
 };
 
 // Classic and direct-pairing releases use the same archive names. A Classic
