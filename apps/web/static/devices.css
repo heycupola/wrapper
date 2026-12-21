@@ -250,8 +250,6 @@
   display: grid;
   grid-template-columns: 1fr auto 1fr;
   height: 4.4cqw;
-  /* Center the apps in the exposed area and keep the tray clear of the phone. */
-  padding-right: 19cqw;
   background: #141e37f2;
   font-family: "Segoe UI", system-ui, sans-serif;
 }
@@ -602,7 +600,6 @@
 @container devices (max-width: 690px) {
   .devices { height: 70cqw; }
   .window { width: 55cqw; height: 38cqw; }
-  [data-os="win"] .desktop-bar { padding-right: 22.75cqw; }
   .shell { font-size: 2.42cqw; line-height: 1.31; }
   .titlebar { font-size: 1.5cqw; }
   .phone { transform: scale(1.14); }
@@ -613,7 +610,6 @@
   .devices { height: 80cqw; }
   .laptop { transform-origin: left top; transform: scale(1.04); }
   .window { height: 41cqw; width: 51cqw; top: 4.32cqw; left: 3cqw; }
-  [data-os="win"] .desktop-bar { padding-right: 30cqw; }
   [data-os="win"] .window { top: 2.95cqw; }
   [data-os="linux"] .window { left: 4.85cqw; }
   [data-os="linux"] .titlebar { font-size: 1.42cqw; }
