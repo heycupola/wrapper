@@ -1,94 +1,114 @@
-# Local attach
+# Attach on the same computer
 
-Local attach opens a live session from a second terminal on the same computer.
-The connection stays on `127.0.0.1` and never leaves the machine. It works
-whether or not the session is shared.
+Try Wrapper with two terminal windows and no second device. Both windows
+control one shell, including its working directory and running programs.
+This exercise needs no network connection, pairing, or tunnel.
 
 ## Start a session
 
-Any of these starts a session host:
+[Install the CLI](installation.md). Use two plain terminals for this exercise.
+If you [wrap new shells automatically](installation.md#optional-wrap-every-new-terminal),
+set `WRAPPER_DISABLE=1` in the terminal profile before opening them.
+
+In **window A**, start a local shell:
 
 ```bash
-wrapper share            # your shell, shared with paired devices
-wrapper run -- claude    # one command, not shared
-wrapper share -- htop    # one command, shared
+wrapper run -- sh
 ```
 
-If you ran `wrapper install`, every new terminal is already a session.
+This window is the **host terminal**. Keep it open. At the new prompt,
+set a variable in that shell:
 
-The terminal where the session started is the **host terminal**. It talks to
-the shell directly, so typing there has no extra network hop.
+```sh
+project=orchard
+```
 
 ## Attach
 
+In **window B**, under the same user account, run:
+
 ```bash
-wrapper status            # list sessions on this computer
-wrapper attach            # pick a session, or join the only one
-wrapper attach --id <id>  # join a specific session
-wrapper attach --port <port>
+wrapper status
+wrapper attach
 ```
 
-Press `Ctrl+\` then `d` to detach. The session keeps running. It ends when its
-shell or command exits.
+If there's one session, Wrapper opens it. If there are several, choose
+window A's session by number. Now type this in window B:
 
-The terminal size follows the smallest connected display, the host terminal
-included. A large window never grows the session past the host window.
+```sh
+echo "$project"
+```
+
+Both windows show `orchard`. Window B didn't start another shell or copy
+the variable. Its keystrokes went to window A's shell.
+
+To select a session directly, use `wrapper attach --id <session-id>` or
+`wrapper attach --port <port>` with a value from `wrapper status`. The port
+is the session's local port, not the network gateway port.
+
+## Detach or finish
+
+In window B, press `Ctrl+\` then `d`. You're back at window B's original
+prompt. Run `wrapper attach` to return. When you're finished, type `exit`
+at window A's shell prompt. All attached windows disconnect.
+
+While attached, the shell fits the smallest row and column counts across
+the host and viewers. If the output suddenly wraps, enlarge or detach the
+smaller window. The terminal grows back to fit the remaining windows.
+
+## Share later
+
+Press `Ctrl+\` then `s` in window A to make this session available to paired
+devices. If you haven't paired a device, run `wrapper pair` in a separate,
+private terminal. Follow the steps for [another computer](remote-share.md)
+or an [iPhone or iPad](mobile-viewer.md).
+
+New viewers can see recent output from **before** you shared. If you worked
+with sensitive data, start a fresh session instead.
 
 ## In-session keys
 
-The prefix is `Ctrl+\`. Hold **Control**, press **backslash** (`\`, not `/`),
-then release both keys before pressing the letter. On a Mac, use Control,
-not Command. For example, `Ctrl+\` then `s` shares the current session.
+Hold **Control** and press **backslash** (`\`, not `/`). Release both, then
+press the second key within 1.5 seconds. On a Mac, use Control, not Command.
 
-| Keys              | Host terminal                     | Attached terminal |
-| ----------------- | --------------------------------- | ----------------- |
-| `Ctrl+\` `s`      | Share                             |                   |
-| `Ctrl+\` `u`      | Unshare                           |                   |
-| `Ctrl+\` `w`      | Turn guest typing on or off       |                   |
-| `Ctrl+\` `?`      | Show session id, port, and status | Show status       |
-| `Ctrl+\` `d`      |                                   | Detach            |
-| `Ctrl+\` `Ctrl+\` | Send a literal `Ctrl+\`           |                   |
-| `Ctrl+\` `Esc`    | Cancel                            | Cancel            |
+| Where | After `Ctrl+\` | Action |
+| --- | --- | --- |
+| Host | `s` / `u` | Share / stop sharing |
+| Host | `w` | Toggle typing for [view-only devices](devices.md) |
+| Attached terminal | `d` | Detach this viewer |
+| Either | `?` | Check the session or viewer status |
+| Either | `Esc` | Cancel the shortcut |
+| Either | `Ctrl+\` | Send the literal prefix to the program |
 
-Change the prefix with `WRAPPER_PREFIX` or `prefix` in `config.json`. See
-[Configuration](../configuration/environment.md#keybinding-prefix).
-
-Wrapper prints a one-line hint at the first idle prompt and shows its status in
-the window title. It never reserves a row on screen, so full-screen programs
-such as Vim, `less`, `htop`, and tmux work as usual.
+See [all shortcuts](../reference/cli.md#in-session-keys) or
+[change the prefix](../configuration/environment.md#keybinding-prefix).
 
 ## How local access is protected
 
-- The session listens only on `127.0.0.1`.
-- Each session has its own random 256-bit token.
-- The token is stored only in the session registry, `sessions-direct.json`, with mode
-  `0600` inside a `0700` directory.
-- A connection without the right token is refused before it reaches the shell.
-
-Only your user account and root can read the registry. Any program running as
-your user is inside this trust boundary. See
-[Security and privacy](../configuration/security.md).
+Local attach uses `127.0.0.1` and a private token from your user's session
+registry. It works for both local and shared sessions, even with the gateway
+stopped. Treat other programs running as your user as trusted: they can
+read the same registry. See [Security and privacy](../configuration/security.md).
 
 ## Doorbell
 
-When the program in a session rings the terminal bell, the host shows a desktop
-notification (`osascript` on macOS, `notify-send` on Linux). It skips the
-notification while you are typing and sends at most one every 30 seconds.
-`wrapper notify` rings it on purpose:
+To ring the terminal bell after a long job, run this **inside** a wrapped
+shell in a project with a `test` target:
 
 ```bash
 make test; wrapper notify
 ```
 
-Set `WRAPPER_NOTIFY=off` to turn it off.
+The host can show a desktop notification via `osascript` on macOS or
+`notify-send` on Linux. Wrapper skips bells within five seconds of host input
+and sends at most one notification every 30 seconds. It doesn't send a push
+notification to your phone. Start the session with `WRAPPER_NOTIFY=off` to
+disable desktop bell notifications.
 
 ## Common problems
 
-| Symptom                    | Likely cause                 | Fix                                         |
-| -------------------------- | ---------------------------- | ------------------------------------------- |
-| No sessions listed         | No session is running        | Start one with `wrapper share`              |
-| Access denied              | Wrong port or stale entry    | Use `wrapper attach --id` from `wrapper status` |
-| Attach connects, then ends | The session just exited      | Start a new session                         |
-| Need a plain shell         | `wrapper install` wraps all  | Run `WRAPPER_DISABLE=1 zsh`                 |
-
-For more detail, run `wrapper logs --follow`.
+`wrapper attach` only sees running Wrapper sessions. A command like
+`wrapper run -- pwd` finishes before you can join it. To inspect a short
+command's output together, run it in a wrapped shell that stays open.
+[Check local session visibility](../troubleshooting.md#no-sessions-listed)
+if you still don't see the shell.

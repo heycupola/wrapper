@@ -1,106 +1,110 @@
-# Wrapper Classic
+# Migrate from Wrapper Classic
 
-**Wrapper Classic** is the older, account-based CLI: release **v0.2.4** and
-earlier. It is deprecated and has no planned updates. The rest of these docs
-cover the local-first CLI that replaces it.
-
-Classic keeps its original MIT license. Its source, archives and docs stay
-available at the pinned tag:
-
-- [Source and MIT license at `v0.2.4`](https://github.com/heycupola/wrapper/tree/v0.2.4)
-- [v0.2.4 release archives and checksums](https://github.com/heycupola/wrapper/releases/tag/v0.2.4)
-- [Classic docs at `v0.2.4`](https://github.com/heycupola/wrapper/tree/v0.2.4/apps/docs)
-- [All earlier releases](https://github.com/heycupola/wrapper/releases)
-
-Classic signs in to a hosted account service and connects through a hosted
-relay. Nobody guarantees that these services stay available. They can change
-or stop without notice.
+Wrapper v0.3.0 replaces accounts and hosted relay codes with direct device
+pairing. **Live sessions, sign-ins, and relay links don't transfer.** Finish
+your existing work before switching, or [try both versions side by side](#try-the-local-first-cli-next-to-classic).
 
 ## Identify Classic
 
-Local-first releases start at **v0.3.0**. Some early previews reported the
-same version number as Classic. Check the command list:
+Both executables are named `wrapper`. Check the one your shell actually runs:
 
 ```bash
+command -v wrapper
+wrapper --version
 wrapper --help
 ```
 
-| `wrapper --help` lists                    | You have        |
-| ----------------------------------------- | --------------- |
-| `auth` and `telemetry`                    | Classic         |
-| `pair`, `devices`, `remote` and `gateway` | Local-first CLI |
+| Commands in help | Version |
+| --- | --- |
+| `auth` and `telemetry` | Wrapper Classic, v0.2.4 and earlier. Deprecated. |
+| `pair`, `devices`, `remote`, and `gateway` | Local-first Wrapper, released as v0.3.0. |
 
-`which -a wrapper` lists every copy on your `PATH`. The first one runs.
-
-## Try the local-first CLI next to Classic
-
-You can test the new CLI without changing Classic or its files. Keep Classic
-installed, put the new binary somewhere else, and run it by its full path with
-`WRAPPER_ENV=development`:
-
-1. [Build from source](installation.md#build-from-source) without installing:
-
-   ```bash
-   cargo build --release --locked -p wrapper
-   next="$PWD/target/release/wrapper"
-   ```
-
-   A [release archive](installation.md#manual-installation) extracted in its
-   own folder works too: set `next` to its `bin/wrapper`. Do not use the
-   install script, Homebrew or `cargo install` for this test: they put a
-   second `wrapper` in Classic's place or on your `PATH`.
-2. Check it, then share:
-
-   ```bash
-   WRAPPER_ENV=development "$next" --help
-   WRAPPER_ENV=development "$next" share
-   ```
-
-In development mode the new CLI:
-
-- keeps its state and config in `wrapper-dev` directories, apart from
-  Classic's `~/.local/state/wrapper` and `~/.config/wrapper`;
-- runs its gateway on port `9728`;
-- writes `wrapper install` and `wrapper uninstall` changes to a test file in
-  that state directory, not to your shell config.
-
-If you ran Classic's `wrapper install`, the new CLI refuses to start inside
-those terminals ("already inside a Wrapper session"). For the test, use a
-terminal window whose profile sets `WRAPPER_DISABLE=1`.
-
-Devices you pair in development mode stay paired only there. Pair them again
-after you switch.
+Some early previews shared a version number with Classic. Use the command
+list to distinguish them. `which -a wrapper` shows other copies on `PATH`.
 
 ## Switch from Classic
 
-1. Exit your Classic sessions.
-2. Install the local-first CLI with one of the
-   [install options](installation.md#install-options). Check it with
-   `wrapper --help`.
-3. Pair each device again with [`wrapper pair`](remote-share.md#pair-a-device).
-   Accounts, sign-ins and relay links do not carry over. Phones need a
-   [direct-pairing viewer](mobile-viewer.md#availability).
+1. Save your work, finish Classic sessions, and keep your settings. If you
+   used Classic's automatic wrapping, run `wrapper uninstall` **with the
+   Classic binary** before replacing it. Open a fresh, unwrapped terminal.
+2. [Install the current CLI](installation.md#install-options) on the host
+   and each computer you'll connect from. Rerun the checks above. Confirm
+   `pair` appears on both ends.
+3. In the project directory, run `wrapper share`. For a first connection
+   over Wi-Fi or a VPN, decline the optional tunnel.
+4. Pair your own [iPhone or iPad](mobile-viewer.md#availability) or
+   [another computer](remote-share.md#pair-another-computer). The older
+   sign-in viewer can't use the QR code. Add each additional device from
+   a private host terminal with `wrapper pair`.
+5. Verify the name and role of each device with `wrapper devices`. If you
+   want new shells wrapped automatically, [preview the new startup block](installation.md#optional-wrap-every-new-terminal).
 
-| Classic command                      | Local-first replacement                                      |
-| ------------------------------------ | ------------------------------------------------------------ |
-| `wrapper auth login`                 | [`wrapper pair`](remote-share.md#pair-a-device)              |
-| `wrapper attach --relay`, `--code`   | [`wrapper remote add` and `wrapper attach --remote`](remote-share.md#pair-another-computer) |
-| `wrapper telemetry`                  | None. The local-first CLI collects no telemetry              |
+### What replaces each command?
+
+| Classic | Local-first Wrapper |
+| --- | --- |
+| `wrapper auth login` | Pair each device once on the host with `wrapper pair`. |
+| `wrapper auth whoami` | No account. Inspect the host's `wrapper devices` list. |
+| `wrapper auth logout` | [Revoke a device](devices.md#revoke-a-device) to remove its access. |
+| `wrapper attach --relay` and `--code` | On the other computer, `wrapper remote add - --name work` once, then `wrapper attach --remote work` to return. |
+| `wrapper telemetry` | No replacement. The CLI collects no telemetry. |
+
+`wrapper attach` still joins a local session. `Ctrl+\` then `u` still
+stops sharing, but it leaves the device paired. All paired devices can
+open all sessions you share. Read [Devices and guests](devices.md) before
+inviting someone else.
+
+## Try the local-first CLI next to Classic
+
+Keep Classic on your `PATH`. Don't use the normal installer for this test.
+It can replace a Classic installation. Instead, from a checkout of the Rust
+workspace, [build without installing](../development/setup.md#build-and-run):
+
+```bash
+cargo build --release --locked -p wrapper
+next="$PWD/target/release/wrapper"
+```
+
+Alternatively, [verify and extract an archive](installation.md#manual-installation)
+in its own directory. Stop before copying the executable to your `PATH`.
+In that directory, set `next="$PWD/bin/wrapper"`.
+
+Use the explicit path and [development mode](../configuration/environment.md#development-mode)
+for every test command:
+
+```bash
+WRAPPER_ENV=development "$next" --help
+WRAPPER_ENV=development "$next" share
+```
+
+If Classic wraps every new terminal, set `WRAPPER_DISABLE=1` in your
+terminal profile before opening the test shell. Don't start a new Wrapper
+host inside an existing session.
+
+The test CLI uses `wrapper-dev` config and state directories, gateway port
+`9728` by default, and test shell profiles. Devices paired here will need to
+pair again after you switch to normal mode.
 
 ## Your Classic data
 
-The new CLI ignores Classic's `auth.json` and leaves its `sessions.json`
-untouched. It uses `sessions-direct.json` instead, so even a shared Classic
-terminal is not exposed to a newly paired phone. Early Rust previews used
-the old registry too. Finish those sessions and stop the old gateway with
-`wrapper gateway stop` before upgrading, then start new sessions.
+The current CLI ignores Classic's `auth.json` and `sessions.json`. It uses
+`sessions-direct.json`, so a Classic session can't appear on a newly paired
+device. If you used an early Rust preview, finish its sessions and stop its
+gateway with `wrapper gateway stop` before updating.
 
-Both installers target `~/.wrapper/bin`, and both CLIs use the same state
-and config directories and marked block in your shell config. Keep your
-settings and the Classic PTY helper if you may go back. Do not run the full
-cleanup in [Uninstall](installation.md#uninstall).
+Both versions use the same normal config and state directories, the same
+shell startup markers, and the same script install path. Keep those
+directories and the Classic PTY helper if you might go back. Removing the
+current executable doesn't delete the old data.
 
 ## Stay on Classic
+
+Classic has no planned updates. Its hosted sign-in and relay services may
+stop working. The [v0.2.4 source and MIT license](https://github.com/heycupola/wrapper/tree/v0.2.4),
+[release archives and checksums](https://github.com/heycupola/wrapper/releases/tag/v0.2.4),
+and [original docs](https://github.com/heycupola/wrapper/tree/v0.2.4/apps/docs)
+remain available. The [current source license](https://wrapper.sh/license/)
+doesn't change those MIT grants.
 
 - **Homebrew:** `brew install heycupola/tap/wrapper` now installs the
   local-first CLI, and `brew upgrade` replaces a Classic copy installed from
@@ -113,14 +117,7 @@ cleanup in [Uninstall](installation.md#uninstall).
   brew install heycupola/tap/wrapper@0.2
   "$(brew --prefix heycupola/tap/wrapper@0.2)/bin/wrapper" --help
   ```
-- **Install script:** `https://wrapper.sh/install` installs the local-first
-  CLI. To reinstall Classic, use the installer from the tag with the version
-  pinned:
 
-  ```bash
-  curl -fsSL https://raw.githubusercontent.com/heycupola/wrapper/v0.2.4/apps/cli/scripts/install.sh | WRAPPER_VERSION=v0.2.4 bash
-  ```
-
-Classic archives also contain a PTY helper. The
-[manual installation](installation.md#manual-installation) steps on this site
-do not apply to them. Follow the Classic docs at the tag instead.
+- **Manual download:** use the [Classic downloads](https://wrapper.sh/classic/#classic-downloads)
+  and keep the included PTY helper with the executable. Today's installer
+  refuses Classic releases, and the single-binary archive steps don't apply.

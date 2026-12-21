@@ -3,7 +3,7 @@
 [book]
 title = "Wrapper docs"
 authors = ["Cupola Labs, LLC"]
-description = "Run your shell or AI coding CLI on your own machine and reach it from your own devices. No account, no hosted service."
+description = "Run Claude Code, Codex, or any terminal program on your computer. Pair a phone or laptop, rejoin a live session, and control who can type. No Wrapper account."
 language = "en-US"
 src = "src"
 
@@ -38,3 +38,20 @@ enable = true
 "/reference/pricing.html" = "../introduction.html#what-it-costs"
 "/security.html" = "configuration/security.html"
 "/guides/installation.html#what-works-today" = "installation.html#install-options"
+
+# Bookmarks from the first local-first guide.
+"/introduction.html#wrapper" = "introduction.html#your-first-wrapper-session"
+"/introduction.html#what-you-get" = "introduction.html#what-you-share"
+"/introduction.html#platforms" = "guides/installation.html#requirements"
+"/guides/installation.html#installation" = "installation.html#install-the-cli"
+"/guides/windows.html#windows-with-wsl-2" = "windows.html#install-wrapper-on-windows-with-wsl-2"
+"/guides/classic.html#wrapper-classic" = "classic.html#migrate-from-wrapper-classic"
+"/guides/local-attach.html#local-attach" = "local-attach.html#attach-on-the-same-computer"
+"/guides/remote-share.html#remote-share" = "remote-share.html#share-a-terminal-with-another-computer"
+"/guides/mobile-viewer.html#mobile-viewer" = "mobile-viewer.html#pair-an-iphone-or-ipad"
+"/guides/ai-coding.html#ai-coding-from-your-phone" = "ai-coding.html#work-with-coding-agents"
+"/guides/linux-remote.html#always-on-linux-host" = "linux-remote.html#keep-a-session-running-on-a-linux-server"
+"/guides/linux-remote.html#related" = "linux-remote.html#return-to-the-host-controls"
+"/configuration/environment.html#configuration-and-environment" = "environment.html#settings-and-files"
+"/reference/cli.html#cli" = "cli.html#commands-and-shortcuts"
+"/reference/transports.html#connection-paths" = "transports.html#networks-and-tunnels"

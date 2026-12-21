@@ -1,112 +1,146 @@
-# Configuration and environment
+# Settings and files
 
-Wrapper works without configuration. This page lists the files it uses, the
-optional settings file, and the environment variables it reads.
+Wrapper works without a configuration file. Use an environment variable to
+try a change for one command. Put persistent settings in `config.json` on
+the computer that needs them.
+
+For example, to try a different shortcut prefix in one local session:
+
+```bash
+WRAPPER_PREFIX=ctrl+g wrapper run -- sh
+```
+
+Press `Ctrl+g` then `?` in that terminal. A second terminal running
+`wrapper attach` still uses its own prefix.
 
 ## Directories
 
-Wrapper follows the XDG base directory layout.
+Paths belong to the current OS user, including the Linux user inside WSL.
 
 | Kind   | Default                   | Override                  |
 | ------ | ------------------------- | ------------------------- |
 | State  | `~/.local/state/wrapper/` | `$XDG_STATE_HOME/wrapper` |
 | Config | `~/.config/wrapper/`      | `$XDG_CONFIG_HOME/wrapper` |
 
-`XDG_STATE_HOME` and `XDG_CONFIG_HOME` must be absolute paths. With
-`WRAPPER_ENV=development`, every path uses `wrapper-dev` instead of `wrapper`,
-so a development build never touches a real installation.
+Only absolute XDG paths override the defaults. [Development mode](#development-mode)
+changes the final directory name to `wrapper-dev`. If two terminals appear
+to have different sessions, check these settings in both.
 
-| File                                | Contents                                                      |
-| ----------------------------------- | ------------------------------------------------------------- |
-| `<state>/sessions-direct.json`      | Session registry: live sessions, local tokens, share flags     |
-| `<state>/gateway.json`              | Running gateway: process id, ports, local control token        |
-| `<state>/gateway.lock`              | Stops a second gateway from starting                           |
-| `<state>/logs/`                     | Log files                                                      |
-| `<config>/config.json`              | Optional settings (below)                                      |
-| `<config>/remotes.json`             | Other computers paired with this CLI, their addresses and device credentials |
-| `<config>/gateway/identity.json`    | Gateway key pair and name. Created once, never rotated by itself |
-| `<config>/gateway/devices.json`     | Paired devices. Stores only a hash of each device token        |
+| Under config | Purpose |
+| --- | --- |
+| `config.json` | Optional settings. This is the file to edit. |
+| `remotes.json` | Hosts this CLI can connect to, their addresses, keys, and this device's credentials |
+| `gateway/identity.json` | This host's gateway identity and private key |
+| `gateway/devices.json` | Devices paired to this host, their roles, and token hashes |
 
-Wrapper creates these files with mode `0600` in directories with mode `0700`. It
-refuses to read them if another user can read or write them.
+| Under state | Purpose |
+| --- | --- |
+| `sessions-direct.json` | Running sessions, local attach tokens, and sharing flags |
+| `gateway.json` | Active gateway process, listener ports, and local control token |
+| `gateway.lock` | Prevents a second gateway for this user |
+| `logs/wrapper.log` | Gateway diagnostics in normal mode |
 
-Deleting `<config>/gateway/` removes every pairing and gives the computer a new
-gateway key. Every device must pair again.
+Keep these files private. Don't check them into a repository or copy them
+to another device. Deleting `gateway/` from the config directory discards
+your host identity and pairings. [Revoke one device](../guides/devices.md#revoke-a-device)
+instead of editing its files.
 
 ## Settings file
 
-`<config>/config.json` is optional. Every key is optional.
+Edit `~/.config/wrapper/config.json` unless you use the overrides above.
+Use a regular file owned by your user with mode `0600` in a private `0700`
+directory. Wrapper rejects symlinks and files accessible to other users.
+If you create the file yourself, check its permissions after saving.
+
+All keys are optional. For example, to use `Ctrl+g` and skip the tunnel
+prompt while keeping direct connections:
 
 ```json
 {
-  "prefix": "ctrl+\\",
-  "remote": "ask",
+  "prefix": "ctrl+g",
+  "remote": "off"
+}
+```
+
+| Key | Default | Accepted values |
+| --- | --- | --- |
+| `prefix` | `ctrl+\` | A [control key](#keybinding-prefix) |
+| `remote` | `ask` | `ask` on the first interactive share, `off` for direct paths only, or `tunnel` |
+| `gateway.port` | `9727` | An integer from 1 to 65535 |
+| `gateway.bind` | `0.0.0.0` | The IP address to listen on |
+| `gateway.hosts` | `[]` | Extra `ws://` or `wss://` addresses to offer devices |
+
+Use `wrapper remote on` or `wrapper remote off` to change the tunnel
+setting. These commands save the preference and apply it to a running
+gateway. Editing JSON alone won't install the optional tunnel helper.
+
+### Change the gateway address
+
+`bind` chooses a local interface. `hosts` advertises addresses clients can
+reach. These are different settings. For example, to advertise a private
+hostname and use a different gateway port, merge this object into your
+settings, replacing the example hostname:
+
+```json
+{
   "gateway": {
-    "port": 9727,
-    "bind": "0.0.0.0",
-    "hosts": ["ws://devbox.example.internal:9727"]
+    "port": 9737,
+    "hosts": ["ws://devbox.example.internal:9737"]
   }
 }
 ```
 
-| Key             | Values                         | Default   | Meaning                                                        |
-| --------------- | ------------------------------ | --------- | -------------------------------------------------------------- |
-| `prefix`        | See [prefix](#keybinding-prefix) | `ctrl+\` | In-session prefix key                                           |
-| `remote`        | `"ask"`, `"tunnel"`, `"off"`   | `"ask"`   | Cloudflare quick tunnel. `ask` asks on the first `wrapper share` |
-| `gateway.port`  | Port number                    | `9727`    | Gateway port                                                    |
-| `gateway.bind`  | IP address                     | `0.0.0.0` | Interface the gateway listens on                                |
-| `gateway.hosts` | List of `ws://` or `wss://` addresses | empty | Extra addresses offered to devices, such as a VPN name    |
+Use a scheme, hostname or IP address, and optional port. Omit credentials,
+paths, queries, and fragments. See [Networks and tunnels](../reference/transports.md)
+for iOS and tunnel requirements.
 
-`wrapper remote on` and `wrapper remote off` write the `remote` key for you.
-
-An address in `gateway.hosts` has a scheme (`ws` or `wss`), a host, and an
-optional port. It has no path, query, or user name.
+The gateway reads its configuration at startup. To apply changes, warn
+connected users, run `wrapper gateway stop`, then press `Ctrl+\` then `s`
+in the host session to restart sharing. Check `wrapper gateway status`.
+Stopping the gateway disconnects viewers but preserves share flags. A device
+that can no longer reach any saved address needs a fresh pairing link.
 
 ## Environment variables
 
-Environment variables override the settings file.
+Export these in your shell or prefix the command. Wrapper doesn't load a
+project `.env` file. `WRAPPER_PREFIX` and `WRAPPER_GATEWAY_PORT` take
+precedence over the matching settings. Set gateway variables in the process
+that starts the gateway.
 
-| Variable               | Meaning                                                         | Default                    |
-| ---------------------- | --------------------------------------------------------------- | -------------------------- |
-| `WRAPPER_ENV`          | `development` or `test` selects the `wrapper-dev` paths and port | unset (normal use)         |
-| `WRAPPER_GATEWAY_PORT` | Gateway port                                                    | `9727`, or `9728` in development |
-| `WRAPPER_PREFIX`       | In-session prefix key                                           | `ctrl+\`                   |
-| `WRAPPER_HUD`          | `off` stops window-title updates                                | on                         |
-| `WRAPPER_NOTIFY`       | `off` stops doorbell notifications                              | on                         |
-| `WRAPPER_LOG`          | `debug`, `info`, `warn`, `error`, or `off`                      | `warn`, or `info` in development |
-| `WRAPPER_LOG_FILE`     | Log file path                                                   | under `<state>/logs/`      |
-| `WRAPPER_DISABLE`      | Set in one shell to skip the `wrapper install` wrapping         | unset                      |
-| `WRAPPER_WRAPPED`      | Set by Wrapper inside a session so it does not wrap itself again. Do not set it. | unset |
-| `NO_COLOR`             | Turns off colored output                                        | unset                      |
+| Variable | Effect |
+| --- | --- |
+| `WRAPPER_ENV` | `development` or `test` selects isolated paths and development defaults. |
+| `WRAPPER_GATEWAY_PORT` | Overrides `gateway.port`, not the local `--port` for a session. |
+| `WRAPPER_PREFIX` | Changes the shortcut prefix for this host or attached terminal. |
+| `WRAPPER_HUD` | `off` disables Wrapper's terminal title updates. Default: on. |
+| `WRAPPER_NOTIFY` | `off` disables the host's desktop [doorbell](../guides/local-attach.md#doorbell). Default: on. |
+| `WRAPPER_LOG` | Gateway level: `off`, `error`, `warn` (default), `info`, or `debug`. |
+| `WRAPPER_LOG_FILE` | Custom path for the gateway and `wrapper logs`. Use a private file in an existing directory. |
+| `WRAPPER_DISABLE` | Set to `1` before shell startup to skip [automatic wrapping](../guides/installation.md#optional-wrap-every-new-terminal). |
+| `NO_COLOR` | Suppresses color in CLI output. |
+| `CI` | A nonempty value disables interactive prompts and automatic first-device pairing. |
 
-Installer variables are listed in [Installation](../guides/installation.md#install-script).
+Wrapper sets `WRAPPER_WRAPPED` and `WRAPPER_NESTING_GUARD` in the child
+process. Leave these unset in your own profile. For download variables,
+see [Install script](../guides/installation.md#install-script).
 
 ## Keybinding prefix
 
-The prefix defaults to `Ctrl+\`.
+The default is `Ctrl+\` (write `"ctrl+\\"` in JSON). `ctrl+g`, `^G`,
+and `0x07` all choose `Ctrl+g`. Wrapper ignores invalid prefixes and
+reserved keys, including `Ctrl+C`, `Ctrl+D`, `Ctrl+Z`, Tab, Enter, and
+Esc. It falls back to the next valid setting or the default.
 
-```bash
-WRAPPER_PREFIX=ctrl+g wrapper share
-```
-
-```json
-{ "prefix": "ctrl+g" }
-```
-
-Accepted forms: `ctrl+g`, `ctrl+\`, `^G`, and `0x1c`. Keys the shell needs are
-refused: `Ctrl+C`, `Ctrl+D`, `Ctrl+Z`, Enter, Tab, and Esc. The command letters
-after the prefix (`s`, `u`, `w`, `d`, `?`) do not change.
+Start a new host or reattach to pick up a change. The [second keys](../reference/cli.md#in-session-keys)
+stay the same.
 
 ## Development mode
 
-`WRAPPER_ENV=development` keeps a development build apart from your real
-installation:
+`WRAPPER_ENV=development` and `WRAPPER_ENV=test` use `wrapper-dev`
+directories, port `9728` by default, and `info` logging to `logs/debug.log`.
+`wrapper install` and `wrapper uninstall` target files under
+`<state>/fake-rc/`. Set the same mode for every related command, including
+`status`, `attach`, and `gateway stop`.
 
-- state and config live in `wrapper-dev` directories;
-- the gateway uses port `9728`;
-- `wrapper install` and `wrapper uninstall` edit a test file under the
-  development state directory, not your shell config;
-- logging defaults to `info`.
-
-See [Build from source](../development/setup.md). The same mode lets you
-[try the local-first CLI next to Classic](../guides/classic.md#try-the-local-first-cli-next-to-classic).
+This separates Wrapper's data, not the files your commands can access.
+See [Build from source](../development/setup.md) for an isolated CLI check.

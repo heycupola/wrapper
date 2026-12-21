@@ -86,22 +86,19 @@ installations keep working; only new installs and updates are affected.
 Never replace an asset of a published release in place. Publish a new version
 instead.
 
-## Keeping Wrapper Classic available
+## Archived v0.2.4 release
 
 Keep the [v0.2.4 tag](https://github.com/heycupola/wrapper/tree/v0.2.4),
-its MIT notice, all [original release files](https://github.com/heycupola/wrapper/releases/tag/v0.2.4)
-and the [migration guide](apps/docs/src/guides/classic.md). Do not point the
-new installers at Classic: it has a different archive layout and uses sign-in.
-The tap job verifies the four frozen hashes and adds
-[`wrapper@0.2`](packaging/homebrew/wrapper@0.2.rb) alongside the new
-`wrapper` formula. Check that `brew info heycupola/tap/wrapper@0.2` resolves
-to v0.2.4 and that it is keg-only before announcing it.
+its MIT notice, the [original release files](https://github.com/heycupola/wrapper/releases/tag/v0.2.4),
+and the [migration guide](apps/docs/src/guides/classic.md). That release is
+not the current CLI: its archives include a separate PTY helper and its
+commands sign in to an account. Never point `wrapper.sh/install`, the
+PowerShell installer, or `heycupola/tap/wrapper` at it.
 
-Classic's hosted login and relay are separate from preserving its code.
-Before replacing the old site, decide how to handle its account routes and
-communicate any service shutdown separately. The new static site does not
-serve those routes. The previous `/install` route reads `main`, so pin it
-to Classic during the transition or coordinate cutover with the release.
+The tap job verifies four frozen hashes and keeps
+[`wrapper@0.2`](packaging/homebrew/wrapper@0.2.rb) keg-only beside the
+current formula. `brew info heycupola/tap/wrapper@0.2` must resolve to
+v0.2.4. The current website has no account, billing, or relay routes.
 
 ## Domains
 

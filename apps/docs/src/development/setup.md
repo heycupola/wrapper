@@ -1,85 +1,115 @@
 # Build from source
 
+Build and test `wrapper` without replacing the copy on your `PATH`. To run
+a release instead, see [Install the CLI](../guides/installation.md).
+
 ## Requirements
 
-- Rust 1.89 or newer, for example through [rustup](https://rustup.rs)
-- A C compiler: Xcode Command Line Tools on macOS, `build-essential` on
-  Debian and Ubuntu
-- macOS or Linux, including [WSL 2](../guides/windows.md)
+- macOS or Linux, including [WSL 2](../guides/windows.md).
+- Rust 1.89 or later, available through [rustup](https://rustup.rs/).
+- A C compiler: Xcode Command Line Tools on macOS or `build-essential`
+  on Debian and Ubuntu.
 
-Nothing else is needed to build or run the CLI.
+The CLI doesn't need Bun, a database, or a hosted service. The iOS viewer
+is a separate project. Two CLI processes are enough to test pairing.
 
 ## Build and run
 
-Start in the root of the local-first checkout containing `Cargo.toml`:
+From the root of the [local-first repository](https://github.com/heycupola/wrapper),
+where `Cargo.toml` and `Cargo.lock` live:
 
 ```bash
 cargo build --release --locked -p wrapper
+./target/release/wrapper --version
+./target/release/wrapper --help
 ```
 
-The binary is `target/release/wrapper`.
-
-Run a development build without touching your real installation:
-
-```bash
-WRAPPER_ENV=development cargo run -p wrapper -- share
-```
-
-`WRAPPER_ENV=development` moves state and config into `wrapper-dev`
-directories, moves the gateway to port `9728`, keeps `wrapper install` away
-from your shell config, and logs at `info`. See
-[Development mode](../configuration/environment.md#development-mode).
-
-## Checks
-
-Run these before you send a change:
-
-```bash
-cargo fmt --all -- --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace --locked
-```
+Use the explicit path in the examples below. `wrapper` alone might run a
+different installed release.
 
 ## Manual check
 
-1. `WRAPPER_ENV=development cargo run -p wrapper -- share`
-2. In a second terminal: `WRAPPER_ENV=development cargo run -p wrapper -- attach`
-3. Type in either terminal and check that both show it.
-4. Detach with `Ctrl+\` then `d`. Unshare with `Ctrl+\` then `u`.
-5. Pair a second computer with `wrapper pair` and `wrapper remote add`, then
-   run `wrapper attach --remote` there.
+In **terminal A** at the repository root:
+
+```bash
+WRAPPER_ENV=development ./target/release/wrapper run -- sh
+```
+
+In **terminal B** at the same root:
+
+```bash
+WRAPPER_ENV=development ./target/release/wrapper status
+WRAPPER_ENV=development ./target/release/wrapper attach
+```
+
+Check that `status` shows `local`. Type `pwd` in B. Both terminals should
+show the same result. In B, use `Ctrl+\` then `d` to detach. In A, run
+`exit` to end the shell.
+
+[Development mode](../configuration/environment.md#development-mode) uses
+`wrapper-dev` directories, gateway port `9728` by default, and test shell
+profiles. Use it on **every** CLI invocation in the check. A debug build
+by itself doesn't select development mode.
+
+## Checks
+
+To exercise pairing without a phone or external network, run the workflow
+tests:
+
+```bash
+cargo test --locked -p wrapper --test workflow
+```
+
+The two-computer test uses temporary home directories and loopback. It
+pairs a device, exchanges terminal input and output, revokes the owner,
+pairs a view-only device, then checks guest typing and unsharing.
+
+For a full workspace change, run:
+
+```bash
+cargo fmt --all -- --check
+cargo clippy --locked --workspace --all-targets -- -D warnings
+cargo test --workspace --locked
+```
 
 ## Documentation
 
-These docs are plain Markdown built with [mdBook](https://rust-lang.github.io/mdBook/)
-0.5.4. Install it with Cargo, or download a release binary from
-[GitHub](https://github.com/rust-lang/mdBook/releases/tag/v0.5.4):
+Edit Markdown in `apps/docs/src/`. `SUMMARY.md` controls both the sidebar
+and the website's `llms.txt` documentation index. Preserve existing URLs
+and section links. Add redirects to `apps/docs/book.toml` if a link moves.
+
+Use [mdBook 0.5.4](https://github.com/rust-lang/mdBook/releases/tag/v0.5.4)
+to match the published site:
 
 ```bash
 cargo install --locked --version 0.5.4 mdbook
-mdbook build apps/docs    # writes apps/docs/book/
-mdbook serve apps/docs    # preview at http://localhost:3000
+mdbook build apps/docs
+mdbook serve apps/docs
 ```
 
-Pages live in `apps/docs/src/`, and `SUMMARY.md` sets the sidebar. The theme in
-`apps/docs/theme/` loads no external assets.
+Open `http://localhost:3000` to preview. The static output is in
+`apps/docs/book/`. Keep fonts, styles, and scripts local.
 
 ## Website
 
-The website at `wrapper.sh` is a static [Astro](https://astro.build) site. It
-needs [Bun](https://bun.sh):
+The website uses [Astro](https://astro.build/) and [Bun](https://bun.sh/).
+After building the book, build the website and check both outputs together:
 
 ```bash
-make -C apps/web build    # writes apps/web/public/
+make -C apps/web build
+cargo xtask check-sites
 ```
 
-It also serves the Bash installer at `/install` and `/install.sh` and the
-PowerShell installer for WSL at `/install.ps1`.
+The checker follows local links and anchors across `apps/web/public/` and
+`apps/docs/book/`, including the website's Markdown pages. It also checks
+the bundled fonts, social image dimensions, and Bash and PowerShell
+installers.
 
 ## Protocol changes
 
-The gateway protocol is specified in `packages/protocol/GATEWAY.md`. Change that
-file first, and say so in the commit message.
+Read the [architecture overview](../reference/architecture.md). Change
+[`packages/protocol/GATEWAY.md`](https://github.com/heycupola/wrapper/blob/main/packages/protocol/GATEWAY.md)
+first and call out the protocol change in the commit message.
 
 ## Contributing
 
