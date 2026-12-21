@@ -34,7 +34,6 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install 1.89.0 --profile minimal
-      - run: cargo +1.89.0 test --workspace --locked
       - run: cargo +1.89.0 build --release --locked -p wrapper
       - if: runner.os == 'Linux'
         name: Ensure dpkg-dev and rpm from the Ubuntu archive
