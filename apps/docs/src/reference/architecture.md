@@ -1,55 +1,69 @@
 # Architecture
 
-Wrapper is one Rust binary, `wrapper`. Every part of it runs on your computer
-as your user. There is no hosted backend.
+One Rust executable, `wrapper`, can host a terminal, run the gateway, or
+attach as a viewer. The **session host** owns the running program. The
+**gateway** handles paired devices. Stopping the gateway doesn't stop the
+program because the session host is a separate process.
 
 ## Processes
 
-```text
- your terminal                     another local terminal
-      |                                     |
-      | keyboard and screen, direct         | wrapper attach
-      v                                     v
- +------------------------------------------------+
- | session host (wrapper shell-host)              |
- |   PTY running your shell or command            |
- |   WebSocket on 127.0.0.1, per-session token    |
- +------------------------------------------------+
-      ^  registry: <state>/sessions-direct.json
-      |
- +------------------------------------------------+
- | gateway (one per user, only while needed)      |
- |   HTTP + WebSocket on gateway.port (9727)      |
- |   Noise-encrypted channel per device           |
- |   local control API on 127.0.0.1               |
- +------------------------------------------------+
-      ^
-      | LAN, Tailscale, configured host, or optional quick tunnel
-      |
- paired device: the iOS viewer, or wrapper on another computer
-```
+Follow a session from a local shell to a paired phone:
 
-**Session host.** One process per session. It owns a PTY and runs your shell or
-command in it. The host terminal reads and writes the PTY directly, driven by
-terminal and keyboard events. Other local terminals attach through a WebSocket
-on `127.0.0.1` that requires the session's token. The PTY size is the smallest
-size among all connected displays. The host keeps recent output in memory so a
-new viewer sees the current screen.
+1. **Start.** `wrapper run -- sh` creates a pseudo-terminal (PTY) and runs
+   `sh` inside it. The original terminal talks directly to this session host.
+   No gateway is required.
+2. **Register.** The host binds a WebSocket listener on `127.0.0.1` and
+   records the session in `sessions-direct.json`. A second terminal running
+   `wrapper attach` reads the private registry and connects to that listener.
+3. **Share.** `Ctrl+\` then `s` starts or reuses the gateway and marks the
+   session shared. Only shared entries appear in the gateway's session list.
+   `wrapper share` starts with sharing enabled if the gateway starts.
+4. **Pair.** A one-use QR code or link gives the device the host's public
+   key, candidate addresses, and a pairing code. After pairing, the device
+   uses its own credential on future connections. Pairing can also happen
+   before any session exists.
+5. **Open.** The viewer connects to the gateway over an
+   [available network path](transports.md). The gateway checks the device
+   and the session, then connects to that session's loopback listener.
+   It forwards terminal frames and enforces the device's typing permissions.
 
-**Session registry.** `<state>/sessions-direct.json` lists live sessions with their
-port, local token, and share flags (`shared`, `guestInput`). Writers take a
-lock and replace the file atomically, so readers always see a complete file.
+All viewers share the same PTY. The host takes the smallest row and column
+counts across the attached displays and resizes the PTY as viewers join,
+resize, and leave. It keeps a bounded replay of recent output in memory
+for new viewers. There is no hosted recording or separate shell per device.
 
-**Gateway.** Started on demand by `wrapper share` or `wrapper pair`. It reads
-the registry and exposes only shared sessions. For each device it runs a Noise
-handshake, checks the device's credential, and then forwards session frames to
-and from that session's local WebSocket. It drops typing from devices that are
-not allowed to type. It exits about 60 seconds after the last shared session,
-pairing window, and connected device are gone.
+## Three different listeners
 
-**Local control API.** The `wrapper` command on the same computer manages the
-gateway through an HTTP listener on `127.0.0.1`, authenticated with a token from
-`<state>/gateway.json`. Devices never use it.
+| Listener | Used by | Access |
+| --- | --- | --- |
+| Session, `127.0.0.1` on a per-session port | Local attach and the gateway | Random session token in `sessions-direct.json` |
+| Gateway, `0.0.0.0:9727` by default | Paired computers and the iOS viewer | Device channel at `/v1/channel`, with Noise encryption and pairing or device authentication |
+| Gateway control, `127.0.0.1` on a separate free port | Local management commands | Control token in `gateway.json` |
+
+The device never needs the local session or control tokens. Each device
+channel carries at most one open session. The public `GET /healthz` check
+doesn't list sessions or grant access. See [Security and privacy](../configuration/security.md).
+
+## Session and gateway lifetimes
+
+The registry includes `shared` and `guestInput` flags for each live session.
+Writers hold a lock and replace the file atomically. The gateway uses these
+flags to update access for connected viewers.
+
+- **Detach:** one viewer leaves. The program and other viewers continue.
+- **Unshare:** the host clears both flags. The gateway closes remote
+  channels to that session. Its local listener stays open.
+- **Revoke:** the gateway removes one device's record and disconnects its
+  channels. Other devices are unaffected.
+- **Stop the gateway:** all remote channels close. Share flags remain in
+  the registry, and [pairings](../configuration/environment.md#directories)
+  remain on disk.
+- **Exit the program:** the host closes the PTY and removes the session.
+  There is no session to reattach to after that.
+
+One gateway serves a user's sessions in each [environment](../configuration/environment.md#development-mode).
+It exits after about 60 seconds with no shared sessions, open pairing window,
+or connected devices.
 
 ## Workspace
 
@@ -62,6 +76,7 @@ The repository is a Cargo workspace (edition 2024, Rust 1.89 or newer).
 | `packages/gateway`   | `wrapper-gateway`  | Gateway server, pairing, devices, tunnel provider       |
 | `packages/protocol`  | `wrapper-protocol` | Wire format shared by the gateway and device clients    |
 | `packages/state`     | `wrapper-state`    | Private, atomically written per-user files              |
+| `tools/xtask`        | `xtask`            | Release packaging, shared assets, and cross-site checks |
 | `apps/web`           |                    | Static website for `wrapper.sh`, built with Astro       |
 | `apps/docs`          |                    | This documentation, built with mdBook                   |
 
@@ -70,8 +85,8 @@ The SwiftUI viewer lives in a separate private repository.
 
 ## Protocol
 
-The device protocol is specified in
-[`packages/protocol/GATEWAY.md`](https://github.com/heycupola/wrapper/blob/main/packages/protocol/GATEWAY.md):
-transport, Noise handshake and framing, control messages, pairing links, roles,
-the address list, and the local control API. Implementations change that file
-first when the protocol changes.
+[`packages/protocol/GATEWAY.md`](https://github.com/heycupola/wrapper/blob/main/packages/protocol/GATEWAY.md)
+defines the wire format, pairing links, channel lifecycle, roles, and local
+management API. Update that specification before changing the protocol.
+[Build from source](../development/setup.md) explains how to exercise a
+host and a viewer using isolated test data.

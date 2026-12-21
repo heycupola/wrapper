@@ -1,133 +1,112 @@
-# Remote share
+# Share a terminal with another computer
 
-Sharing lets your paired devices open a session: the [iOS
-viewer](mobile-viewer.md), or another computer running `wrapper`.
-Your computer is the server. There is no account and no hosted relay.
-
-A session is either **local** or **shared**. A local session is reachable only
-from this computer. A shared session is also open to paired devices.
-
-## Share a session
-
-```bash
-wrapper share                # share your shell
-wrapper share -- claude      # share one command
-wrapper share --writable     # let view-only devices type from the start
-```
-
-For AI coding CLIs, see [AI coding from your phone](ai-coding.md).
-
-In a running Wrapper session, hold **Control**, press **backslash** (`\`),
-release both keys, then press `s`. The last key is a separate keystroke.
-
-When you share, Wrapper starts the **gateway** if it is not running. The gateway
-is one background process per user. It lets paired devices reach shared
-sessions. It stops by itself about 60 seconds after the last shared session,
-pairing window, and connected device are gone.
-
-The first time you share from an interactive terminal, Wrapper asks once
-whether to allow the optional Cloudflare quick tunnel. It saves your answer.
-Change it later with [`wrapper remote`](#remote-access-away-from-your-network).
-
-If no device is paired yet, `wrapper share` shows a pairing QR code. Once a
-device is paired, sharing does not show a code again. Pairings survive restarts,
-upgrades, and unsharing until you revoke them.
-
-## Stop sharing
-
-Press `Ctrl+\` then `u`, or end the session. Devices attached to that session
-are disconnected right away. Unsharing also turns guest typing off.
-
-## Pair a device
-
-```bash
-wrapper pair               # new device gets owner access
-wrapper pair --view-only   # new device can only watch
-```
-
-Wrapper shows a QR code, a pairing link, and a code like `7N4K-W02M`. Scan the
-QR code in the viewer, or paste the link on another computer.
-
-A pairing window:
-
-- lasts 5 minutes;
-- works once, for the first device that uses it;
-- closes after 5 wrong codes.
-
-Treat the QR code and link like a password while the window is open. Anyone who
-uses it first gets a device on your computer. Do not show it on a screen share
-or a stream.
-
-Pairing only works when the device can reach your computer by one of the
-addresses in the code. See [Connection paths](../reference/transports.md).
+Use a laptop to pick up a session running on your desktop or server. The
+**host** runs the program. The **laptop** shows its terminal and sends your
+keystrokes back. You don't need a second copy of the project.
 
 ## Pair another computer
 
-On the computer that will connect, run this, paste the private link, and
-press Enter. The `-` keeps the link out of your shell's command history and
-the process list. `--name` is optional and sets a local alias.
+[Install Wrapper](installation.md) on both computers. Start on the same
+network, or [set up a path between them](../reference/transports.md). If the
+host is already showing a pairing link, skip to the laptop step.
+
+**On the host**, run this in your project directory:
+
+```bash
+wrapper share
+```
+
+The first interactive share asks about a temporary Cloudflare tunnel. Choose
+`n` for a LAN or VPN. If this is the first device, the host now shows a QR
+code and a private link. Leave the prompt open. If a shell opened instead,
+run `wrapper pair` in a **separate, unshared terminal** on the host.
+
+**On the laptop**, give this host a name you'll remember:
 
 ```bash
 wrapper remote add - --name work
 ```
 
-Then attach to a shared session there:
+Paste the **entire private link** at the prompt and press Enter. The `-`
+reads it from standard input, keeping it out of command history and the
+process list. Don't paste the short display code or just the network address.
+
+Look for `Paired with work` on the laptop. Check the device name and role on
+the host. Once the host shell has started, run this on the laptop:
 
 ```bash
 wrapper attach --remote work
-wrapper attach --remote work --id <session-id>
 ```
 
-Without an alias, use the name of the paired computer. Detach with `Ctrl+\` then `d`.
+With one shared session, you join it immediately. With several, enter the
+session number. Type `pwd` to check that you're in the host's directory.
+
+## Return to a session
+
+In the attached terminal, press `Ctrl+\`, release both keys, then press `d`.
+This detaches the laptop. **Don't type `exit` to detach**: that would exit
+the shell on the host.
+
+Run `wrapper attach --remote work` again to return. `work` names the
+computer on this laptop, not a session. To skip the picker, use
+`wrapper attach --remote work --id <session-id>` with the full ID from
+`wrapper status` **on the host**. Running `wrapper status` on the laptop
+lists only sessions started on the laptop.
+
+## Share a session
+
+After pairing, the host decides which sessions are available:
+
+- `wrapper share` starts a shared shell. You can run several commands in it.
+- `wrapper share -- claude` starts [one program](ai-coding.md). When it
+  exits, the session ends.
+- In a running Wrapper session, press `Ctrl+\` then `s` in its original
+  terminal. This shares the existing session without starting another one.
+
+Check `wrapper status` in a second terminal on the host. A row marked `local`
+doesn't appear on the laptop. If you see `Not shared`, the program may still
+be running locally. [Check the gateway](../troubleshooting.md#a-device-cannot-connect)
+and retry with `Ctrl+\` then `s`.
+
+## Stop sharing
+
+Press `Ctrl+\` then `u` in the original host terminal. That session disappears
+from paired devices and disconnects remote viewers. It continues running,
+and you can still [attach locally](local-attach.md). Other sessions keep
+their own sharing settings.
+
+## Pair a device
+
+Run `wrapper pair` on the host for each additional laptop or
+[iPhone or iPad](mobile-viewer.md). Pairing starts the host's network
+listener, called the **gateway**, but doesn't create or share a shell.
+You can pair before starting any work.
+
+The QR code and link represent the same one-use invitation. The first device
+to use it wins. It expires in five minutes, after five wrong codes, or when
+you cancel it with `Ctrl+C`. Keep it out of recordings and support requests.
 
 ## Who can type
 
-| Device role | Sees                | Can type                                       |
-| ----------- | ------------------- | ---------------------------------------------- |
-| Owner       | All shared sessions | Always                                         |
-| View-only   | All shared sessions | Only while guest typing is on for that session |
-
-Turn guest typing on or off in the host terminal with `Ctrl+\` then `w`. The
-change applies to attached devices immediately.
-
-An owner device has full control of your shell, the same as you at your
-keyboard. Pair as owner only devices you own.
+`wrapper pair` gives your device owner access to all shared sessions. For a
+guest, use [`wrapper pair --view-only`](devices.md#let-someone-watch) instead.
+Only the original host terminal handles the share, unshare, and guest typing
+shortcuts, even when you're attached as an owner.
 
 ## Manage devices
 
-```bash
-wrapper devices               # list paired devices
-wrapper devices revoke <id>   # remove one and disconnect it
-wrapper gateway status        # port, addresses, connected devices
-wrapper gateway stop          # stop the gateway now
-```
-
-Stopping the gateway does not unshare sessions. The next share starts it again.
+On the host, `wrapper devices` lists everyone paired, including offline
+devices. `wrapper gateway status` shows who is connected now. To prevent a
+device from returning, [revoke its device ID](devices.md#revoke-a-device).
 
 ## Remote access away from your network
 
-```bash
-wrapper remote status   # current setting and tunnel address, if any
-wrapper remote on       # allow the Cloudflare quick tunnel
-wrapper remote off      # local network, VPN, and configured hosts only
-```
+The laptop needs a working address for the host each time it connects.
+Before leaving, test the connection over [Tailscale or another VPN](../reference/transports.md#tailscale-and-other-private-networks).
+`wrapper remote on` only enables the optional temporary tunnel. You don't
+need it to connect over a LAN or VPN.
 
-Without the tunnel, a device reaches your computer over your local network, over
-Tailscale, or over a host you list in `config.json`. With the tunnel on, it can
-also use a temporary `trycloudflare.com` address.
-
-Be realistic about remote access:
-
-- The local network is the most reliable path. Guest Wi-Fi and some office
-  networks block devices from reaching each other.
-- Tailscale or a similar private network is the recommended way to connect from
-  elsewhere.
-- The quick tunnel address changes every time the gateway restarts. A device
-  learns the new address the next time it connects by another path, or when you
-  pair it again. Away from home, that may mean you cannot reconnect until you
-  are back on a known network.
-- Cloudflare quick tunnels are meant for testing. They have no uptime guarantee,
-  and some networks fail to resolve `trycloudflare.com`.
-
-Details, including what Cloudflare can see, are in
-[Connection paths](../reference/transports.md).
+If all saved addresses changed, generate a fresh link on the host and run
+`wrapper remote add - --name work` again on the laptop. With the same host
+identity and a valid pairing, this updates addresses without changing your
+role. Cancel the unused pairing prompt on the host with `Ctrl+C`.

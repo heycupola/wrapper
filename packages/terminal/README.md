@@ -48,8 +48,8 @@ killed, or 0 after a detach.
   `WRAPPER_NESTING_GUARD=1`. `shared` is recorded only after the loopback
   server is ready.
 - `attach` shows a session from this machine through its loopback server.
-- `view` shows a session whose frames the caller relays, for example from the
-  gateway.
+- `view` shows a session from frames the caller forwards, for example from
+  the gateway on this computer.
 
 The CLI parses the configuration and the prefix, and runs every prompt. The
 TUI never prompts.
@@ -115,8 +115,8 @@ expires after 1.5 s and is then sent to the program.
 
 ## Platforms
 
-Tested on macOS (arm64). The Linux code paths use the same POSIX and `rustix`
-calls, but the tests have not run on Linux yet.
+The workspace tests run on macOS and Linux. Both use the same POSIX and
+`rustix` calls for the PTY.
 
 ## Tests
 

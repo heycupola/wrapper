@@ -8,34 +8,29 @@
 <h1 align="center">Wrapper</h1>
 
 <p align="center">
-  Follow a coding agent or any terminal session from your phone.<br>
-  Your computer runs the commands. No Wrapper account or hosted relay.
+  Start Claude Code, Codex, or any terminal program on your computer.<br>
+  Rejoin the same live session from a laptop, iPhone, or iPad.
 </p>
 
 <p align="center">
-  <a href="https://docs.wrapper.sh">Docs</a> ·
+  <a href="https://docs.wrapper.sh">Quick start</a> ·
+  <a href="https://docs.wrapper.sh/reference/cli.html">CLI reference</a> ·
   <a href="https://wrapper.sh">Website</a> ·
-  <a href="./LICENSE">Source license</a> ·
-  <a href="./apps/docs/src/guides/classic.md">Wrapper Classic</a>
+  <a href="./LICENSE">Source license</a>
 </p>
 
-Wrapper runs your shell, or one command, in a terminal session on your machine.
-Other terminals on the same machine can attach to it. When you share it, devices
-you have paired can open it too: another computer running `wrapper`, or the
-[iOS viewer](#ios-viewer).
+Wrapper runs a shell or one command on the computer with your project.
+A second terminal on that computer, a paired laptop, or the iOS viewer can
+join the same live session. Every keystroke goes to that program. The working
+directory, files, credentials, and processes stay on the host.
 
-- **Your real shell.** Prompt, plugins, history, files, and credentials stay on
-  your computer.
-- **One binary.** macOS and Linux, arm64 and x86_64. Windows runs the Linux
-  binary inside [WSL 2](./apps/docs/src/guides/windows.md).
-- **No account.** Pairing with a QR code or link replaces login. The maintainers
-  run no server, and Wrapper collects no telemetry.
-- **Encrypted end to end.** Devices talk to your computer over a Noise-encrypted
-  channel, so the network in between sees only ciphertext.
+Wrapper is one Rust binary. Pair a device with a QR code or private link.
+There is no Wrapper account and no telemetry. Terminal traffic between a
+paired device and the host is encrypted end to end.
 
 ## Install
 
-On macOS or Linux:
+On macOS or Linux (arm64 or x86_64):
 
 ```bash
 curl -fsSL https://wrapper.sh/install | bash
@@ -58,58 +53,63 @@ cargo install --locked --path apps/cli
 
 See [Installation](./apps/docs/src/guides/installation.md) for release
 archives, standalone APT and DNF packages, and installer requirements.
-
-**Wrapper Classic is deprecated.** The [v0.2.4 release](https://github.com/heycupola/wrapper/releases/tag/v0.2.4),
-[source](https://github.com/heycupola/wrapper/tree/v0.2.4) and
-[original docs](https://github.com/heycupola/wrapper/tree/v0.2.4/apps/docs)
-are still available. In the Homebrew tap, Classic is now
-`heycupola/tap/wrapper@0.2`. It uses sign-in rather than QR pairing.
-[Try both without replacing Classic](./apps/docs/src/guides/classic.md).
+`wrapper --help` lists `pair`, `devices`, and `gateway`.
 
 ## Use
 
-Start a coding session with `wrapper share -- claude` or `wrapper share -- codex`.
-Open it on a paired device to review changes and answer prompts. Wrapper
-shares the terminal; it doesn't require an integration with the tool.
-See [AI coding from your phone](./apps/docs/src/guides/ai-coding.md).
+**On the host**, start a shared shell in your project directory:
 
 ```bash
-wrapper share            # start your shell in a shared session
-wrapper attach           # from another terminal on the same machine
-wrapper pair             # pair another device (QR code and link)
-wrapper run -- htop      # one command, not shared
+wrapper share
 ```
 
-In a running session, hold Control and press backslash (`\`). Release both,
-then press `s` to share, `u` to unshare, `w` to toggle guest typing, or `?`
-for status. Start each shortcut with `Ctrl+\`.
+For a LAN or VPN connection, decline the optional tunnel. If nothing is
+paired yet, the host waits for your first device. Scan the QR code in the
+[iOS viewer](#ios-viewer), or follow the laptop steps below. For an
+additional device, run `wrapper pair` in a separate, private host terminal.
 
-On another computer, paste the link when prompted, then attach. Reading
-the link from stdin keeps it out of shell history.
+**On another computer** with Wrapper installed, name the host `work`:
 
 ```bash
 wrapper remote add - --name work
+```
+
+Paste the private link at the prompt. Once pairing succeeds, open the
+session with this command. Use the same command each time you return:
+
+```bash
 wrapper attach --remote work
 ```
 
+Press `Ctrl+\`, release both keys, then press `d` in the attached terminal
+to detach. On the host, use the same prefix followed by `u` to stop
+sharing or `s` to share again. Exiting the shell ends the session for everyone.
+
+- **One program:** `wrapper share -- claude` or `wrapper share -- codex`
+  ends the session when the [agent](./apps/docs/src/guides/ai-coding.md) exits.
+- **One computer:** `wrapper run -- sh` starts a local shell. Run
+  `wrapper attach` in a [second terminal](./apps/docs/src/guides/local-attach.md).
+- **A guest:** use [`wrapper pair --view-only`](./apps/docs/src/guides/devices.md)
+  before sharing. Every paired device sees every shared session. Owners
+  can type; `Ctrl+\` then `w` toggles guest typing for one session.
+
 ## How devices reach your computer
 
-1. Your local network, first.
-2. Tailscale or another private network you already use.
-3. An optional Cloudflare quick tunnel, only after you agree. Its address is
-   temporary, it can fail, and nobody guarantees it stays up. Cloudflare sees
-   connection metadata but not terminal content.
+Use the same LAN, a private network such as Tailscale, or an optional
+Cloudflare quick tunnel. The tunnel address is temporary. Cloudflare sees
+connection metadata but not terminal content. [Choose a connection path](./apps/docs/src/reference/transports.md)
+before you leave your network.
 
-There is no relay run by the maintainers. See
-[Connection paths](https://docs.wrapper.sh/reference/transports.html).
+Keep the host awake and its terminal open. To keep a job running after an
+SSH logout, [start it inside tmux on a Linux server](./apps/docs/src/guides/linux-remote.md).
 
 ## iOS viewer
 
-The native viewer for iPhone and iPad is a separate app.
-[Open TestFlight](https://testflight.apple.com/join/EcExtPqx) and check for
-**0.2.0 or later**. The earlier sign-in build cannot pair by QR. The beta is
-free; in the App Store the viewer will be a yearly subscription.
-See [Mobile viewer](./apps/docs/src/guides/mobile-viewer.md) for requirements.
+The native viewer for iPhone and iPad is a separate app and needs iOS 18
+or later. [Open TestFlight](https://testflight.apple.com/join/EcExtPqx) and
+install viewer **0.2.0 or later**. The beta is free. The App Store version
+will be **$9.99 a year** until you cancel.
+See [Pair an iPhone or iPad](./apps/docs/src/guides/mobile-viewer.md).
 
 ## Build from source
 
@@ -122,9 +122,10 @@ cargo clippy --workspace --all-targets -- -D warnings
 cargo fmt --all -- --check
 ```
 
-Run a development build with `WRAPPER_ENV=development`. It uses separate
-`wrapper-dev` state and config directories and gateway port `9728`, so it never
-touches a real installation.
+Use `WRAPPER_ENV=development` for each test command. It selects separate
+`wrapper-dev` state and config directories and defaults to gateway port `9728`.
+See [Build from source](./apps/docs/src/development/setup.md) for a local
+two-terminal check.
 
 ## Repository
 
@@ -142,7 +143,7 @@ touches a real installation.
 More reading:
 
 - [Documentation](https://docs.wrapper.sh) (source in [`apps/docs/src`](./apps/docs/src))
-- [CLI reference](https://docs.wrapper.sh/reference/cli.html)
+- [Troubleshooting](./apps/docs/src/troubleshooting.md) and [security and privacy](./apps/docs/src/configuration/security.md)
 - [Brand](./packages/brand/BRAND.md)
 - [Environments](./ENVIRONMENTS.md) and [operations](./OPERATIONS.md)
 
@@ -157,8 +158,12 @@ access (including subscriptions or hosting), or using a modified version
 commercially requires separate written permission from Cupola Labs, LLC.
 Contact [support@wrapper.sh](mailto:support@wrapper.sh) for licensing.
 
-This is not an OSI open source license. [Classic's MIT license](https://github.com/heycupola/wrapper/blob/v0.2.4/LICENSE)
-and existing grants for MIT material remain intact. Third-party assets
-retain their own terms. The private iOS viewer is separate.
+This is not an OSI open source license. Third-party assets retain their own
+terms. The private iOS viewer is separate.
+
+Releases through v0.2.4 are the deprecated account-based CLI. Their MIT
+grants remain intact. Current installers do not install them. See
+[Migrate from Classic](./apps/docs/src/guides/classic.md) only if an existing
+`wrapper` asks you to sign in.
 
 Report security issues privately as described in [`SECURITY.md`](./SECURITY.md).

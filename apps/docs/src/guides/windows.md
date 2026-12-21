@@ -1,86 +1,80 @@
-# Windows with WSL 2
+# Install Wrapper on Windows with WSL 2
 
-Wrapper runs sessions on Unix pseudo-terminals, so there is no native Windows
-build. On Windows it runs inside a WSL 2 Linux distribution, such as Ubuntu. It
-shares that distribution's Linux shell. It cannot share PowerShell, Command
-Prompt, or other Windows console programs.
+Use PowerShell to install Wrapper, then use a **Linux terminal** to run it.
+The host is your WSL 2 distribution. Wrapper runs Linux programs there,
+not an existing PowerShell or Command Prompt session.
 
 ## Requirements
 
-- Windows 11, or Windows 10 version 2004 (build 19041) or newer, on x64 or ARM64
-- WSL 2 with a Linux distribution. The Linux build needs glibc 2.34 or newer,
-  for example Ubuntu 22.04 or newer, or Debian 12 or newer.
-- `curl` and `ca-certificates` in the distribution
+Use Windows 11 or Windows 10 version 2004 (build 19041) or newer on x64 or
+ARM64. Choose a distribution with glibc 2.34 or newer, such as Ubuntu 22.04+
+or Debian 12+. It needs `curl` and `ca-certificates`.
 
-If WSL is not installed yet, run this once. Windows asks for administrator
-approval and may restart:
+In PowerShell, check the **VERSION** column:
+
+```powershell
+wsl --list --verbose
+```
+
+If your distribution says `2`, continue to [installation](#install-options).
+If you don't have a distribution, install Ubuntu:
 
 ```powershell
 wsl --install -d Ubuntu
 ```
 
-Open Ubuntu from the Start menu once to create your Linux user.
+Windows may ask for administrator approval and a restart. Open Ubuntu once
+to create your Linux user. For an existing WSL 1 distribution, back up your
+work before [converting it to WSL 2](https://learn.microsoft.com/windows/wsl/basic-commands#set-wsl-version-to-1-or-2).
 
 ## Install options
 
-Windows support means WSL 2 only. There is no native Windows build or store
-package. Inside the distribution, in this order:
-
-1. [The PowerShell installer](#install-from-powershell).
-2. [The Linux installer from the WSL shell](#install-from-the-wsl-shell).
-3. A `.deb`, `.rpm` or archive from a release. See
-   [Package managers](#package-managers).
-4. [Homebrew](installation.md#homebrew) in WSL.
-5. [Build from source](installation.md#build-from-source). Install
-   `build-essential` and Rust in the distribution first, and keep the checkout
-   in your Linux home, not under `/mnt/c`.
+Choose [PowerShell](#install-from-powershell) or [the WSL shell](#install-from-the-wsl-shell).
+Both use the same Linux installer. If you manage the machine with APT or
+DNF, [install a Linux package](#package-managers) instead.
 
 ## Install from PowerShell
 
-In Windows Terminal or a PowerShell window, as your normal user:
+In Windows PowerShell 5.1 or PowerShell 7, as your normal Windows user:
 
 ```powershell
 irm https://wrapper.sh/install.ps1 | iex
 ```
 
-The script works in Windows PowerShell 5.1 and PowerShell 7. It:
+The script chooses your default WSL 2 distribution when possible. It skips
+Docker Desktop's internal distributions. It checks the Linux tools, runs
+the [checksum-verified installer](installation.md#install-script) inside WSL,
+and verifies the resulting binary with `--version`.
 
-1. Finds `wsl.exe` and lists your distributions with `wsl --list --verbose`.
-2. Picks the default distribution if it uses WSL 2. Docker Desktop's internal
-   distributions are skipped.
-3. Checks the distribution for the tools the Linux installer needs and prints
-   the package command if one is missing. It does not run `sudo`.
-4. Runs `https://wrapper.sh/install` inside the distribution. That is the same
-   script as on Linux: it checks the release's SHA-256 and installs
-   `~/.wrapper/bin/wrapper`.
-5. Runs `wrapper --version` inside the distribution to make sure it works.
+Look for `Verified:` and the Linux path to `wrapper`. No Windows executable
+is installed. The script doesn't edit your PowerShell profile, change the
+execution policy, or run `sudo`.
 
-It does not need administrator rights, change the execution policy, or edit
-your PowerShell profile. It downloads nothing on the Windows side. Inside the
-distribution, the Linux installer adds `~/.wrapper/bin` to `PATH` in your
-shell profile, as described in [Installation](installation.md#install-script).
+### Select a distribution
 
-To pick a distribution or a version, or to check without installing:
-
-```powershell
-& ([scriptblock]::Create((irm https://wrapper.sh/install.ps1))) -Check
-& ([scriptblock]::Create((irm https://wrapper.sh/install.ps1))) -Distro Ubuntu-24.04
-& ([scriptblock]::Create((irm https://wrapper.sh/install.ps1))) -Version v0.3.0
-```
-
-`$env:WRAPPER_WSL_DISTRO` and `$env:WRAPPER_VERSION` work too. To read the
-script before you run it:
+To inspect the installer or choose a different distribution, download the
+script first:
 
 ```powershell
 irm https://wrapper.sh/install.ps1 -OutFile wrapper-install.ps1
 notepad wrapper-install.ps1
-& ([scriptblock]::Create((Get-Content -Raw .\wrapper-install.ps1))) -Check
 ```
+
+After review, use the exact distribution name from `wsl --list --verbose`.
+`-Check` checks prerequisites without installing:
+
+```powershell
+$installer = [scriptblock]::Create((Get-Content -Raw .\wrapper-install.ps1))
+& $installer -Distro Ubuntu-24.04 -Check
+```
+
+To install, run `& $installer -Distro Ubuntu-24.04`. Add `-Version v0.3.0`
+to pin a release. The installer also accepts `$env:WRAPPER_WSL_DISTRO` and
+`$env:WRAPPER_VERSION`.
 
 ## Install from the WSL shell
 
-You can also skip PowerShell. Open your distribution and run the Linux
-installer:
+If you're already in the distribution you want to use, run:
 
 ```bash
 curl -fsSL https://wrapper.sh/install | bash
@@ -88,90 +82,82 @@ curl -fsSL https://wrapper.sh/install | bash
 
 ## Package managers
 
-Use the package manager **inside your distribution**. The `.deb` and `.rpm`
-are standalone files from a
-[release](https://github.com/heycupola/wrapper/releases/latest), not a
-repository. For Ubuntu, download the `.deb` and
-`linux-packages-checksums.txt` together. From WSL, change to their folder
-(e.g. `/mnt/c/Users/YourName/Downloads`) and follow the
-[APT instructions](installation.md#debian-and-ubuntu). Fedora users can use
-the [RPM with DNF](installation.md#fedora-and-rhel) instead. A release
-archive works too: see [Manual installation](installation.md#manual-installation).
+Run the [APT](installation.md#debian-and-ubuntu), [DNF](installation.md#fedora-and-rhel),
+or [Homebrew](installation.md#homebrew) commands **inside WSL**. For downloaded
+packages, open the folder containing both the package and
+`linux-packages-checksums.txt` in the Linux shell. A Windows Downloads
+folder is usually under `/mnt/c/Users/<name>/Downloads`.
 
-[Homebrew](installation.md#homebrew) in WSL installs the local-first CLI.
-There is no native WinGet, Scoop or Chocolatey package.
+You can also [build from source](installation.md#build-from-source) with Rust
+and a C compiler installed in the distribution. Use a checkout in your Linux
+home directory.
 
 ## Start a session
 
-Open a new WSL terminal so that the `PATH` change applies, then share:
+Open a **new tab for the same distribution** in Windows Terminal:
 
 ```bash
-wrapper share
+command -v wrapper
+wrapper --version
+wrapper run -- sh
 ```
 
-Or use the command the installer printed, including the absolute Linux
-path. For example, for the Linux user `alice`:
+Open another tab for the same distribution and Linux user. Run
+`wrapper attach` to [join the local session](local-attach.md). If this works
+but a phone can't connect, the CLI is installed. Check the network below.
+
+To share, press `Ctrl+\` then `s` in the original tab and run `wrapper pair`
+in an unshared tab. Or start a fresh shared shell with `wrapper share`.
+You can also start it from PowerShell using the exact command printed by
+the installer. For example, for Linux user `alice`:
 
 ```powershell
 wsl -d Ubuntu --cd '~' --exec '/home/alice/.wrapper/bin/wrapper' share
 ```
 
-For APT or DNF use `wsl -d Ubuntu --cd '~' --exec /usr/bin/wrapper share`
-with the distribution name from `wsl --list --verbose`.
-
-Use Windows Terminal, the default on Windows 11. It draws the pairing QR code
-correctly. `wrapper attach` works from another WSL tab, but not from a Windows
-program.
-
-The session runs in the distribution. It ends when the distribution stops, for
-example after `wsl --shutdown`, a restart, or a WSL update. While Windows
-sleeps, devices cannot reach it.
+For APT or DNF, substitute `/usr/bin/wrapper`. Keep Windows awake and WSL
+running. Shutting down the distribution ends all its sessions.
 
 ## Network
 
-The gateway runs inside WSL. With WSL's default NAT networking, the
-distribution has its own private address behind Windows. Your phone or another
-computer on the same Wi-Fi cannot reach that address, so pairing over the local
-network fails. `wrapper gateway status` lists the addresses that Wrapper
-offers.
+WSL 2's default NAT usually gives the distribution an address your phone
+can't reach, even on the same Wi-Fi. Run `wrapper gateway status` inside WSL
+while sharing to see the addresses included in a pairing link.
 
-Choose one path:
+Choose a path, then generate a fresh pairing link:
 
-- **Tailscale inside the distribution (recommended).** Install Tailscale's
-  Linux client in the distribution and sign in. Wrapper finds the Tailscale
-  address by itself. Tailscale for Windows alone does not forward connections
-  into WSL.
-- **Cloudflare quick tunnel.** Run `wrapper remote on` in the distribution.
-  The tunnel connects out, so NAT is no problem. See
-  [Connection paths](../reference/transports.md#cloudflare-quick-tunnel).
-- **Mirrored networking**, on Windows 11 22H2 or newer. WSL then uses the
-  Windows network interfaces, and devices on your network can connect directly.
+- **Private network:** run Tailscale's Linux client inside the distribution
+  and connect the viewer to the same network. Tailscale for Windows alone
+  doesn't forward the connection into WSL.
+- **Temporary tunnel:** run `wrapper remote on` inside WSL. Check
+  [`wrapper remote status`](../reference/transports.md#cloudflare-quick-tunnel)
+  while the gateway runs. Wait until the new address is available.
+- **Direct LAN:** Windows 11 22H2 or later supports mirrored networking.
+  Follow the steps below.
 
-To use mirrored networking, add this to `%UserProfile%\.wslconfig`:
+### Mirrored networking
+
+Add the setting to `%UserProfile%\.wslconfig` in Windows. Reuse the existing
+`[wsl2]` section if you have one.
 
 ```ini
 [wsl2]
 networkingMode=mirrored
 ```
 
-Save work in all distributions before running `wsl --shutdown`, then reopen
-the distribution. Hyper-V's firewall may still block inbound connections.
+**Save your work in all distributions first.** Run `wsl --shutdown` in
+PowerShell, then reopen the distribution. Hyper-V's firewall may still
+block inbound connections.
 Follow [Microsoft's WSL networking guide](https://learn.microsoft.com/windows/wsl/networking#mirrored-mode-networking)
 to allow only the gateway port (TCP 9727 by default) from trusted devices.
 Do not open all inbound traffic. The installer never changes firewall rules.
 
-During installation, the distribution connects to `wrapper.sh`,
-`api.github.com` (only to look up the latest release), and GitHub release
-downloads. If Windows uses a proxy, set `https_proxy` in the distribution, or
-set `autoProxy=true` under `[wsl2]` on Windows 11 22H2 or newer.
-
 ## Update
 
-Use the same method you installed with. Run the PowerShell command or the
-Linux installer again, or `brew upgrade heycupola/tap/wrapper`. For APT or
-DNF, install the newer package file. From source, pull and run
-`cargo install --locked --path apps/cli` again.
-Running sessions keep the old version until they exit.
+Rerun the installer for the **same distribution** or
+[update with your original package manager](installation.md#update).
+Check `wrapper --version` inside WSL. Each distribution has its own copy,
+settings, and pairings.
 
 ## Uninstall
 
@@ -201,4 +187,9 @@ distribution and every file in it.
 | `does not run in this distribution` | Use a distribution with glibc 2.34 or newer, such as Ubuntu 22.04 or newer |
 | `could not download` | Check DNS, VPN, and `https_proxy` inside the distribution |
 | `irm` fails on an old Windows 10 | Update Windows, or install from the WSL shell instead |
-| Phone cannot pair | See [Network](#network) |
+| `wrapper` not found in PowerShell | Open the Linux distribution or use the installer's `wsl --exec` command. |
+| Phone cannot pair | Check the [WSL network](#network) and [gateway addresses](../troubleshooting.md#a-device-cannot-connect). |
+
+If your company uses a proxy, check `https_proxy` inside WSL. The installer
+needs `wrapper.sh`, GitHub release downloads, and `api.github.com` to resolve
+the latest tag.

@@ -86,22 +86,20 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
 ## Publishing checklist
 
 - Publish a verified single-binary CLI release **before** deploying the
-  installers. See [operations](../../OPERATIONS.md). In `src/site.ts` set
-  `cliRelease` to its exact `v`-prefixed tag only after checking the
-  assets, tap and both installers. Empty is the state before the first
-  release: source instructions and a Homebrew row without a copy button
-  that says the tap still installs Classic. The installation guide,
-  Classic guide and root README no longer describe that state. Never point
-  the local-first installer at Classic's assets. Keep `/classic/`, its
-  pinned v0.2.4 downloads and the MIT notice intact. The guides recommend
-  `heycupola/tap/wrapper@0.2` for Classic, so keep that formula available.
-- Keep `testflightPairing` false until the public `testflight` invite
-  actually serves a QR-capable viewer (0.2.0+) with updated instructions.
+  installers. See [operations](../../OPERATIONS.md). In `src/site.ts`, set
+  `cliRelease` to the exact `v`-prefixed tag only after the assets, tap,
+  and both installers match. The current tag is `v0.3.0`. Leave it empty
+  only for a rehearsal that must not offer release downloads. Never point
+  these installers at a v0.2 release. Keep `/classic/` and its pinned
+  v0.2.4 downloads for people who still have that binary. The current
+  formula is `heycupola/tap/wrapper`; Classic stays at
+  `heycupola/tap/wrapper@0.2`.
+- Keep `testflightPairing` false until the public TestFlight invite serves
+  viewer 0.2.0 or later, which pairs with a QR code.
 - The viewer is a yearly subscription. `viewerPrice` repeats its US price
-  from App Store Connect in the landing page and the FAQ. When the app is on
-  sale, set `appStore` to its App Store URL: the copy drops the future tense
-  and the card links to the store. Then update the mobile viewer guide, the
-  introduction and the root README, which still describe the beta.
+  from App Store Connect. When the app is on sale, set `appStore` to its
+  App Store URL. The landing page, FAQ, mobile guide, introduction, and
+  root README then describe a current subscription instead of the beta.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the
