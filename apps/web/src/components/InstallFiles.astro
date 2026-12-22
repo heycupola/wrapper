@@ -1,40 +1,45 @@
 ---
 // Linux packages and archives, also offered on the Windows tab for WSL 2.
 import { arches, file, packages } from "../install";
+import { copy, fill } from "../i18n/copy";
+import type { LocaleId } from "../i18n/locales";
 import { docs } from "../site";
 
 interface Props {
   url: string;
+  locale?: LocaleId;
 }
-const { url } = Astro.props;
+const { url, locale = "en" } = Astro.props;
+const text = copy(locale).install;
+const guides = { APT: text.aptGuide, DNF: text.dnfGuide };
 ---
 
 <div class="method package" data-systems="linux win">
   <span class="method-title">
-    Package
+    {text.package}
     <small>
       {packages.map(pkg => (
-        <a data-format={pkg.value} href={`${docs}/guides/installation.html#${pkg.guide}`}>{pkg.manager} guide ↗</a>
+        <a data-format={pkg.value} href={`${docs}/guides/installation.html#${pkg.guide}`}>{guides[pkg.manager as "APT" | "DNF"]}</a>
       ))}
       <slot name="brew-guide" />
     </small>
   </span>
   <fieldset class="choices">
-    <legend class="sr-only">Linux package manager</legend>
+    <legend class="sr-only">{text.packageLegend}</legend>
     {packages.map((pkg, i) => (
       <label title={pkg.title}>
         <input type="radio" name="package" value={pkg.value} aria-label={pkg.title} checked={i === 0} />
         {pkg.label}
       </label>
     ))}
-    <label title="Homebrew on Linux">
-      <input type="radio" name="package" value="brew" aria-label="Homebrew on Linux" />
+    <label title={text.brewLinux}>
+      <input type="radio" name="package" value="brew" aria-label={text.brewLinux} />
       Brew
     </label>
   </fieldset>
   {url ? packages.map(pkg => arches.map(arch => (
     <a class="file" data-format={pkg.value} data-linux={arch.value} href={file(url, arch.value, pkg.value)}
-       aria-label={`Download ${pkg.title} package for ${arch.label} (.${pkg.value})`} download>
+       aria-label={fill(text.downloadPackage, { title: pkg.title, arch: arch.label, ext: pkg.value })} download>
       <span>{arch.label} · .{pkg.value}</span>
       <span class="action"><svg aria-hidden="true"><use href="#download-icon" /></svg></span>
     </a>
@@ -48,9 +53,9 @@ const { url } = Astro.props;
 </div>
 {url && (
   <div class="method" data-systems="linux win">
-    <span class="method-title">Binary</span>
+    <span class="method-title">{text.binary}</span>
     <fieldset class="choices">
-      <legend class="sr-only">Architecture for both Linux package and binary</legend>
+      <legend class="sr-only">{text.archLegend}</legend>
       {arches.map((arch, i) => (
         <label>
           <input type="radio" name="linux" value={arch.value} checked={i === 0} />
@@ -60,7 +65,7 @@ const { url } = Astro.props;
     </fieldset>
     {arches.map(arch => (
       <a class="file" data-linux={arch.value} href={file(url, arch.value, "tar.gz")} download
-         aria-label={`Download Wrapper for Linux ${arch.label} (.tar.gz)`}>
+         aria-label={fill(text.downloadBinary, { arch: arch.label })}>
         <span>.tar.gz</span>
         <span class="action"><svg aria-hidden="true"><use href="#download-icon" /></svg></span>
       </a>

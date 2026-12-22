@@ -18,6 +18,10 @@ The first time, choose whether to allow an optional tunnel. If no device
 is paired, scan the QR code with the [mobile viewer](guides/mobile-viewer.md)
 and check the matching code. You don't need a Wrapper account.
 
+A coding agent needs no Wrapper plugin. Wrapper shares the terminal the
+agent already runs in, so a paired device can follow the run and answer
+its prompts.
+
 Start Claude Code, Codex or another tool in that shell. To share only the
 agent instead, start a new session with `wrapper share -- claude`.
 [Learn how to approve changes remotely](guides/ai-coding.md).

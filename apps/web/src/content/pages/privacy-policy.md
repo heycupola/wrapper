@@ -13,7 +13,9 @@ analytics or advertising identifiers.
 ## This website
 
 These pages, the documentation and the Bash and PowerShell installers are static
-files. The site sets no cookies and loads no third-party scripts or fonts.
+files. The site loads no third-party scripts or fonts. If you choose a language,
+it stores that choice in a first-party cookie named `wrapper_lang`. The site
+sets no other cookies.
 The GitHub star count is included when we build the site. Your browser
 does not contact GitHub to display it.
 Our hosting providers may keep standard request logs, including IP address,

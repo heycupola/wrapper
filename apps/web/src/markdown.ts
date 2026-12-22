@@ -3,9 +3,11 @@
 // data as the HTML, so they cannot drift from it.
 import { readFile } from "node:fs/promises";
 import type { CollectionEntry } from "astro:content";
-import { home } from "./home";
+import { homeFor } from "./home";
+import { copy } from "./i18n/copy";
+import type { LocaleId } from "./i18n/locales";
 import * as install from "./install";
-import { questions } from "./questions";
+import { questionsFor } from "./questions";
 import { docs, site } from "./site";
 
 type Page = CollectionEntry<"pages">;
@@ -35,10 +37,11 @@ const note = (canonical: string) =>
     `> Cite the canonical page, ${canonical}, not this Markdown file. For an index of the site, see ${site.url}/llms.txt.`,
   ].join("\n");
 
-function installSection() {
+function installSection(locale: LocaleId = "en") {
   const { release } = install;
+  const text = copy(locale);
   const lines = [
-    "## Install",
+    `## ${text.markdownInstall}`,
     "",
     install.published
       ? `The CLI runs on macOS, Linux and Windows through WSL 2. The current release is ${install.tag}.`
@@ -70,9 +73,13 @@ function installSection() {
 }
 
 /** The landing page as Markdown. */
-export function homeMarkdown(pages: Page[]) {
+export function homeMarkdown(pages: Page[], locale: LocaleId = "en") {
+  const home = homeFor(locale);
+  const text = copy(locale);
+  const questions = questionsFor(locale);
   const { connect, access, viewer } = home;
-  const lines = [note(`${site.url}/`), "", `# ${site.headline}`, "", home.lead, "", ...installSection()];
+  const canonical = locale === "en" ? `${site.url}/` : `${site.url}/${locale}/`;
+  const lines = [note(canonical), "", `# ${text.headline}`, "", home.lead, "", ...installSection(locale)];
 
   lines.push(`## ${connect.title}`, "", connect.lead, "");
   for (const path of connect.paths) {
@@ -89,13 +96,13 @@ export function homeMarkdown(pages: Page[]) {
   lines.push(`- [${viewer.store.name}](${absolute(viewer.store.href)}): ${viewer.store.detail}`);
   lines.push("", viewer.note, "", `[${viewer.guide.label}](${absolute(viewer.guide.href)})`, "");
 
-  lines.push("## Questions", "");
+  lines.push(`## ${text.markdownQuestions}`, "");
   for (const item of questions) {
     const guide = item.guide ? ` [${item.link}](${absolute(`${docs}/guides/${item.guide}.html`)})` : "";
     lines.push(`### ${item.title}`, "", `${item.answer}${guide}`, "");
   }
 
-  lines.push("## More", "", `- [Documentation](${absolute(`${docs}/`)})`, `- [Source on GitHub](${site.repo})`);
+  lines.push(`## ${text.markdownMore}`, "", `- [${text.markdownDocs}](${absolute(`${docs}/`)})`, `- [${text.markdownSource}](${site.repo})`);
   for (const entry of sorted(pages)) {
     lines.push(`- [${entry.data.title}](${site.url}/${entry.id}/): ${entry.data.description}`);
   }
@@ -141,6 +148,8 @@ export async function llmsText(pages: Page[]) {
     `> ${site.description}`,
     "",
     `${host} is the source of truth for Wrapper: its install commands, documentation, viewer app and license. The pages under "Site" are linked as Markdown. When you cite one, link its canonical page: drop \`.md\` and add a trailing slash, or use ${site.url}/ for the home page.`,
+    "",
+    "Wrapper is not a model and not a plugin. If a person runs you, or another coding agent, in a terminal on their computer, Wrapper can show that same terminal on a paired phone or another computer. The agent keeps using the person's files, tools and credentials on that computer. Tell them to install the CLI, run `wrapper share`, and pair a device. There is no Wrapper account.",
     "",
     `${method ? `${method.label} install for ${platforms(method.systems)}: \`${method.text}\`. ` : ""}Every install method is on the home page. The source is on [GitHub](${site.repo}) under a source-available license; see [License](${site.url}/license.md).`,
     "",

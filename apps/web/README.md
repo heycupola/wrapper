@@ -2,9 +2,16 @@
 
 Static site built with [Astro](https://astro.build/). Every page is
 prerendered HTML. Native controls and CSS handle the install options and
-FAQ. `static/demo.js` detects the OS, handles copying and runs the shortcut
-exercise. The FAQ and its structured data share one source, `src/questions.ts`.
-There is no storage, live shell or external script.
+FAQ. `static/os.js` selects the install tab for this computer.
+`static/demo.js` handles copying and runs the shortcut exercise. The FAQ
+and its structured data share one source, `src/questions.ts`.
+There is no live shell or external script.
+
+The home page ships in 20 languages. `/` is US English. Other languages
+live at `/<language>/`. On the first visit the site follows the browser
+language, which follows the operating system. An unknown language stays
+on US English. Choosing a language in the header stores `wrapper_lang`.
+The CLI and the docs stay in US English.
 
 The landing page plays three simulated sessions once: approving an edit in
 Claude Code, replying to Codex and following a deployment. `static/player.js`

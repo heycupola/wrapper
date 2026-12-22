@@ -1,0 +1,13 @@
+---
+import type { GetStaticPaths } from "astro";
+import Landing from "../../components/Landing.astro";
+import { readyLocales } from "../../i18n/copy";
+import type { LocaleId } from "../../i18n/locales";
+
+export const getStaticPaths = (() =>
+  readyLocales().map((lang) => ({ params: { lang } }))) satisfies GetStaticPaths;
+
+const lang = Astro.params.lang as LocaleId;
+---
+
+<Landing locale={lang} explicitEnglish={lang === "en"} />
