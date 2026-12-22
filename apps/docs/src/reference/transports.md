@@ -1,100 +1,119 @@
-# Connection paths
+# Networks and tunnels
 
-A paired device connects to the gateway on your computer. There is no relay in
-between that the maintainers run. This page explains which paths exist, the
-order Wrapper offers them in, and what each one exposes.
+A pairing tells a device **which computer to trust**. It still needs a
+working network path to that computer. Wrapper doesn't run a relay or
+directory service to find an offline host.
 
-## The address list
+| Where you're connecting from | What to use |
+| --- | --- |
+| A second terminal on the host | [Local attach](../guides/local-attach.md). No gateway needed. |
+| The same Wi-Fi or wired network | [Direct LAN connection](#local-network) |
+| Away from home or on a VPS | [Tailscale or another private network](#tailscale-and-other-private-networks) |
+| A different network, for a short time | [Optional Cloudflare quick tunnel](#cloudflare-quick-tunnel) |
 
-The gateway gives each device a list of addresses, at most six, in this order:
+Run these in a separate terminal on the host while a session is shared:
 
-1. Private local network addresses of active interfaces, as
-   `ws://<ip>:<port>`.
-2. A Tailscale address, when the computer has one (`100.64.0.0/10`).
-3. Hosts from `gateway.hosts` in `config.json`, as written.
-4. The Cloudflare quick tunnel address, when remote access is on.
+```bash
+wrapper gateway status
+wrapper remote status
+```
 
-A device stores the list. Every time it connects, by any path, the gateway sends
-the current list and the device replaces its copy.
-
-The device tries all stored addresses at once. Private addresses (local
-network, Tailscale, `.local`, loopback) start right away and the others 400 ms
-later. The first connection that logs in wins, and the rest are closed.
-
-`wrapper gateway status` shows the current list.
+The first command lists addresses and connected devices. The second shows
+the **tunnel** preference and its live status. `Remote access: off` means
+the tunnel is off. Devices can still connect directly.
 
 ## Local network
 
-The most reliable path. The device and the computer must be able to reach each
-other directly.
+For two devices on a trusted network, decline the first-share tunnel
+prompt. The gateway advertises private IPv4 addresses such as
+`ws://192.168.1.20:9727`. Both devices must be able to communicate on
+that network.
 
-- Guest Wi-Fi, "client isolation", and many office networks block this.
-- WSL 2's default NAT hides the Linux address from other devices. See
-  [Windows networking](../guides/windows.md#network).
-- The macOS firewall may ask whether to allow incoming connections for
-  `wrapper`. Allow it, or pairing over the local network fails.
-- Nothing leaves your network.
+Guest Wi-Fi and some office networks isolate clients from one another.
+On macOS, check whether the firewall permits incoming connections to
+`wrapper` on your trusted network. On [Windows with WSL 2](../guides/windows.md#network),
+the Linux address may be behind NAT.
 
 ## Tailscale and other private networks
 
-The recommended path from outside your network. Install Tailscale on the
-computer and on the device and sign in to the same tailnet. Wrapper finds the
-Tailscale address by itself.
+For a connection you can use regularly away from home:
 
-For any other VPN, or a private DNS name, add the address to `gateway.hosts`:
+1. Connect the host and your device to the same Tailscale network. Allow
+   the device to reach the host's gateway port in your network policy.
+2. Start `wrapper share` on the host. In another terminal, check
+   `wrapper gateway status` for the host's `100.x.x.x` address.
+3. Pair or reconnect while a known route still works. Test from a different
+   network before you depend on the connection.
+
+For a private DNS name or another VPN, add a reachable address to
+[`gateway.hosts`](../configuration/environment.md#settings-file) on the host:
 
 ```json
 { "gateway": { "hosts": ["ws://devbox.example.internal:9727"] } }
 ```
 
-On iOS use the LAN or Tailscale IPv4 address, a `.local` name, or a
-`wss://` endpoint with a trusted certificate. iOS blocks plain `ws://` to
-other fully qualified hostnames, including MagicDNS names. Wrapper's own
-end-to-end encryption applies in every case.
+This advertises an address. It doesn't create a DNS record, set up a VPN,
+change the listening interface, or add TLS. For iOS, use a LAN or Tailscale
+IPv4 address, a `.local` name, or a `wss://` endpoint with a trusted
+certificate. iOS restricts plain `ws://` connections to other DNS names,
+including MagicDNS names.
 
-Tailscale's own encryption and coordination apply in addition to Wrapper's. The
-VPN provider sees what its service normally records.
+If you bind the gateway to one VPN address on a server, only that interface
+can accept connections. See [Linux server setup](../guides/linux-remote.md#limit-where-the-gateway-listens).
 
 ## Cloudflare quick tunnel
 
-Optional and off until you allow it. Wrapper asks once on the first
-`wrapper share`, or you turn it on with `wrapper remote on`.
+The tunnel is optional. On your first interactive `wrapper share`, you can
+allow it or press Enter to decline. To enable it later, run this on the host
+and confirm the prompt:
 
-When it is on, the gateway runs:
-
-```text
-cloudflared tunnel --url http://127.0.0.1:<port>
+```bash
+wrapper remote on
 ```
 
-`cloudflared` connects out to Cloudflare and receives a random
-`https://<words>.trycloudflare.com` address. Devices connect to it as `wss://`.
-No Cloudflare account is used. Wrapper uses `cloudflared` from your `PATH`. If
-it is missing, Wrapper asks before it downloads a copy, and never downloads one
-without asking.
+Wrapper uses `cloudflared` on your `PATH` or its verified local copy. If
+neither is present, the prompt asks permission to download and verify it.
+The helper connects out to Cloudflare and back to the gateway on
+`127.0.0.1`. Use the default bind (`0.0.0.0`) or `127.0.0.1`, not a single
+LAN or VPN address.
 
-What to expect:
+`remote on` saves your preference. It doesn't start the gateway. With
+`wrapper share` or `wrapper pair` running, check `wrapper remote status`
+for `connected` and `wrapper gateway status` for a `wss://…trycloudflare.com`
+address. If a QR code was created before the tunnel was ready, generate a
+fresh link or connect once over the LAN to learn the new address.
 
-- **The address is temporary.** It changes every time the gateway restarts. A
-  device learns the new address only when it connects by another path, or when
-  you pair it again.
-- **It can fail.** Quick tunnels are a Cloudflare testing feature with no uptime
-  guarantee. Some networks and DNS resolvers fail to resolve
-  `trycloudflare.com`. Cloudflare can change or limit the service at any time.
-- **Cloudflare sees metadata.** It sees your computer's IP address, each
-  device's IP address, the tunnel hostname, connection times, and traffic
-  sizes. It cannot read terminal content, because Wrapper encrypts it end to
-  end before it enters the tunnel.
+**The address is temporary.** A gateway or tunnel restart can change it.
+Quick tunnels have no uptime guarantee. If the old tunnel was your only
+route, you may need someone at the host to help you reconnect. Keep a
+private network or SSH route for long-running work.
 
-Turn it off with `wrapper remote off`.
+Cloudflare can see IP addresses, the tunnel hostname, timing, and traffic
+sizes. Terminal content is encrypted before entering the tunnel. Turn it
+off with `wrapper remote off`. To remove a device's access on *all* paths,
+[revoke it](../guides/devices.md#revoke-a-device).
+
+## The address list
+
+Pairing includes up to six addresses: private LAN IPv4 addresses, one
+Tailscale address (`100.64.0.0/10`), configured hosts, and a working tunnel
+if enabled. The gateway drops LAN entries first if the list would overflow.
+
+The list isn't a strict fallback order. The CLI tries private addresses,
+loopback, and `.local` names immediately. It starts the other attempts
+400 ms later. For an already paired computer, the first authenticated
+connection wins. During pairing, the CLI sends the one-use code on only
+one connection.
+
+On a successful connection the device learns the current list. If every
+saved address is stale, [refresh the addresses with a new link](../guides/remote-share.md#remote-access-away-from-your-network)
+or reconnect on a known network.
 
 ## What Wrapper does not do
 
-- It does not open ports on your router and does not use UPnP.
-- It does not relay traffic through a server run by the maintainers.
-- It does not try peer-to-peer NAT traversal.
-
-Forwarding the gateway port to the internet is not recommended. Use Tailscale
-or the tunnel instead.
+Wrapper doesn't open router ports, change firewall rules, or negotiate NAT
+traversal. Don't forward the gateway port to the public internet. A
+reachable private address or outbound tunnel is enough.
 
 ## Ports and encryption
 
@@ -106,8 +125,8 @@ or the tunnel instead.
 | Health check      | `GET /healthz` returns `{"ok":true,"service":"wrapper-gateway"}` |
 | Device channel    | WebSocket at `/v1/channel`                |
 
-Every message on the device channel is encrypted with
-`Noise_NK_25519_ChaChaPoly_SHA256`. The device knows the gateway's public key
-from pairing, so the network path, including a tunnel, is untrusted and sees
-only ciphertext. The full wire format is in the
+Wrapper encrypts device messages end to end with Noise, including over
+`ws://`. The device checks the host key learned during pairing. The public
+health check only indicates reachability, not permission to open a session.
+See [Security and privacy](../configuration/security.md) and the
 [gateway protocol](https://github.com/heycupola/wrapper/blob/main/packages/protocol/GATEWAY.md).

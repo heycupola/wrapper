@@ -831,6 +831,10 @@ img {
     .content { padding-inline: 0; }
     .content main h2 { font-size: 2.3rem; }
     .content main h3 { font-size: 1.85rem; }
+    /* Long CLI commands must leave room for their explanations on phones. */
+    table :is(td, th) { padding-inline: 8px; }
+    table td { overflow-wrap: anywhere; }
+    table td:first-child code { white-space: normal; }
     .search-button kbd,
     #mdbook-menu-bar .right-buttons > a:is(.site-link, .print-link) { display: none; }
     #mdbook-menu-bar .icon-button,

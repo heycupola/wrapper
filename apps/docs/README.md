@@ -1,7 +1,12 @@
-# `docs`
+# Wrapper documentation
 
 Source for [docs.wrapper.sh](https://docs.wrapper.sh), built with
 [mdBook](https://rust-lang.github.io/mdBook/) 0.5.4 from plain Markdown.
+Start with the [quick start](src/introduction.md) or [all chapters](src/SUMMARY.md).
+
+## Preview locally
+
+Run from the repository root:
 
 ```bash
 cargo install --locked --version 0.5.4 mdbook
@@ -9,7 +14,13 @@ mdbook build apps/docs    # writes apps/docs/book/
 mdbook serve apps/docs    # preview at http://localhost:3000
 ```
 
-- `src/` holds the pages. `src/SUMMARY.md` defines the sidebar and page order.
+- `src/` holds the pages. `src/SUMMARY.md` defines the sidebar and page
+  order. The website also reads it to build `wrapper.sh/llms.txt`.
+- Distinguish the **host** from the **attached terminal** in examples.
+  Use separate code blocks when a prompt needs input. Keep pairing links,
+  device credentials, and real user paths out of examples.
+- Check commands against the current Rust CLI. Keep old sign-in and relay
+  workflows in the [Classic migration guide](src/guides/classic.md).
 - `theme/` holds the template, styles, and favicons. It matches
   [wrapper.sh](https://wrapper.sh/) and
   [`packages/brand/BRAND.md`](../../packages/brand/BRAND.md): Cal Sans
@@ -23,6 +34,21 @@ mdbook serve apps/docs    # preview at http://localhost:3000
   existing page paths stable; other sites link to them.
 - Social previews use `src/og-docs.png` (1200 × 630), served at
   `https://docs.wrapper.sh/og-docs.png`.
+
+## Verify links
+
+Build both sites before checking links. This catches references from the
+website and generated Markdown to renamed chapters and missing anchors.
+
+```bash
+mdbook build apps/docs
+make -C apps/web build
+cargo xtask check-sites
+```
+
+For changes to pairing or shell examples, run
+`cargo test --locked -p wrapper --test workflow`. The standard tests use
+temporary homes and loopback, without a real viewer or tunnel.
 
 ## Publishing
 

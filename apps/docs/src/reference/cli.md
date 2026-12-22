@@ -1,97 +1,175 @@
-# CLI
+# Commands and shortcuts
 
-Run `wrapper --help` or `wrapper <command> --help` for the options of your
-installed version. If the help lists `auth`, you are running
-[Wrapper Classic](../guides/classic.md#identify-classic).
-
-`wrapper --version` prints the build version. `wrapper license` prints the
-source license embedded in that binary, without reading your configuration
-or starting a session.
+This reference covers the local-first `wrapper` CLI, starting with v0.3.0.
+Run `wrapper --version` to check your copy, `wrapper --help` for its
+commands, or `wrapper attach --help` for one command's options. Replace
+values in angle brackets with your own values, without the brackets.
 
 ## Sessions
 
-| Command                         | What it does                                              |
-| ------------------------------- | --------------------------------------------------------- |
-| `wrapper share`                 | Start your shell in a shared session                      |
-| `wrapper share -- <command>`    | Start one command in a shared session                     |
-| `wrapper share --writable`      | Share with guest typing on                                |
-| `wrapper run -- <command>`      | Start one command in a local session                      |
-| `wrapper run --share -- <command>` | Start one command shared with paired devices           |
-| `wrapper status`                | List sessions on this computer                            |
-| `wrapper attach`                | Attach this terminal to a local session                   |
-| `wrapper attach --id <id>`      | Attach to a specific local session                        |
-| `wrapper attach --port <port>`  | Attach by local port                                      |
-| `wrapper notify`                | Ring the session's doorbell                               |
-| `wrapper logs --follow`         | Follow the log file                                       |
+### Start a shell or command
 
-`wrapper share` starts the gateway if needed. In an interactive terminal, it asks once
-whether to allow the Cloudflare quick tunnel, and it shows a pairing QR code if
-no device is paired.
+| On the host | What starts | When it ends |
+| --- | --- | --- |
+| `wrapper share` | Your interactive shell, shared | The shell exits |
+| `wrapper share -- claude` | One shared program | The program exits |
+| `wrapper run -- sh` | A local shell | The shell exits |
+| `wrapper run --share -- codex` | One shared program | The program exits |
+
+`run` requires a command and starts locally unless you pass `--share`.
+`share` without a command uses `$SHELL`, falling back to `/bin/sh`.
+Put Wrapper options **before** `--` and the program and its arguments
+after it.
+
+- `-p, --port <port>` sets the session's local attach port on `127.0.0.1`.
+  The default is a free port. This does not change the gateway port.
+- `--writable` lets all view-only devices type when the session is shared,
+  including when you share it again. Owners can already type.
+
+On first interactive share, Wrapper asks whether to allow a temporary
+tunnel. With no paired devices, it waits for the first owner pairing
+before launching the program. In a noninteractive run there's no automatic
+pairing prompt. Use `wrapper pair` separately.
+
+### List sessions
+
+`wrapper status` lists the current user's running sessions **on this
+computer**. Each row shows the full session ID, local port, sharing state,
+shell or command, and starting directory.
+
+| State | Who can attach |
+| --- | --- |
+| `local` | Your local user |
+| `shared` | Your local user and paired devices. Only owners and local users can type. |
+| `shared · guest typing` | The same devices, all with typing enabled |
+
+`shared` describes permission. Check `wrapper gateway status` separately
+for reachability.
+
+### Attach
+
+| Command | Selection |
+| --- | --- |
+| `wrapper attach` | A [local session](../guides/local-attach.md) on this computer |
+| `wrapper attach -i <id>` | Local session by full ID (`--id`) |
+| `wrapper attach -p <port>` | Local session by port (`--port`) |
+| `wrapper attach --remote work` | A shared session on the paired host named `work` |
+| `wrapper attach --remote work --id <id>` | One shared session by its ID on `work` |
+
+With no selector, Wrapper joins the only session or asks you to choose by
+number. With multiple sessions and no interactive prompt, supply `--id`.
+`--port` can't be combined with `--id` or `--remote`.
+
+To leave without ending the program, use `Ctrl+\` then `d` in the attached
+terminal. The original host terminal must stay open.
+
+### Ring the terminal bell
+
+`wrapper notify` writes a bell inside a wrapped terminal. The host can show
+a [desktop notification](../guides/local-attach.md#doorbell). Outside a
+wrapped terminal the command exits with status `2`.
 
 ## Pairing and devices
 
-| Command                        | What it does                                          |
-| ------------------------------ | ----------------------------------------------------- |
-| `wrapper pair`                 | Open a 5-minute pairing window for an owner device    |
-| `wrapper pair --view-only`     | Open a pairing window for a view-only device          |
-| `wrapper pair --uri-only`      | Print just the private link on stdout and wait for pairing |
-| `wrapper devices`              | List paired devices                                   |
-| `wrapper devices revoke <id>`  | Revoke and disconnect a device (`--yes` skips confirmation) |
+Run these commands in a private terminal on the **host**.
 
-## Gateway
+| Command | Effect |
+| --- | --- |
+| `wrapper pair` | Show a one-use QR code and link for an owner. Wait up to five minutes. |
+| `wrapper pair --view-only` | Pair a viewer instead of an owner. |
+| `wrapper pair --uri-only` | Print only the private link to stdout and still wait for pairing. Can combine with `--view-only`. |
+| `wrapper devices` | List device IDs, names, platforms, roles, connection state, and last use. |
+| `wrapper devices revoke <id>` | Disconnect and remove the device with this `dev_…` ID. `-y` or `--yes` skips confirmation. |
 
-| Command                  | What it does                                                    |
-| ------------------------ | --------------------------------------------------------------- |
-| `wrapper gateway status` | Show whether it runs, its port, addresses, and connected devices |
-| `wrapper gateway stop`   | Stop it. Sessions stay shared; the next share starts it again   |
-| `wrapper gateway run`    | Internal: run the gateway in the foreground                     |
+Pairing doesn't share a session. It grants a device access to **all**
+shared sessions on that host until revoked. See [Devices and guests](../guides/devices.md).
 
 ## Remote access and other computers
 
-| Command                                       | What it does                                              |
-| --------------------------------------------- | --------------------------------------------------------- |
-| `wrapper remote status`                       | Show the remote access setting and the tunnel address     |
-| `wrapper remote on`                           | Allow the Cloudflare quick tunnel                         |
-| `wrapper remote off`                          | Use local network, VPN, and configured hosts only         |
-| `wrapper remote add '<pairing-link>'`         | Pair this computer with another computer's gateway        |
-| `wrapper remote add - --name <name>`          | Read a private link from stdin and give the computer an alias |
-| `wrapper attach --remote <name>`              | Attach to a shared session on a paired computer           |
-| `wrapper attach --remote <name> --id <id>`    | Attach to a specific shared session there                 |
+On the **connecting computer**, read the private link from standard input:
+
+```bash
+wrapper remote add - --name work
+```
+
+`--name` sets a local alias. Omit it to use the host's name. Prefer `-` to
+a link argument so the credential stays out of shell history and process
+listings. After pairing, use `wrapper attach --remote work`. See
+[Pair another computer](../guides/remote-share.md#pair-another-computer).
+
+The other `remote` commands control the optional [Cloudflare tunnel](transports.md#cloudflare-quick-tunnel)
+on the **host**:
+
+- `wrapper remote status` shows the saved preference and, if running, the
+  tunnel status and current address.
+- `wrapper remote on` asks for consent, installs the helper if necessary,
+  and enables the tunnel while the gateway runs.
+- `wrapper remote off` disables the tunnel. LAN, VPN, and configured
+  addresses still work.
+
+## Gateway
+
+`wrapper gateway status` shows the listening port, addresses, pairing and
+connection counts, connected devices, and tunnel state.
+
+`wrapper gateway stop` disconnects remote devices without killing sessions,
+clearing their share flags, or revoking devices. Sharing or pairing restarts
+the gateway. There's no separate startup step.
+
+`wrapper logs` prints the last 200 lines of local gateway diagnostics, not
+terminal history. Use `-n` or `--tail` to change the count and `-f` or
+`--follow` to keep reading:
+
+```bash
+wrapper logs --tail 50 --follow
+```
+
+Press `Ctrl+C` to stop following. See [Troubleshooting](../troubleshooting.md)
+for what to check first.
 
 ## Shell integration
 
-| Command                            | What it does                                        |
-| ---------------------------------- | --------------------------------------------------- |
-| `wrapper install --dry-run`        | Show the line `install` would add to your shell config |
-| `wrapper install`                  | Wrap every new interactive shell                     |
-| `wrapper install --shell=zsh,bash` | Choose which shells to change                        |
-| `wrapper uninstall`                | Remove that line                                     |
-| `wrapper init <shell>`             | Print the snippet that `install` adds                |
-| `wrapper shell-host`               | Internal: the session host process                   |
+`wrapper install` adds a managed startup block for new interactive shells.
+`wrapper uninstall` removes managed blocks, not the binary. Both support:
+
+| Option | Effect |
+| --- | --- |
+| `--dry-run` | Preview changes without editing profiles. |
+| `-s, --shell zsh,bash` | Choose a comma-separated list of `bash`, `zsh`, or `fish`. |
+| `--all` | Select all detected supported shells. |
+| `-i, --interactive` | Ask which shells to include. |
+| `-y, --yes` | Apply the displayed changes without the final confirmation. |
+
+Choose only one of `--shell`, `--all`, and `--interactive`. By default,
+installation follows `$SHELL`. Uninstallation also checks existing supported
+profiles. `wrapper init <shell>` prints the startup snippet without editing a
+file. See [automatic wrapping](../guides/installation.md#optional-wrap-every-new-terminal).
 
 ## In-session keys
 
-Hold Control and press backslash (`\`), then release both keys. Press the
-letter for the action you want. Start each shortcut with `Ctrl+\` again.
+Press `Ctrl+\`, release both keys, then press the second key within 1.5
+seconds. Use lowercase letters. If you wait too long, Wrapper passes the
+prefix to the running program. [Change the prefix](../configuration/environment.md#keybinding-prefix)
+if your program already uses it.
 
-| Keys              | Host terminal                     | Attached terminal |
-| ----------------- | --------------------------------- | ----------------- |
-| `Ctrl+\` `s`      | Share                             |                   |
-| `Ctrl+\` `u`      | Unshare                           |                   |
-| `Ctrl+\` `w`      | Turn guest typing on or off       |                   |
-| `Ctrl+\` `?`      | Show session id, port, and status | Show status       |
-| `Ctrl+\` `d`      |                                   | Detach            |
-| `Ctrl+\` `Ctrl+\` | Send a literal `Ctrl+\`           |                   |
-| `Ctrl+\` `Esc`    | Cancel                            | Cancel            |
+| Second key | Original host terminal | Attached CLI |
+| --- | --- | --- |
+| `s` | Share or restart a stopped gateway | Host only |
+| `u` | Stop sharing this session | Host only |
+| `w` | Toggle guest typing for this shared session | Host only |
+| `?` | Session and gateway status | Connection and typing status |
+| `d` | The host can't detach | Detach, leaving the session running |
+| Prefix again | Send the literal control key | Same, if typing is allowed |
+| `Esc` | Cancel the shortcut | Cancel the shortcut |
+
+## Help and license
+
+`wrapper help`, `wrapper -h`, and `wrapper --help` list commands. Use
+`wrapper -V` or `wrapper --version` for the version and `wrapper license`
+for the license bundled with the executable.
 
 ## Removed commands
 
-These exist only in [Wrapper Classic](../guides/classic.md), v0.2.4 and earlier:
-
-- `wrapper auth login`, `wrapper auth whoami`, `wrapper auth logout`
-- `wrapper telemetry`
-- `wrapper attach --relay` and `--code`
-
-Use [`wrapper pair`](../guides/remote-share.md#pair-a-device) and
-[`wrapper attach --remote`](../guides/remote-share.md#pair-another-computer)
-instead.
+`auth`, `telemetry`, `attach --relay`, and `--code` belong to deprecated
+[Wrapper Classic](../guides/classic.md#switch-from-classic). Existing
+accounts and codes don't transfer to direct pairing.

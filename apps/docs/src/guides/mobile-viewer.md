@@ -1,78 +1,93 @@
-# Mobile viewer
+# Pair an iPhone or iPad
 
-The native iOS viewer opens sessions shared by the
-[CLI on your computer](installation.md). Your shell, files and processes
-stay on that computer. Commands typed on your phone run there too.
+Use the iOS viewer to check a build or answer a [coding agent's
+prompt](ai-coding.md). Your computer runs the command. You can close the
+viewer and come back while the host session is still running.
 
 ## Availability
 
-The viewer runs on iPhone and iPad with iOS 18 or later.
-[Open TestFlight](https://testflight.apple.com/join/EcExtPqx) to install it.
-For QR pairing, use **viewer 0.2.0 or later**. Check the version in
-TestFlight before installing. If the only build asks for a Wrapper account
-or `wrapper auth login`, it belongs to [Wrapper Classic](classic.md) and
-cannot pair. Wait for the direct-pairing build.
+- **Computer:** [Wrapper CLI v0.3.0 or later](installation.md). Check that
+  `wrapper --help` lists `pair`.
+- **iPhone or iPad:** iOS or iPadOS 18 or later. [Open TestFlight](https://testflight.apple.com/join/EcExtPqx)
+  and check for **viewer 0.2.0 or later**. The CLI and app have different
+  version numbers.
 
-The TestFlight beta is free. In the App Store the viewer will be a yearly
-subscription, and it will need an active subscription before it can pair
-with a computer. The price is on [wrapper.sh](https://wrapper.sh/#viewer).
+If the only build asks you to sign in to Wrapper, it's the
+[Classic](classic.md) viewer. It cannot scan a direct-pairing code. Until a
+compatible build is available to you, [use another computer](remote-share.md).
 
-The app is distributed separately, with its own terms. Its source is
-private and not covered by the CLI's license. Another computer running the same CLI can
-[pair as a viewer](remote-share.md#pair-another-computer) without the app.
+The TestFlight beta is free. The App Store viewer will require a yearly
+subscription to pair. The planned US price is **$9.99 a year** until you
+cancel. See [viewer pricing](https://wrapper.sh/#viewer) and the
+[app terms](https://wrapper.sh/terms-of-service/). The CLI doesn't require
+a subscription.
 
 > [!IMPORTANT]
-> A pairing QR code grants access to a computer. It is **not** an app
-> download link. Only scan codes from a computer you trust. Never send a
-> pairing code, pairing link or terminal screenshot in a support request.
+> Install the app first. The QR code on your computer is a private pairing
+> credential, not a download link. Don't post a screenshot of it.
 
 ## How the viewer connects
 
-1. On your computer, run `wrapper share` (it shows a QR code if nothing is
-   paired yet) or `wrapper pair`.
-2. Scan the QR code in the viewer or paste the pairing link. Check the
-   computer name and code. Credentials are kept in the iOS Keychain.
-3. The viewer lists the sessions you share. Open one to watch it, or to type if
-   you are allowed to.
+1. Connect both devices to the same private network. For a Windows host,
+   [check WSL networking](windows.md#network) first.
+2. On your computer, start a shared shell:
 
-The phone must be able to reach your computer:
+   ```bash
+   wrapper share
+   ```
 
-- on the same Wi-Fi network;
-- over Tailscale, with Tailscale running on both the phone and the computer; or
-- over the optional Cloudflare quick tunnel, if you turned it on with
-  `wrapper remote on`.
+   Decline the optional tunnel for a same-network connection. If you see a
+   QR code, leave it on screen. If a device is already paired, the shell
+   starts immediately. Run `wrapper pair` in another **private** terminal
+   for the new phone.
+3. In the viewer, scan the QR code or paste the private link. Compare the
+   computer name and code with the ones on the host before confirming.
+   If the terminal is too narrow for a QR code, use the link below the
+   message.
+4. Check for `Paired` on the computer. Open that computer in the viewer
+   and select the shared session. Run `pwd` at the shell prompt on the host.
+   You should see the same path on the phone.
 
-For WSL, see [Windows networking](windows.md#network). For configured
-DNS names on iOS, use `wss://` with a trusted certificate or the gateway's
-LAN or Tailscale IPv4 address. See [Connection paths](../reference/transports.md).
+If you started with `wrapper pair` alone, the computer can appear with **no
+sessions**. Start `wrapper share` or press `Ctrl+\` then `s` in an existing
+Wrapper session. Pairing by itself doesn't share anything.
 
 ## What the phone can do
 
-| Pairing                    | Can do                                                    |
-| -------------------------- | --------------------------------------------------------- |
-| `wrapper pair`             | Watch and type in every shared session                     |
-| `wrapper pair --view-only` | Watch; type only while guest typing is on (`Ctrl+\` then `w`) |
+An owner phone can type in **all** shared sessions. A phone paired with
+`wrapper pair --view-only` can watch all of them but can type only when
+the host [enables guest typing](devices.md#allow-typing-for-one-session).
+Closing the viewer leaves the program running. Typing `exit` at the shell
+prompt ends that shell for everyone.
 
-The phone never sees sessions you have not shared. Unsharing a session
-disconnects the phone from it at once.
+The viewer stores its credential in the iOS Keychain. For the next session,
+select the same computer. You don't need another code.
+
+## Before leaving Wi-Fi
+
+Keep the computer awake. To use cellular data, first connect both devices
+to [Tailscale](../reference/transports.md#tailscale-and-other-private-networks)
+or enable the [optional quick tunnel](../reference/transports.md#cloudflare-quick-tunnel)
+on the host. Reconnect once while still on Wi-Fi to learn the new addresses.
+Then turn off Wi-Fi on the phone and reopen the session to test the route.
+
+The CLI's [doorbell](local-attach.md#doorbell) is a desktop notification,
+not a phone alert.
 
 ## Remove a phone
 
-```bash
-wrapper devices
-wrapper devices revoke <id>
-```
-
-Revoking deletes the device's credential on your computer and disconnects it.
-Pair again to restore access.
+If the phone is lost or you no longer use it, run `wrapper devices` on
+the host. [Revoke its `dev_…` ID](devices.md#revoke-a-device) there, even if
+the phone is offline. Removing the app alone doesn't revoke the pairing.
 
 ## If the phone cannot connect
 
-1. Check that the session is shared: `wrapper status`.
-2. Check the addresses the gateway offers: `wrapper gateway status`.
-3. Put the phone on the same network as the computer, or start Tailscale on
-   both.
-4. If the gateway restarted while the tunnel was your only path, pair again to
-   give the phone the new tunnel address.
+- **No shared session:** check `wrapper status` on the host. It must say
+  `shared`, not `local`.
+- **Can't reach the computer:** check `wrapper gateway status`. For a direct
+  connection, use the LAN or Tailscale IPv4 address. For a custom DNS name,
+  use `wss://` with a trusted certificate.
+- **Worked until a restart:** a tunnel may have a new address. Reconnect
+  over the LAN or VPN, or scan a fresh link.
 
-More in [Troubleshooting](../troubleshooting.md).
+See [connection troubleshooting](../troubleshooting.md#a-device-cannot-connect).

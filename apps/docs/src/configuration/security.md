@@ -1,98 +1,114 @@
 # Security and privacy
 
-Wrapper gives access to a live shell, so it treats terminal content as
-sensitive. A session is reachable only from your own user account on your own
-computer until you share it.
+A shared terminal can show source code, file paths, and secrets printed by
+your tools. Anyone who can type at its shell prompt can run commands as you.
+Check the host's paired devices before sharing a sensitive project.
+
+## Cut off access
+
+- **One session:** press `Ctrl+\`, release both keys, then press `u` in
+  the original host terminal. Remote viewers disconnect; local work continues.
+- **One device:** run `wrapper devices` on the host and
+  [revoke its device ID](../guides/devices.md#revoke-a-device). Do this for
+  a lost phone or an unfamiliar pairing, even if it says `offline`.
+- **All remote connections:** run `wrapper gateway stop`. This buys you
+  time to check the device list. It doesn't revoke devices or clear share
+  flags. Unshare private sessions and revoke unwanted devices before
+  starting the gateway again.
+
+`wrapper remote off` disables the Cloudflare tunnel only. It doesn't stop
+devices on your LAN or VPN.
 
 ## No accounts
 
-There is no Wrapper account or hosted backend. The
-[iOS viewer](../guides/mobile-viewer.md) is distributed separately.
-Pairing replaces login: each device gets its own credential for one computer,
-and you can revoke it there. The iOS viewer keeps its credential in the
-Keychain.
-
-Wrapper collects no telemetry and no analytics. The website and these docs are
-static pages without analytics or third-party scripts.
+The local-first CLI uses device credentials instead of a Wrapper account.
+There is no Wrapper-operated session server, account recovery service, or
+telemetry. The host keeps its own device list. If you lose the host's
+identity files, you'll need to pair your devices again.
 
 ## Trust boundaries
 
-| Who                                    | Can do                                               |
-| -------------------------------------- | ---------------------------------------------------- |
-| Programs running as your user, and root | Read your session registry and attach to any session |
-| Other users on the same computer       | Nothing. Wrapper's files and directories are private |
-| A paired owner device                  | Open every shared session and type                   |
-| A paired view-only device              | Open every shared session and watch; type only with guest typing on |
-| Anyone else on the network             | Reach the gateway port while it runs, but not open a session |
-| The network path (Wi-Fi, VPN, tunnel)  | See encrypted traffic and connection metadata        |
+| Who | What they can access |
+| --- | --- |
+| Your local user and root | The session registry, saved credentials, and local sessions, including unshared ones |
+| Paired owner | Every shared session, with typing |
+| Paired viewer | Every shared session, with typing only where guest input is enabled |
+| Other devices on the network | A reachable gateway's health check, not the terminal |
+| Network operators | Connection metadata and encrypted device traffic |
 
-Wrapper cannot protect you from malware that runs as your user. It can read the
-same files you can.
-
-## Local sessions
-
-- Each session listens on `127.0.0.1` only, with its own random 256-bit token.
-- The token is stored only in `sessions-direct.json` (mode `0600`, directory `0700`).
-- A connection without the token is refused before it reaches the shell.
-- Tokens are removed from logs.
-
-## Shared sessions and the gateway
-
-The gateway is the only part of Wrapper that listens on the network.
-
-- It runs only while a session is shared, a pairing window is open, or a device
-  is connected.
-- It exposes shared sessions only. A local session is never reachable through
-  it.
-- Every byte between a device and the gateway is encrypted with the Noise
-  protocol (`Noise_NK_25519_ChaChaPoly_SHA256`). The device checks the gateway's
-  public key, which it learned from the pairing code, so a network in the
-  middle cannot pretend to be your computer.
-- The gateway stores no terminal content. It keeps a key pair and a list of
-  devices with a SHA-256 hash of each device token.
-- It listens on `0.0.0.0` by default. Set `gateway.bind` to limit it to one
-  address. See [Configuration](environment.md#settings-file).
-
-A local control interface on `127.0.0.1` lets the `wrapper` command manage the
-gateway. It needs a token from `gateway.json` and refuses requests from web
-pages.
+Sharing doesn't create a sandbox. A paired device doesn't get a list of
+unshared sessions, but an owner with shell access can run programs with
+your local user's permissions. Don't use a shared shell to isolate mutually
+untrusted users.
 
 ## Pairing
 
-- A pairing window lasts 5 minutes, works once, and closes after 5 wrong codes.
-- The gateway accepts at most 10 pairing attempts per minute.
-- After 10 failed device logins in a minute, the gateway refuses further
-  attempts until the minute is over. Devices with a valid credential still get
-  in, so nobody can lock your devices out.
-- `wrapper devices revoke <id>` deletes a device's credential and disconnects it.
+The QR code and link contain a one-time credential and the gateway's public
+key. Only use a code you received privately from a host you trust. On a
+phone, check the displayed name and code before confirming.
 
-The pairing QR code and link contain a one-time code. Anyone who uses it before
-you do gets a device. Keep it off screen shares and streams.
+- An invitation works once, for up to five minutes. Five wrong codes close
+  the window. The host accepts at most ten pairing attempts per minute.
+- The first successful device stays paired until revoked. It can open
+  **future** shared sessions too. Closing the viewer doesn't remove it.
+- If you exposed a code, cancel the prompt with `Ctrl+C` and check
+  `wrapper devices`. Revoke any pairing you don't recognize.
+
+On the host, the gateway stores a hash of each device token. A paired CLI
+stores its credential in `remotes.json`. The iOS viewer uses the Keychain.
+Don't share or sync Wrapper's [private files](environment.md#directories).
 
 ## Who can type
 
-You can always type in the host terminal. Owner devices can always type.
-View-only devices can type only while guest typing is on for that session
-(`Ctrl+\` then `w`, or `wrapper share --writable`). Unsharing turns guest typing
-off.
+Use `wrapper pair --view-only` for a guest. `Ctrl+\` then `w` on the host
+changes typing for **all** view-only devices in that session, not one person.
+Owners can always type. `--writable` enables guest typing whenever you start
+sharing that session. See [Devices and guests](../guides/devices.md).
 
-An owner device has the same power as you at your keyboard. Pair as owner only
-devices you own, and revoke a device you lose.
+## What a new viewer sees
+
+The host keeps up to 256 KiB of recent terminal output in memory to help a
+viewer catch up. This can include output from **before you shared** or while
+the session was unshared. Clearing the screen is not a privacy boundary.
+Start a fresh session if a guest shouldn't see earlier output.
+
+Keep credentials out of command arguments, session output, and screenshots.
+Session listings can include the command and working directory. Unsharing
+can't take back anything a viewer has already seen or recorded.
+
+## Local sessions
+
+Each session's attach listener binds to `127.0.0.1`. It requires a random
+256-bit token from `sessions-direct.json`. Wrapper writes private files with
+mode `0600` in directories with mode `0700`. Processes running as your user
+can read the same files. Local attach doesn't use the network gateway.
+
+## Shared sessions and the gateway
+
+Pairing or sharing starts a gateway on your computer. By default it listens
+on `0.0.0.0:9727`. On a server, [limit the listening address](../guides/linux-remote.md#limit-where-the-gateway-listens)
+or restrict inbound access to a private network.
+
+The device verifies the gateway key learned during pairing. Terminal
+messages travel end to end between the device and the host using
+`Noise_NK_25519_ChaChaPoly_SHA256`, even through a tunnel. The gateway
+checks device credentials and share permissions, and doesn't save terminal
+output. A separate, token-protected loopback interface handles local CLI
+management. See [Architecture](../reference/architecture.md).
 
 ## Where data goes
 
-| Path                    | Terminal content         | Metadata visible to others                                         |
-| ----------------------- | ------------------------ | ------------------------------------------------------------------ |
-| Local attach            | Stays on your computer   | None                                                               |
-| Local network           | Encrypted end to end     | Devices on the network see IP addresses, ports, timing, and sizes  |
-| Tailscale or VPN        | Encrypted end to end     | The VPN provider sees what its own service records                 |
-| Cloudflare quick tunnel | Encrypted end to end     | Cloudflare sees your computer's and the device's IP addresses, the tunnel hostname, timing, and traffic sizes |
-
-The tunnel is off until you allow it. See
-[Connection paths](../reference/transports.md#cloudflare-quick-tunnel).
-
-Programs you run in a session, such as AI coding CLIs, send data under their
-own terms. See [AI coding privacy](../guides/ai-coding.md#privacy).
+- **LAN or VPN:** the network can observe endpoints, timing, and traffic
+  sizes. Your VPN provider's own policies apply.
+- **[Optional Cloudflare tunnel](../reference/transports.md#cloudflare-quick-tunnel):**
+  Cloudflare can see IP addresses, the tunnel hostname, timing, and traffic
+  sizes, but not the terminal content.
+- **Tools you run:** an [AI agent](../guides/ai-coding.md#privacy), Git
+  client, or other program can make its own network requests. Wrapper
+  doesn't change that program's data policy.
+- **Installation and support:** downloads, TestFlight, website requests,
+  and support messages are separate from terminal traffic. Read the
+  [privacy policy](https://wrapper.sh/privacy-policy/) for details.
 
 ## Report a vulnerability
 

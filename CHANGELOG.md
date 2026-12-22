@@ -4,7 +4,9 @@
 
 ### Added
 
-- Pair a phone or another computer directly, then [follow a coding agent](apps/docs/src/guides/ai-coding.md) or any other shared terminal.
+- Pair an [iPhone or iPad](apps/docs/src/guides/mobile-viewer.md) or [another computer](apps/docs/src/guides/remote-share.md) directly, then [follow a coding agent](apps/docs/src/guides/ai-coding.md) or any other shared terminal.
+- [Pair a guest with `wrapper pair --view-only`](apps/docs/src/guides/devices.md), allow typing for one session, and revoke the device when you're done.
+- [Choose a network path](apps/docs/src/reference/transports.md): the local network, a VPN, a configured host, or an optional temporary Cloudflare tunnel.
 - Choose a [macOS or Linux archive, standalone DEB or RPM, or Windows via WSL 2](apps/docs/src/guides/installation.md).
 - Run `wrapper license` to read the terms shipped with the binary.
 
@@ -16,6 +18,10 @@
 ### Fixed
 
 - The new gateway uses `sessions-direct.json` and leaves Classic's session list untouched. Restart sessions from early Rust previews after upgrading.
+
+### Removed
+
+- The CLI no longer uses a Wrapper account, hosted relay, or telemetry. See the [command replacements](apps/docs/src/guides/classic.md#switch-from-classic).
 
 ### Deprecated
 
