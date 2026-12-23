@@ -64,12 +64,17 @@ button:enabled, select { cursor: pointer; }
 h1, h2, h3, p, figure, fieldset { margin: 0; }
 h1, h2, h3 {
   font-family: var(--display);
-  font-weight: 400;
+  /* Cal Sans has one weight and stays as drawn. Scripts it lacks fall back to
+     a system font, which needs its bold to match. */
+  font-weight: 700;
+  font-synthesis-weight: none;
   line-height: 1.075;
   letter-spacing: -.008em;
   word-spacing: .05em;
   text-wrap: balance;
 }
+:is(h1, h2, h3):lang(ja) { word-break: auto-phrase; }
+:is(h1, h2, h3):lang(ko) { word-break: keep-all; }
 h1 { font-size: clamp(2.25rem, 4vw, 4rem); }
 h2 { font-size: clamp(2rem, 3.12vw, 2.875rem); }
 code, kbd { font: 400 .9em/1.5 var(--mono); letter-spacing: -.02em; }

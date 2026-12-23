@@ -2,6 +2,7 @@
 import { readFile } from "node:fs/promises";
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
+import { viewerOffer } from "../i18n/viewer";
 import Base from "../layouts/Base.astro";
 import { docs, organization, site, website } from "../site";
 
@@ -10,7 +11,7 @@ export const getStaticPaths = (async () =>
 
 const { entry } = Astro.props;
 const { title, description, updated, guide } = entry.data;
-const html = (entry.rendered?.html ?? "").replaceAll(site.docs, docs);
+const html = (entry.rendered?.html ?? "").replaceAll(site.docs, docs).replace("{viewerCost}", viewerOffer("en").cost);
 // Use the same terms as `wrapper license` and the Linux packages.
 const license = entry.id === "license" ? await readFile("../../LICENSE", "utf8") : undefined;
 const date = updated?.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });

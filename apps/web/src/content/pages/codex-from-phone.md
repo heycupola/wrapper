@@ -19,8 +19,11 @@ macOS or Windows. OpenAI's guide says you
 
 - **You use Codex in the desktop app:** use OpenAI's feature. It needs no
   network setup and sends notifications.
-- **You use `codex` in a terminal**, or run it on a Linux server: use Wrapper.
-  It shares the terminal, so it works with the CLI as it is.
+- **You use `codex` in a terminal:** use Wrapper. It shares the terminal, so it
+  works with the CLI as it is.
+- **You run Codex on a server:** both work. OpenAI's feature reaches an SSH
+  host through a desktop app that has to stay open on your Mac or PC. Wrapper
+  runs on the server itself.
 
 ## Set it up
 
@@ -40,6 +43,8 @@ wrapper share -- codex
 The first time, Wrapper shows a QR code before Codex starts. Scan it with the
 [viewer app](/#viewer), compare the code on both screens and confirm. The
 viewer needs iOS 18 or later. There is no Android app.
+
+The CLI is free. The viewer is a separate app. {viewerCost}
 
 To keep the shell after Codex exits, run `wrapper share` and start `codex`
 at the prompt. You can then check `git diff` or run the tests from the phone.

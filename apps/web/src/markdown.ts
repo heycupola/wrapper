@@ -6,6 +6,7 @@ import type { CollectionEntry } from "astro:content";
 import { homeFor } from "./home";
 import { copy, fill } from "./i18n/copy";
 import type { LocaleId } from "./i18n/locales";
+import { viewerOffer } from "./i18n/viewer";
 import * as install from "./install";
 import { questionsFor } from "./questions";
 import { docs, site } from "./site";
@@ -84,6 +85,12 @@ export function homeMarkdown(pages: Page[], locale: LocaleId = "en") {
   const canonical = locale === "en" ? `${site.url}/` : `${site.url}/${locale}/`;
   const lines = [note(canonical), "", `# ${text.headline}`, "", home.lead, "", ...installSection(locale)];
 
+  lines.push(`## ${viewer.title}`, "", viewer.lead, "");
+  lines.push(`- Wrapper CLI: $0. ${viewer.free}`);
+  lines.push(`- ${viewer.app}: ${viewer.price.replace("{price}", site.viewerPrice)}. ${viewer.status} ${viewer.terms}`);
+  lines.push(`- [${viewer.store.name}](${absolute(viewer.store.href)}): ${viewer.store.detail}`);
+  lines.push("", `${viewer.pairing} [${viewer.guide.label}](${absolute(viewer.guide.href)})`.trim(), "");
+
   lines.push(`## ${connect.title}`, "", connect.lead, "");
   for (const path of connect.paths) {
     lines.push(`### ${path.device}: ${path.title}`, "", path.text, "", "```bash", ...path.commands, "```", "");
@@ -94,10 +101,6 @@ export function homeMarkdown(pages: Page[], locale: LocaleId = "en") {
   lines.push("In a session, press `Ctrl` + `\\`, release both keys, then press:", "");
   for (const [key, label] of access.shortcuts) lines.push(`- \`${key.toUpperCase()}\`: ${label}`);
   lines.push("", access.guides.map((guide) => `[${guide.label}](${absolute(guide.href)})`).join(" · "), "");
-
-  lines.push(`## ${viewer.title}`, "", ...viewer.text.flatMap((text) => [text, ""]));
-  lines.push(`- [${viewer.store.name}](${absolute(viewer.store.href)}): ${viewer.store.detail}`);
-  lines.push("", viewer.note, "", `[${viewer.guide.label}](${absolute(viewer.guide.href)})`, "");
 
   lines.push(`## ${text.markdownQuestions}`, "");
   for (const item of questions) {
@@ -119,6 +122,7 @@ export async function pageMarkdown(entry: Page) {
   const body = (entry.body ?? "")
     .trim()
     .replaceAll(site.docs, docs)
+    .replace("{viewerCost}", viewerOffer("en").cost)
     .replace(/^(!\[.*\))\{[^}]+\}$/gm, "$1")
     // `## Heading {#id}` is anchor syntax for the HTML page.
     .replace(/^(#{1,6} .*?) *\{#[\w-]+\}$/gm, "$1");

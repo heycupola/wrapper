@@ -12,9 +12,9 @@
         <meta name="twitter:title" content="{{ name }}">
         <meta name="twitter:description" content="{{ about }}">
 {{/inline}}
-{{#if (eq path "introduction.md")}}{{> meta url="" name="Get started with Wrapper" about="Start Claude Code, Codex or any terminal program on your computer, then answer its next prompt from a phone or laptop. Pair a device in a few minutes."}}{{/if}}
-{{#if (eq path "index.md")}}{{> meta url="" name="Get started with Wrapper" about="Start Claude Code, Codex or any terminal program on your computer, then answer its next prompt from a phone or laptop. Pair a device in a few minutes."}}{{/if}}
-{{#if (eq path "guides/installation.md")}}{{> meta url="guides/installation.html" name="Install the Wrapper CLI" about="Install Wrapper on macOS, Linux or Windows with WSL 2: install script, Homebrew, APT and DNF packages, manual downloads, updates and removal."}}{{/if}}
+{{#if (eq path "introduction.md")}}{{> meta url="" name="Get started with Wrapper" about="Start Claude Code, Codex or any terminal program on your computer, then answer its next prompt from a phone or laptop. No Wrapper account."}}{{/if}}
+{{#if (eq path "index.md")}}{{> meta url="" name="Get started with Wrapper" about="Start Claude Code, Codex or any terminal program on your computer, then answer its next prompt from a phone or laptop. No Wrapper account."}}{{/if}}
+{{#if (eq path "guides/installation.md")}}{{> meta url="guides/installation.html" name="Install the Wrapper CLI" about="Install Wrapper on macOS, Linux or Windows with WSL 2: install script, Homebrew, .deb and .rpm packages, manual downloads, updates and removal."}}{{/if}}
 {{#if (eq path "guides/windows.md")}}{{> meta url="guides/windows.html" name="Install Wrapper on Windows with WSL 2" about="Set up Wrapper inside WSL 2, install it from PowerShell, and give your phone or laptop a network path to a shared WSL session."}}{{/if}}
 {{#if (eq path "guides/classic.md")}}{{> meta url="guides/classic.html" name="Migrate from Wrapper Classic" about="Move from the account-based Wrapper Classic to the local-first CLI, and check which version you have."}}{{/if}}
 {{#if (eq path "guides/local-attach.md")}}{{> meta url="guides/local-attach.html" name="Attach to a session on the same computer" about="Open one shell in two terminal windows with wrapper run and wrapper attach. No network, pairing or tunnel needed."}}{{/if}}

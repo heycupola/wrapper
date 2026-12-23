@@ -10,9 +10,10 @@ export const site = {
   testflightPairing: false,
   // The viewer's App Store URL. Empty until the app is on sale: the copy then
   // speaks of the subscription in the future tense and links to TestFlight.
+  // `src/i18n/viewer.ts` has the words for both stages in every language.
   appStore: "",
-  // The yearly subscription's US price, as App Store Connect has it.
-  viewerPrice: "$9.99 a year",
+  // The US price of one year, as App Store Connect has it.
+  viewerPrice: "$9.99",
 };
 
 /** Structured data that every page's own data refers to. */
@@ -32,14 +33,9 @@ export const website = {
   publisher: { "@id": organization["@id"] },
 };
 
-if (site.appStore && !site.appStore.startsWith("https://apps.apple.com/")) {
+if (site.appStore && !/^https:\/\/apps\.apple\.com\/(.+\/)?id\d{6,}$/.test(site.appStore)) {
   throw new Error("appStore must be empty or the viewer's App Store URL");
 }
-
-/** What the viewer costs, as a clause that follows its subject ("The viewer", "It"). */
-export const viewerCost = site.appStore
-  ? `is a subscription in the App Store: ${site.viewerPrice} until you cancel.`
-  : `will be a subscription in the App Store: ${site.viewerPrice} until you cancel. The TestFlight beta is free.`;
 
 // Classic and direct-pairing releases use the same archive names. A Classic
 // tag here would turn every download button into an incompatible install.

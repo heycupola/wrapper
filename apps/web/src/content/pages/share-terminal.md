@@ -1,6 +1,6 @@
 ---
 title: "Share a live terminal session"
-description: "Let another person or device join your running terminal on macOS, Linux or WSL 2. Watch-only guests, end-to-end encryption and no account or relay server."
+description: "Let another person or device join a live terminal session on macOS, Linux or WSL 2. Watch-only guests, end-to-end encryption and no account or relay server."
 updated: 2026-12-23
 guide: true
 ---
@@ -27,7 +27,7 @@ wrapper attach --remote work
 
 On an iPhone or iPad, scan the QR code with the [viewer app](/#viewer).
 Your own devices can type right away. Press `Ctrl` and `\` together, release
-both, then press `D` to leave an attached terminal. The shell keeps running.
+both, then press `d` to leave an attached terminal. The shell keeps running.
 
 ## Let a guest watch
 
@@ -39,8 +39,8 @@ wrapper share
 ```
 
 They see the session and cannot type. To let guests type in it, press `Ctrl`
-and `\`, release both, then press `W`. Do it again to turn typing off. Press `U`
-instead of `W` to stop sharing.
+and `\`, release both, then press `w`. Do it again to turn typing off. Press `u`
+instead of `w` to stop sharing.
 
 Three things to know before you invite someone:
 

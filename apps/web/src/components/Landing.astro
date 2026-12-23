@@ -3,6 +3,7 @@ import Demo from "./Demo.astro";
 import Install from "./Install.astro";
 import Keyboard from "./Keyboard.astro";
 import OsIcon from "./OsIcon.astro";
+import ViewerDevices from "./ViewerDevices.astro";
 import { homeFor, inline } from "../home";
 import { copy } from "../i18n/copy";
 import { homePath, localeInfo, markdownPath, type LocaleId } from "../i18n/locales";
@@ -21,6 +22,8 @@ const text = copy(locale);
 const home = homeFor(locale);
 const questions = questionsFor(locale);
 const { connect, access, viewer } = home;
+// The words around the figure, which some languages put before it.
+const period = viewer.price.split("{price}").map((part) => part.trim());
 const canonical = explicitEnglish ? `${site.url}/` : undefined;
 
 const publisher = organization;
@@ -51,7 +54,7 @@ const structuredData = {
       "@type": "MobileApplication",
       "@id": `${site.url}/#viewer-app`,
       name: "Wrapper",
-      description: viewer.text[0],
+      description: viewer.lead,
       operatingSystem: "iOS 18, iPadOS 18",
       applicationCategory: "DeveloperApplication",
       url: `${site.url}${homePath(locale)}#viewer`,
@@ -95,9 +98,43 @@ const structuredData = {
       <div class="intro">
         <h1 id="title">{home.title[0]}<br />{home.title[1]}</h1>
         <p>{home.lead}</p>
+        <a class="cost" href="#viewer">{viewer.hero} <span aria-hidden="true">↓</span></a>
       </div>
       <Demo locale={locale} />
       <Install locale={locale} />
+    </section>
+
+    <section id="viewer" class="viewer" aria-labelledby="viewer-title">
+      <div class="viewer-top">
+        <div class="description">
+          <h2 id="viewer-title">{viewer.title}</h2>
+          <p>{viewer.lead}</p>
+          <a class="text-link" href={viewer.guide.href}>{viewer.guide.label} <span aria-hidden="true">↗</span></a>
+        </div>
+        <ViewerDevices locale={locale} />
+      </div>
+      <div class="prices">
+        <div class="price">
+          <h3>Wrapper CLI</h3>
+          <p class="amount"><bdi>$0</bdi></p>
+          <p>{viewer.free}</p>
+        </div>
+        <div class="price paid">
+          <div>
+            <h3>{viewer.app}</h3>
+            <p class="amount">{period[0] && <span>{period[0]} </span>}<bdi>{site.viewerPrice}</bdi>{period[1] && <span> {period[1]}</span>}</p>
+            <p class="status">{viewer.status}</p>
+          </div>
+          <div>
+            <a class="store" href={viewer.store.href}>
+              <OsIcon name="apple" />
+              <span class="store-name">{viewer.store.name}<small>{viewer.store.detail}</small></span>
+              <span class="action" aria-hidden="true">↗</span>
+            </a>
+            <p class="fine">{viewer.terms}{viewer.pairing && ` ${viewer.pairing}`}</p>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section id="connect" class="paths" aria-labelledby="connect-title">
@@ -112,7 +149,7 @@ const structuredData = {
             <h3>{path.title}</h3>
             <p>{path.text}</p>
             <pre><code>{path.commands.map((line) => <span>{line}</span>)}</code></pre>
-            <a class="text-link" href={path.href}>{path.link} <span aria-hidden="true">{path.href.startsWith("#") ? "↓" : "↗"}</span></a>
+            <a class="text-link" href={path.href}>{path.link} <span aria-hidden="true">{path.href.startsWith("#") ? "↑" : "↗"}</span></a>
           </li>
         ))}
       </ul>
@@ -130,24 +167,6 @@ const structuredData = {
       </div>
       <Keyboard locale={locale} />
       <noscript><a class="text-link" href={`${docs}/guides/local-attach.html#in-session-keys`}>{text.keyboardLink} ↗</a></noscript>
-    </section>
-
-    <section id="viewer" class="spread viewer" aria-labelledby="viewer-title">
-      <div class="description">
-        <h2 id="viewer-title">{viewer.title}</h2>
-        {viewer.text.map((item) => <p>{item}</p>)}
-        <div class="guides">
-          <a class="text-link" href={viewer.guide.href}>{viewer.guide.label} <span aria-hidden="true">↗</span></a>
-        </div>
-      </div>
-      <div class="store-link">
-        <a class="store" href={viewer.store.href}>
-          <OsIcon name="apple" />
-          <span class="store-name">{viewer.store.name}<small>{viewer.store.detail}</small></span>
-          <span class="action" aria-hidden="true">↗</span>
-        </a>
-        <p class="fine">{viewer.note}</p>
-      </div>
     </section>
 
     <section id="questions" class="spread faq" aria-labelledby="questions-title">

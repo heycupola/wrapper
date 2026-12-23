@@ -3,15 +3,15 @@ import type { Copy } from "./copy";
 export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "sv" | "ru", Copy> = {
   de: {
     description:
-      "Führen Sie Claude Code, Codex oder eine beliebige Terminalsitzung auf Mac, Linux, VPS oder Windows (WSL 2) aus. Kehren Sie live vom Telefon oder einem anderen Computer zurück. Kein Wrapper-Konto.",
-    headline: "Wrapper — Claude Code, Codex und Terminal vom Telefon aus",
+      "Führen Sie Claude Code, Codex oder eine beliebige Terminalsitzung auf Mac, Linux, VPS oder Windows (WSL 2) aus. Kehren Sie vom iPhone, iPad oder einem anderen Computer in dieselbe laufende Sitzung zurück. Kein Wrapper-Konto.",
+    headline: "Wrapper — Claude Code, Codex und Terminal vom Smartphone aus",
     title: ["Hier starten.", "Überall weitermachen."],
     lead: "Führen Sie Claude Code, Codex oder einen beliebigen Terminalbefehl auf Ihrem Mac, Linux-Rechner oder VPS aus. Kehren Sie von einem anderen Laptop oder Ihrem Telefon zur selben laufenden Sitzung zurück. Dazwischen kein Wrapper-Konto.",
     nav: {
       skip: "Zum Inhalt springen",
       how: "So funktioniert’s",
       install: "Installieren",
-      app: "App",
+      app: "Preis",
       docs: "Doku",
       home: "Wrapper-Startseite",
       github: "Wrapper auf GitHub, {n} {stars}",
@@ -64,15 +64,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Anleitung für KI-Programmierung",
     shortcuts: ["Sitzung teilen", "Tippen erlauben", "Teilen beenden"],
     keyboardLink: "Tastaturkürzel",
-    viewerTitle: "Die Betrachter-App.",
-    viewerText: [
-      "Ein nativer Betrachter für iPhone und iPad. Koppeln Sie mit einem QR-Code, folgen Sie langen Läufen, genehmigen Sie Änderungen und tippen Sie vom Telefon.",
-      "Die CLI auf Ihrem Computer bleibt kostenlos. Der Betrachter wird ein Jahresabo im App Store: $9.99 pro Jahr, bis Sie kündigen. Die TestFlight-Beta ist kostenlos. Kein Wrapper-Konto.",
-    ],
-    storeName: "iPhone und iPad",
-    storeDetail: "TestFlight-Beta · kostenlos · iOS 18+",
-    viewerNote:
-      "Der Betrachter öffnet Sitzungen auf Computern, die Sie koppeln. Auf dem Telefon selbst läuft nichts. QR-Kopplung braucht den Betrachter 0.2.0 oder neuer.",
     questionsTitle: "Fragen?",
     supportLink: "Support erhalten",
     questions: [
@@ -117,7 +108,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Was kostet Wrapper?",
         answer:
-          "Die CLI ist für den persönlichen und unveränderten internen Gebrauch kostenlos, auch bei der Arbeit. Sie dürfen Wrapper nicht verkaufen, für den Zugang Geld verlangen oder eine geänderte Version ohne Erlaubnis kommerziell nutzen. Der iOS-Betrachter ist eine eigene App. Er wird ein Jahresabo im App Store: $9.99 pro Jahr, bis Sie kündigen. Die TestFlight-Beta ist kostenlos.",
+          "Die CLI ist für den persönlichen und unveränderten internen Gebrauch kostenlos, auch bei der Arbeit. Sie dürfen Wrapper nicht verkaufen, für den Zugang Geld verlangen oder eine geänderte Version ohne Erlaubnis kommerziell nutzen. Der iOS-Betrachter ist eine eigene App. {viewerCost}",
       },
     ],
     install: {
@@ -225,7 +216,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   fr: {
     description:
-      "Lancez Claude Code, Codex ou toute session de terminal sur votre Mac, machine Linux, VPS ou Windows (WSL 2). Reprenez-la en direct depuis votre téléphone ou un autre ordinateur. Pas de compte Wrapper.",
+      "Lancez Claude Code, Codex ou toute session de terminal sur votre Mac, machine Linux, VPS ou Windows (WSL 2). Reprenez-la en direct depuis votre iPhone, iPad ou un autre ordinateur. Pas de compte Wrapper.",
     headline: "Wrapper — Claude Code, Codex et le terminal sur téléphone",
     title: ["Commencez ici.", "Reprenez n’importe où."],
     lead: "Lancez Claude Code, Codex ou n’importe quelle commande de terminal sur votre Mac, machine Linux ou VPS. Rejoignez la même session en direct depuis un autre portable ou votre téléphone. Pas de compte Wrapper entre les deux.",
@@ -233,7 +224,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Aller au contenu",
       how: "Fonctionnement",
       install: "Installer",
-      app: "App",
+      app: "Tarif",
       docs: "Documentation",
       home: "Accueil Wrapper",
       github: "Wrapper sur GitHub, {n} {stars}",
@@ -286,15 +277,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Guide de code avec l’IA",
     shortcuts: ["Partager la session", "Autoriser la saisie", "Arrêter le partage"],
     keyboardLink: "Raccourcis clavier",
-    viewerTitle: "L’app visualiseur.",
-    viewerText: [
-      "Un visualiseur natif pour iPhone et iPad. Appairez avec un code QR, puis suivez les longues exécutions, approuvez les modifications et tapez depuis votre téléphone.",
-      "La CLI sur votre ordinateur reste gratuite. Le visualiseur sera un abonnement annuel dans l’App Store : $9.99 par an jusqu’à résiliation. La bêta TestFlight est gratuite. Pas de compte Wrapper.",
-    ],
-    storeName: "iPhone et iPad",
-    storeDetail: "Bêta TestFlight · gratuit · iOS 18+",
-    viewerNote:
-      "Le visualiseur ouvre les sessions sur les ordinateurs que vous appairez. Rien ne tourne sur le téléphone lui-même. L’appairage QR nécessite le visualiseur 0.2.0 ou plus récent.",
     questionsTitle: "Des questions ?",
     supportLink: "Obtenir de l’aide",
     questions: [
@@ -305,7 +287,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Utiliser un agent à distance",
       },
       {
-        title: "Quelle différence avec Claude Code Remote Control ?",
+        title: "Quelle est la différence entre Wrapper et Claude Code Remote Control ?",
         answer:
           "Remote Control fait partie de Claude Code et passe par les serveurs d’Anthropic. Wrapper partage le terminal lui-même : une seule application suit Claude Code, Codex, un shell ou une compilation. Vos appareils se connectent à votre propre ordinateur, sans compte Wrapper.",
         link: "Comparer les options",
@@ -339,7 +321,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Combien coûte Wrapper ?",
         answer:
-          "La CLI est gratuite pour un usage personnel et interne non modifié, y compris au travail. Vous ne pouvez pas vendre Wrapper, facturer l’accès ni utiliser une version modifiée à des fins commerciales sans autorisation. Le visualiseur iOS est une app distincte. Il sera un abonnement annuel dans l’App Store : $9.99 par an jusqu’à résiliation. La bêta TestFlight est gratuite.",
+          "La CLI est gratuite pour un usage personnel et interne non modifié, y compris au travail. Vous ne pouvez pas vendre Wrapper, facturer l’accès ni utiliser une version modifiée à des fins commerciales sans autorisation. Le visualiseur iOS est une app distincte. {viewerCost}",
       },
     ],
     install: {
@@ -447,7 +429,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   es: {
     description:
-      "Ejecuta Claude Code, Codex o cualquier sesión de terminal en tu Mac, equipo Linux, VPS o Windows (WSL 2). Vuelve a ella en vivo desde el teléfono u otro ordenador. Sin cuenta de Wrapper.",
+      "Ejecuta Claude Code, Codex o cualquier sesión de terminal en tu Mac, equipo Linux, VPS o Windows (WSL 2). Vuelve a ella en vivo desde el iPhone, el iPad u otro ordenador. Sin cuenta de Wrapper.",
     headline: "Wrapper — Claude Code, Codex y tu terminal desde el móvil",
     title: ["Empieza aquí.", "Continúa en cualquier sitio."],
     lead: "Ejecuta Claude Code, Codex o cualquier comando de terminal en tu Mac, equipo Linux o VPS. Vuelve a la misma sesión en vivo desde otro portátil o tu teléfono. Sin una cuenta de Wrapper de por medio.",
@@ -455,7 +437,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Saltar al contenido",
       how: "Cómo funciona",
       install: "Instalar",
-      app: "App",
+      app: "Precio",
       docs: "Documentación",
       home: "Inicio de Wrapper",
       github: "Wrapper en GitHub, {n} {stars}",
@@ -508,15 +490,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Guía de programación con IA",
     shortcuts: ["Compartir sesión", "Permitir escritura", "Dejar de compartir"],
     keyboardLink: "Atajos de teclado",
-    viewerTitle: "La app visor.",
-    viewerText: [
-      "Un visor nativo para iPhone y iPad. Empareja con un código QR, sigue ejecuciones largas, aprueba cambios y escribe desde el teléfono.",
-      "La CLI de tu ordenador sigue siendo gratuita. El visor será una suscripción anual en el App Store: $9.99 al año hasta que la canceles. La beta de TestFlight es gratuita. Sin cuenta de Wrapper.",
-    ],
-    storeName: "iPhone y iPad",
-    storeDetail: "Beta de TestFlight · gratis · iOS 18+",
-    viewerNote:
-      "El visor abre sesiones en los ordenadores que emparejas. En el teléfono no se ejecuta nada. El emparejamiento por QR necesita el visor 0.2.0 o posterior.",
     questionsTitle: "¿Preguntas?",
     supportLink: "Obtener soporte",
     questions: [
@@ -561,7 +534,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "¿Cuánto cuesta Wrapper?",
         answer:
-          "La CLI es gratuita para uso personal e interno sin modificar, también en el trabajo. No puedes vender Wrapper, cobrar por el acceso ni usar una versión modificada con fines comerciales sin permiso. El visor de iOS es una app aparte. Será una suscripción anual en el App Store: $9.99 al año hasta que la canceles. La beta de TestFlight es gratuita.",
+          "La CLI es gratuita para uso personal e interno sin modificar, también en el trabajo. No puedes vender Wrapper, cobrar por el acceso ni usar una versión modificada con fines comerciales sin permiso. El visor de iOS es una app aparte. {viewerCost}",
       },
     ],
     install: {
@@ -669,7 +642,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   it: {
     description:
-      "Esegui Claude Code, Codex o qualsiasi sessione di terminale su Mac, Linux, VPS o Windows (WSL 2). Riprendila dal vivo dal telefono o da un altro computer. Nessun account Wrapper.",
+      "Esegui Claude Code, Codex o qualsiasi sessione di terminale su Mac, Linux, VPS o Windows (WSL 2). Rientra nella stessa sessione live da iPhone, iPad o da un altro computer. Nessun account Wrapper.",
     headline: "Wrapper — Claude Code, Codex e il terminale dal telefono",
     title: ["Inizia qui.", "Riprendi ovunque."],
     lead: "Esegui Claude Code, Codex o qualsiasi comando di terminale sul Mac, su una macchina Linux o su un VPS. Rientra nella stessa sessione live da un altro portatile o dal telefono. Nessun account Wrapper in mezzo.",
@@ -677,7 +650,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Vai al contenuto",
       how: "Come funziona",
       install: "Installa",
-      app: "App",
+      app: "Prezzo",
       docs: "Documenti",
       home: "Home di Wrapper",
       github: "Wrapper su GitHub, {n} {stars}",
@@ -730,15 +703,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Guida alla programmazione con IA",
     shortcuts: ["Condividi sessione", "Consenti digitazione", "Interrompi condivisione"],
     keyboardLink: "Scorciatoie da tastiera",
-    viewerTitle: "L’app visualizzatore.",
-    viewerText: [
-      "Un visualizzatore nativo per iPhone e iPad. Abbina con un codice QR, poi segui le esecuzioni lunghe, approva le modifiche e scrivi dal telefono.",
-      "La CLI sul computer resta gratuita. Il visualizzatore sarà un abbonamento annuale nell’App Store: $9.99 all’anno fino alla disdetta. La beta TestFlight è gratuita. Nessun account Wrapper.",
-    ],
-    storeName: "iPhone e iPad",
-    storeDetail: "Beta TestFlight · gratuita · iOS 18+",
-    viewerNote:
-      "Il visualizzatore apre le sessioni sui computer che abbini. Sul telefono non gira nulla. L’abbinamento QR richiede il visualizzatore 0.2.0 o successivo.",
     questionsTitle: "Domande?",
     supportLink: "Ottieni supporto",
     questions: [
@@ -783,7 +747,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Quanto costa Wrapper?",
         answer:
-          "La CLI è gratuita per uso personale e interno non modificato, anche al lavoro. Non puoi vendere Wrapper, far pagare l’accesso o usare una versione modificata a scopo commerciale senza permesso. Il visualizzatore iOS è un’app separata. Sarà un abbonamento annuale nell’App Store: $9.99 all’anno fino alla disdetta. La beta TestFlight è gratuita.",
+          "La CLI è gratuita per uso personale e interno non modificato, anche al lavoro. Non puoi vendere Wrapper, far pagare l’accesso o usare una versione modificata a scopo commerciale senza permesso. Il visualizzatore iOS è un’app separata. {viewerCost}",
       },
     ],
     install: {
@@ -891,7 +855,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   nl: {
     description:
-      "Draai Claude Code, Codex of elke terminalsessie op je Mac, Linux-machine, VPS of Windows (WSL 2). Ga live verder vanaf je telefoon of een andere computer. Geen Wrapper-account.",
+      "Draai Claude Code, Codex of elke terminalsessie op je Mac, Linux-machine, VPS of Windows (WSL 2). Ga live verder vanaf je iPhone, iPad of een andere computer. Geen Wrapper-account.",
     headline: "Wrapper — Claude Code, Codex en je terminal op je telefoon",
     title: ["Begin hier.", "Ga overal verder."],
     lead: "Voer Claude Code, Codex of een willekeurig terminalcommando uit op je Mac, Linux-machine of VPS. Ga terug naar dezelfde live sessie vanaf een andere laptop of je telefoon. Geen Wrapper-account ertussen.",
@@ -899,7 +863,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Ga naar inhoud",
       how: "Hoe het werkt",
       install: "Installeren",
-      app: "App",
+      app: "Prijs",
       docs: "Documentatie",
       home: "Wrapper-startpagina",
       github: "Wrapper op GitHub, {n} {stars}",
@@ -952,15 +916,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Gids voor programmeren met AI",
     shortcuts: ["Sessie delen", "Typen toestaan", "Delen stoppen"],
     keyboardLink: "Sneltoetsen",
-    viewerTitle: "De weergave-app.",
-    viewerText: [
-      "Een ingebouwde weergave voor iPhone en iPad. Koppel met een QR-code, volg lange runs, keur wijzigingen goed en typ vanaf je telefoon.",
-      "De CLI op je computer blijft gratis. De weergave wordt een jaarlijks App Store-abonnement: $9.99 per jaar tot je opzegt. De TestFlight-bèta is gratis. Geen Wrapper-account.",
-    ],
-    storeName: "iPhone en iPad",
-    storeDetail: "TestFlight-bèta · gratis · iOS 18+",
-    viewerNote:
-      "De weergave opent sessies op computers die je koppelt. Op de telefoon zelf draait niets. QR-koppeling vereist weergave 0.2.0 of later.",
     questionsTitle: "Vragen?",
     supportLink: "Krijg ondersteuning",
     questions: [
@@ -971,7 +926,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Gebruik een agent op afstand",
       },
       {
-        title: "Wat is het verschil met Claude Code Remote Control?",
+        title: "Wat is het verschil tussen Wrapper en Claude Code Remote Control?",
         answer:
           "Remote Control hoort bij Claude Code en loopt via de servers van Anthropic. Wrapper deelt de terminal zelf, dus met één app volg je Claude Code, Codex, een shell of een build. Je apparaten verbinden met je eigen computer, zonder Wrapper-account.",
         link: "Vergelijk de opties",
@@ -1005,7 +960,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Wat kost Wrapper?",
         answer:
-          "De CLI is gratis voor persoonlijk en ongewijzigd intern gebruik, ook op het werk. Je mag Wrapper niet verkopen, toegang in rekening brengen of een gewijzigde versie commercieel gebruiken zonder toestemming. De iOS-weergave is een aparte app. Die wordt een jaarlijks App Store-abonnement: $9.99 per jaar tot je opzegt. De TestFlight-bèta is gratis.",
+          "De CLI is gratis voor persoonlijk en ongewijzigd intern gebruik, ook op het werk. Je mag Wrapper niet verkopen, toegang in rekening brengen of een gewijzigde versie commercieel gebruiken zonder toestemming. De iOS-weergave is een aparte app. {viewerCost}",
       },
     ],
     install: {
@@ -1113,7 +1068,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   "pt-BR": {
     description:
-      "Rode o Claude Code, o Codex ou qualquer sessão de terminal no Mac, Linux, VPS ou Windows (WSL 2). Volte a ela ao vivo pelo celular ou por outro computador. Sem conta Wrapper.",
+      "Rode o Claude Code, o Codex ou qualquer sessão de terminal no Mac, Linux, VPS ou Windows (WSL 2). Volte a ela ao vivo pelo iPhone, iPad ou outro computador. Sem conta Wrapper.",
     headline: "Wrapper — Claude Code, Codex e o terminal pelo celular",
     title: ["Comece aqui.", "Continue em qualquer lugar."],
     lead: "Rode Claude Code, Codex ou qualquer comando de terminal no Mac, numa máquina Linux ou num VPS. Volte à mesma sessão ao vivo de outro notebook ou do celular. Sem conta Wrapper no meio.",
@@ -1121,7 +1076,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Ir para o conteúdo",
       how: "Como funciona",
       install: "Instalar",
-      app: "App",
+      app: "Preço",
       docs: "Documentação",
       home: "Início do Wrapper",
       github: "Wrapper no GitHub, {n} {stars}",
@@ -1174,15 +1129,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Guia de programação com IA",
     shortcuts: ["Compartilhar sessão", "Permitir digitação", "Parar de compartilhar"],
     keyboardLink: "Atalhos de teclado",
-    viewerTitle: "O app visualizador.",
-    viewerText: [
-      "Um visualizador nativo para iPhone e iPad. Pareie com um código QR, acompanhe execuções longas, aprove edições e digite pelo celular.",
-      "A CLI no computador continua gratuita. O visualizador será uma assinatura anual na App Store: $9.99 por ano até você cancelar. O beta do TestFlight é gratuito. Sem conta Wrapper.",
-    ],
-    storeName: "iPhone e iPad",
-    storeDetail: "Beta do TestFlight · grátis · iOS 18+",
-    viewerNote:
-      "O visualizador abre sessões nos computadores que você pareia. Nada roda no próprio celular. O pareamento por QR precisa do visualizador 0.2.0 ou posterior.",
     questionsTitle: "Perguntas?",
     supportLink: "Obter suporte",
     questions: [
@@ -1227,7 +1173,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Quanto custa o Wrapper?",
         answer:
-          "A CLI é gratuita para uso pessoal e interno sem modificações, inclusive no trabalho. Você não pode vender o Wrapper, cobrar pelo acesso nem usar uma versão modificada comercialmente sem permissão. O visualizador do iOS é um app separado. Ele será uma assinatura anual na App Store: $9.99 por ano até você cancelar. O beta do TestFlight é gratuito.",
+          "A CLI é gratuita para uso pessoal e interno sem modificações, inclusive no trabalho. Você não pode vender o Wrapper, cobrar pelo acesso nem usar uma versão modificada comercialmente sem permissão. O visualizador do iOS é um app separado. {viewerCost}",
       },
     ],
     install: {
@@ -1335,7 +1281,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   pl: {
     description:
-      "Uruchom Claude Code, Codex albo dowolną sesję terminala na Macu, Linuksie, VPS lub w Windows (WSL 2). Wróć do niej na żywo z telefonu albo innego komputera. Bez konta Wrapper.",
+      "Uruchom Claude Code, Codex albo dowolną sesję terminala na Macu, Linuksie, VPS lub w Windows (WSL 2). Wróć do niej na żywo z iPhone’a, iPada albo innego komputera. Bez konta Wrapper.",
     headline: "Wrapper — Claude Code, Codex i terminal z telefonu",
     title: ["Zacznij tutaj.", "Wróć z dowolnego miejsca."],
     lead: "Uruchom Claude Code, Codex albo dowolne polecenie terminala na Macu, maszynie Linux lub VPS. Wróć do tej samej żywej sesji z innego laptopa albo z telefonu. Bez konta Wrapper po drodze.",
@@ -1343,7 +1289,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Przejdź do treści",
       how: "Jak to działa",
       install: "Instalacja",
-      app: "Aplikacja",
+      app: "Cena",
       docs: "Dokumentacja",
       home: "Strona główna Wrapper",
       github: "Wrapper na GitHubie, {n} {stars}",
@@ -1396,15 +1342,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Przewodnik kodowania z AI",
     shortcuts: ["Udostępnij sesję", "Zezwól na pisanie", "Zatrzymaj udostępnianie"],
     keyboardLink: "Skróty klawiszowe",
-    viewerTitle: "Aplikacja podglądu.",
-    viewerText: [
-      "Natywna aplikacja podglądu na iPhone i iPad. Sparuj kodem QR, potem śledź długie przebiegi, zatwierdzaj zmiany i pisz z telefonu.",
-      "CLI na komputerze zostaje darmowe. Aplikacja podglądu będzie roczną subskrypcją w App Store: $9.99 rocznie do anulowania. Beta TestFlight jest darmowa. Bez konta Wrapper.",
-    ],
-    storeName: "iPhone i iPad",
-    storeDetail: "Beta TestFlight · za darmo · iOS 18+",
-    viewerNote:
-      "Aplikacja podglądu otwiera sesje na komputerach, które sparujesz. Na samym telefonie nic nie działa. Parowanie QR wymaga aplikacji podglądu 0.2.0 lub nowszej.",
     questionsTitle: "Pytania?",
     supportLink: "Uzyskaj wsparcie",
     questions: [
@@ -1449,7 +1386,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Ile kosztuje Wrapper?",
         answer:
-          "CLI jest darmowe do użytku osobistego i niezmienionego użytku wewnętrznego, także w pracy. Nie wolno sprzedawać Wrappera, pobierać opłat za dostęp ani używać zmodyfikowanej wersji komercyjnie bez zgody. Aplikacja podglądu na iOS to osobna aplikacja. Będzie roczną subskrypcją w App Store: $9.99 rocznie do anulowania. Beta TestFlight jest darmowa.",
+          "CLI jest darmowe do użytku osobistego i niezmienionego użytku wewnętrznego, także w pracy. Nie wolno sprzedawać Wrappera, pobierać opłat za dostęp ani używać zmodyfikowanej wersji komercyjnie bez zgody. Aplikacja podglądu na iOS to osobna aplikacja. {viewerCost}",
       },
     ],
     install: {
@@ -1557,7 +1494,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   sv: {
     description:
-      "Kör Claude Code, Codex eller valfri terminalsession på din Mac, Linux-dator, VPS eller Windows (WSL 2). Återvänd till den live från telefonen eller en annan dator. Inget Wrapper-konto.",
+      "Kör Claude Code, Codex eller valfri terminalsession på din Mac, Linux-dator, VPS eller Windows (WSL 2). Återvänd till den live från din iPhone, iPad eller en annan dator. Inget Wrapper-konto.",
     headline: "Wrapper — Claude Code, Codex och terminalen i telefonen",
     title: ["Börja här.", "Fortsätt var som helst."],
     lead: "Kör Claude Code, Codex eller vilket terminalkommando som helst på din Mac, Linux-dator eller VPS. Gå tillbaka till samma livesession från en annan laptop eller din telefon. Inget Wrapper-konto däremellan.",
@@ -1565,7 +1502,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Hoppa till innehållet",
       how: "Så fungerar det",
       install: "Installera",
-      app: "App",
+      app: "Pris",
       docs: "Dokumentation",
       home: "Wrappers startsida",
       github: "Wrapper på GitHub, {n} {stars}",
@@ -1618,15 +1555,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Guide för kodning med AI",
     shortcuts: ["Dela session", "Tillåt skrivning", "Sluta dela"],
     keyboardLink: "Tangentbordsgenvägar",
-    viewerTitle: "Visarappen.",
-    viewerText: [
-      "En inbyggd visare för iPhone och iPad. Para med en QR-kod, följ sedan långa körningar, godkänn ändringar och skriv från telefonen.",
-      "CLI:t på din dator förblir gratis. Visaren blir en årlig App Store-prenumeration: $9.99 per år tills du säger upp. TestFlight-betan är gratis. Inget Wrapper-konto.",
-    ],
-    storeName: "iPhone och iPad",
-    storeDetail: "TestFlight-beta · gratis · iOS 18+",
-    viewerNote:
-      "Visaren öppnar sessioner på datorer som du parar. Inget körs på själva telefonen. QR-parning kräver visare 0.2.0 eller senare.",
     questionsTitle: "Frågor?",
     supportLink: "Få support",
     questions: [
@@ -1671,7 +1599,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Vad kostar Wrapper?",
         answer:
-          "CLI:t är gratis för personligt och oförändrat internt bruk, även på jobbet. Du får inte sälja Wrapper, ta betalt för åtkomst eller använda en ändrad version kommersiellt utan tillstånd. iOS-visaren är en separat app. Den blir en årlig App Store-prenumeration: $9.99 per år tills du säger upp. TestFlight-betan är gratis.",
+          "CLI:t är gratis för personligt och oförändrat internt bruk, även på jobbet. Du får inte sälja Wrapper, ta betalt för åtkomst eller använda en ändrad version kommersiellt utan tillstånd. iOS-visaren är en separat app. {viewerCost}",
       },
     ],
     install: {
@@ -1779,7 +1707,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
   },
   ru: {
     description:
-      "Запускайте Claude Code, Codex или любую сессию терминала на Mac, Linux, VPS или Windows (WSL 2). Возвращайтесь к ней вживую с телефона или другого компьютера. Без аккаунта Wrapper.",
+      "Запускайте Claude Code, Codex или любую сессию терминала на Mac, Linux, VPS или Windows (WSL 2). Возвращайтесь в ту же живую сессию с iPhone, iPad или другого компьютера. Без аккаунта Wrapper.",
     headline: "Wrapper — Claude Code, Codex и терминал с телефона",
     title: ["Начните здесь.", "Продолжите где угодно."],
     lead: "Запустите Claude Code, Codex или любую команду терминала на Mac, машине Linux или VPS. Вернитесь к той же живой сессии с другого ноутбука или с телефона. Без аккаунта Wrapper посередине.",
@@ -1787,7 +1715,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       skip: "Перейти к содержимому",
       how: "Как это работает",
       install: "Установка",
-      app: "Приложение",
+      app: "Цена",
       docs: "Документация",
       home: "Главная Wrapper",
       github: "Wrapper на GitHub, {n} {stars}",
@@ -1840,15 +1768,6 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     aiGuide: "Руководство по программированию с ИИ",
     shortcuts: ["Поделиться сессией", "Разрешить ввод", "Остановить общий доступ"],
     keyboardLink: "Сочетания клавиш",
-    viewerTitle: "Приложение просмотра.",
-    viewerText: [
-      "Нативный просмотрщик для iPhone и iPad. Сопрягите QR-кодом, затем следите за долгими запусками, одобряйте правки и печатайте с телефона.",
-      "CLI на компьютере остаётся бесплатным. Просмотрщик будет годовой подпиской в App Store: $9.99 в год, пока вы не отмените. Бета TestFlight бесплатна. Без аккаунта Wrapper.",
-    ],
-    storeName: "iPhone и iPad",
-    storeDetail: "Бета TestFlight · бесплатно · iOS 18+",
-    viewerNote:
-      "Просмотрщик открывает сессии на компьютерах, которые вы сопрягаете. На самом телефоне ничего не запускается. Для сопряжения по QR нужен просмотрщик 0.2.0 или новее.",
     questionsTitle: "Вопросы?",
     supportLink: "Получить поддержку",
     questions: [
@@ -1893,7 +1812,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       {
         title: "Сколько стоит Wrapper?",
         answer:
-          "CLI бесплатен для личного и неизменённого внутреннего использования, в том числе на работе. Нельзя продавать Wrapper, брать плату за доступ или коммерчески использовать изменённую версию без разрешения. Просмотрщик iOS — отдельное приложение. Он будет годовой подпиской в App Store: $9.99 в год, пока вы не отмените. Бета TestFlight бесплатна.",
+          "CLI бесплатен для личного и неизменённого внутреннего использования, в том числе на работе. Нельзя продавать Wrapper, брать плату за доступ или коммерчески использовать изменённую версию без разрешения. Просмотрщик iOS — отдельное приложение. {viewerCost}",
       },
     ],
     install: {
