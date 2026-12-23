@@ -271,7 +271,7 @@ pub async fn stop(paths: &Paths) -> Result<()> {
     Ok(())
 }
 
-pub async fn devices(paths: &Paths, revoke: Option<&str>, yes: bool) -> Result<()> {
+pub async fn devices(paths: &Paths, revoke: Option<&str>, yes: bool, json: bool) -> Result<()> {
     if let Some(id) = revoke {
         ensure!(
             id.strip_prefix("dev_").is_some_and(|s| s.len() == 12
@@ -300,6 +300,8 @@ pub async fn devices(paths: &Paths, revoke: Option<&str>, yes: bool) -> Result<(
     };
     if let Some(id) = revoke {
         println!("Revoked {id}.");
+    } else if json {
+        crate::print_json(&list)?;
     } else if list.is_empty() {
         println!("No paired devices. Run `wrapper pair`.");
     } else {

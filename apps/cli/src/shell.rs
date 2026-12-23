@@ -13,6 +13,18 @@ use std::{env, io};
 const START: &str = "# >>> wrapper init >>>";
 const END: &str = "# <<< wrapper init <<<";
 
+/// clap_complete also offers hidden subcommands, which are internal here.
+fn visible(cmd: &clap::Command) -> clap::Command {
+    clap::Command::new(cmd.get_name().to_owned())
+        .about(cmd.get_about().cloned().unwrap_or_default())
+        .args(cmd.get_arguments())
+        .subcommands(
+            cmd.get_subcommands()
+                .filter(|c| !c.is_hide_set())
+                .map(visible),
+        )
+}
+
 #[derive(Clone, Copy, PartialEq, Eq, ValueEnum)]
 pub enum Shell {
     Bash,
@@ -50,6 +62,17 @@ impl Shell {
             Self::Zsh => dir("ZDOTDIR", home).join(".zshrc"),
             Self::Fish => dir("XDG_CONFIG_HOME", home.join(".config")).join("fish/config.fish"),
         })
+    }
+
+    pub fn completions(self, cmd: &clap::Command) -> Vec<u8> {
+        let shell = match self {
+            Self::Bash => clap_complete::Shell::Bash,
+            Self::Zsh => clap_complete::Shell::Zsh,
+            Self::Fish => clap_complete::Shell::Fish,
+        };
+        let mut script = Vec::new();
+        clap_complete::generate(shell, &mut visible(cmd), "wrapper", &mut script);
+        script
     }
 
     pub fn snippet(self) -> String {

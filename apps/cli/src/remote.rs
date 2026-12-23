@@ -39,19 +39,93 @@ fn load(paths: &Paths) -> Result<Remotes> {
     Ok(read_private(&paths.config.join("remotes.json"))?.unwrap_or_default())
 }
 
-fn save(paths: &Paths, name: &str, record: &Saved) -> Result<()> {
+/// `change` returns whether there is anything to write.
+fn edit(paths: &Paths, change: impl FnOnce(&mut Remotes) -> Result<bool>) -> Result<()> {
     private_dir(&paths.config)?;
     let lock = lock_file(&paths.config.join("remotes.lock"))?;
     lock.lock()?;
     let mut records = load(paths)?;
-    ensure!(
-        records
-            .get(name)
-            .is_none_or(|r| r.public_key == record.public_key),
-        "that name belongs to another gateway; specify a different --name"
+    if change(&mut records)? {
+        write_private(&paths.config.join("remotes.json"), &records)?;
+    }
+    Ok(())
+}
+
+fn save(paths: &Paths, name: &str, record: &Saved) -> Result<()> {
+    edit(paths, |records| {
+        ensure!(
+            records
+                .get(name)
+                .is_none_or(|r| r.public_key == record.public_key),
+            "that name belongs to another gateway; specify a different --name"
+        );
+        records.insert(name.into(), record.clone());
+        Ok(true)
+    })
+}
+
+/// An attached session keeps receiving addresses. It must not bring back a
+/// pairing that was removed or replaced in the meantime.
+fn update_addresses(paths: &Paths, name: &str, record: &Saved) -> Result<()> {
+    edit(paths, |records| {
+        let Some(current) = records
+            .get_mut(name)
+            .filter(|r| r.public_key == record.public_key && r.device_id == record.device_id)
+        else {
+            return Ok(false);
+        };
+        current.addresses.clone_from(&record.addresses);
+        Ok(true)
+    })
+}
+
+pub fn list(paths: &Paths, json: bool) -> Result<()> {
+    let records = load(paths)?;
+    if json {
+        // The token stays in the private file.
+        let list: Vec<_> = records
+            .iter()
+            .map(|(name, r)| {
+                json!({
+                    "name": name,
+                    "gatewayId": r.gateway_id,
+                    "deviceId": r.device_id,
+                    "addresses": r.addresses,
+                })
+            })
+            .collect();
+        return crate::print_json(&list);
+    }
+    if records.is_empty() {
+        println!("No paired computers. Run `wrapper remote add -`.");
+    }
+    for (name, record) in records {
+        println!(
+            "{}  {}",
+            ui::label(&name),
+            ui::label(&record.addresses.join(" · "))
+        );
+    }
+    Ok(())
+}
+
+pub fn remove(paths: &Paths, name: &str, yes: bool) -> Result<()> {
+    const UNKNOWN: &str = "unknown computer; run `wrapper remote list`";
+    ensure!(load(paths)?.contains_key(name), UNKNOWN);
+    let shown = ui::label(name);
+    if !yes && !ui::confirm(&format!("Forget {shown} and delete its credential?"))? {
+        return Ok(());
+    }
+    let mut device = String::new();
+    edit(paths, |records| {
+        device = records.remove(name).context(UNKNOWN)?.device_id;
+        Ok(true)
+    })?;
+    println!(
+        "Removed {shown}. To revoke this computer there too, run `wrapper devices revoke {}` on it.",
+        ui::label(&device)
     );
-    records.insert(name.into(), record.clone());
-    write_private(&paths.config.join("remotes.json"), &records)
+    Ok(())
 }
 
 struct Channel {
@@ -224,7 +298,7 @@ impl Peer<'_> {
         let addresses: Vec<String> = serde_json::from_value(reply["addresses"].clone())?;
         if addresses != self.saved.addresses {
             self.saved.addresses = addresses;
-            save(self.paths, self.name, &self.saved)?;
+            update_addresses(self.paths, self.name, &self.saved)?;
         }
         Ok(())
     }
@@ -251,7 +325,7 @@ pub async fn add(paths: &Paths, link: &str, alias: Option<&str>) -> Result<()> {
     if let Some(mut known) = saved.remove(name) {
         ensure!(
             known.public_key == pairing.public_key,
-            "a different computer already uses this name; use --name"
+            "a different computer already uses this name; use --name, or `wrapper remote remove` it first"
         );
         let (_, response) = connect(&pairing.addresses, &known.public_key, Some(&known)).await?;
         let reply = response.context("missing authentication response")?;
@@ -296,9 +370,9 @@ pub async fn attach(
     prefix: u8,
     hud: bool,
 ) -> Result<i32> {
-    let saved = load(paths)?
-        .remove(name)
-        .context("unknown computer; run `wrapper remote add` first")?;
+    let saved = load(paths)?.remove(name).context(
+        "unknown computer; run `wrapper remote list`, or pair it with `wrapper remote add`",
+    )?;
     let (mut channel, ready) = connect(&saved.addresses, &saved.public_key, Some(&saved)).await?;
     let ready = ready.context("missing authentication response")?;
     check_error(&ready)?;
@@ -364,4 +438,46 @@ pub async fn attach(
     let (viewer, result) = tokio::join!(wrapper_terminal::view(id, prefix, hud, rx, tx), bridge);
     result?;
     viewer
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn late_addresses_never_restore_a_removed_or_replaced_pairing() {
+        let temp = tempfile::tempdir().unwrap();
+        let paths = Paths {
+            state: temp.path().join("state"),
+            config: temp.path().join("config"),
+            dev: false,
+        };
+        let mut old = Saved {
+            public_key: [1; 32],
+            gateway_id: "gw".into(),
+            addresses: vec!["ws://127.0.0.1:1".into()],
+            device_id: "dev_old".into(),
+            token: "old".into(),
+        };
+        save(&paths, "work", &old).unwrap();
+        old.addresses = vec!["ws://127.0.0.1:2".into()];
+        update_addresses(&paths, "work", &old).unwrap();
+        assert_eq!(load(&paths).unwrap()["work"].addresses, old.addresses);
+
+        remove(&paths, "work", true).unwrap();
+        update_addresses(&paths, "work", &old).unwrap();
+        assert!(load(&paths).unwrap().is_empty());
+
+        let mut new = old.clone();
+        new.device_id = "dev_new".into();
+        new.token = "new".into();
+        new.addresses = vec!["ws://127.0.0.1:3".into()];
+        save(&paths, "work", &new).unwrap();
+        update_addresses(&paths, "work", &old).unwrap();
+        let current = load(&paths).unwrap().remove("work").unwrap();
+        assert_eq!(
+            (current.token, current.addresses),
+            (new.token, new.addresses)
+        );
+    }
 }

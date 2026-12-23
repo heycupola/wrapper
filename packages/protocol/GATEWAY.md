@@ -430,6 +430,8 @@ every extra attempt counts against the window's wrong-code limit.
 | `wrapper gateway stop`                  | Stop it. Shared sessions stay shared and the next share restarts it.                      |
 | `wrapper gateway run`                   | Internal: run in the foreground.                                                          |
 | `wrapper remote add <pairing-uri>`      | Pair with another computer. Use `-` to read a link from stdin and `--name` for an alias. |
+| `wrapper remote list`                   | List paired computers. Never prints tokens.                                               |
+| `wrapper remote remove <name>`          | Forget a paired computer. Its gateway keeps the device until it is revoked there.         |
 | `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
 
 `Ctrl+\` `s`, `u`, `w`, `?` keep their meaning: share, unshare, toggle guest
