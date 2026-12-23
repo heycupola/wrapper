@@ -12,6 +12,7 @@ replacing your binary.
 
 Choose one method. They all install the same single-binary CLI.
 
+- **Coding agent:** [paste a prompt](#with-a-coding-agent).
 - **macOS or Linux:** [install script](#install-script) or [Homebrew](#homebrew).
 - **Windows:** [install into WSL 2 from PowerShell](windows.md#install-from-powershell).
 - **Linux packages:** [Debian or Ubuntu](#debian-and-ubuntu) ·
@@ -26,6 +27,18 @@ glibc 2.34 or newer. You don't need Rust to run a release, or a separate
 service to share on your network. Only the optional
 [quick tunnel](../reference/transports.md#cloudflare-quick-tunnel) needs
 `cloudflared`.
+
+## With a coding agent
+
+Paste this into Claude Code, Codex, or another agent on the computer that
+will run your sessions:
+
+```text
+Install Wrapper on this computer. Instructions: https://wrapper.sh/agent.md
+```
+
+The agent runs the [install script](#install-script), checks the version,
+and tells you how to start. Pairing a device stays with you.
 
 ## Install script
 

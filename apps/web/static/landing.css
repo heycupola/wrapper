@@ -121,7 +121,7 @@ label input {
   align-self: start;
   container: installer / inline-size;
   /* Reserve three rows so the tabs don't move under the pointer. */
-  min-height: 17.75rem;
+  min-height: 21rem;
   margin-top: 30px;
   scroll-margin-top: min(44svh, 420px);
 }
@@ -161,6 +161,8 @@ label input {
 .systems svg { width: 16px; height: 16px; }
 .systems label:first-child svg { margin-top: -2px; }
 .systems label:nth-child(2) svg { width: 14px; }
+.installer:has([value="agent"]:checked) [data-way="terminal"],
+.installer:has([value="terminal"]:checked) [data-way="agent"],
 .installer:has([value="mac"]:checked) [data-systems]:not([data-systems~="mac"]),
 .installer:has([value="win"]:checked) [data-systems]:not([data-systems~="win"]),
 .installer:has([value="linux"]:checked) [data-systems]:not([data-systems~="linux"]),
@@ -169,6 +171,43 @@ label input {
 .installer:has([value="deb"]:checked) [data-format]:not([data-format="deb"]),
 .installer:has([value="rpm"]:checked) [data-format]:not([data-format="rpm"]),
 .installer:has([value="brew"]:checked) [data-format]:not([data-format="brew"]) { display: none; }
+/* Two ways to install: hand it to a coding agent, or type it yourself. */
+.ways { display: flex; gap: 24px; margin-bottom: 16px; }
+.installer .ways label {
+  min-height: 40px;
+  border-radius: 0;
+  border-bottom: 2px solid var(--line);
+  color: var(--muted);
+  font-size: .95rem;
+  font-weight: 660;
+}
+.installer .ways label:hover { color: var(--ink); }
+.installer .ways label:has(:checked) {
+  background: none;
+  box-shadow: none;
+  border-color: var(--amber);
+  color: var(--ink);
+}
+.prompt {
+  padding: 10px;
+  background: var(--well);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.command.prompt code {
+  padding: 8px 10px;
+  background: none;
+  font-size: .9rem;
+  line-height: 1.6;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.prompt bdi { color: var(--accent); }
+.command.prompt .copy { background: var(--amber); border-color: transparent; color: var(--on-amber); }
+.command.prompt .copy:hover { background: #ffc454; }
+.command.prompt output:not(:empty) { right: 58px; }
+.ask p { margin: 14px 2px 0; color: var(--muted); font-size: .9rem; line-height: 1.5; text-wrap: pretty; }
+.ask .text-link { margin-inline: 2px; font-size: .86rem; }
 .methods {
   display: grid;
   gap: 1px;
@@ -368,7 +407,7 @@ details[open] summary::after { content: "−"; }
 }
 @media (max-width: 69rem) {
   .hero, .spread { column-gap: 4vw; }
-  .installer { min-height: 19.5rem; }
+  .installer { min-height: 21.25rem; }
 }
 @media (max-width: 59rem) {
   .hero, .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 60px; min-height: 0; }
