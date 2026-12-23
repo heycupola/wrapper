@@ -1,4 +1,5 @@
-import { terminalPlayer } from "./player.js";
+// Loads the player with this file's own `?v=`, so that both come from one release.
+const { terminalPlayer } = await import(`./player.js${new URL(import.meta.url).search}`);
 
 const ui = JSON.parse(document.getElementById("ui-copy")?.textContent || "{}");
 const say = (key, fallback) => ui[key] || fallback;

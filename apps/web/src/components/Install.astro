@@ -1,6 +1,7 @@
 ---
 // The methods live in `src/install.ts` so `/index.md` lists the same ones.
 import { agentGuide, brew, brewPending, brewToday, commands, guide, published, release, tag, windows } from "../install";
+import { versioned } from "../assets";
 import { copy, fill } from "../i18n/copy";
 import type { LocaleId } from "../i18n/locales";
 import { preview } from "../site";
@@ -58,7 +59,7 @@ const details: Record<string, string> = {
       <label><input type="radio" name="os" value="win" /><OsIcon name="windows" />Windows</label>
       <label><input type="radio" name="os" value="linux" /><OsIcon name="linux" />Linux</label>
     </fieldset>
-    <script is:inline src="/os.js"></script>
+    <script is:inline src={versioned("/os.js")}></script>
 
     <div class="methods">
       {commands.map(command => {

@@ -4,6 +4,7 @@ import Install from "./Install.astro";
 import Keyboard from "./Keyboard.astro";
 import OsIcon from "./OsIcon.astro";
 import ViewerDevices from "./ViewerDevices.astro";
+import { versioned } from "../assets";
 import { homeFor, inline } from "../home";
 import { copy } from "../i18n/copy";
 import { homePath, localeInfo, markdownPath, type LocaleId } from "../i18n/locales";
@@ -85,12 +86,12 @@ const structuredData = {
   description={text.description}
 >
   <Fragment slot="head">
-    <link rel="stylesheet" href="/landing.css" />
-    <link rel="stylesheet" href="/devices.css" />
+    <link rel="stylesheet" href={versioned("/landing.css")} />
+    <link rel="stylesheet" href={versioned("/devices.css")} />
     <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="modulepreload" href="/player.js" />
+    <link rel="modulepreload" href={versioned("/player.js")} />
     <script is:inline type="application/json" id="ui-copy" set:html={JSON.stringify(text.demo)} />
-    <script is:inline type="module" src="/demo.js"></script>
+    <script is:inline type="module" src={versioned("/demo.js")}></script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </Fragment>
   <main id="main">

@@ -9,6 +9,10 @@ points to `/agent.md`. The Terminal tab has the commands and downloads, and
 and its structured data share one source, `src/questions.ts`.
 There is no live shell or external script.
 
+Browsers keep stylesheets and scripts for hours. Link them with `versioned()`
+from `src/assets.ts`, which adds `?v=` and a hash of these files, so a new
+release never loads with old styles.
+
 The home page ships in 20 languages. `/` is US English. Other languages
 live at `/<language>/`. On the first visit the site follows the browser
 language, which follows the operating system. An unknown language stays
