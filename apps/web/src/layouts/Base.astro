@@ -1,4 +1,5 @@
 ---
+import { asset } from "../asset";
 import lockup from "../../static/lockup.svg?raw";
 import { copy, fill, readyLocales } from "../i18n/copy";
 import { homePath, localeInfo, type LocaleId } from "../i18n/locales";
@@ -97,9 +98,9 @@ const logo = lockup.replace(
     {markdown && <link rel="alternate" type="text/markdown" href={markdown} />}
     <link rel="preload" href="/fonts/cal-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/manrope-latin.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="/wrapper.css" />
-    <script is:inline src="/prefer.js"></script>
-    {markdown && <script is:inline type="module" src="/view.js"></script>}
+    <link rel="stylesheet" href={asset("/wrapper.css")} />
+    <script is:inline src={asset("/prefer.js")}></script>
+    {markdown && <script is:inline type="module" src={asset("/view.js")}></script>}
     <slot name="head" />
   </head>
   <body id="top" class={layout}>

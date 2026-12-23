@@ -1,4 +1,5 @@
 ---
+import { asset } from "../asset";
 import Demo from "./Demo.astro";
 import Install from "./Install.astro";
 import Keyboard from "./Keyboard.astro";
@@ -85,12 +86,12 @@ const structuredData = {
   description={text.description}
 >
   <Fragment slot="head">
-    <link rel="stylesheet" href="/landing.css" />
-    <link rel="stylesheet" href="/devices.css" />
+    <link rel="stylesheet" href={asset("/landing.css")} />
+    <link rel="stylesheet" href={asset("/devices.css")} />
     <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="modulepreload" href="/player.js" />
     <script is:inline type="application/json" id="ui-copy" set:html={JSON.stringify(text.demo)} />
-    <script is:inline type="module" src="/demo.js"></script>
+    <script is:inline type="module" src={asset("/demo.js")}></script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </Fragment>
   <main id="main">

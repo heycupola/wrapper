@@ -1,4 +1,5 @@
 ---
+import { asset } from "../asset";
 // The methods live in `src/install.ts` so `/index.md` lists the same ones.
 import { agentGuide, brew, brewPending, brewToday, commands, guide, published, release, tag, windows } from "../install";
 import { copy, fill } from "../i18n/copy";
@@ -58,7 +59,7 @@ const details: Record<string, string> = {
       <label><input type="radio" name="os" value="win" /><OsIcon name="windows" />Windows</label>
       <label><input type="radio" name="os" value="linux" /><OsIcon name="linux" />Linux</label>
     </fieldset>
-    <script is:inline src="/os.js"></script>
+    <script is:inline src={asset("/os.js")}></script>
 
     <div class="methods">
       {commands.map(command => {
