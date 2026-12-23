@@ -325,7 +325,7 @@ label input {
 /* FAQ */
 .faq .description {
   display: grid;
-  grid-template-columns: max-content auto;
+  grid-template-columns: minmax(0, max-content) auto;
   column-gap: 26px;
   align-items: center;
 }

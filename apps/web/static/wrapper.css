@@ -229,7 +229,14 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
   :root { --edge: max(5vw, 18px, (100% - 680px) / 2, env(safe-area-inset-left), env(safe-area-inset-right)); }
 }
 @media (max-width: 40rem) {
-  .mast { min-height: 64px; }
+  .mast { min-height: 64px; gap: 8px; }
+  /* The logo gives way first. When the first link still doesn't fit, its text wraps to a
+     second line and is clipped. The link only jumps down this page. */
+  .mast .logo { flex-shrink: 999; min-width: 72px; }
+  .mast nav { min-width: 0; }
+  .mast nav > * { flex: none; }
+  .mast nav a:first-child { flex: 0 1 auto; flex-wrap: wrap; gap: 0; min-width: 0; height: 44px; overflow: hidden; }
+  .mast nav a:first-child::before { content: ""; width: 1px; height: 44px; }
   .logo { width: min(27vw, 108px); }
   .mast nav { font-size: .84rem; gap: 3.8vw; }
   .nav-app { display: none; }
