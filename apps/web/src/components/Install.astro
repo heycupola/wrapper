@@ -1,9 +1,10 @@
 ---
 // The methods live in `src/install.ts` so `/index.md` lists the same ones.
-import { brew, brewPending, brewToday, commands, guide, release, tag, windows } from "../install";
+import { agentGuide, brew, brewPending, brewToday, commands, guide, published, release, tag, windows } from "../install";
 import { copy, fill } from "../i18n/copy";
 import type { LocaleId } from "../i18n/locales";
 import { preview } from "../site";
+import CopyButton from "./CopyButton.astro";
 import InstallCommand from "./InstallCommand.astro";
 import InstallFiles from "./InstallFiles.astro";
 import OsIcon from "./OsIcon.astro";
@@ -13,6 +14,7 @@ interface Props {
 }
 const { locale = "en" } = Astro.props;
 const text = copy(locale).install;
+const [ask, after = ""] = text.prompt.split("{url}");
 const labels: Record<string, string> = {
   Script: text.script,
   PowerShell: text.powershell,
@@ -31,51 +33,71 @@ const details: Record<string, string> = {
       <path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" />
     </symbol>
   </svg>
-  <fieldset class="systems">
-    <legend class="sr-only">{text.legend}</legend>
-    <label><input type="radio" name="os" value="mac" checked /><OsIcon name="apple" />macOS</label>
-    <label><input type="radio" name="os" value="win" /><OsIcon name="windows" />Windows</label>
-    <label><input type="radio" name="os" value="linux" /><OsIcon name="linux" />Linux</label>
-  </fieldset>
-  <script is:inline src="/os.js"></script>
-
-  <div class="methods">
-    {commands.map(command => {
-      const label = labels[command.label] ?? command.label;
-      const detail = command.detail ? details[command.detail] ?? command.detail : undefined;
-      return (
-      <div class="method" data-systems={command.systems}>
-        <span class="method-title">
-          {label}
-          {detail && <small><a href={command.guide}>{detail}</a></small>}
-        </span>
-        <InstallCommand label={detail ? `${label} (${detail})` : label} text={command.text} copyLabel={fill(text.copy, { label: detail ? `${label} (${detail})` : label })} />
+  {published && (
+    <>
+      <fieldset class="ways">
+        <legend class="sr-only">{text.ways}</legend>
+        <label><input type="radio" name="way" value="agent" checked />{text.agent}</label>
+        <label><input type="radio" name="way" value="terminal" />{text.terminal}</label>
+      </fieldset>
+      <div class="ask" data-way="agent">
+        <div class="command prompt">
+          <code tabindex="0" dir="auto">{ask}<bdi>{agentGuide}</bdi>{after}</code>
+          <CopyButton label={text.copyPrompt} />
+          <output aria-live="polite"></output>
+        </div>
+        <p>{text.promptNote}</p>
+        <a class="text-link" href="/agent.md">{text.promptGuide}</a>
       </div>
-      );
-    })}
-    <div class="method" data-systems="mac">
-      <span class="method-title">{text.homebrew}<small><a href={`${guide}#homebrew`}>{text.brewGuide}</a></small></span>
-      <InstallCommand label={text.homebrew} text={brew} pending={brewPending} pendingNote={brewToday} copyLabel={fill(text.copy, { label: text.homebrew })} />
-    </div>
-    <InstallFiles url={release} locale={locale}>
-      <a slot="brew-guide" data-format="brew" href={`${guide}#homebrew`}>{text.brewGuide}</a>
-      <InstallCommand label={text.homebrew} text={brew} format="brew" pending={brewPending} pendingNote={brewToday} copyLabel={fill(text.copy, { label: text.homebrew })} />
-    </InstallFiles>
-  </div>
+    </>
+  )}
+  <div data-way="terminal">
+    <fieldset class="systems">
+      <legend class="sr-only">{text.legend}</legend>
+      <label><input type="radio" name="os" value="mac" checked /><OsIcon name="apple" />macOS</label>
+      <label><input type="radio" name="os" value="win" /><OsIcon name="windows" />Windows</label>
+      <label><input type="radio" name="os" value="linux" /><OsIcon name="linux" />Linux</label>
+    </fieldset>
+    <script is:inline src="/os.js"></script>
 
-  <div class="install-meta">
-    {release ? (
-      <>
-        <span>{preview ? text.unsigned : tag}</span>
-        <a data-systems="mac" href={`${release}/checksums.txt`}>SHA-256</a>
-        <span class="hashes" data-systems="linux win">
-          SHA-256:
-          <a href={`${release}/linux-packages-checksums.txt`}>{text.packages}</a>
-          <a href={`${release}/checksums.txt`}>{text.binaries}</a>
-        </span>
-      </>
-    ) : <span>{text.buildToday}</span>}
-    <a class="guide" data-systems="mac linux" href={guide}>{text.guide}</a>
-    <a class="guide" data-systems="win" href={windows}>{text.wslGuide}</a>
+    <div class="methods">
+      {commands.map(command => {
+        const label = labels[command.label] ?? command.label;
+        const detail = command.detail ? details[command.detail] ?? command.detail : undefined;
+        return (
+        <div class="method" data-systems={command.systems}>
+          <span class="method-title">
+            {label}
+            {detail && <small><a href={command.guide}>{detail}</a></small>}
+          </span>
+          <InstallCommand label={detail ? `${label} (${detail})` : label} text={command.text} copyLabel={fill(text.copy, { label: detail ? `${label} (${detail})` : label })} />
+        </div>
+        );
+      })}
+      <div class="method" data-systems="mac">
+        <span class="method-title">{text.homebrew}<small><a href={`${guide}#homebrew`}>{text.brewGuide}</a></small></span>
+        <InstallCommand label={text.homebrew} text={brew} pending={brewPending} pendingNote={brewToday} copyLabel={fill(text.copy, { label: text.homebrew })} />
+      </div>
+      <InstallFiles url={release} locale={locale}>
+        <a slot="brew-guide" data-format="brew" href={`${guide}#homebrew`}>{text.brewGuide}</a>
+        <InstallCommand label={text.homebrew} text={brew} format="brew" pending={brewPending} pendingNote={brewToday} copyLabel={fill(text.copy, { label: text.homebrew })} />
+      </InstallFiles>
+    </div>
+
+    <div class="install-meta">
+      {release ? (
+        <>
+          <span>{preview ? text.unsigned : tag}</span>
+          <a data-systems="mac" href={`${release}/checksums.txt`}>SHA-256</a>
+          <span class="hashes" data-systems="linux win">
+            SHA-256:
+            <a href={`${release}/linux-packages-checksums.txt`}>{text.packages}</a>
+            <a href={`${release}/checksums.txt`}>{text.binaries}</a>
+          </span>
+        </>
+      ) : <span>{text.buildToday}</span>}
+      <a class="guide" data-systems="mac linux" href={guide}>{text.guide}</a>
+      <a class="guide" data-systems="win" href={windows}>{text.wslGuide}</a>
+    </div>
   </div>
 </section>

@@ -121,6 +121,13 @@ export const translations: Record<Other, Copy> = {
     install: {
       label: "Wrapper CLI’yi kurun",
       legend: "Oturumlarınızı çalıştıran bilgisayarı seçin",
+      ways: "Kurulum yöntemini seçin",
+      agent: "Ajan",
+      terminal: "Terminal",
+      prompt: "Wrapper’ı bu bilgisayara kur. Talimatlar: {url}",
+      promptNote: "Bunu, oturumlarınızı çalıştıran bilgisayardaki Claude Code, Codex veya başka bir kodlama ajanına yapıştırın.",
+      promptGuide: "Ajanın okuduğu sayfa ↗",
+      copyPrompt: "Ajanınız için istemi kopyala",
       script: "Betik",
       powershell: "PowerShell",
       wslOnly: "Yalnızca WSL 2",
