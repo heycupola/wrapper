@@ -1,111 +1,126 @@
-# Installation
+# Install the CLI
 
-Wrapper is a single binary. It needs nothing else to run: no runtime, no helper
-program, no service.
+Install `wrapper` on the computer that runs your project. Install it on a
+second computer too if you want to attach from its terminal. On iPhone or
+iPad, use the [viewer app](mobile-viewer.md) instead.
+
+Already have `wrapper`? Check `wrapper --help` first. If it lists `auth`
+instead of `pair`, [read the Classic migration guide](classic.md) before
+replacing your binary.
 
 ## Install options
 
-These instructions cover the local-first CLI. Its releases start at
-**v0.3.0**. Release **v0.2.4** and earlier are
-[Wrapper Classic](classic.md), the older account-based CLI.
+Choose one method. They all install the same single-binary CLI.
 
-| Method                                                   | For                                      |
-| -------------------------------------------------------- | ---------------------------------------- |
-| [Install script](#install-script)                        | macOS and Linux                          |
-| [Homebrew](#homebrew)                                    | macOS and Linux                          |
-| [DEB or RPM](#linux-packages)                            | Debian, Ubuntu, Fedora and RHEL          |
-| [Archive](#manual-installation)                          | macOS and Linux, installed by hand       |
-| [Build from source](#build-from-source)                  | macOS and Linux, with Rust 1.89 or newer |
-| [PowerShell for WSL](windows.md#install-from-powershell) | Windows, into a WSL 2 distribution       |
-
-Classic and the local-first CLI use the same command name. `wrapper --help`
-tells them apart: see [Identify Classic](classic.md#identify-classic). The
-install script and Homebrew replace a Classic copy that was installed the same
-way. To keep Classic while you test, see
-[Try the local-first CLI next to Classic](classic.md#try-the-local-first-cli-next-to-classic).
+- **macOS or Linux:** [install script](#install-script) or [Homebrew](#homebrew).
+- **Windows:** [install into WSL 2 from PowerShell](windows.md#install-from-powershell).
+- **Linux packages:** [Debian or Ubuntu](#debian-and-ubuntu) ·
+  [Fedora or RHEL](#fedora-and-rhel).
+- **Manual:** [verified archive](#manual-installation) or
+  [build from source](#build-from-source).
 
 ## Requirements
 
-- macOS or Linux on arm64 or x86_64. Linux releases need glibc 2.34 or newer.
-- On Windows, install inside [WSL 2](windows.md). There is no native Windows executable.
-- `zsh`, `bash`, or `fish` for the optional shell integration
-- Optional, only for remote access away from your network: Tailscale (or
-  another private network) or `cloudflared` for a quick tunnel
+Release binaries support arm64 and x86_64. Linux, including WSL 2, needs
+glibc 2.34 or newer. You don't need Rust to run a release, or a separate
+service to share on your network. Only the optional
+[quick tunnel](../reference/transports.md#cloudflare-quick-tunnel) needs
+`cloudflared`.
 
 ## Install script
+
+In a macOS or Linux terminal, as your normal user:
 
 ```bash
 curl -fsSL https://wrapper.sh/install | bash
 ```
 
-The script:
+The script selects your platform, downloads the archive and `checksums.txt`
+from the same [GitHub release](https://github.com/heycupola/wrapper/releases/latest),
+and verifies the SHA-256 checksum before installing `~/.wrapper/bin/wrapper`.
+It uses `curl`, `tar`, and `sha256sum` or `shasum`.
 
-1. Detects your system: `darwin-arm64`, `darwin-x86_64`, `linux-arm64`, or
-   `linux-x86_64`.
-2. Downloads that release archive and `checksums.txt` from
-   [GitHub Releases](https://github.com/heycupola/wrapper/releases).
-3. Checks the archive's SHA-256 and stops if it does not match.
-4. Installs `wrapper` into `~/.wrapper/bin`.
-5. Adds `~/.wrapper/bin` to `PATH` in your shell profile if it is not there yet.
+If needed, it adds `~/.wrapper/bin` to `PATH` in the profile it prints.
+Open a new terminal, then [check the installation](#first-session).
+This does **not** enable automatic shell wrapping.
 
-`https://wrapper.sh/install.sh` serves the same script. To read it before you
-run it:
+To inspect the same script before running it, use a new directory:
 
 ```bash
-curl -fsSL https://wrapper.sh/install.sh -o install.sh
-less install.sh
-bash install.sh
+curl -fsSL https://wrapper.sh/install.sh -o wrapper-install.sh
+less wrapper-install.sh
 ```
 
-Installer settings:
+After review, run `bash wrapper-install.sh`. To pin a release, run
+`WRAPPER_VERSION=v0.3.0 bash wrapper-install.sh` instead.
 
-| Variable               | Meaning                          | Default             |
-| ---------------------- | -------------------------------- | ------------------- |
-| `WRAPPER_INSTALL_DIR`  | Custom prefix (manage `PATH` yourself) | `~/.wrapper`  |
-| `WRAPPER_VERSION`      | Release tag, such as `v0.3.0`    | `latest`            |
-| `WRAPPER_RELEASE_REPO` | GitHub repository to download from | `heycupola/wrapper` |
-
-```bash
-curl -fsSL https://wrapper.sh/install | WRAPPER_VERSION=v0.3.0 bash
-```
-
-Open a new terminal, then check:
-
-```bash
-wrapper --version
-```
+| Installer setting | Default | Effect |
+| --- | --- | --- |
+| `WRAPPER_VERSION` | `latest` | Select a release tag. The current installer rejects Classic releases. |
+| `WRAPPER_INSTALL_DIR` | `~/.wrapper` | Install under `<dir>/bin`. If you set this, manage `PATH` yourself. |
+| `WRAPPER_RELEASE_REPO` | `heycupola/wrapper` | Select the GitHub repository for both the binary and checksums. Use only a source you trust. |
 
 ## Homebrew
 
-For macOS and Linux. Install or update the local-first CLI with:
+On macOS or Linux:
 
 ```bash
 brew install heycupola/tap/wrapper
-brew upgrade heycupola/tap/wrapper
 ```
 
-Use `command -v wrapper` if a previous curl install shadows Homebrew. Classic
-v0.2.4 is the separate formula `heycupola/tap/wrapper@0.2`: see
-[Stay on Classic](classic.md#stay-on-classic).
+The unversioned formula installs the local-first CLI.
+[`wrapper@0.2`](classic.md#stay-on-classic) is the deprecated Classic binary.
+
+## First session
+
+In a new terminal, check which binary runs:
+
+```bash
+command -v wrapper
+wrapper --version
+wrapper --help
+```
+
+Look for version `0.3.0` or later and the `pair`, `devices`, and `gateway`
+commands. If you see a different copy, [check your `PATH`](../troubleshooting.md#wrapper---version-shows-an-old-version).
+
+For a local check, start a shell:
+
+```bash
+wrapper run -- sh
+```
+
+Run `wrapper attach` in a second terminal to
+[join that shell](local-attach.md). Type `exit` in the first terminal to
+finish. To use another device, start a new session with
+[`wrapper share`](../introduction.md#quick-start).
 
 ## Manual installation
 
-Download **one** `.tar.gz` archive and `checksums.txt` from the same
+Download one `.tar.gz` archive and `checksums.txt` from the same
 [release](https://github.com/heycupola/wrapper/releases/latest), v0.3.0 or
-later. Archives attached to v0.2.4 and earlier are Classic, with
-the same file names; these steps do not apply to them. Apple silicon uses `darwin-arm64`, Intel Macs use `darwin-x86_64`. On Linux,
-`uname -m` reports `aarch64` for `linux-arm64` or `x86_64` for `linux-x86_64`.
+later. Use a new directory. Classic archives have the same filenames but
+different contents.
 
-In a new directory containing just those two files, substitute the name of
-your archive below. Stop if the checksum fails or the file is missing.
+| Platform | Archive |
+| --- | --- |
+| Apple silicon | `wrapper-darwin-arm64.tar.gz` |
+| Intel Mac | `wrapper-darwin-x86_64.tar.gz` |
+| Linux arm64 (`aarch64`) | `wrapper-linux-arm64.tar.gz` |
+| Linux x64 (`x86_64`) | `wrapper-linux-x86_64.tar.gz` |
+
+The macOS archives aren't notarized. If Gatekeeper blocks a browser
+download, use the [script](#install-script) or [Homebrew](#homebrew).
+
+Set `file` to your archive name in Bash or Zsh and check its checksum:
 
 ```bash
 file=wrapper-darwin-arm64.tar.gz
 awk -v file="$file" '$2 == file' checksums.txt | shasum -a 256 -c -
 ```
 
-On Linux you can use `sha256sum -c -` in place of `shasum -a 256 -c -`.
-After a successful check:
+On Linux, `sha256sum -c -` works in place of `shasum -a 256 -c -`.
+Continue **only** if the named archive reports `OK`:
 
 ```bash
 tar -xzf "$file" bin/wrapper
@@ -122,13 +137,12 @@ archive a browser downloaded. Use the [install script](#install-script) or
 
 ## Linux packages
 
-The `.deb` and `.rpm` are standalone packages, not a repository. They install
-`/usr/bin/wrapper`. Download one from a
-[release](https://github.com/heycupola/wrapper/releases/latest), or
-[build them locally](#build-packages-locally). Use a new download directory
-for each release and verify
-the package against `linux-packages-checksums.txt` **from the same release**.
-The examples use `x86_64`; substitute `arm64` on ARM.
+Download one package and **`linux-packages-checksums.txt`** from the same
+[release](https://github.com/heycupola/wrapper/releases/latest). The archive
+checksum file doesn't cover packages. Run the matching block in the download
+directory, substituting `arm64` for `x86_64` on ARM.
+
+Both packages install `/usr/bin/wrapper`. Neither adds a package repository.
 
 ### Debian and Ubuntu
 
@@ -161,105 +175,73 @@ manifests are generated by the release job after all architectures are built.
 
 ## Build from source
 
-You need Rust 1.89 or newer and a C compiler (Xcode Command Line Tools on
-macOS, `build-essential` on Debian and Ubuntu). Use a checkout with the Rust
-workspace (`Cargo.toml` at the root and `apps/cli/Cargo.toml`); Classic
-releases cannot be built this way. From that directory:
+With Rust 1.89 or newer and a C compiler, run this at the root of the
+[Wrapper repository](https://github.com/heycupola/wrapper) containing
+`Cargo.toml` and `Cargo.lock`:
 
 ```bash
 cargo install --locked --path apps/cli
 wrapper --version
 ```
 
-Cargo places the CLI in `~/.cargo/bin` by default. If Classic is installed,
-this adds a second `wrapper` to your `PATH`; to test without that, see
-[Wrapper Classic](classic.md#try-the-local-first-cli-next-to-classic). To
-build without installing, see [Build from source](../development/setup.md).
-
-## First session
-
-```bash
-wrapper share
-```
-
-This starts your shell in a session that is shared with paired devices. It does
-not change your shell config. The first time in an interactive terminal, Wrapper:
-
-1. asks once whether to allow the optional Cloudflare quick tunnel, and saves
-   your answer;
-2. shows a pairing QR code if no device is paired yet.
-
-In CI or a pipe there is no prompt, download or automatic pairing window.
-Run `wrapper pair` in a second terminal if needed.
-
-If you only want a local session, run a command without sharing it:
-
-```bash
-wrapper run -- htop
-```
-
-Attach from another terminal on the same computer:
-
-```bash
-wrapper attach
-```
-
-Next: [AI coding from your phone](ai-coding.md), [Local attach](local-attach.md)
-and [Remote share](remote-share.md).
+Cargo installs into `~/.cargo/bin` by default. To test without changing
+your installed CLI, [build a development copy](../development/setup.md).
 
 ## Optional: wrap every new terminal
 
-`wrapper install` adds one line to your shell config so that every new
-interactive shell runs inside Wrapper. Sharing does not need it.
+`wrapper install` configures shell startup. It doesn't download the CLI.
+Use this if you want new interactive Bash, Zsh, or Fish shells to start
+as **local** Wrapper sessions, ready to share later with `Ctrl+\` then `s`.
+
+Preview the managed block and the profile it will change:
 
 ```bash
-wrapper install --dry-run   # show the change
-wrapper install             # apply it
-wrapper install --shell=zsh,bash
-wrapper uninstall           # remove it
+wrapper install --dry-run
 ```
 
-Skip wrapping in one terminal with `WRAPPER_DISABLE=1`.
+Run `wrapper install` to apply it to your current shell, or select specific
+shells with `wrapper install --shell=zsh,bash`. Confirm the displayed changes
+and open a new terminal. Don't run `wrapper share` inside that new session;
+use the shortcut.
+
+To skip the block, set `WRAPPER_DISABLE=1` **before** the interactive shell
+starts. To remove it, run `wrapper uninstall`. See [shell integration
+options](../reference/cli.md#shell-integration).
 
 ## Update
 
-Use the same installation method. Rerun the script, upgrade the formula,
-or install the newer package file. Running sessions keep the old version
-until they exit.
+Use the original method: rerun the script, run `brew upgrade heycupola/tap/wrapper`,
+install the newer package or archive, or rebuild from updated sources.
+Check `command -v wrapper` and `wrapper --version` afterward.
+
+Live sessions keep their original binary. If the CLI reports a different
+gateway version, `wrapper gateway stop` disconnects remote devices without
+ending the sessions. Start the gateway with the updated CLI when you're
+ready to share again.
 
 ## Uninstall
 
-If you ran `wrapper install`, first run `wrapper uninstall` to remove the
-shell integration. Then remove the CLI using the method you installed it with:
+Finish your sessions and run `wrapper gateway stop`. If you enabled shell
+integration, run `wrapper uninstall` **before** removing the executable.
+That command only removes the shell startup block.
 
-- Homebrew: `brew uninstall heycupola/tap/wrapper`
-- APT: `sudo apt remove wrapper`
-- DNF: `sudo dnf remove wrapper`
-- Cargo: `cargo uninstall wrapper`
-- Manual archive: remove `~/.local/bin/wrapper`
-- Install script: remove `~/.wrapper/bin/wrapper` and the `~/.wrapper/bin`
-  profile line only if you do not use that installation for Classic.
+| Installed with | Remove the CLI |
+| --- | --- |
+| Script | Remove `~/.wrapper/bin/wrapper` and its `PATH` entry if nothing else uses it. For a custom prefix, use that path instead. |
+| Homebrew | `brew uninstall heycupola/tap/wrapper` |
+| APT or DNF | `sudo apt remove wrapper` or `sudo dnf remove wrapper` |
+| Archive | Remove the binary you copied, usually `~/.local/bin/wrapper`. |
+| Cargo | `cargo uninstall wrapper` |
 
-**Keep your data if you may return to [Classic](classic.md#your-classic-data).**
-Both versions use the same directories. The following optional command also
-removes Classic's sign-in and session files, all local logs and settings,
-the gateway key, and every paired device:
-
-```bash
-rm -rf ~/.local/state/wrapper ~/.config/wrapper
-```
-
-If you set `XDG_STATE_HOME` or `XDG_CONFIG_HOME`, use those directories instead.
+Removing the binary keeps your settings and pairings. To erase those too,
+review and delete only Wrapper's [state and config directories](../configuration/environment.md#directories).
+The defaults are `~/.local/state/wrapper` and `~/.config/wrapper`. Deleting
+them removes the host identity, device credentials, preferences, and logs.
+All devices will need to pair again. **Keep both directories if you need
+[Classic data](classic.md#your-classic-data).**
 
 ## Upgrading from 0.2
 
-Version 0.2 is now [Wrapper Classic](classic.md). It used accounts and a hosted
-relay. These commands do not exist in the local-first CLI:
-`wrapper auth`, `wrapper telemetry`, `wrapper attach --relay`, and `--code`.
-Pair your devices again with [`wrapper pair`](remote-share.md#pair-a-device).
-The local-first CLI ignores `~/.config/wrapper/auth.json` and deletes nothing.
-See [Switch from Classic](classic.md#switch-from-classic).
-
-If `wrapper --version` still shows an old version, another copy may be earlier
-on your `PATH`, for example one installed with Homebrew. Check with
-`which -a wrapper` and remove the copy you do not want.
+Classic accounts and relay codes don't transfer. [Try the new CLI alongside
+Classic](classic.md#try-the-local-first-cli-next-to-classic) or [switch and
+pair your devices](classic.md#switch-from-classic).

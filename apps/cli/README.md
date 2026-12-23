@@ -9,13 +9,20 @@ target/release/wrapper --help
 WRAPPER_ENV=development target/release/wrapper run -- /bin/sh
 ```
 
-`run` keeps the PTY on this computer. `share` also starts a gateway for
-paired devices. On first interactive use, it asks about the optional Cloudflare
-tunnel, then displays a one-use pairing code if no device is paired. Direct LAN
-and VPN connections need no extra software. There is no Wrapper account.
+`wrapper run -- sh` starts a local shell. A second terminal running
+`wrapper attach` joins that same shell over loopback. Use the same
+`WRAPPER_ENV` in both terminals.
 
-- [CLI commands and keys](../docs/src/reference/cli.md)
-- [Pairing, guest access and revocation](../docs/src/guides/remote-share.md)
+`wrapper share` starts a shell and a gateway for paired devices. The first
+interactive share asks about the optional Cloudflare tunnel. With no paired
+devices, it waits for the first **owner** pairing before starting the shell.
+Use `wrapper pair --view-only` in a private terminal to pair a guest instead.
+Pairings persist across sessions. There is no Wrapper account.
+
+- [Quick start](../docs/src/introduction.md) and [commands and shortcuts](../docs/src/reference/cli.md)
+- [Connect another computer](../docs/src/guides/remote-share.md) or [an iPhone or iPad](../docs/src/guides/mobile-viewer.md)
+- [Guest typing and revocation](../docs/src/guides/devices.md)
+- [Networks and tunnels](../docs/src/reference/transports.md)
 - [Paths and settings](../docs/src/configuration/environment.md)
 - [Wire protocol](../../packages/protocol/GATEWAY.md)
 

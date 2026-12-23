@@ -1,87 +1,94 @@
-# Always-on Linux host
+# Keep a session running on a Linux server
 
-A Linux desktop, home server, VPS, or dev box can host your sessions, so you do
-not need Wrapper on your laptop. The shell, files, and credentials stay on the
-box.
+Run the job on a Linux desktop, home server, or VPS so your laptop can sleep.
+Use SSH to start the work, **tmux** to keep the host terminal open after
+logout, and **Wrapper** to join it from your devices.
 
 ## Install
 
-On the Linux host, [install the local-first CLI](installation.md), for
-example with the [install script](installation.md#install-script) or a
-[`.deb` or `.rpm`](installation.md#linux-packages).
-Check that you have the local-first CLI, not Classic:
+From your laptop, connect to the server. Replace `devbox` with your SSH host:
 
 ```bash
-wrapper --help   # lists pair, remote and gateway
+ssh devbox
 ```
 
-An always-on host suits long [AI coding](ai-coding.md) runs.
-
-Supported: `linux-arm64` and `linux-x86_64`.
+On the server, [install the CLI](installation.md) as the user who owns the
+project. Install `tmux` with your distribution's package manager. Check
+that `wrapper --help` lists `pair` and that `tmux -V` prints a version.
+Your project, dependencies, and any [coding agent](ai-coding.md) must be on
+the server too.
 
 ## Choose how to reach it
 
-A server is rarely on the same network as your phone or laptop. Pick one:
+The viewer connects to Wrapper's gateway, not to your SSH connection.
+Set up that network path **before** generating a pairing link.
 
-- **Tailscale (recommended).** Install Tailscale on the host and on each
-  device. Wrapper finds the host's Tailscale address by itself.
-- **Your own VPN or private DNS name.** Add the address to `gateway.hosts` in
-  `~/.config/wrapper/config.json`:
-
-  ```json
-  { "gateway": { "hosts": ["ws://devbox.example.internal:9727"] } }
-  ```
-
-- **Cloudflare quick tunnel.** `wrapper remote on`. Needs `cloudflared`. The
-  address changes when the gateway restarts. See
-  [Connection paths](../reference/transports.md).
+- **Home server on the same LAN:** use the private network address.
+- **Outside the LAN:** run Tailscale on both ends. Wrapper picks up the
+  server's Tailscale IPv4 address. For another VPN or a private hostname,
+  [configure `gateway.hosts`](../reference/transports.md#tailscale-and-other-private-networks).
+- **Temporary access:** `wrapper remote on` lets the gateway use a
+  [Cloudflare quick tunnel](../reference/transports.md#cloudflare-quick-tunnel).
+  Its address can change. Keep an independent way back in, such as SSH.
 
 ## Limit where the gateway listens
 
-The gateway listens on all interfaces (`0.0.0.0`) by default. Every connection is
-encrypted and must use a paired credential, but on a server with a public IP
-address you should still keep the port closed to the internet. Either block
-port `9727` in your firewall, or bind the gateway to the private address only:
+On a VPS, keep TCP `9727` closed to the public internet. The gateway listens
+on all IPv4 interfaces by default. Restrict inbound traffic to your private
+network or bind the gateway to the server's private IP. For example, merge
+this into your [private `config.json`](../configuration/environment.md#settings-file),
+using the server's actual Tailscale address:
 
 ```json
 { "gateway": { "bind": "100.101.102.103" } }
 ```
 
-Replace the example with the host's Tailscale or VPN address.
+This example is for a direct VPN connection. A quick tunnel needs to reach
+`127.0.0.1`, so it cannot use this bind setting. For a tunnel-only server,
+bind to `127.0.0.1` instead. Restart an existing gateway after changing
+`bind` as described in [Settings and files](../configuration/environment.md#settings-file).
 
 ## Share a session over SSH
 
-Wrapper's session host needs a terminal. Over SSH:
-
-```bash
-ssh devbox
-wrapper share
-```
-
-The pairing QR code is drawn in your SSH terminal, so you can scan it from your
-phone. For another computer, copy the pairing link instead.
-
-The session ends when you close the SSH connection. To keep it running after you
-log out, start it inside tmux or screen:
+On the server, change to the project directory. Start the host **inside**
+tmux from a plain SSH shell:
 
 ```bash
 tmux new -s work 'wrapper share'
 ```
 
-Detach from tmux with `Ctrl+b` then `d`. Paired devices can still open the
-shared session.
+1. If asked about the tunnel, decline for a LAN or VPN. For your first
+   device, [scan the QR code on your phone](mobile-viewer.md) or
+   [use the private link on your laptop](remote-share.md#pair-another-computer).
+   For an additional device, run `wrapper pair` in a separate SSH window.
+2. At the shared prompt, run your program. Open the session from the paired
+   device and check that you see the output.
+3. In the SSH window, use **tmux's** default shortcut: press `Ctrl+b`,
+   release, then `d`. Check that you're back at the SSH prompt before
+   logging out. The shared shell stays in tmux.
+
+Without tmux or a similar terminal manager, losing the original SSH terminal
+can end the Wrapper session. Detaching a Wrapper **viewer** with `Ctrl+\`
+then `d` doesn't detach tmux or protect the host from logout.
+
+## Return to the host controls
+
+Reconnect over SSH as the same user. Check the host and rejoin tmux:
+
+```bash
+wrapper status
+wrapper gateway status
+tmux attach -t work
+```
+
+You're back at the original host terminal. Press `Ctrl+\` then `u` to stop
+sharing, or `Ctrl+\` then `s` to share again. Exit the wrapped shell when
+the job is finished. Neither tmux nor Wrapper restores a process after the
+server reboots.
 
 ## Optional: wrap every terminal
 
-```bash
-wrapper install --dry-run
-wrapper install
-```
-
-Remove it with `wrapper uninstall`. Skip one shell with `WRAPPER_DISABLE=1`.
-
-## Related
-
-- [Remote share](remote-share.md)
-- [Security and privacy](../configuration/security.md)
-- [CLI reference](../reference/cli.md)
+If [shell integration](installation.md#optional-wrap-every-new-terminal)
+already wraps the SSH shell, don't start another Wrapper session inside it.
+For the tmux recipe, use a login that skips the integration by setting
+`WRAPPER_DISABLE=1` before the interactive shell starts.

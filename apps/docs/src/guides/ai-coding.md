@@ -1,90 +1,92 @@
-# AI coding from your phone
+# Work with coding agents
 
-Start an AI coding CLI on your computer, then follow it, answer its questions
-and approve its next step from your phone. The agent runs on your computer, in
-your project, with your tools and credentials. The phone is a screen and
-keyboard for that terminal.
-
-Nothing here is specific to AI. Wrapper shares any terminal program: agents,
-editors, test runners, `htop`, tmux or a plain shell.
+Start a task at your desk, review a proposed edit on your phone, then run
+the tests from your laptop. All three views use the same checkout, tools,
+and running agent. Wrapper shares the terminal, so the agent doesn't need
+a plugin.
 
 ## Before you start
 
-1. [Install the local-first CLI](installation.md) on the computer that has
-   your code.
-2. Install your AI CLI there and sign in to it, for example Claude Code
-   (`claude`) or Codex (`codex`). Wrapper does not install, configure or sign
-   in to it.
-3. Pair your phone with the [mobile viewer](mobile-viewer.md).
+On the computer with your code, [install Wrapper](installation.md).
+Install and sign in to your agent there, just as you would without Wrapper.
+Check that the agent runs in your project directory. Wrapper doesn't
+provide a model, credentials, or an agent subscription.
+
+Use your own [iPhone or iPad](mobile-viewer.md) or [second computer](remote-share.md)
+as an owner if you want to answer prompts. Check `wrapper devices` on the
+host before sharing a private project.
 
 ## Share an agent
 
-Share a shell, then start the agent in it:
+For a session that ends with the agent, run **one** of these in your
+project directory.
+
+Claude Code:
 
 ```bash
-cd ~/code/my-project
-wrapper share
-claude
+wrapper share -- claude
 ```
 
-Open the session on your phone. When the agent exits, the shell stays, so you
-can start it again from the phone.
-
-To share only the agent, and end the session when it exits:
+Codex:
 
 ```bash
 wrapper share -- codex
 ```
 
-If the agent already runs in a Wrapper session, for example after
-[`wrapper install`](installation.md#optional-wrap-every-new-terminal), press
-`Ctrl+\` then `s` to share it without a restart.
+The `--` separates Wrapper's options from the program and its arguments.
+On the first share, complete pairing before the agent starts.
 
-While the phone is attached, the session uses the smallest connected screen.
-The agent's output reflows to phone width on the computer too.
+**Want the shell after the agent exits?** Start `wrapper share` instead.
+At the new shell prompt, run `claude` or `codex`. After the agent exits you
+can run `git diff`, start your test suite, or launch the agent again in the
+same shared shell.
+
+**Want to start privately?** Use `wrapper run -- claude`. Press `Ctrl+\`
+then `s` on the host when you're ready to share. A new viewer can see
+recent output from before the shortcut. Wrapper can't take over a program
+that started outside a Wrapper session.
+
+## Review an edit on another device
+
+1. Give the agent a task with a stopping point. For example: “Find the
+   failing date parser test. Show me the proposed change before you edit.”
+2. Open the shared session in the viewer, or run `wrapper attach --remote work`
+   on the laptop if you [named your host `work`](remote-share.md#pair-another-computer).
+   Don't launch a second agent.
+3. Read the proposed change and the agent's permission prompt. Respond using
+   the same keys you'd use on the host. Both screens show the response.
+4. Close the phone view or press `Ctrl+\` then `d` on the laptop. Check the
+   result on the host. Press `Ctrl+\` then `u` there to keep working privately.
+
+If the diff wraps at phone width, detach the phone or open it on a wider
+display before deciding. The terminal fits the smallest attached display.
 
 ## Decide who can approve
 
-The phone acts as your user account. An owner device can type anything you
-could type at the computer: answer the agent, approve its commands, or quit it
-and run any command in the shell.
+Anyone who can type can answer an approval prompt. The agent receives
+ordinary terminal input. It can't tell which device approved the action.
+Use the agent's own permission settings to control what it can do.
 
-| You want                                   | Do this                                              |
-| ------------------------------------------ | ---------------------------------------------------- |
-| Watch and approve from your own phone      | Pair it with `wrapper pair` (owner)                  |
-| Let a device only watch                    | Pair it with `wrapper pair --view-only`              |
-| Let view-only devices type in one session  | `Ctrl+\` then `w` in the host terminal; again to stop |
-
-Wrapper adds no sandbox. Use the agent's own permission settings to limit what
-it may do without asking. Every paired device sees every shared session, not
-only the agent's. When you are done, unshare with `Ctrl+\` then `u`. See
-[Who can type](remote-share.md#who-can-type).
+For a spectator, [pair a view-only device](devices.md#let-someone-watch).
+Leave guest typing off. A single-command session limits how long the
+terminal stays open; it doesn't sandbox the agent or its commands.
 
 ## Reach it away from your desk
 
-- **Same Wi-Fi:** works directly.
-- **Elsewhere:** run [Tailscale](../reference/transports.md#tailscale-and-other-private-networks)
-  on the computer and the phone. `wrapper remote on` allows a
-  [Cloudflare quick tunnel](../reference/transports.md#cloudflare-quick-tunnel)
-  instead. Its address changes when the gateway restarts, and it can fail.
-- **Stay awake:** a sleeping or offline computer cannot be reached. On macOS,
-  `caffeinate -i wrapper share` prevents idle sleep while the session runs.
-  For long runs, use an [always-on Linux host](linux-remote.md) with tmux.
-- **No phone alerts:** the [doorbell](local-attach.md#doorbell) shows a
-  desktop notification on the computer. Do not count on it to reach your phone.
+- [Test a route off Wi-Fi](mobile-viewer.md#before-leaving-wi-fi) while you
+  can still see the host. Wrapper doesn't send agent prompts by push notification.
+- Keep the host awake and its terminal open. On macOS,
+  `caffeinate -i wrapper share` prevents idle sleep during the session.
+  Closing the lid can still put a laptop to sleep.
+- To let your laptop sleep, start the work on an
+  [always-on Linux host](linux-remote.md) inside tmux.
 
 ## Privacy
 
-Wrapper encrypts the terminal between your computer and your devices, and
-sends nothing to AI providers. The AI CLI is a separate program. It sends your
-prompts, the files it reads and command output to its provider, under that
-provider's terms and your account with it. Wrapper cannot see or limit that
-traffic.
+Wrapper encrypts the terminal between the host and your paired device.
+The agent's connection to its provider is separate. Depending on your
+agent's settings, it may send prompts, code, files, and command output to
+that provider. Anything it prints can also reach every viewer of the session.
+See [Security and privacy](../configuration/security.md).
 
-- Every device that opens the session sees what the agent prints, including
-  secrets it reads from files or the environment.
-- Keep pairing codes, links and agent output off screen shares and recordings.
-- Wrapper is not affiliated with Anthropic, OpenAI or other AI providers.
-  Product names belong to their owners.
-
-More in [Security and privacy](../configuration/security.md).
+Wrapper is not affiliated with Anthropic, OpenAI, or other AI providers.
