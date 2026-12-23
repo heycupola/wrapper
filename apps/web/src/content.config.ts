@@ -8,6 +8,8 @@ const pages = defineCollection({
     title: z.string(),
     description: z.string(),
     updated: z.coerce.date().optional(),
+    /** One of the pages that `/guides/` lists. */
+    guide: z.boolean().default(false),
   }),
 });
 

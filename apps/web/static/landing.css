@@ -93,18 +93,81 @@ label input {
 .path-list pre span::before { content: "$ "; color: var(--muted); user-select: none; }
 .path-list .text-link { margin-top: 8px; }
 
-/* The viewer app is a separate purchase from the free CLI. */
-.viewer { align-items: center; }
-.store-link { display: grid; gap: 12px; }
+/* The free CLI and the paid app, priced side by side. */
+.cost {
+  display: inline-block;
+  margin-top: 16px;
+  color: var(--muted);
+  font-size: .94rem;
+  font-weight: 620;
+  line-height: 1.5;
+  text-wrap: balance;
+  max-width: 46ch;
+}
+.cost:hover { color: var(--ink); }
+.cost span { color: var(--accent); }
+.viewer {
+  overflow: clip;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  background: var(--well);
+  scroll-margin-top: 20px;
+}
+.viewer + .paths { border-top: 0; }
+.viewer-top {
+  display: grid;
+  grid-template-columns: minmax(0, 43fr) minmax(0, 57fr);
+  column-gap: clamp(32px, 4.5vw, 68px);
+  align-items: center;
+  padding-inline: var(--pad);
+}
+.viewer { --pad: clamp(28px, 3.9vw, 56px); }
+.viewer .description { padding-block: clamp(36px, 4vw, 60px); }
+.viewer h2 { font-size: clamp(2.1rem, 3.6vw, 3.375rem); line-height: 1.04; }
+.prices {
+  display: grid;
+  grid-template-columns: minmax(0, 36fr) minmax(0, 64fr);
+  border-top: 1px solid var(--line);
+  background: var(--canvas);
+}
+.price { padding: clamp(26px, 2.6vw, 36px) var(--pad); }
+.price h3 { font: 600 .82rem/1.3 var(--mono); letter-spacing: 0; color: var(--muted); }
+/* The mono web font is Latin only. */
+.price h3:lang(ar, hi, ja, ko, ru, uk, zh) { font-family: Manrope, system-ui, sans-serif; }
+.price p { color: var(--muted); font-size: .94rem; line-height: 1.5; text-wrap: pretty; max-width: 40ch; }
+.price .amount {
+  margin: 12px 0 10px;
+  font-size: 1.15rem;
+  font-weight: 620;
+  line-height: 1;
+}
+.amount bdi {
+  font: 400 clamp(3.4rem, 5.6vw, 5.25rem)/.95 var(--display);
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+/* Free recedes, so one figure lands. */
+.price:first-child .amount bdi { color: var(--muted); }
+.paid {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  column-gap: clamp(28px, 4vw, 60px);
+  align-items: start;
+  border-inline-start: 1px solid var(--line);
+}
+.price .status { color: var(--ink); font-weight: 640; max-width: 26ch; }
 .store {
   display: grid;
   grid-template-columns: 24px minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
-  min-height: 78px;
-  padding: 14px 14px 14px 22px;
+  min-height: 74px;
+  padding: 13px;
+  padding-inline-start: 20px;
   border: 1px solid var(--line);
   border-radius: 16px;
+  background: var(--surface);
+  box-shadow: var(--raised);
 }
 .store > svg { width: 22px; height: 22px; }
 .store:hover { color: inherit; border-color: var(--muted); }
@@ -113,7 +176,7 @@ label input {
 .store .action { background: var(--amber); border-color: transparent; color: var(--on-amber); }
 .store:hover .action { background: #ffc454; }
 .store:focus-visible { outline-offset: 2px; }
-.store-link .fine { margin: 4px 2px 0; font-size: .84rem; line-height: 1.5; text-wrap: pretty; }
+.price .fine { margin: 12px 2px 0; font-size: .84rem; max-width: 56ch; }
 
 /* Each platform has a compact stack of methods, one action per row. */
 .installer {
@@ -135,11 +198,30 @@ label input {
   font-weight: 640;
   line-height: 1.25;
 }
+/* One pill slides under the checked OS. --a, --b and --c mirror the column
+   fractions so the pill matches uneven columns on narrow screens. */
 .systems {
+  --a: 1; --b: 1; --c: 1; --pad: 4px;
+  position: relative;
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   width: min(100%, 24rem);
+  padding: var(--pad);
 }
+.systems::before {
+  --unit: calc((100% - 2 * var(--pad)) / (var(--a) + var(--b) + var(--c)));
+  content: "";
+  position: absolute;
+  top: var(--pad);
+  bottom: var(--pad);
+  left: calc(var(--pad) + var(--unit) * var(--offset, 0));
+  width: calc(var(--unit) * var(--span, var(--a)));
+  background: var(--surface);
+  border-radius: 9px;
+  box-shadow: inset 0 0 0 1px #80808018, var(--raised);
+}
+.systems:has([value="win"]:checked) { --offset: var(--a); --span: var(--b); }
+.systems:has([value="linux"]:checked) { --offset: calc(var(--a) + var(--b)); --span: var(--c); }
 .choices { display: flex; width: fit-content; padding: 2px; font-size: .79rem; border-radius: 8px; }
 .installer label {
   display: flex;
@@ -150,14 +232,18 @@ label input {
   min-height: 36px;
   white-space: nowrap;
   scroll-margin-top: min(44svh, 420px);
+  -webkit-tap-highlight-color: transparent;
 }
 .choices label { padding-inline: 10px; min-height: 27px; border-radius: 6px; }
-.installer label:hover { color: var(--ink); }
+@media (hover: hover) {
+  .installer label:hover { color: var(--ink); }
+}
 .installer label:has(:checked) {
   background: var(--surface);
   color: var(--ink);
   box-shadow: inset 0 0 0 1px #80808018, var(--raised);
 }
+.systems label:has(:checked) { background: none; box-shadow: none; }
 .systems svg { width: 16px; height: 16px; }
 .systems label:first-child svg { margin-top: -2px; }
 .systems label:nth-child(2) svg { width: 14px; }
@@ -181,14 +267,16 @@ label input {
   font-size: .95rem;
   font-weight: 660;
 }
-.installer .ways label:hover { color: var(--ink); }
+@media (hover: hover) {
+  .installer .ways label:hover { color: var(--ink); }
+}
 .installer .ways label:has(:checked) {
   background: none;
   box-shadow: none;
   border-color: var(--amber);
   color: var(--ink);
 }
-.prompt {
+.command.prompt {
   padding: 10px;
   background: var(--well);
   border: 1px solid var(--line);
@@ -202,7 +290,7 @@ label input {
   white-space: normal;
   overflow-wrap: anywhere;
 }
-.prompt bdi { color: var(--accent); }
+.command.prompt bdi { color: var(--accent); }
 .command.prompt .copy { background: var(--amber); border-color: transparent; color: var(--on-amber); }
 .command.prompt .copy:hover { background: #ffc454; }
 .command.prompt output:not(:empty) { right: 58px; }
@@ -325,7 +413,7 @@ label input {
 /* FAQ */
 .faq .description {
   display: grid;
-  grid-template-columns: max-content auto;
+  grid-template-columns: minmax(0, max-content) auto;
   column-gap: 26px;
   align-items: center;
 }
@@ -386,7 +474,7 @@ details[open] summary::after { content: "−"; }
   .package .command output { right: 54px; }
 }
 @container installer (max-width: 376px) {
-  .systems { grid-template-columns: 1fr 1.18fr .9fr; padding: 3px; }
+  .systems { --b: 1.18; --c: .9; --pad: 3px; grid-template-columns: 1fr 1.18fr .9fr; }
   .systems label { font-size: .75rem; gap: 4px; }
   .method { grid-template-columns: 80px minmax(0, 1fr) auto; font-size: .79rem; }
   .method-title { font-size: .79rem; }
@@ -405,6 +493,16 @@ details[open] summary::after { content: "−"; }
   .choices label { padding-inline: 5px; font-size: .71rem; }
   .install-meta { gap: 0 8px; }
 }
+@media (max-width: 74rem) {
+  .prices { grid-template-columns: minmax(0, 1fr); }
+  .price p { max-width: 52ch; }
+  .paid { border-inline-start: 0; border-top: 1px solid var(--line); }
+  /* The free CLI is one compact row, so the app's price stays in view. */
+  .price:first-child { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; }
+  .price:first-child .amount { grid-area: 1 / 2 / 3; margin: 0; align-self: center; }
+  .price:first-child .amount bdi { font-size: clamp(2.5rem, 5.6vw, 3.4rem); }
+  .price:first-child p:last-child { margin-top: 6px; }
+}
 @media (max-width: 69rem) {
   .hero, .spread { column-gap: 4vw; }
   .installer { min-height: 21.25rem; }
@@ -420,6 +518,11 @@ details[open] summary::after { content: "−"; }
   .description p { margin-top: 12px; max-width: 50ch; }
   .description .text-link { margin-top: 2px; }
   .questions p { max-width: none; }
+  .cost { margin-inline: auto; }
+  .viewer-top { grid-template-columns: minmax(0, 1fr); }
+  .viewer .description { padding-bottom: 28px; }
+  .app-stage { width: min(100%, 560px); justify-self: center; }
+  .app-devices { margin-top: 12px; }
   .paths { padding-block: 60px; }
   .paths .description { grid-template-columns: minmax(0, 1fr); }
   .paths .description p { margin-top: 12px; max-width: 50ch; }
@@ -431,15 +534,26 @@ details[open] summary::after { content: "−"; }
   .intro p { font-size: .98rem; max-width: 38ch; }
   .spread, .paths { padding-block: 42px; gap: 22px; }
   .path-list li { padding: 20px 18px 10px; }
-  .store { padding-left: 18px; gap: 14px; }
+  .viewer { --pad: 20px; border-radius: 20px; }
+  .viewer .description { padding-block: 30px 14px; }
+  /* Larger than the panel, so the text stays legible. The iPad runs off the
+     left edge in every language; the iPhone stays whole. */
+  .app-stage { width: 134%; margin-left: -34%; }
+  .app-devices { clip-path: none; overflow: hidden; }
+  .cost { font-size: .88rem; margin-top: 12px; }
+  .paid { grid-template-columns: minmax(0, 1fr); row-gap: 18px; }
+  .price .status { max-width: none; }
+  .store { padding-inline-start: 18px; gap: 14px; }
   .description .text-link { font-size: .9rem; }
   .faq .description img { justify-self: end; }
   .questions p { font-size: .94rem; padding-right: 16px; }
   summary { padding-block: 17px; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .action, .installer label { transition: transform .14s, background-color .16s, box-shadow .16s, color .16s; }
-  .action:active, .installer label:active { transform: scale(.97); }
+  .action { transition: transform .14s, background-color .16s, box-shadow .16s, color .16s; }
+  .action:active { transform: scale(.97); }
+  .installer label { transition: background-color .16s, box-shadow .16s, color .16s; }
+  .systems::before { transition: left .3s cubic-bezier(.3, .8, .3, 1), width .3s cubic-bezier(.3, .8, .3, 1); }
   .faq .description img { transition: transform .25s ease-out; }
   .faq .description:hover img { transform: rotate(-6deg) translateY(-3px); }
   details[open] p, .keyboard { animation: expand .2s ease-out; }

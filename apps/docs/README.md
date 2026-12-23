@@ -30,6 +30,9 @@ mdbook serve apps/docs    # preview at http://localhost:3000
   mobile keyboards as well as typed input. The fonts live in `src/fonts/`;
   refresh them, the marks and social images from the workspace
   root with `cargo xtask brand`.
+- `theme/head.hbs` has the search title, description, and canonical URL of
+  every chapter. `src/sitemap.xml` lists the same pages. When you add a
+  chapter, add it to both. `cargo xtask check-sites` checks them.
 - `book.toml` sets redirects for removed pages and renamed sections. Keep
   existing page paths stable; other sites link to them.
 - Social previews use `src/og-docs.png` (1200 × 630), served at

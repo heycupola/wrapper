@@ -1,5 +1,6 @@
 import { copy } from "./i18n/copy";
 import type { LocaleId } from "./i18n/locales";
+import { viewerOffer } from "./i18n/viewer";
 import { docs, site } from "./site";
 
 /**
@@ -8,6 +9,7 @@ import { docs, site } from "./site";
  */
 export function homeFor(locale: LocaleId = "en") {
   const text = copy(locale);
+  const offer = viewerOffer(locale);
   const guides = [
     `${docs}/guides/remote-share.html#pair-another-computer`,
     `${docs}/guides/linux-remote.html`,
@@ -44,15 +46,17 @@ export function homeFor(locale: LocaleId = "en") {
       ] as const,
     },
     viewer: {
-      title: text.viewerTitle,
-      text: text.viewerText,
+      title: offer.title,
+      lead: offer.lead,
+      hero: offer.hero,
+      app: offer.app,
+      free: offer.free,
+      price: offer.price,
+      status: offer.status,
+      terms: offer.terms,
+      pairing: offer.pairing,
       guide: { label: text.pairingGuide, href: `${docs}/guides/mobile-viewer.html` },
-      store: {
-        name: text.storeName,
-        detail: text.storeDetail,
-        href: site.appStore || site.testflight,
-      },
-      note: text.viewerNote,
+      store: { name: offer.button, detail: offer.detail, href: site.appStore || site.testflight },
     },
     questions: { title: text.questionsTitle, support: { label: text.supportLink, href: "/support/" } },
   };

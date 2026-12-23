@@ -60,13 +60,21 @@ export const GET: APIRoute = async ({ props }) => {
   // A third line of supporting text lifts the heading instead of crowding the bottom edge.
   const lift = Math.max(0, lines.length - 2) * 48;
   const baseline = 414 - lift;
-  const heading = `<text x="76" y="${baseline}" font-family="Geist" font-weight="600" font-size="110" letter-spacing="-4" fill="${INK}">${escape(title)}</text>`;
+  // Short titles fill the card. A guide's longer title takes two smaller lines.
+  const long = title.length > 18;
+  const size = long ? 68 : 110;
+  const titles = long ? wrap(title, 28) : [title];
+  const text = (line: string, y: number) =>
+    `<text x="76" y="${y}" font-family="Geist" font-weight="600" font-size="${size}" letter-spacing="${-size / 27.5}" fill="${INK}">${escape(line)}</text>`;
+  const above = titles.slice(0, -1).map((line, i) => text(line, baseline - (titles.length - 1 - i) * size * 1.1)).join("");
+  const heading = text(titles.at(-1) ?? title, baseline);
+  const cursor = size * 0.736;
   const supporting = lines.map((line, i) => `<tspan x="80" dy="${i ? 48 : 0}">${escape(line)}</tspan>`).join("");
   const image = svg(`
     <rect width="1200" height="630" fill="${DARK}"/>
     <svg x="80" y="73.5" width="254.65" height="50" viewBox="${viewBox}" fill="${INK}">${paths}</svg>
-    ${heading}
-    <rect x="${inkRight(heading) + 18}" y="${baseline - 81}" width="45" height="81" fill="${AMBER}"/>
+    ${above}${heading}
+    <rect x="${inkRight(heading) + size * 0.164}" y="${baseline - cursor}" width="${size * 0.41}" height="${cursor}" fill="${AMBER}"/>
     <text y="${510 - lift}" font-family="Geist" font-size="36" letter-spacing="-0.6" fill="${MUTED}">${supporting}</text>
   `);
   const png = new Resvg(image, options).render().asPng();

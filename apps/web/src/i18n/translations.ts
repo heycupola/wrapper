@@ -8,21 +8,22 @@ type Other = Exclude<LocaleId, "en">;
 export const translations: Record<Other, Copy> = {
   tr: {
     description:
-      "Bir kodlama ajanını veya herhangi bir terminal oturumunu başka bir bilgisayardan ya da telefonunuzdan izleyin. Oturum Mac, Linux, VPS veya WSL 2 ile Windows üzerinde çalışmaya devam eder. Wrapper hesabı yok.",
-    headline: "Wrapper — Burada başlayın. Her yerden devam edin.",
+      "Claude Code, Codex veya herhangi bir terminal oturumunu Mac, Linux, VPS ya da Windows (WSL 2) üzerinde çalıştırın. Aynı canlı oturuma iPhone, iPad veya başka bir bilgisayardan dönün. Wrapper hesabı yok.",
+    headline: "Wrapper — Telefonunuzdan Claude Code, Codex ve terminal",
     title: ["Burada başlayın.", "Her yerden devam edin."],
     lead: "Claude Code, Codex veya herhangi bir terminal komutunu Mac, Linux makine veya VPS üzerinde çalıştırın. Aynı canlı oturuma başka bir dizüstünden veya telefonunuzdan dönün. Arada Wrapper hesabı yok.",
     nav: {
       skip: "İçeriğe geç",
       how: "Nasıl çalışır",
       install: "Kurulum",
-      app: "Uygulama",
+      app: "Fiyat",
       docs: "Belgeler",
       home: "Wrapper ana sayfa",
       github: "GitHub’da Wrapper, {n} {stars}",
       star: "yıldız",
       stars: "yıldız",
       faq: "SSS",
+      guides: "Rehberler",
       classic: "Classic",
       support: "Destek",
       license: "Lisans",
@@ -68,15 +69,6 @@ export const translations: Record<Other, Copy> = {
     aiGuide: "Yapay zeka ile kodlama kılavuzu",
     shortcuts: ["Oturumu paylaş", "Yazmaya izin ver", "Paylaşımı durdur"],
     keyboardLink: "Klavye kısayolları",
-    viewerTitle: "Görüntüleyici uygulama.",
-    viewerText: [
-      "iPhone ve iPad için yerel bir görüntüleyici. QR koduyla eşleştirin, uzun çalışmaları izleyin, düzenlemeleri onaylayın ve telefondan yazın.",
-      "Bilgisayarınızdaki CLI ücretsiz kalır. Görüntüleyici, App Store’da yıllık abonelik olacak: iptal edene kadar yılda $9.99. TestFlight betası ücretsizdir. Wrapper hesabı yok.",
-    ],
-    storeName: "iPhone ve iPad",
-    storeDetail: "TestFlight betası · ücretsiz · iOS 18+",
-    viewerNote:
-      "Görüntüleyici, eşleştirdiğiniz bilgisayarlardaki oturumları açar. Telefonun kendisinde hiçbir şey çalışmaz. QR ile eşleştirme için görüntüleyici 0.2.0 veya sonrası gerekir.",
     questionsTitle: "Sorular?",
     supportLink: "Destek alın",
     questions: [
@@ -85,6 +77,12 @@ export const translations: Record<Other, Copy> = {
         answer:
           "Terminalde çalıştırabildiğiniz her şeyi. Bir yapay zeka kodlama ajanını izleyin, Vim’de dosya düzenleyin veya bir derlemeyi kontrol edin. Wrapper terminalin kendisini paylaşır; eklenti veya desteklenen araç listesi yoktur.",
         link: "Bir ajanı uzaktan kullanın",
+      },
+      {
+        title: "Wrapper’ın Claude Code Remote Control’dan farkı nedir?",
+        answer:
+          "Remote Control, Claude Code’un bir parçasıdır ve Anthropic’in sunucuları üzerinden çalışır. Wrapper terminalin kendisini paylaşır; tek uygulamayla Claude Code’u, Codex’i, bir kabuğu veya bir derlemeyi izlersiniz. Cihazlarınız kendi bilgisayarınıza bağlanır, Wrapper hesabı gerekmez.",
+        link: "Seçenekleri karşılaştırın",
       },
       {
         title: "Wrapper hesabı gerekir mi?",
@@ -115,7 +113,7 @@ export const translations: Record<Other, Copy> = {
       {
         title: "Wrapper ne kadar tutar?",
         answer:
-          "CLI, iş yerinde değiştirilmeden iç kullanım dahil kişisel kullanım için ücretsizdir. İzin olmadan Wrapper’ı satamaz, erişim için ücret alamaz veya değiştirilmiş bir sürümü ticari olarak kullanamazsınız. iOS görüntüleyici ayrı bir uygulamadır. App Store’da yıllık abonelik olacak: iptal edene kadar yılda $9.99. TestFlight betası ücretsizdir.",
+          "CLI, iş yerinde değiştirilmeden iç kullanım dahil kişisel kullanım için ücretsizdir. İzin olmadan Wrapper’ı satamaz, erişim için ücret alamaz veya değiştirilmiş bir sürümü ticari olarak kullanamazsınız. iOS görüntüleyici ayrı bir uygulamadır. {viewerCost}",
       },
     ],
     install: {

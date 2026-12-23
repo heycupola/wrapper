@@ -13,6 +13,8 @@ export default defineConfig({
   // Compression drops the whitespace between inline elements that the demo's text relies on.
   compressHTML: false,
   markdown: {
+    // Highlighting sets inline styles, which the CSP blocks.
+    syntaxHighlight: false,
     // `## Heading {#id}` keeps existing deep links such as /support/#security.
     processor: satteri({ features: { attributes: true, smartPunctuation: false } }),
   },

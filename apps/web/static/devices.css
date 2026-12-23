@@ -632,6 +632,83 @@
   .player button:active { transform: scale(.93); }
 }
 
+/* The app on an iPad and an iPhone. Both stand behind the price's edge. */
+.app-stage { container: devices / inline-size; min-width: 0; align-self: end; }
+.app-devices {
+  --list: #f5f5f5;
+  --row: #fff;
+  --row-ink: #1b1b1b;
+  --row-muted: #5d6066;
+  position: relative;
+  height: 57cqw;
+  margin-top: clamp(24px, 6cqw, 48px);
+  overflow: clip;
+  overflow-clip-margin: 40px;
+  clip-path: inset(-40px -40px 0);
+  color: #f6f7fa;
+  font: 500 1.6cqw/1.3 -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  letter-spacing: 0;
+  text-align: left;
+  user-select: none;
+}
+@media (prefers-color-scheme: dark) {
+  .app-devices { --list: #161617; --row: #222224; --row-ink: #f5f5f4; --row-muted: #b2b2b5; }
+}
+.tablet {
+  position: absolute;
+  inset: 0 auto auto 0;
+  width: 87cqw;
+  aspect-ratio: 4 / 3;
+  padding: .3cqw;
+  border-radius: 3.6cqw;
+  background: linear-gradient(125deg, #3b3c40, #a9a9ab 18%, #55565a 40%, #9f9f9e 75%, #3a3a3c);
+  box-shadow: 0 0 0 1px #25262a, -.6cqw 1.6cqw 4cqw #05091c26;
+}
+.tablet-glass {
+  display: grid;
+  grid-template-columns: 27cqw minmax(0, 1fr);
+  height: 100%;
+  overflow: hidden;
+  border: 1.9cqw solid #050506;
+  border-radius: 3.3cqw;
+  background: #101010;
+}
+.app-list { padding: 2.6cqw 1.5cqw; background: var(--list); color: var(--row-ink); }
+.app-list > strong { display: block; padding-inline: .5cqw; font-size: 2.5cqw; letter-spacing: -.03em; line-height: 1.2; }
+.app-computer { margin-top: 1.6cqw; padding: .45cqw; border-radius: 1.7cqw; background: var(--row); }
+.app-computer > div { display: flex; align-items: center; gap: 1cqw; padding: .85cqw; border-radius: 1.3cqw; font-weight: 600; line-height: 1.25; }
+.app-computer .open { background: var(--list); }
+.app-computer span { min-width: 0; }
+.app-computer small { display: block; overflow: hidden; color: var(--row-muted); font-size: 1.28cqw; font-weight: 450; text-overflow: ellipsis; white-space: nowrap; }
+.app-computer svg {
+  flex: none;
+  width: 3.3cqw;
+  padding: .5cqw;
+  border-radius: .95cqw;
+  background: var(--list);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.app-computer .app-session { background: #1b1b1b; color: #ffb224; stroke-width: 2.2; }
+.app-computer i { flex: none; width: .85cqw; height: .85cqw; margin-inline: auto .3cqw; border-radius: 50%; background: #2f9d5b; }
+.app-terminal { display: flex; flex-direction: column; min-width: 0; }
+.app-title { padding: 1.6cqw 1cqw 1.1cqw; text-align: center; line-height: 1.3; }
+.app-title b { display: block; font-size: 1.6cqw; font-weight: 650; }
+.app-title small { color: #a9adb8; font-size: 1.24cqw; }
+.app-title i { display: inline-block; width: .7cqw; height: .7cqw; margin-right: .5cqw; border-radius: 50%; background: #74dc98; }
+.app-screen { flex: 1; padding: 1.2cqw 2.2cqw; font: 400 1.78cqw/1.55 var(--mono); letter-spacing: -.018em; white-space: nowrap; }
+.app-screen .line { margin-top: .75em; }
+.app-screen em { color: #89d9aa; font-style: normal; }
+.app-screen b { color: #ffb224; font-weight: 400; }
+.app-keys { display: flex; gap: .7cqw; padding: 1.2cqw 1.6cqw; background: #191919; }
+.app-keys span { padding: .8cqw 1.3cqw; border-radius: .8cqw; background: #2a2a2a; font: 400 1.4cqw/1.3 var(--mono); }
+.app-devices .phone { inset: 8cqw 0 auto auto; }
+.app-devices .phone-glass { background: #101010; }
+.app-devices .phone .app-screen { padding: .8cqw 1.5cqw; font-size: 1.72cqw; }
+
 /* Practice the computer shortcuts alongside the pairing instructions. */
 .keyboard {
   container: keys / inline-size;
