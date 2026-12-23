@@ -1,5 +1,13 @@
 # Release notes
 
+## Unreleased
+
+### Added
+
+- List paired computers with `wrapper remote list` and forget one with `wrapper remote remove`.
+- Read sessions, devices and paired computers from scripts with [`--json`](apps/docs/src/reference/cli.md#json-output).
+- Complete commands and options with [Tab](apps/docs/src/reference/cli.md#tab-completion) in Bash, Zsh and fish.
+
 ## 0.3.0
 
 ### Added
