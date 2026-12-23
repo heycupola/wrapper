@@ -22,7 +22,8 @@ enabled, use the playback control to switch between the prompt and the outcome.
 Without JavaScript, the first prompt and installation options remain visible.
 
 Choose a computer under Terminal at `/#install` to change the preview,
-keyboard and install methods. The iOS viewer has its own section at `/#viewer`.
+keyboard and install methods. The iOS viewer and its price are right under
+the hero, at `/#viewer`.
 
 Practice sharing with a guest at `/#access`. Press Control and backslash
 together, release both, then press `S` to share. Repeat the prefix before
@@ -106,10 +107,12 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   `heycupola/tap/wrapper@0.2`.
 - Keep `testflightPairing` false until the public TestFlight invite serves
   viewer 0.2.0 or later, which pairs with a QR code.
-- The viewer is a yearly subscription. `viewerPrice` repeats its US price
-  from App Store Connect. When the app is on sale, set `appStore` to its
-  App Store URL. The landing page, FAQ, mobile guide, introduction, and
-  root README then describe a current subscription instead of the beta.
+- The viewer is a yearly subscription. `viewerPrice` is its US price from
+  App Store Connect. `src/i18n/viewer.ts` has the words for before and after
+  sales start, in every language. When the app is on sale, set `appStore` to
+  its App Store URL and the hero, pricing section, FAQ and Markdown twins
+  switch together. Update the mobile guide, introduction and root README by
+  hand.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the

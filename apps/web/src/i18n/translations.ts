@@ -16,7 +16,7 @@ export const translations: Record<Other, Copy> = {
       skip: "İçeriğe geç",
       how: "Nasıl çalışır",
       install: "Kurulum",
-      app: "Uygulama",
+      app: "Fiyat",
       docs: "Belgeler",
       home: "Wrapper ana sayfa",
       github: "GitHub’da Wrapper, {n} {stars}",
@@ -68,15 +68,6 @@ export const translations: Record<Other, Copy> = {
     aiGuide: "Yapay zeka ile kodlama kılavuzu",
     shortcuts: ["Oturumu paylaş", "Yazmaya izin ver", "Paylaşımı durdur"],
     keyboardLink: "Klavye kısayolları",
-    viewerTitle: "Görüntüleyici uygulama.",
-    viewerText: [
-      "iPhone ve iPad için yerel bir görüntüleyici. QR koduyla eşleştirin, uzun çalışmaları izleyin, düzenlemeleri onaylayın ve telefondan yazın.",
-      "Bilgisayarınızdaki CLI ücretsiz kalır. Görüntüleyici, App Store’da yıllık abonelik olacak: iptal edene kadar yılda $9.99. TestFlight betası ücretsizdir. Wrapper hesabı yok.",
-    ],
-    storeName: "iPhone ve iPad",
-    storeDetail: "TestFlight betası · ücretsiz · iOS 18+",
-    viewerNote:
-      "Görüntüleyici, eşleştirdiğiniz bilgisayarlardaki oturumları açar. Telefonun kendisinde hiçbir şey çalışmaz. QR ile eşleştirme için görüntüleyici 0.2.0 veya sonrası gerekir.",
     questionsTitle: "Sorular?",
     supportLink: "Destek alın",
     questions: [
@@ -115,7 +106,7 @@ export const translations: Record<Other, Copy> = {
       {
         title: "Wrapper ne kadar tutar?",
         answer:
-          "CLI, iş yerinde değiştirilmeden iç kullanım dahil kişisel kullanım için ücretsizdir. İzin olmadan Wrapper’ı satamaz, erişim için ücret alamaz veya değiştirilmiş bir sürümü ticari olarak kullanamazsınız. iOS görüntüleyici ayrı bir uygulamadır. App Store’da yıllık abonelik olacak: iptal edene kadar yılda $9.99. TestFlight betası ücretsizdir.",
+          "CLI, iş yerinde değiştirilmeden iç kullanım dahil kişisel kullanım için ücretsizdir. İzin olmadan Wrapper’ı satamaz, erişim için ücret alamaz veya değiştirilmiş bir sürümü ticari olarak kullanamazsınız. iOS görüntüleyici ayrı bir uygulamadır. {viewerCost}",
       },
     ],
     install: {

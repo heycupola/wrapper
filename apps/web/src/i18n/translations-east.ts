@@ -11,7 +11,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "Перейти до вмісту",
       how: "Як це працює",
       install: "Встановлення",
-      app: "Застосунок",
+      app: "Ціна",
       docs: "Документація",
       home: "Головна Wrapper",
       github: "Wrapper на GitHub, {n} {stars}",
@@ -63,15 +63,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "Посібник із програмування з ШІ",
     shortcuts: ["Поділитися сесією", "Дозволити введення", "Зупинити спільний доступ"],
     keyboardLink: "Клавіатурні скорочення",
-    viewerTitle: "Застосунок переглядача.",
-    viewerText: [
-      "Рідний переглядач для iPhone та iPad. З’єднайтеся QR-кодом, стежте за довгими запусками, підтверджуйте правки і друкуйте з телефона.",
-      "CLI на вашому комп’ютері лишається безкоштовним. Переглядач буде річною підпискою в App Store: $9.99 на рік, доки ви її не скасуєте. Бета в TestFlight безкоштовна. Облікового запису Wrapper немає.",
-    ],
-    storeName: "iPhone та iPad",
-    storeDetail: "Бета TestFlight · безкоштовно · iOS 18+",
-    viewerNote:
-      "Переглядач відкриває сесії на комп’ютерах, які ви з’єднуєте. На самому телефоні нічого не виконується. Для з’єднання через QR потрібен переглядач 0.2.0 або новіший.",
     questionsTitle: "Питання?",
     supportLink: "Отримати підтримку",
     questions: [
@@ -110,7 +101,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Скільки коштує Wrapper?",
         answer:
-          "CLI безкоштовний для особистого та незміненого внутрішнього використання, зокрема на роботі. Без дозволу не можна продавати Wrapper, брати плату за доступ або комерційно використовувати змінену версію. Переглядач для iOS — окремий застосунок. Він буде річною підпискою в App Store: $9.99 на рік, доки ви її не скасуєте. Бета в TestFlight безкоштовна.",
+          "CLI безкоштовний для особистого та незміненого внутрішнього використання, зокрема на роботі. Без дозволу не можна продавати Wrapper, брати плату за доступ або комерційно використовувати змінену версію. Переглядач для iOS — окремий застосунок. {viewerCost}",
       },
     ],
     install: {
@@ -226,7 +217,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "تخطَّ إلى المحتوى",
       how: "كيف يعمل",
       install: "التثبيت",
-      app: "التطبيق",
+      app: "السعر",
       docs: "الوثائق",
       home: "الصفحة الرئيسية لـ Wrapper",
       github: "Wrapper على GitHub، {n} {stars}",
@@ -278,15 +269,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "دليل البرمجة بالذكاء الاصطناعي",
     shortcuts: ["شارك الجلسة", "اسمح بالكتابة", "أوقف المشاركة"],
     keyboardLink: "اختصارات لوحة المفاتيح",
-    viewerTitle: "تطبيق العارض.",
-    viewerText: [
-      "عارض أصلي لـ iPhone وiPad. اقترن برمز QR، ثم تابع التشغيل الطويل، ووافق على التعديلات، واكتب من هاتفك.",
-      "يبقى CLI على حاسوبك مجانيًا. سيكون العارض اشتراكًا سنويًا في App Store: ‏$9.99 في السنة حتى تلغيه. النسخة التجريبية على TestFlight مجانية. لا حاجة إلى حساب Wrapper.",
-    ],
-    storeName: "iPhone وiPad",
-    storeDetail: "نسخة TestFlight التجريبية · مجانية · iOS 18+",
-    viewerNote:
-      "يفتح العارض الجلسات على الحواسيب التي تقترن بها. لا يعمل شيء على الهاتف نفسه. يحتاج الاقتران عبر QR إلى العارض 0.2.0 أو أحدث.",
     questionsTitle: "أسئلة؟",
     supportLink: "احصل على الدعم",
     questions: [
@@ -325,7 +307,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "كم يكلف Wrapper؟",
         answer:
-          "CLI مجاني للاستخدام الشخصي والاستخدام الداخلي غير المعدَّل، بما في ذلك في العمل. لا يمكنك بيع Wrapper أو فرض رسوم على الوصول أو استخدام نسخة معدَّلة تجاريًا دون إذن. عارض iOS تطبيق منفصل. سيكون اشتراكًا سنويًا في App Store: ‏$9.99 في السنة حتى تلغيه. النسخة التجريبية على TestFlight مجانية.",
+          "CLI مجاني للاستخدام الشخصي والاستخدام الداخلي غير المعدَّل، بما في ذلك في العمل. لا يمكنك بيع Wrapper أو فرض رسوم على الوصول أو استخدام نسخة معدَّلة تجاريًا دون إذن. عارض iOS تطبيق منفصل. {viewerCost}",
       },
     ],
     install: {
@@ -441,7 +423,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "सामग्री पर जाएँ",
       how: "यह कैसे काम करता है",
       install: "इंस्टॉल",
-      app: "ऐप",
+      app: "कीमत",
       docs: "दस्तावेज़",
       home: "Wrapper मुखपृष्ठ",
       github: "GitHub पर Wrapper, {n} {stars}",
@@ -493,15 +475,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "एआई कोडिंग गाइड",
     shortcuts: ["सत्र साझा करें", "टाइप करने दें", "साझा करना रोकें"],
     keyboardLink: "कीबोर्ड शॉर्टकट",
-    viewerTitle: "व्यूअर ऐप।",
-    viewerText: [
-      "iPhone और iPad के लिए नेटिव व्यूअर। QR कोड से जोड़ें, फिर लंबे रन देखें, संपादन स्वीकार करें और फ़ोन से टाइप करें।",
-      "आपके कंप्यूटर पर CLI मुफ़्त रहता है। व्यूअर App Store पर वार्षिक सदस्यता होगा: रद्द करने तक साल में $9.99। TestFlight बीटा मुफ़्त है। Wrapper खाते की ज़रूरत नहीं।",
-    ],
-    storeName: "iPhone और iPad",
-    storeDetail: "TestFlight बीटा · मुफ़्त · iOS 18+",
-    viewerNote:
-      "व्यूअर उन कंप्यूटरों पर सत्र खोलता है जिन्हें आप जोड़ते हैं। फ़ोन पर कुछ नहीं चलता। QR से जोड़ने के लिए व्यूअर 0.2.0 या बाद का संस्करण चाहिए।",
     questionsTitle: "प्रश्न?",
     supportLink: "सहायता लें",
     questions: [
@@ -540,7 +513,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Wrapper की कीमत क्या है?",
         answer:
-          "CLI व्यक्तिगत और बिना बदलाव वाले आंतरिक उपयोग के लिए मुफ़्त है, काम पर भी। बिना अनुमति के आप Wrapper नहीं बेच सकते, पहुँच के लिए शुल्क नहीं ले सकते, या बदले हुए संस्करण का व्यावसायिक उपयोग नहीं कर सकते। iOS व्यूअर अलग ऐप है। यह App Store पर वार्षिक सदस्यता होगा: रद्द करने तक साल में $9.99। TestFlight बीटा मुफ़्त है।",
+          "CLI व्यक्तिगत और बिना बदलाव वाले आंतरिक उपयोग के लिए मुफ़्त है, काम पर भी। बिना अनुमति के आप Wrapper नहीं बेच सकते, पहुँच के लिए शुल्क नहीं ले सकते, या बदले हुए संस्करण का व्यावसायिक उपयोग नहीं कर सकते। iOS व्यूअर अलग ऐप है। {viewerCost}",
       },
     ],
     install: {
@@ -656,7 +629,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "本文へ移動",
       how: "仕組み",
       install: "インストール",
-      app: "アプリ",
+      app: "価格",
       docs: "ドキュメント",
       home: "Wrapper ホーム",
       github: "GitHub の Wrapper、{n} {stars}",
@@ -708,15 +681,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "AI コーディングガイド",
     shortcuts: ["セッションを共有", "入力を許可", "共有を停止"],
     keyboardLink: "キーボードショートカット",
-    viewerTitle: "ビューアアプリ。",
-    viewerText: [
-      "iPhone と iPad 向けのネイティブビューアです。QR コードでペアリングし、長い実行を追い、編集を承認し、スマートフォンから入力します。",
-      "コンピュータ上の CLI は無料のままです。ビューアは App Store の年額サブスクリプションになります。解約するまで年額 $9.99 です。TestFlight ベータは無料です。Wrapper のアカウントは不要です。",
-    ],
-    storeName: "iPhone と iPad",
-    storeDetail: "TestFlight ベータ · 無料 · iOS 18+",
-    viewerNote:
-      "ビューアは、ペアリングしたコンピュータ上のセッションを開きます。スマートフォン自体では何も実行しません。QR でのペアリングにはビューア 0.2.0 以降が必要です。",
     questionsTitle: "質問はありますか？",
     supportLink: "サポートを受ける",
     questions: [
@@ -755,7 +719,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Wrapper の料金はいくらですか？",
         answer:
-          "CLI は、職場での未改変の内部利用を含め、個人利用は無料です。許可なく Wrapper を販売したり、アクセスに課金したり、改変版を商用利用したりすることはできません。iOS ビューアは別のアプリです。これは App Store の年額サブスクリプションになります。解約するまで年額 $9.99 です。TestFlight ベータは無料です。",
+          "CLI は、職場での未改変の内部利用を含め、個人利用は無料です。許可なく Wrapper を販売したり、アクセスに課金したり、改変版を商用利用したりすることはできません。iOS ビューアは別のアプリです。{viewerCost}",
       },
     ],
     install: {
@@ -871,7 +835,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "본문으로 건너뛰기",
       how: "작동 방식",
       install: "설치",
-      app: "앱",
+      app: "가격",
       docs: "문서",
       home: "Wrapper 홈",
       github: "GitHub의 Wrapper, {n} {stars}",
@@ -923,15 +887,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "AI 코딩 가이드",
     shortcuts: ["세션 공유", "입력 허용", "공유 중지"],
     keyboardLink: "키보드 단축키",
-    viewerTitle: "뷰어 앱.",
-    viewerText: [
-      "iPhone과 iPad용 네이티브 뷰어입니다. QR 코드로 페어링한 뒤 긴 실행을 따라가고, 편집을 승인하고, 휴대폰에서 입력하세요.",
-      "컴퓨터의 CLI는 계속 무료입니다. 뷰어는 App Store 연간 구독이 됩니다. 취소할 때까지 연 $9.99입니다. TestFlight 베타는 무료입니다. Wrapper 계정은 필요 없습니다.",
-    ],
-    storeName: "iPhone 및 iPad",
-    storeDetail: "TestFlight 베타 · 무료 · iOS 18+",
-    viewerNote:
-      "뷰어는 페어링한 컴퓨터의 세션을 엽니다. 휴대폰 자체에서는 아무것도 실행되지 않습니다. QR 페어링에는 뷰어 0.2.0 이상이 필요합니다.",
     questionsTitle: "질문이 있나요?",
     supportLink: "지원 받기",
     questions: [
@@ -970,7 +925,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Wrapper 비용은 얼마인가요?",
         answer:
-          "CLI는 직장에서의 수정하지 않은 내부 사용을 포함해 개인 사용이 무료입니다. 허가 없이 Wrapper를 판매하거나, 접근에 요금을 받거나, 수정본을 상업적으로 사용할 수 없습니다. iOS 뷰어는 별도 앱입니다. 이 앱은 App Store 연간 구독이 됩니다. 취소할 때까지 연 $9.99입니다. TestFlight 베타는 무료입니다.",
+          "CLI는 직장에서의 수정하지 않은 내부 사용을 포함해 개인 사용이 무료입니다. 허가 없이 Wrapper를 판매하거나, 접근에 요금을 받거나, 수정본을 상업적으로 사용할 수 없습니다. iOS 뷰어는 별도 앱입니다. {viewerCost}",
       },
     ],
     install: {
@@ -1086,7 +1041,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "跳到正文",
       how: "工作原理",
       install: "安装",
-      app: "应用",
+      app: "价格",
       docs: "文档",
       home: "Wrapper 首页",
       github: "GitHub 上的 Wrapper，{n} {stars}",
@@ -1138,15 +1093,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "AI 编码指南",
     shortcuts: ["共享会话", "允许输入", "停止共享"],
     keyboardLink: "键盘快捷键",
-    viewerTitle: "查看器应用。",
-    viewerText: [
-      "适用于 iPhone 和 iPad 的原生查看器。用二维码配对，然后跟进长时间运行、批准编辑，并从手机输入。",
-      "电脑上的 CLI 仍然免费。查看器将作为 App Store 年订阅：每年 $9.99，直到你取消。TestFlight 测试版免费。无需 Wrapper 账号。",
-    ],
-    storeName: "iPhone 和 iPad",
-    storeDetail: "TestFlight 测试版 · 免费 · iOS 18+",
-    viewerNote:
-      "查看器打开你已配对电脑上的会话。手机本身不运行任何内容。二维码配对需要查看器 0.2.0 或更高版本。",
     questionsTitle: "有问题？",
     supportLink: "获取支持",
     questions: [
@@ -1185,7 +1131,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Wrapper 要多少钱？",
         answer:
-          "CLI 对个人使用和未修改的内部使用免费，包括在工作中使用。未经许可，你不能出售 Wrapper、对访问收费，或将修改版用于商业用途。iOS 查看器是单独的应用。它将作为 App Store 年订阅：每年 $9.99，直到你取消。TestFlight 测试版免费。",
+          "CLI 对个人使用和未修改的内部使用免费，包括在工作中使用。未经许可，你不能出售 Wrapper、对访问收费，或将修改版用于商业用途。iOS 查看器是单独的应用。{viewerCost}",
       },
     ],
     install: {
@@ -1300,7 +1246,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "跳至內容",
       how: "運作方式",
       install: "安裝",
-      app: "應用程式",
+      app: "價格",
       docs: "文件",
       home: "Wrapper 首頁",
       github: "GitHub 上的 Wrapper，{n} {stars}",
@@ -1352,15 +1298,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "AI 程式設計指南",
     shortcuts: ["分享工作階段", "允許輸入", "停止分享"],
     keyboardLink: "鍵盤快速鍵",
-    viewerTitle: "檢視器應用程式。",
-    viewerText: [
-      "適用於 iPhone 與 iPad 的原生檢視器。用 QR 碼配對，接著跟進長時間執行、核准編輯，並從手機輸入。",
-      "電腦上的 CLI 仍然免費。檢視器將成為 App Store 年訂閱：每年 $9.99，直到你取消。TestFlight 測試版免費。不需要 Wrapper 帳號。",
-    ],
-    storeName: "iPhone 與 iPad",
-    storeDetail: "TestFlight 測試版 · 免費 · iOS 18+",
-    viewerNote:
-      "檢視器會開啟你已配對電腦上的工作階段。手機本身不會執行任何內容。QR 配對需要檢視器 0.2.0 或更新版本。",
     questionsTitle: "有問題嗎？",
     supportLink: "取得支援",
     questions: [
@@ -1399,7 +1336,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Wrapper 要多少錢？",
         answer:
-          "CLI 對個人使用與未修改的內部使用免費，包含在工作中使用。未經許可，你不能販售 Wrapper、對存取收費，或將修改版用於商業用途。iOS 檢視器是獨立應用程式。它將成為 App Store 年訂閱：每年 $9.99，直到你取消。TestFlight 測試版免費。",
+          "CLI 對個人使用與未修改的內部使用免費，包含在工作中使用。未經許可，你不能販售 Wrapper、對存取收費，或將修改版用於商業用途。iOS 檢視器是獨立應用程式。{viewerCost}",
       },
     ],
     install: {
@@ -1514,7 +1451,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "Lewati ke konten",
       how: "Cara kerjanya",
       install: "Pasang",
-      app: "Aplikasi",
+      app: "Harga",
       docs: "Dokumentasi",
       home: "Beranda Wrapper",
       github: "Wrapper di GitHub, {n} {stars}",
@@ -1566,15 +1503,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "Panduan pengodean AI",
     shortcuts: ["Bagikan sesi", "Izinkan mengetik", "Hentikan berbagi"],
     keyboardLink: "Pintasan papan ketik",
-    viewerTitle: "Aplikasi penampil.",
-    viewerText: [
-      "Penampil asli untuk iPhone dan iPad. Pasangkan dengan kode QR, lalu ikuti proses yang panjang, setujui suntingan, dan ketik dari ponsel.",
-      "CLI di komputer Anda tetap gratis. Penampil akan menjadi langganan tahunan di App Store: $9.99 per tahun sampai Anda membatalkannya. Beta TestFlight gratis. Tidak perlu akun Wrapper.",
-    ],
-    storeName: "iPhone dan iPad",
-    storeDetail: "Beta TestFlight · gratis · iOS 18+",
-    viewerNote:
-      "Penampil membuka sesi di komputer yang Anda pasangkan. Tidak ada yang berjalan di ponsel itu sendiri. Penyandingan QR memerlukan penampil 0.2.0 atau yang lebih baru.",
     questionsTitle: "Ada pertanyaan?",
     supportLink: "Dapatkan dukungan",
     questions: [
@@ -1613,7 +1541,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Berapa biaya Wrapper?",
         answer:
-          "CLI gratis untuk penggunaan pribadi dan penggunaan internal tanpa perubahan, termasuk di tempat kerja. Anda tidak boleh menjual Wrapper, mengenakan biaya akses, atau memakai versi yang diubah secara komersial tanpa izin. Penampil iOS adalah aplikasi terpisah. Aplikasi itu akan menjadi langganan tahunan di App Store: $9.99 per tahun sampai Anda membatalkannya. Beta TestFlight gratis.",
+          "CLI gratis untuk penggunaan pribadi dan penggunaan internal tanpa perubahan, termasuk di tempat kerja. Anda tidak boleh menjual Wrapper, mengenakan biaya akses, atau memakai versi yang diubah secara komersial tanpa izin. Penampil iOS adalah aplikasi terpisah. {viewerCost}",
       },
     ],
     install: {
@@ -1729,7 +1657,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       skip: "Chuyển tới nội dung",
       how: "Cách hoạt động",
       install: "Cài đặt",
-      app: "Ứng dụng",
+      app: "Giá",
       docs: "Tài liệu",
       home: "Trang chủ Wrapper",
       github: "Wrapper trên GitHub, {n} {stars}",
@@ -1781,15 +1709,6 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     aiGuide: "Hướng dẫn lập trình với AI",
     shortcuts: ["Chia sẻ phiên", "Cho phép gõ", "Dừng chia sẻ"],
     keyboardLink: "Phím tắt",
-    viewerTitle: "Ứng dụng trình xem.",
-    viewerText: [
-      "Trình xem gốc cho iPhone và iPad. Ghép nối bằng mã QR, rồi theo dõi các lần chạy dài, duyệt chỉnh sửa và gõ từ điện thoại.",
-      "CLI trên máy tính của bạn vẫn miễn phí. Trình xem sẽ là gói đăng ký hàng năm trên App Store: $9.99 mỗi năm cho đến khi bạn hủy. Bản beta TestFlight miễn phí. Không cần tài khoản Wrapper.",
-    ],
-    storeName: "iPhone và iPad",
-    storeDetail: "Bản beta TestFlight · miễn phí · iOS 18+",
-    viewerNote:
-      "Trình xem mở các phiên trên máy tính bạn đã ghép nối. Không có gì chạy trên chính điện thoại. Ghép nối bằng QR cần trình xem 0.2.0 trở lên.",
     questionsTitle: "Câu hỏi?",
     supportLink: "Nhận hỗ trợ",
     questions: [
@@ -1828,7 +1747,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       {
         title: "Wrapper giá bao nhiêu?",
         answer:
-          "CLI miễn phí cho dùng cá nhân và dùng nội bộ không chỉnh sửa, kể cả tại nơi làm việc. Bạn không được bán Wrapper, thu phí truy cập hoặc dùng bản đã sửa cho mục đích thương mại khi chưa được phép. Trình xem iOS là ứng dụng riêng. Ứng dụng đó sẽ là gói đăng ký hàng năm trên App Store: $9.99 mỗi năm cho đến khi bạn hủy. Bản beta TestFlight miễn phí.",
+          "CLI miễn phí cho dùng cá nhân và dùng nội bộ không chỉnh sửa, kể cả tại nơi làm việc. Bạn không được bán Wrapper, thu phí truy cập hoặc dùng bản đã sửa cho mục đích thương mại khi chưa được phép. Trình xem iOS là ứng dụng riêng. {viewerCost}",
       },
     ],
     install: {
