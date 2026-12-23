@@ -28,7 +28,8 @@ const details: Record<string, string> = {
 };
 ---
 
-<section class="installer" id="install" aria-label={text.label}>
+<section class="installer" id="install" aria-labelledby="install-title">
+  <h2 id="install-title">{text.label}</h2>
   <svg class="sr-only" aria-hidden="true">
     <symbol id="download-icon" viewBox="0 0 20 20">
       <path d="M10 2v11m-4-4 4 4 4-4M3 14v3h14v-3" />

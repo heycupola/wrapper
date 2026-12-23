@@ -184,7 +184,7 @@ label input {
   align-self: start;
   container: installer / inline-size;
   /* Reserve three rows so the tabs don't move under the pointer. */
-  min-height: 21rem;
+  min-height: 23.5rem;
   margin-top: 30px;
   scroll-margin-top: min(44svh, 420px);
 }
@@ -257,6 +257,7 @@ label input {
 .installer:has([value="deb"]:checked) [data-format]:not([data-format="deb"]),
 .installer:has([value="rpm"]:checked) [data-format]:not([data-format="rpm"]),
 .installer:has([value="brew"]:checked) [data-format]:not([data-format="brew"]) { display: none; }
+.installer h2 { margin-bottom: 8px; font-size: clamp(1.4rem, 1.75vw, 1.6rem); }
 /* Two ways to install: hand it to a coding agent, or type it yourself. */
 .ways { display: flex; gap: 24px; margin-bottom: 16px; }
 .installer .ways label {
@@ -505,7 +506,6 @@ details[open] summary::after { content: "−"; }
 }
 @media (max-width: 69rem) {
   .hero, .spread { column-gap: 4vw; }
-  .installer { min-height: 21.25rem; }
 }
 @media (max-width: 59rem) {
   .hero, .spread { grid-template-columns: minmax(0, 1fr); gap: 32px; padding-block: 60px; min-height: 0; }
