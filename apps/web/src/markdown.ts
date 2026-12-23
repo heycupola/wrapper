@@ -4,7 +4,7 @@
 import { readFile } from "node:fs/promises";
 import type { CollectionEntry } from "astro:content";
 import { homeFor } from "./home";
-import { copy } from "./i18n/copy";
+import { copy, fill } from "./i18n/copy";
 import type { LocaleId } from "./i18n/locales";
 import * as install from "./install";
 import { questionsFor } from "./questions";
@@ -48,6 +48,9 @@ function installSection(locale: LocaleId = "en") {
       : "The CLI runs on macOS, Linux and Windows through WSL 2. The first single-binary release, v0.3.0, is not out yet. Until then, build the CLI from a checkout of the repository with Rust 1.89 or later.",
     "",
   ];
+  if (install.published) {
+    lines.push(`- ${text.install.agent}: \`${fill(text.install.prompt, { url: install.agentGuide })}\``);
+  }
   for (const command of install.commands) {
     const detail = "detail" in command && command.detail ? ` (${command.detail})` : "";
     const guide = "guide" in command && command.guide ? ` [Guide](${absolute(command.guide)})` : "";
@@ -134,6 +137,70 @@ export async function pageMarkdown(entry: Page) {
   return lines.join("\n");
 }
 
+/** The steps a coding agent follows after someone pastes the install prompt. */
+export function agentMarkdown() {
+  return `# Install Wrapper with a coding agent
+
+You are reading this because someone asked you to install Wrapper on the computer you are running on. Wrapper is a CLI that shares a terminal session with the person's paired phone or another computer. It needs no account, API key or \`sudo\`.
+
+## 1. Check for an existing copy
+
+\`\`\`bash
+command -v wrapper && wrapper --version && wrapper --help
+\`\`\`
+
+- Not found: go to step 2.
+- The help lists \`pair\`: the current CLI is already installed. Tell the person its version and go to step 4. Update it only if they ask.
+- The help lists \`auth\` instead of \`pair\`: this is Wrapper Classic, an older product. Stop and ask before replacing it. See the [Classic guide](${absolute(`${docs}/guides/classic.html`)}).
+- Anything else: another program has the same name. Stop and ask.
+
+## 2. Install
+
+On macOS, Linux or inside WSL 2, as the normal user:
+
+\`\`\`bash
+curl -fsSL ${site.url}/install | bash
+\`\`\`
+
+On Windows, in PowerShell. Wrapper runs inside a WSL 2 distribution, not on Windows itself:
+
+\`\`\`powershell
+irm ${site.url}/install.ps1 | iex
+\`\`\`
+
+If WSL 2 is missing, don't set it up on your own. It can need administrator approval and a restart. Point the person to the [Windows guide](${absolute(install.windows)}).
+
+The script downloads the release from ${site.repo}, checks its SHA-256 checksum and installs \`~/.wrapper/bin/wrapper\`. If needed, it adds that directory to \`PATH\` in the shell profile it prints. To read it first, open ${site.url}/install.sh or ${site.url}/install.ps1.
+
+If the person prefers Homebrew, use \`${install.brew}\` instead. For Linux packages and manual installs, see the [install guide](${absolute(install.guide)}).
+
+## 3. Verify
+
+Your current shell may not have the new \`PATH\` yet, so use the full path after the script. On Windows, run this inside the WSL 2 distribution:
+
+\`\`\`bash
+~/.wrapper/bin/wrapper --version
+\`\`\`
+
+After Homebrew, run \`wrapper --version\`. If the install fails, show the person the error. Don't work around a checksum mismatch.
+
+## 4. Hand over
+
+Tell the person:
+
+- The installed version, and the shell profile the script changed, if any.
+- To open a new terminal in their project and run \`wrapper share\`, or \`wrapper share -- claude\` to share one program. On Windows, that is a terminal for the WSL 2 distribution.
+- To pair a phone with the QR code it shows ([phone guide](${absolute(`${docs}/guides/mobile-viewer.html`)})), or another computer with the link ([computer guide](${absolute(`${docs}/guides/remote-share.html`)})).
+
+Leave these to the person:
+
+- \`wrapper share\` and \`wrapper pair\`. They need an interactive terminal and show a private pairing code. Anyone with that code can ask to join.
+- \`wrapper install\`. It doesn't install the CLI. It makes every new shell start inside Wrapper, which is optional.
+
+Wrapper can't take over a session that is already running, including this one.
+`;
+}
+
 /** The site index for language models, in the llms.txt format. */
 export async function llmsText(pages: Page[]) {
   // The docs are an mdBook; its table of contents names every chapter.
@@ -156,6 +223,7 @@ export async function llmsText(pages: Page[]) {
     "## Site",
     "",
     `- [Home](${site.url}/index.md): What Wrapper is, how to install it, the ways back into a running session, the viewer app and common questions`,
+    `- [Install with a coding agent](${install.agentGuide}): Steps for an agent to install the CLI, check it and hand over to the person`,
     ...sorted(pages).map((entry) => `- [${entry.data.title}](${site.url}/${entry.id}.md): ${entry.data.description}`),
     "",
     "## Docs",

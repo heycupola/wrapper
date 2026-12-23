@@ -7,6 +7,10 @@ export const release = preview ? "/downloads" : tag ? `${site.repo}/releases/dow
 export const guide = `${docs}/guides/installation.html`;
 export const windows = `${docs}/guides/windows.html`;
 
+// The page a coding agent follows to install the CLI. It gives release
+// commands, so the agent option is offered only once a release is published.
+export const agentGuide = `${site.url}/agent.md`;
+
 export const commands = published ? [
   { systems: "win", label: "PowerShell", detail: "WSL 2 only", guide: windows, text: "irm https://wrapper.sh/install.ps1 | iex" },
   { systems: "mac linux", label: "Script", text: "curl -fsSL https://wrapper.sh/install | bash" },

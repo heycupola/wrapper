@@ -2,7 +2,9 @@
 
 Static site built with [Astro](https://astro.build/). Every page is
 prerendered HTML. Native controls and CSS handle the install options and
-FAQ. `static/os.js` selects the install tab for this computer.
+FAQ. The install section starts with a prompt for a coding agent, which
+points to `/agent.md`. The Terminal tab has the commands and downloads, and
+`static/os.js` selects this computer there.
 `static/demo.js` handles copying and runs the shortcut exercise. The FAQ
 and its structured data share one source, `src/questions.ts`.
 There is no live shell or external script.
@@ -19,8 +21,8 @@ keeps the computer and phone in sync and pauses offscreen. With reduced motion
 enabled, use the playback control to switch between the prompt and the outcome.
 Without JavaScript, the first prompt and installation options remain visible.
 
-Choose a computer at `/#install` to change the preview, keyboard and install
-methods. The iOS viewer has its own section at `/#viewer`.
+Choose a computer under Terminal at `/#install` to change the preview,
+keyboard and install methods. The iOS viewer has its own section at `/#viewer`.
 
 Practice sharing with a guest at `/#access`. Press Control and backslash
 together, release both, then press `S` to share. Repeat the prefix before
@@ -60,7 +62,8 @@ social image, then rebuild both sites before running `check-sites`.
 - `src/site.ts`: URLs and release switches (see the publishing checklist).
 - `src/home.ts`, `src/install.ts`: the landing page's copy and install
   methods, shared by the page and `/index.md`.
-- `src/markdown.ts`: builds the Markdown twins and `llms.txt`. The docs list
+- `src/markdown.ts`: builds the Markdown twins, `llms.txt` and `/agent.md`,
+  the steps a coding agent follows to install the CLI. The docs list
   in `llms.txt` comes from `../docs/src/SUMMARY.md`.
 - `static/`: files served as-is. `cargo xtask brand` writes the icons,
   `lockup.svg` and the home page's `og.png` here. See the

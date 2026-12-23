@@ -51,6 +51,13 @@ export type Copy = {
   install: {
     label: string;
     legend: string;
+    ways: string;
+    agent: string;
+    terminal: string;
+    prompt: string;
+    promptNote: string;
+    promptGuide: string;
+    copyPrompt: string;
     script: string;
     powershell: string;
     wslOnly: string;
@@ -259,6 +266,13 @@ export const en: Copy = {
   install: {
     label: "Install the Wrapper CLI",
     legend: "Choose the computer that runs your sessions",
+    ways: "Choose how to install",
+    agent: "Agent",
+    terminal: "Terminal",
+    prompt: "Install Wrapper on this computer. Instructions: {url}",
+    promptNote: "Paste this into Claude Code, Codex or another coding agent on the computer that runs your sessions.",
+    promptGuide: "What the agent reads ↗",
+    copyPrompt: "Copy the prompt for your agent",
     script: "Script",
     powershell: "PowerShell",
     wslOnly: "WSL 2 only",
