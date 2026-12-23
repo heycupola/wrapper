@@ -43,6 +43,8 @@ shell or command, and starting directory.
 | `shared` | Your local user and paired devices. Only owners and local users can type. |
 | `shared · guest typing` | The same devices, all with typing enabled |
 
+For scripts, use [`wrapper status --json`](#json-output).
+
 `shared` describes permission. Check `wrapper gateway status` separately
 for reachability.
 
@@ -97,6 +99,13 @@ a link argument so the credential stays out of shell history and process
 listings. After pairing, use `wrapper attach --remote work`. See
 [Pair another computer](../guides/remote-share.md#pair-another-computer).
 
+After v0.3.0, you can also manage the computers you've paired with:
+
+- `wrapper remote list` shows their names and last known addresses.
+- `wrapper remote remove <name>` forgets one and deletes the credential saved
+  here. `-y` or `--yes` skips confirmation. The host keeps listing this
+  computer until you run the `wrapper devices revoke` command it prints there.
+
 The other `remote` commands control the optional [Cloudflare tunnel](transports.md#cloudflare-quick-tunnel)
 on the **host**:
 
@@ -144,6 +153,39 @@ Choose only one of `--shell`, `--all`, and `--interactive`. By default,
 installation follows `$SHELL`. Uninstallation also checks existing supported
 profiles. `wrapper init <shell>` prints the startup snippet without editing a
 file. See [automatic wrapping](../guides/installation.md#optional-wrap-every-new-terminal).
+
+## Tab completion
+
+After v0.3.0, `wrapper completions <shell>` prints a completion script for
+`bash`, `zsh`, or `fish`. Load it from your shell's profile:
+
+```bash
+# ~/.bashrc
+eval "$(wrapper completions bash)"
+
+# ~/.zshrc, after compinit
+source <(wrapper completions zsh)
+```
+
+For fish, save the script, and save it again after an update:
+
+```bash
+mkdir -p ~/.config/fish/completions
+wrapper completions fish > ~/.config/fish/completions/wrapper.fish
+```
+
+## JSON output
+
+After v0.3.0, `wrapper status`, `wrapper devices`, and `wrapper remote list`
+accept `--json`. Each prints an array, which is empty when there's nothing to
+list. For example, print the ID of every shared session:
+
+```bash
+wrapper status --json | jq -r '.[] | select(.shared) | .id'
+```
+
+The output never contains tokens or keys. It does contain directory names,
+device names, and addresses, so check it before you post it anywhere.
 
 ## In-session keys
 

@@ -8,9 +8,11 @@ mod tunnel;
 mod ui;
 
 use anyhow::{Context, Result, ensure};
-use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand};
+use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand, ValueHint};
 use config::{Config, toggle};
 use paths::Paths;
+use serde::Serialize;
+use serde_json::{Value, json};
 use std::env;
 use std::ffi::OsString;
 use std::io::{self, IsTerminal, Write};
@@ -48,7 +50,7 @@ enum Command {
     Share {
         #[command(flatten)]
         host: Host,
-        #[arg(trailing_var_arg = true, value_name = "COMMAND")]
+        #[arg(trailing_var_arg = true, value_name = "COMMAND", value_hint = ValueHint::CommandWithArguments)]
         command: Vec<OsString>,
     },
     /// Run one command in a local terminal session.
@@ -58,7 +60,7 @@ enum Command {
         /// Share immediately.
         #[arg(long)]
         share: bool,
-        #[arg(required = true, trailing_var_arg = true, value_name = "COMMAND")]
+        #[arg(required = true, trailing_var_arg = true, value_name = "COMMAND", value_hint = ValueHint::CommandWithArguments)]
         command: Vec<OsString>,
     },
     /// Attach to a local or paired computer's session.
@@ -71,7 +73,11 @@ enum Command {
         remote: Option<String>,
     },
     /// List local terminal sessions.
-    Status,
+    Status {
+        /// Print JSON for scripts.
+        #[arg(long)]
+        json: bool,
+    },
     /// Show a one-use QR code and wait for a new device.
     Pair {
         /// Pair as a viewer instead of an owner.
@@ -82,11 +88,15 @@ enum Command {
         uri_only: bool,
     },
     /// List or revoke paired devices.
+    #[command(args_conflicts_with_subcommands = true)]
     Devices {
+        /// Print JSON for scripts.
+        #[arg(long)]
+        json: bool,
         #[command(subcommand)]
         action: Option<Device>,
     },
-    /// Configure the optional tunnel or pair another computer.
+    /// Configure the optional tunnel or manage paired computers.
     #[command(subcommand)]
     Remote(Remote),
     /// Inspect or stop the local gateway.
@@ -107,6 +117,8 @@ enum Command {
     Uninstall(shell::Options),
     /// Print the shell startup snippet.
     Init { shell: shell::Shell },
+    /// Print a tab completion script for your shell.
+    Completions { shell: shell::Shell },
     /// Print the license terms that Wrapper is distributed under.
     License,
     #[command(hide = true)]
@@ -145,6 +157,18 @@ enum Remote {
         #[arg(long)]
         name: Option<String>,
     },
+    /// List the computers this one is paired with.
+    List {
+        /// Print JSON for scripts.
+        #[arg(long)]
+        json: bool,
+    },
+    /// Forget a computer and delete its saved credential.
+    Remove {
+        name: String,
+        #[arg(short, long)]
+        yes: bool,
+    },
 }
 
 #[derive(Subcommand)]
@@ -155,6 +179,35 @@ enum Gateway {
     Stop,
     #[command(hide = true)]
     Run,
+}
+
+/// A reader such as `head` may close the pipe early.
+fn print(bytes: &[u8]) -> Result<()> {
+    let mut out = io::stdout().lock();
+    match out.write_all(bytes).and_then(|()| out.flush()) {
+        Err(e) if e.kind() != io::ErrorKind::BrokenPipe => Err(e.into()),
+        _ => Ok(()),
+    }
+}
+
+fn print_json(value: &impl Serialize) -> Result<()> {
+    let mut text = serde_json::to_string_pretty(value)?;
+    text.push('\n');
+    print(text.as_bytes())
+}
+
+/// Copies fields one by one, because a record also holds the attach token.
+fn session_json(session: &SessionRecord) -> Value {
+    json!({
+        "id": session.id,
+        "pid": session.pid,
+        "port": session.port,
+        "title": session.label.as_ref().unwrap_or(&session.shell),
+        "cwd": session.cwd,
+        "createdAt": session.created_at,
+        "shared": session.shared,
+        "guestInput": session.guest_input,
+    })
 }
 
 fn describe(session: &SessionRecord) -> String {
@@ -261,9 +314,11 @@ async fn dispatch(paths: Paths, cmd: Command) -> Result<i32> {
                 return Ok(130);
             }
         }
-        Command::Devices { action } => match action {
-            None => gateway::devices(&paths, None, false).await?,
-            Some(Device::Revoke { id, yes }) => gateway::devices(&paths, Some(&id), yes).await?,
+        Command::Devices { json, action } => match action {
+            None => gateway::devices(&paths, None, false, json).await?,
+            Some(Device::Revoke { id, yes }) => {
+                gateway::devices(&paths, Some(&id), yes, false).await?
+            }
         },
         Command::Gateway(action) => match action {
             Gateway::Run => gateway::run(&paths).await?,
@@ -275,6 +330,8 @@ async fn dispatch(paths: Paths, cmd: Command) -> Result<i32> {
             Remote::On => tunnel::configure(&paths, true).await?,
             Remote::Off => tunnel::configure(&paths, false).await?,
             Remote::Add { link, name } => remote::add(&paths, &link, name.as_deref()).await?,
+            Remote::List { json } => remote::list(&paths, json)?,
+            Remote::Remove { name, yes } => remote::remove(&paths, &name, yes)?,
         },
         Command::Logs { follow, tail } => logs::show(&paths, tail, follow).await?,
         _ => unreachable!("synchronous command"),
@@ -310,14 +367,10 @@ fn run() -> Result<i32> {
     let cli = Cli::from_arg_matches_mut(&mut cmd.get_matches())?;
     match cli.command {
         Command::Init { shell } => println!("{}", shell.snippet()),
-        Command::License => {
-            let mut out = io::stdout().lock();
-            if let Err(e) = out.write_all(LICENSE.as_bytes()).and_then(|()| out.flush())
-                && e.kind() != io::ErrorKind::BrokenPipe
-            {
-                return Err(e.into());
-            }
+        Command::Completions { shell } => {
+            print(&shell.completions(&Cli::command()))?;
         }
+        Command::License => print(LICENSE.as_bytes())?,
         Command::Notify => {
             if env::var("WRAPPER_WRAPPED").as_deref() != Ok("1") {
                 eprintln!("wrapper: run `wrapper notify` inside a wrapped terminal.");
@@ -325,8 +378,12 @@ fn run() -> Result<i32> {
             }
             io::stdout().write_all(b"\x07")?;
         }
-        Command::Status => {
+        Command::Status { json } => {
             let sessions = list_sessions(&Paths::resolve()?.state)?;
+            if json {
+                print_json(&sessions.iter().map(session_json).collect::<Vec<_>>())?;
+                return Ok(0);
+            }
             if sessions.is_empty() {
                 println!("No active sessions.");
             }
