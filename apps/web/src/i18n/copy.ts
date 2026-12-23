@@ -253,7 +253,7 @@ export const en: Copy = {
     },
   ],
   install: {
-    label: "Install the Wrapper CLI",
+    label: "Install Wrapper on your computer",
     legend: "Choose the computer that runs your sessions",
     ways: "Choose how to install",
     agent: "Agent",

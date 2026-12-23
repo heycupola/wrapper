@@ -117,7 +117,7 @@ export const translations: Record<Other, Copy> = {
       },
     ],
     install: {
-      label: "Wrapper CLI’yi kurun",
+      label: "Wrapper’ı bilgisayarınıza kurun",
       legend: "Oturumlarınızı çalıştıran bilgisayarı seçin",
       ways: "Kurulum yöntemini seçin",
       agent: "Ajan",
