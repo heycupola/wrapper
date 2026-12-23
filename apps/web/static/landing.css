@@ -204,7 +204,9 @@ label input {
   font-size: .95rem;
   font-weight: 660;
 }
-.installer .ways label:hover { color: var(--ink); }
+@media (hover: hover) {
+  .installer .ways label:hover { color: var(--ink); }
+}
 .installer .ways label:has(:checked) {
   background: none;
   box-shadow: none;
