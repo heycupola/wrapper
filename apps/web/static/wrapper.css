@@ -94,37 +94,8 @@ code, kbd { font: 400 .9em/1.5 var(--mono); letter-spacing: -.02em; }
 .logo:hover .block, .logo:focus-visible .block { fill: var(--amber); }
 nav { gap: clamp(20px, 2.4vw, 38px); font-size: .93rem; font-weight: 620; }
 nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
-.lang summary { white-space: nowrap; }
 .mast nav a:not(.repo, :hover) { color: var(--muted); }
 .mast nav a:not(.repo):hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
-.lang { position: relative; }
-.lang summary {
-  list-style: none;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  color: var(--muted);
-  font-weight: 620;
-  cursor: pointer;
-}
-.lang summary::-webkit-details-marker { display: none; }
-.lang > div {
-  position: absolute;
-  z-index: 5;
-  top: calc(100% + 6px);
-  inset-inline-end: 0;
-  display: grid;
-  min-width: 11.5rem;
-  max-height: min(70vh, 26rem);
-  overflow: auto;
-  padding: 6px;
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  box-shadow: var(--raised);
-}
-.lang a { min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--ink); }
-.lang a[aria-current] { background: var(--well); }
 [dir="rtl"] .stars { padding-left: 0; padding-right: 11px; margin-left: 0; margin-right: 3px; border-left: 0; border-right: 1px solid var(--line); }
 [dir="rtl"] .skip:focus { left: auto; right: 12px; }
 .repo {
@@ -157,6 +128,50 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
 .credit a:hover { color: var(--ink); }
 .foot nav { font-size: inherit; }
 .foot-end { display: flex; align-items: center; gap: clamp(16px, 2vw, 28px); }
+
+/* The language list opens upward, over the page. */
+.lang { position: relative; }
+.lang summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 44px;
+  padding: 0;
+  font-size: inherit;
+  font-weight: 620;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.lang summary::-webkit-details-marker { display: none; }
+.lang summary:hover { color: var(--ink); }
+.lang summary::after {
+  content: "";
+  width: 6px;
+  height: 6px;
+  margin-top: 4px;
+  border: solid currentColor;
+  border-width: 1.5px 0 0 1.5px;
+  transform: rotate(45deg);
+}
+.lang[open] summary::after { content: ""; margin-top: -3px; transform: rotate(225deg); }
+.lang > div {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 4px);
+  inset-inline-end: 0;
+  display: grid;
+  min-width: 11.5rem;
+  max-height: min(70vh, 26rem);
+  overflow: auto;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--raised);
+}
+.lang a { display: flex; align-items: center; min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--ink); font-weight: 620; }
+.lang a:hover, .lang a[aria-current] { background: var(--well); }
 
 /* Person or Markdown: the page as people see it, or as language models read it */
 .view {
@@ -227,11 +242,16 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
 
 @media (max-width: 59rem) {
   :root { --edge: max(5vw, 18px, (100% - 680px) / 2, env(safe-area-inset-left), env(safe-area-inset-right)); }
+  .foot { flex-direction: column-reverse; justify-content: center; padding: 16px 0 28px; gap: 6px; }
+  .foot-end { flex-wrap: wrap; justify-content: center; gap: 6px 20px; }
+  .lang > div { inset-inline: 50% auto; translate: -50%; }
+  [dir="rtl"] .lang > div { translate: 50%; }
+  .foot nav { flex: 1 0 100%; flex-wrap: wrap; justify-content: center; gap: 0 17px; }
 }
 @media (max-width: 40rem) {
   .mast { min-height: 64px; gap: 8px; }
-  /* The logo gives way first. When the first link still doesn't fit, its text wraps to a
-     second line and is clipped. The link only jumps down this page. */
+  /* The logo gives way first. A first link that still doesn't fit wraps to a
+     second line and is clipped. It only jumps down this page. */
   .mast .logo { flex-shrink: 999; min-width: 72px; }
   .mast nav { min-width: 0; }
   .mast nav > * { flex: none; }
@@ -244,9 +264,6 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
   .repo-name { display: none; }
   .stars { gap: 3px; padding: 0; margin: 0; border: 0; }
   .stars svg { width: 13px; }
-  .foot { flex-direction: column-reverse; justify-content: center; padding: 16px 0 28px; gap: 6px; }
-  .foot-end { flex-direction: column; gap: 6px; }
-  .foot nav { flex-wrap: wrap; justify-content: center; gap: 0 17px; }
   .prose { font-size: 1rem; }
 }
 @media (max-width: 23rem) {

@@ -12,7 +12,7 @@ There is no live shell or external script.
 The home page ships in 20 languages. `/` is US English. Other languages
 live at `/<language>/`. On the first visit the site follows the browser
 language, which follows the operating system. An unknown language stays
-on US English. Choosing a language in the header stores `wrapper_lang`.
+on US English. Choosing a language in the footer stores `wrapper_lang`.
 The CLI and the docs stay in US English.
 
 The landing page plays three simulated sessions once: approving an edit in
