@@ -1,7 +1,7 @@
 //! Public CLI exercised across process boundaries, including the detached
 //! gateway. No ambient user config, shell profiles, public listeners or tunnel.
 
-use serde_json::json;
+use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::net::TcpListener;
 use std::process::{Child, Command, Stdio};
@@ -52,6 +52,10 @@ impl Computer {
             String::from_utf8_lossy(&out.stderr)
         );
         String::from_utf8(out.stdout).unwrap()
+    }
+
+    fn json(&self, args: &[&str]) -> Value {
+        serde_json::from_str(&self.run(args)).unwrap()
     }
 
     fn start(&self, args: &[&str]) -> Session {
@@ -242,6 +246,92 @@ fn two_cli_processes_pair_exchange_pty_bytes_and_revoke() {
     session.write("quit\r");
     session.wait(17);
     assert!(host.run(&["status"]).contains("No active"));
+}
+
+#[test]
+fn paired_computers_can_be_listed_and_removed() {
+    let host = Computer::new();
+    let guest = Computer::new();
+    assert!(guest.run(&["remote", "list"]).contains("No paired"));
+    assert_eq!(guest.json(&["remote", "list", "--json"]), json!([]));
+    let mut session = host.start(&["share", "--", "/bin/sh", "-c", "echo READY; read x"]);
+    session.until("READY");
+    host.pair(&guest, false);
+
+    let file = guest.0.path().join("config/wrapper/remotes.json");
+    let saved: Value = serde_json::from_slice(&std::fs::read(&file).unwrap()).unwrap();
+    let token = saved["test-host"]["token"].as_str().unwrap();
+    let text = guest.run(&["remote", "list"]);
+    let listed = guest.json(&["remote", "list", "--json"]);
+    assert!(text.starts_with("test-host  ws://127.0.0.1:"));
+    assert_eq!(listed[0]["name"], "test-host");
+    assert_eq!(listed[0]["addresses"], saved["test-host"]["addresses"]);
+    assert!(!text.contains(token) && !listed.to_string().contains(token));
+
+    let devices = host.json(&["devices", "--json"]);
+    let device = devices[0]["id"].as_str().unwrap();
+    assert_eq!(listed[0]["deviceId"], device);
+    assert_eq!(devices[0]["role"], "owner");
+
+    // Removal is never implied without a terminal to confirm it on.
+    let remove = ["remote", "remove", "test-host"];
+    assert!(!guest.command(&remove).output().unwrap().status.success());
+    assert_eq!(guest.json(&["remote", "list", "--json"]), listed);
+    let removed = guest.run(&["remote", "remove", "test-host", "--yes"]);
+    assert!(removed.contains(&format!("wrapper devices revoke {device}")));
+    assert!(!std::fs::read_to_string(&file).unwrap().contains(token));
+    for args in [
+        &["remote", "remove", "test-host", "--yes"][..],
+        &["attach", "--remote", "test-host"],
+    ] {
+        let out = guest.command(args).output().unwrap();
+        assert!(!out.status.success());
+        assert!(String::from_utf8_lossy(&out.stderr).contains("wrapper remote list"));
+    }
+    // The name is free again.
+    host.pair(&guest, false);
+    session.write("quit\r");
+    session.wait(0);
+}
+
+#[test]
+fn status_json_describes_sessions_without_their_token() {
+    let computer = Computer::new();
+    assert_eq!(computer.json(&["status", "--json"]), json!([]));
+    assert_eq!(computer.json(&["devices", "--json"]), json!([]));
+    let mut session = computer.start(&["run", "--", "/bin/sh", "-c", "echo READY; read x"]);
+    session.until("READY");
+    let record = list_sessions(&computer.0.path().join("state/wrapper"))
+        .unwrap()
+        .remove(0);
+    assert_eq!(
+        computer.json(&["status", "--json"]),
+        json!([{
+            "id": record.id,
+            "pid": record.pid,
+            "port": record.port,
+            "title": record.label.unwrap_or(record.shell),
+            "cwd": record.cwd,
+            "createdAt": record.created_at,
+            "shared": false,
+            "guestInput": false,
+        }])
+    );
+    session.write("quit\r");
+    session.wait(0);
+}
+
+#[test]
+fn completions_offer_public_commands_only() {
+    let computer = Computer::new();
+    for shell in ["bash", "zsh", "fish"] {
+        let script = computer.run(&["completions", shell]);
+        for word in ["share", "attach", "remove", "view-only"] {
+            assert!(script.contains(word), "{shell}: {word}");
+        }
+        assert!(!script.contains("shell-host"), "{shell}");
+    }
+    assert!(!computer.0.path().join("state").exists());
 }
 
 #[test]

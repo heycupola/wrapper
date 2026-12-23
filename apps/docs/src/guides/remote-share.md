@@ -53,6 +53,16 @@ computer on this laptop, not a session. To skip the picker, use
 `wrapper status` **on the host**. Running `wrapper status` on the laptop
 lists only sessions started on the laptop.
 
+After v0.3.0, list the computers this laptop has paired with, or forget one:
+
+```bash
+wrapper remote list
+wrapper remote remove work
+```
+
+Removing a computer deletes only the credential saved on the laptop. To revoke
+the laptop too, run the `wrapper devices revoke` command it prints on the host.
+
 ## Share a session
 
 After pairing, the host decides which sessions are available:
