@@ -1,5 +1,7 @@
 import { terminalPlayer } from "./player.js";
 
+const ui = JSON.parse(document.getElementById("ui-copy")?.textContent || "{}");
+const say = (key, fallback) => ui[key] || fallback;
 const hero = document.querySelector(".hero");
 const setAccess = terminalPlayer(hero.querySelector("#demo"));
 const guest = hero.querySelector(".guest-caption");
@@ -12,6 +14,7 @@ const reset = practice.querySelector("#reset");
 const share = practice.querySelector('[data-action="s"]');
 const write = practice.querySelector('[data-action="w"]');
 const stop = practice.querySelector('[data-action="u"]');
+const allowTyping = write.firstElementChild.textContent;
 const platform = navigator.userAgentData?.platform || navigator.platform || navigator.userAgent;
 const apple = /mac|iphone|ipad|ipod|ios/i.test(platform);
 // iPadOS can identify as a Mac and Android as Linux.
@@ -19,13 +22,13 @@ const mobile = /android|iphone|ipad|ipod|ios/i.test(`${platform} ${navigator.use
   || (apple && navigator.maxTouchPoints > 1);
 const layout = apple ? "mac" : /win/i.test(platform) ? "win" : "linux";
 const names = { mac: "macOS", win: "Windows", linux: "Linux" };
-const computers = { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux laptop" };
+const computers = ui.computers || { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux laptop" };
 const systems = hero.querySelector(".systems");
 
 function selectSystem(os) {
   systems.querySelector(`[value="${os}"]`).checked = true;
   hero.dataset.os = practice.dataset.layout = os;
-  practice.querySelector("#layout").textContent = ` · ${names[os]} keyboard`;
+  practice.querySelector("#layout").textContent = (ui.keyboard || " · {name} keyboard").replace("{name}", names[os]);
   for (const label of hero.querySelectorAll("[data-host-name]")) label.textContent = computers[os];
 }
 selectSystem(layout);
@@ -33,12 +36,12 @@ systems.addEventListener("change", event => selectSystem(event.target.value));
 
 const directions = {
   private: mobile
-    ? "Tap Ctrl, then \\ (backslash), then S to share with a guest."
-    : "Hold Ctrl and press \\ (backslash). Release both keys, then press S to share with a guest.",
+    ? say("dirPrivateTouch", "Tap Ctrl, then \\ (backslash), then S to share with a guest.")
+    : say("dirPrivate", "Hold Ctrl and press \\ (backslash). Release both keys, then press S to share with a guest."),
   watch: mobile
-    ? "Tap Ctrl, then \\ and then W to let your guest type."
-    : "Press Ctrl + \\, release both keys, then press W to let your guest type.",
-  type: "Use Ctrl + \\ then W for view only, or Ctrl + \\ then U to stop sharing.",
+    ? say("dirWatchTouch", "Tap Ctrl, then \\ and then W to let your guest type.")
+    : say("dirWatch", "Press Ctrl + \\, release both keys, then press W to let your guest type."),
+  type: say("dirType", "Use Ctrl + \\ then W for view only, or Ctrl + \\ then U to stop sharing."),
 };
 
 function resetKeys(message = directions[practice.dataset.session]) {
@@ -54,7 +57,7 @@ function show(state, title, message) {
   practice.dataset.session = owner ? "private" : state;
   share.hidden = practice.dataset.session !== "private";
   write.hidden = stop.hidden = !share.hidden;
-  write.firstElementChild.textContent = state === "type" ? "View only" : "Allow typing";
+  write.firstElementChild.textContent = state === "type" ? say("viewOnly", "View only") : allowTyping;
   session.textContent = title;
   reset.hidden = guest.hidden = owner;
   resetKeys(message);
@@ -72,7 +75,7 @@ function show(state, title, message) {
   }
 }
 
-const resetPractice = () => show("owner", "This session is private.");
+const resetPractice = () => show("owner", say("privateTitle", "This session is private."));
 reset.addEventListener("click", resetPractice);
 guest.querySelector("button").addEventListener("click", resetPractice);
 resetPractice();
@@ -87,16 +90,16 @@ function run(key) {
   const state = practice.dataset.session;
   press(board.querySelector(`[data-key="${key}"]`));
   if (key === "s") {
-    if (state === "private") show("watch", "Your guest can watch.");
-    else resetKeys("Already shared. Press Ctrl + \\ then U to disconnect your guest.");
+    if (state === "private") show("watch", say("watchTitle", "Your guest can watch."));
+    else resetKeys(say("already", "Already shared. Press Ctrl + \\ then U to disconnect your guest."));
   } else if (state === "private") {
-    resetKeys("Nothing is shared yet. Start with Ctrl + \\ then S.");
+    resetKeys(say("notYet", "Nothing is shared yet. Start with Ctrl + \\ then S."));
   } else if (key === "u") {
-    show("private", "Sharing stopped.", "Your guest is disconnected. The terminal keeps running on your computer.");
+    show("private", say("stoppedTitle", "Sharing stopped."), say("stopped", "Your guest is disconnected. The terminal keeps running on your computer."));
   } else if (state === "watch") {
-    show("type", "Your guest can type.");
+    show("type", say("typeTitle", "Your guest can type."));
   } else {
-    show("watch", "Back to view only.");
+    show("watch", say("viewOnlyTitle", "Back to view only."));
   }
 }
 
@@ -111,31 +114,37 @@ for (const action of [share, write, stop]) {
 
 function arm(physical = false) {
   practice.dataset.prefix = "armed";
-  const next = physical ? "Release both keys. Press" : "Now tap";
   if (practice.dataset.session === "private") {
-    feedback.textContent = `${next} S to share with your guest.`;
+    feedback.textContent = physical
+      ? say("releaseShare", "Release both keys. Press S to share with your guest.")
+      : say("tapShare", "Now tap S to share with your guest.");
   } else {
-    const input = practice.dataset.session === "type" ? "return to view only" : "allow typing";
-    feedback.textContent = `${next} W to ${input}, or U to stop sharing.`;
+    const input = practice.dataset.session === "type"
+      ? say("returnView", "return to view only")
+      : say("allowTyping", "allow typing");
+    const template = physical
+      ? say("releaseChoice", "Release both keys. Press W to {action}, or U to stop sharing.")
+      : say("tapChoice", "Now tap W to {action}, or U to stop sharing.");
+    feedback.textContent = template.replace("{action}", input);
   }
 }
 
 function tap(key) {
   const prefix = practice.dataset.prefix;
   if (key === "escape") return resetKeys();
-  if (key === "/") return resetKeys("That’s a forward slash (/). Press Ctrl with backslash (\\), then release both.");
+  if (key === "/") return resetKeys(say("slash", "That’s a forward slash (/). Press Ctrl with backslash (\\), then release both."));
   if (key === "control") {
     if (prefix) return resetKeys();
     practice.dataset.prefix = "control";
-    feedback.textContent = "Ctrl is held. Press the backslash key (\\) next.";
+    feedback.textContent = say("ctrlHeld", "Ctrl is held. Press the backslash key (\\) next.");
   } else if (key === "backslash" && prefix === "control") {
     arm();
   } else if (prefix === "armed" && ["s", "w", "u"].includes(key)) {
     run(key);
   } else {
     resetKeys(prefix === "armed"
-      ? "Shortcut canceled. Press Ctrl + \\ to try again."
-      : "Start with Ctrl + \\ (backslash). Release both keys before pressing the letter.");
+      ? say("canceled", "Shortcut canceled. Press Ctrl + \\ to try again.")
+      : say("startChord", "Start with Ctrl + \\ (backslash). Release both keys before pressing the letter."));
   }
 }
 
@@ -208,11 +217,11 @@ for (const button of document.querySelectorAll(".copy")) {
     try {
       await navigator.clipboard.writeText(code.textContent);
       button.classList.add("copied");
-      status.textContent = "Copied";
+      status.textContent = say("copied", "Copied");
     } catch {
       code.focus();
       getSelection()?.selectAllChildren(code);
-      status.textContent = `Selected · ${apple ? "⌘C" : "Ctrl+C"} to copy`;
+      status.textContent = say("selected", "Selected · {keys} to copy").replace("{keys}", apple ? "⌘C" : "Ctrl+C");
     }
     timer = setTimeout(() => {
       status.textContent = "";

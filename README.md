@@ -24,6 +24,9 @@ A second terminal on that computer, a paired laptop, or the iOS viewer can
 join the same live session. Every keystroke goes to that program. The working
 directory, files, credentials, and processes stay on the host.
 
+A coding agent needs no Wrapper plugin. Wrapper shares the terminal the agent
+already runs in, so a paired device can follow the run and answer its prompts.
+
 Wrapper is one Rust binary. Pair a device with a QR code or private link.
 There is no Wrapper account and no telemetry. Terminal traffic between a
 paired device and the host is encrypted end to end.

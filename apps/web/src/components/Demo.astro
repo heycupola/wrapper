@@ -1,13 +1,21 @@
 ---
 // Two views of one example. Nothing in the browser connects to a terminal.
+import { copy } from "../i18n/copy";
+import type { LocaleId } from "../i18n/locales";
 import DesktopBar from "./DesktopBar.astro";
 import DeviceClock from "./DeviceClock.astro";
 import Transcript from "./Transcript.astro";
 
+
+interface Props {
+  locale?: LocaleId;
+}
+const { locale = "en" } = Astro.props;
+const text = copy(locale).demo;
 const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
 ---
 
-<figure id="demo" class="showcase" aria-label="Simulated terminal on a computer and a paired phone">
+<figure id="demo" class="showcase" aria-label={text.figure}>
   <div class="devices" aria-hidden="true">
     <div class="laptop">
       <div class="display">
@@ -37,7 +45,7 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
           </svg>
           </div>
           <div class="shell">
-            <Transcript />
+            <Transcript locale={locale} />
           </div>
         </div>
         <div class="mac-only dock">
@@ -61,17 +69,17 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
           </svg>
         </div>
         <div class="sessions disconnected">
-          <strong>Terminals</strong>
+          <strong>{text.terminals}</strong>
           <div class="paired">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true">
               <rect x="3.5" y="4" width="17" height="13" rx="2"/><path d="M1 20h22"/>
             </svg>
-            <div><span data-host-name>MacBook Pro</span><small>Local network</small></div>
+            <div><span data-host-name>MacBook Pro</span><small>{text.localNetwork}</small></div>
           </div>
           <div class="welcome">
             <img src="/shelly.svg" width="196" height="154" alt="Shelly, a hermit crab carrying a terminal" decoding="async">
-            <strong>No shared sessions</strong>
-            <span>Share a terminal from your computer to see it here.</span>
+            <strong>{text.noSessions}</strong>
+            <span>{text.shareToSee}</span>
           </div>
         </div>
         <div class="phone-nav connected">
@@ -79,9 +87,9 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
           <div><span data-program-name>claude</span><small data-host-name>MacBook Pro</small></div>
         </div>
         <div class="phone-screen connected">
-          <Transcript />
+          <Transcript locale={locale} />
         </div>
-        <div class="watching">View only</div>
+        <div class="watching">{text.viewOnly}</div>
         <!-- Part of the illustration. Playback controls are outside the phone. -->
         <div class="touch-keys connected">
           {rows.map((row, index) => (
@@ -93,17 +101,17 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
           ))}
           <div>
             <span class="modifier">123</span>
-            <span data-letter=" ">space</span>
-            <span class="modifier" data-letter="enter">return</span>
+            <span data-letter=" ">{text.space}</span>
+            <span class="modifier" data-letter="enter">{text.returnKey}</span>
           </div>
         </div>
       </div>
     </div>
   </div>
   <figcaption>
-    <span id="transcript-label" class="sr-only" aria-live="off" aria-atomic="true">Claude Code asks to edit checkout.ts. The same prompt appears on the phone.</span>
-    <div class="player" role="group" aria-label="Terminal examples" hidden>
-      <button class="playback" type="button" aria-label="Play examples">
+    <span id="transcript-label" class="sr-only" aria-live="off" aria-atomic="true">{text.transcript}</span>
+    <div class="player" role="group" aria-label={text.examples} hidden>
+      <button class="playback" type="button" aria-label={text.play}>
         <svg viewBox="0 0 20 20" aria-hidden="true">
           <path class="play" d="M5 4a1 1 0 0 1 1.5-.86l10 6a1 1 0 0 1 0 1.72l-10 6A1 1 0 0 1 5 16Z" />
           <path class="pause" d="M4.5 3h4v14h-4zm7 0h4v14h-4z" />
@@ -111,16 +119,16 @@ const rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"];
         </svg>
       </button>
       <span class="story-caption" id="caption"></span>
-      <button class="previous" type="button" aria-label="Previous example">
+      <button class="previous" type="button" aria-label={text.previous}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m12.5 5-5 5 5 5" /></svg>
       </button>
-      <button class="next" type="button" aria-label="Next example">
+      <button class="next" type="button" aria-label={text.next}>
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="m7.5 5 5 5-5 5" /></svg>
       </button>
     </div>
     <div class="guest-caption" hidden>
       <span></span>
-      <button type="button">Back to examples</button>
+      <button type="button">{text.back}</button>
     </div>
   </figcaption>
 </figure>

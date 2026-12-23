@@ -34,7 +34,10 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install 1.89.0 --profile minimal
-      - run: cargo +1.89.0 test --workspace --locked
+      # pull_request and workflow_dispatch dry runs skip tests; CI already ran them.
+      # Release CLI calls this workflow, so a real release still tests each platform.
+      - if: github.event_name == 'workflow_call'
+        run: cargo +1.89.0 test --workspace --locked
       - run: cargo +1.89.0 build --release --locked -p wrapper
       - if: runner.os == 'Linux'
         name: Ensure dpkg-dev and rpm from the Ubuntu archive

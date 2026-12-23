@@ -93,9 +93,40 @@ code, kbd { font: 400 .9em/1.5 var(--mono); letter-spacing: -.02em; }
 .logo .block { transition: fill .16s; }
 .logo:hover .block, .logo:focus-visible .block { fill: var(--amber); }
 nav { gap: clamp(20px, 2.4vw, 38px); font-size: .93rem; font-weight: 620; }
-nav a { min-height: 44px; gap: 8px; }
+nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
+.lang summary { white-space: nowrap; }
 .mast nav a:not(.repo, :hover) { color: var(--muted); }
 .mast nav a:not(.repo):hover { color: var(--ink); text-decoration: underline; text-underline-offset: 5px; }
+.lang { position: relative; }
+.lang summary {
+  list-style: none;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  color: var(--muted);
+  font-weight: 620;
+  cursor: pointer;
+}
+.lang summary::-webkit-details-marker { display: none; }
+.lang > div {
+  position: absolute;
+  z-index: 5;
+  top: calc(100% + 6px);
+  inset-inline-end: 0;
+  display: grid;
+  min-width: 11.5rem;
+  max-height: min(70vh, 26rem);
+  overflow: auto;
+  padding: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--raised);
+}
+.lang a { min-height: 36px; padding: 0 10px; border-radius: 8px; color: var(--ink); }
+.lang a[aria-current] { background: var(--well); }
+[dir="rtl"] .stars { padding-left: 0; padding-right: 11px; margin-left: 0; margin-right: 3px; border-left: 0; border-right: 1px solid var(--line); }
+[dir="rtl"] .skip:focus { left: auto; right: 12px; }
 .repo {
   min-height: 39px;
   padding: 0 12px;
@@ -201,6 +232,7 @@ nav a { min-height: 44px; gap: 8px; }
   .mast { min-height: 64px; }
   .logo { width: min(27vw, 108px); }
   .mast nav { font-size: .84rem; gap: 3.8vw; }
+  .nav-app { display: none; }
   .repo { min-height: 36px; padding-inline: 8px; gap: 7px; font-size: .82rem; }
   .repo-name { display: none; }
   .stars { gap: 3px; padding: 0; margin: 0; border: 0; }

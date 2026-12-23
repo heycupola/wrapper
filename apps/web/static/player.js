@@ -27,13 +27,19 @@ export function terminalPlayer(figure) {
     timer = setTimeout(advance, delays[figure.dataset.frame]);
   }
 
+  const ui = JSON.parse(document.getElementById("ui-copy")?.textContent || "{}");
+
   function controls() {
     // Pausing during the tour's result frame must still offer Resume.
     const finished = !sequence && figure.dataset.frame === "result";
     const action = playing ? "pause" : finished ? "again" : "play";
     const labels = motion.matches
-      ? { play: "Show outcome", again: "Show prompt" }
-      : { play: "Play demo", pause: "Pause demo", again: "Replay example" };
+      ? { play: ui.showOutcome || "Show outcome", again: ui.showPrompt || "Show prompt" }
+      : {
+          play: ui.play || "Play demo",
+          pause: ui.pause || "Pause demo",
+          again: ui.again || "Replay example",
+        };
     if (playback.title !== labels[action]) {
       player.dataset.action = action;
       playback.title = labels[action];

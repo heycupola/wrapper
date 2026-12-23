@@ -32,6 +32,10 @@ At the shell prompt, type `pwd` on either device. Both screens show the
 project directory on the host. Now start your [coding agent](guides/ai-coding.md)
 or any other program in that shell.
 
+A coding agent needs no Wrapper plugin. Wrapper shares the terminal the
+agent already runs in, so a paired device can follow the run and answer
+its prompts.
+
 Only have one computer? [Try two terminal windows](guides/local-attach.md)
 without pairing or sharing anything.
 

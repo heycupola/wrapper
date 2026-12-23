@@ -19,6 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v5
       - run: rustup toolchain install 1.89.0 --profile minimal --component clippy,rustfmt
+      - uses: Swatinem/rust-cache@v2
       - run: cargo +1.89.0 fmt --all -- --check
       - run: cargo +1.89.0 clippy --locked --workspace --all-targets -- -D warnings
       - run: shellcheck apps/cli/scripts/install.sh
@@ -33,6 +34,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace --locked
 
   sites:
@@ -40,6 +42,7 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
       - uses: oven-sh/setup-bun@v2
       - name: Build with Astro
         run: make -C apps/web build

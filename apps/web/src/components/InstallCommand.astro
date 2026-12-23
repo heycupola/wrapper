@@ -7,9 +7,10 @@ interface Props {
   pending?: string;
   /** What the command does today, while it is pending. */
   pendingNote?: string;
+  copyLabel?: string;
 }
-const { label, text, format, pending, pendingNote } = Astro.props;
-const action = `Copy ${label} command`;
+const { label, text, format, pending, pendingNote, copyLabel } = Astro.props;
+const action = copyLabel ?? `Copy ${label} command`;
 ---
 
 <div class="command" data-format={format} data-pending={pending ? "" : undefined}>
