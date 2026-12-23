@@ -112,7 +112,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "Встановити CLI Wrapper",
+      label: "Встановіть Wrapper на комп’ютер",
       legend: "Оберіть комп’ютер, на якому працюють ваші сесії",
       ways: "Оберіть спосіб встановлення",
       agent: "Агент",
@@ -325,7 +325,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "ثبّت CLI الخاص بـ Wrapper",
+      label: "ثبّت Wrapper على حاسوبك",
       legend: "اختر الحاسوب الذي يشغّل جلساتك",
       ways: "اختر طريقة التثبيت",
       agent: "الوكيل",
@@ -538,7 +538,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "Wrapper CLI इंस्टॉल करें",
+      label: "अपने कंप्यूटर पर Wrapper इंस्टॉल करें",
       legend: "वह कंप्यूटर चुनें जो आपके सत्र चलाता है",
       ways: "इंस्टॉल करने का तरीका चुनें",
       agent: "एजेंट",
@@ -751,7 +751,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "Wrapper CLI をインストール",
+      label: "コンピュータに Wrapper をインストール",
       legend: "セッションを実行するコンピュータを選ぶ",
       ways: "インストール方法を選ぶ",
       agent: "エージェント",
@@ -964,7 +964,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "Wrapper CLI 설치",
+      label: "컴퓨터에 Wrapper 설치",
       legend: "세션을 실행하는 컴퓨터를 선택하세요",
       ways: "설치 방법을 선택하세요",
       agent: "에이전트",
@@ -1177,7 +1177,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "安装 Wrapper CLI",
+      label: "在电脑上安装 Wrapper",
       legend: "选择运行会话的电脑",
       ways: "选择安装方式",
       agent: "代理",
@@ -1389,7 +1389,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "安裝 Wrapper CLI",
+      label: "在電腦上安裝 Wrapper",
       legend: "選擇執行工作階段的電腦",
       ways: "選擇安裝方式",
       agent: "代理",
@@ -1601,7 +1601,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "Pasang CLI Wrapper",
+      label: "Pasang Wrapper di komputer Anda",
       legend: "Pilih komputer yang menjalankan sesi Anda",
       ways: "Pilih cara memasang",
       agent: "Agen",
@@ -1814,7 +1814,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       },
     ],
     install: {
-      label: "Cài CLI Wrapper",
+      label: "Cài Wrapper trên máy tính của bạn",
       legend: "Chọn máy tính chạy các phiên của bạn",
       ways: "Chọn cách cài đặt",
       agent: "Tác nhân",
