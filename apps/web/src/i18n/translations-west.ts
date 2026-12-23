@@ -112,7 +112,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Die Wrapper-CLI installieren",
+      label: "Wrapper auf Ihrem Computer installieren",
       legend: "Wählen Sie den Computer, der Ihre Sitzungen ausführt",
       ways: "Installationsart wählen",
       agent: "Agent",
@@ -325,7 +325,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Installer la CLI Wrapper",
+      label: "Installer Wrapper sur votre ordinateur",
       legend: "Choisissez l’ordinateur qui exécute vos sessions",
       ways: "Choisissez le mode d’installation",
       agent: "Agent",
@@ -538,7 +538,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Instalar la CLI de Wrapper",
+      label: "Instala Wrapper en tu ordenador",
       legend: "Elige el ordenador que ejecuta tus sesiones",
       ways: "Elige cómo instalar",
       agent: "Agente",
@@ -751,7 +751,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Installa la CLI di Wrapper",
+      label: "Installa Wrapper sul tuo computer",
       legend: "Scegli il computer che esegue le sessioni",
       ways: "Scegli come installare",
       agent: "Agente",
@@ -964,7 +964,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Installeer de Wrapper-CLI",
+      label: "Installeer Wrapper op je computer",
       legend: "Kies de computer die je sessies uitvoert",
       ways: "Kies hoe je installeert",
       agent: "Agent",
@@ -1177,7 +1177,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Instalar a CLI do Wrapper",
+      label: "Instale o Wrapper no seu computador",
       legend: "Escolha o computador que roda suas sessões",
       ways: "Escolha como instalar",
       agent: "Agente",
@@ -1390,7 +1390,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Zainstaluj CLI Wrapper",
+      label: "Zainstaluj Wrapper na komputerze",
       legend: "Wybierz komputer, który uruchamia sesje",
       ways: "Wybierz sposób instalacji",
       agent: "Agent",
@@ -1603,7 +1603,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Installera Wrapper-CLI:t",
+      label: "Installera Wrapper på din dator",
       legend: "Välj datorn som kör dina sessioner",
       ways: "Välj hur du installerar",
       agent: "Agent",
@@ -1816,7 +1816,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       },
     ],
     install: {
-      label: "Установить CLI Wrapper",
+      label: "Установите Wrapper на компьютер",
       legend: "Выберите компьютер, который запускает сессии",
       ways: "Выберите способ установки",
       agent: "Агент",
