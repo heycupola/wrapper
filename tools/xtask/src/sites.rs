@@ -2,7 +2,7 @@
 //! generators emit quoted attributes. No HTTP server or external requests.
 
 use anyhow::{Context, Result, ensure};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::fs;
 use std::path::{Path, PathBuf};
 use url::Url;
@@ -113,6 +113,7 @@ pub fn check(root: &Path) -> Result<()> {
             }
         }
     }
+    let indexed = metadata(&html, &web, "wrapper.sh")? + metadata(&html, &docs, "docs.wrapper.sh")?;
     // Language models follow the links in the Markdown twins and llms.txt.
     let mut twins = 0;
     for name in ["index.md", "llms.txt"] {
@@ -141,10 +142,66 @@ pub fn check(root: &Path) -> Result<()> {
         }
     }
     println!(
-        "{} pages · {twins} Markdown twins · {verified} local targets · fonts, shell and PowerShell installers match",
+        "{} pages · {indexed} in search · {twins} Markdown twins · {verified} local targets · fonts, shell and PowerShell installers match",
         html.len()
     );
     Ok(())
+}
+
+/// The text between `start` and the next quote or tag, when `page` has it.
+fn value<'a>(page: &'a str, start: &str) -> Option<&'a str> {
+    let (_, rest) = page.split_once(start)?;
+    rest.split(['"', '<']).next()
+}
+
+/// Checks what a search engine reads: each indexable page needs a title, its own
+/// description and a canonical URL, and the sitemap lists exactly those URLs.
+fn metadata(html: &HashMap<PathBuf, String>, dir: &Path, domain: &str) -> Result<usize> {
+    let sitemap = fs::read_to_string(dir.join("sitemap.xml"))
+        .with_context(|| format!("{domain} has no sitemap.xml"))?;
+    let mut missing: HashSet<&str> = sitemap
+        .split("<loc>")
+        .skip(1)
+        .filter_map(|loc| loc.split_once("</loc>").map(|(url, _)| url))
+        .collect();
+    let listed = missing.clone();
+    let mut descriptions = HashMap::new();
+    let mut count = 0;
+    for (file, page) in html.iter().filter(|(file, _)| file.starts_with(dir)) {
+        // mdBook writes a small page for each redirect in book.toml.
+        if page.contains("name=\"robots\" content=\"noindex\"")
+            || page.contains("http-equiv=\"refresh\"")
+        {
+            continue;
+        }
+        let name = file.display();
+        let canonical = value(page, "<link rel=\"canonical\" href=\"")
+            .with_context(|| format!("no canonical URL: {name}"))?;
+        ensure!(
+            listed.contains(canonical),
+            "{canonical} is not in the sitemap of {domain}: {name}"
+        );
+        missing.remove(canonical);
+        ensure!(
+            value(page, "<title>").is_some_and(|title| !title.is_empty()),
+            "no title: {name}"
+        );
+        let description = value(page, "<meta name=\"description\" content=\"")
+            .filter(|text| !text.is_empty())
+            .with_context(|| format!("no description: {name}"))?;
+        // Two files may share a description only when they are one page.
+        let first = descriptions.entry(description).or_insert(canonical);
+        ensure!(
+            *first == canonical,
+            "{first} and {canonical} have the same description"
+        );
+        count += 1;
+    }
+    ensure!(
+        missing.is_empty(),
+        "the sitemap of {domain} lists missing pages: {missing:?}"
+    );
+    Ok(count)
 }
 
 /// The built file a URL on either site points to, or `None` for another host.

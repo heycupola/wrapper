@@ -2,23 +2,54 @@
 import { readFile } from "node:fs/promises";
 import type { GetStaticPaths } from "astro";
 import { getCollection } from "astro:content";
+import { viewerOffer } from "../i18n/viewer";
 import Base from "../layouts/Base.astro";
-import { docs, site } from "../site";
+import { docs, organization, site, website } from "../site";
 
 export const getStaticPaths = (async () =>
   (await getCollection("pages")).map((entry) => ({ params: { page: entry.id }, props: { entry } }))) satisfies GetStaticPaths;
 
 const { entry } = Astro.props;
-const { title, description, updated } = entry.data;
-const html = (entry.rendered?.html ?? "").replaceAll(site.docs, docs);
+const { title, description, updated, guide } = entry.data;
+const html = (entry.rendered?.html ?? "").replaceAll(site.docs, docs).replace("{viewerCost}", viewerOffer("en").cost);
 // Use the same terms as `wrapper license` and the Linux packages.
 const license = entry.id === "license" ? await readFile("../../LICENSE", "utf8") : undefined;
 const date = updated?.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
+const url = `${site.url}/${entry.id}/`;
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "TechArticle",
+      headline: title,
+      description,
+      url,
+      mainEntityOfPage: url,
+      image: `${site.url}/og/${entry.id}.png`,
+      dateModified: updated?.toISOString().slice(0, 10),
+      inLanguage: "en-US",
+      author: organization,
+      publisher: { "@id": organization["@id"] },
+      isPartOf: { "@id": website["@id"] },
+      about: { "@id": `${site.url}/#cli` },
+    },
+    website,
+    {
+      "@type": "BreadcrumbList",
+      itemListElement: [
+        { "@type": "ListItem", position: 1, name: "Wrapper", item: `${site.url}/` },
+        { "@type": "ListItem", position: 2, name: "Guides", item: `${site.url}/guides/` },
+        { "@type": "ListItem", position: 3, name: title, item: url },
+      ],
+    },
+  ],
+};
 ---
 
 <Base title={title} description={description} image={`/og/${entry.id}.png`} markdown={`/${entry.id}.md`}>
+  {guide && <script is:inline slot="head" type="application/ld+json" set:html={JSON.stringify(structuredData)} />}
   <main id="main" class="prose">
-    <a class="text-link" href="/">← Wrapper</a>
+    <a class="text-link" href={guide ? "/guides/" : "/"}>← {guide ? "Guides" : "Wrapper"}</a>
     <h1>{title}</h1>
     {date && <p class="fine">Updated {date}</p>}
     <Fragment set:html={html} />

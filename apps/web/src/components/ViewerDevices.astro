@@ -1,0 +1,86 @@
+---
+// A still of the app on an iPad and an iPhone: two shared sessions, one on
+// each screen. Drawn like the hero's devices, so it stays sharp and light.
+import { copy } from "../i18n/copy";
+import type { LocaleId } from "../i18n/locales";
+import { viewerOffer } from "../i18n/viewer";
+import DeviceClock from "./DeviceClock.astro";
+
+interface Props {
+  locale?: LocaleId;
+}
+const { locale = "en" } = Astro.props;
+const text = copy(locale).demo;
+const { remote } = viewerOffer(locale);
+const computers = [
+  { name: "Studio Mac", network: text.localNetwork, session: "Claude Code", open: true },
+  { name: "Build VPS", network: remote, session: "Build logs", open: false },
+];
+const keys = ["esc", "ctrl", "tab", "←", "↓", "↑", "→"];
+---
+
+<div class="app-stage" aria-hidden="true">
+  <div class="app-devices" dir="ltr">
+    <div class="tablet">
+      <div class="tablet-glass">
+        <div class="app-list">
+          <strong dir="auto">{text.terminals}</strong>
+          {computers.map((computer) => (
+            <div class="app-computer">
+              <div>
+                <svg viewBox="0 0 24 24"><rect x="4.5" y="5" width="15" height="11" rx="1.8"/><path d="M2 19h20"/></svg>
+                <span>{computer.name}<small>{computer.network}</small></span>
+                <i></i>
+              </div>
+              <div class:list={{ open: computer.open }}>
+                <svg class="app-session" viewBox="0 0 24 24"><path d="m6 7.5 4.5 4.5L6 16.5M13 16.5h5"/></svg>
+                <span>{computer.session}<small>~/Projects/atlas</small></span>
+              </div>
+            </div>
+          ))}
+        </div>
+        <div class="app-terminal">
+          <div class="app-title"><b>Claude Code</b><small><i></i>Studio Mac</small></div>
+          <div class="app-screen">
+            <div><span class="hint">›</span> Guard empty carts</div>
+            <div class="line"><em>●</em> Updated <span class="path">src/checkout.ts</span></div>
+            <div><em>●</em> Bash(npm test)</div>
+            <div>&nbsp; <em>✓</em> checkout.test.ts <span class="hint">8 tests</span></div>
+            <div>&nbsp; <em>✓</em> cart.test.ts <span class="hint">6 tests</span></div>
+            <div>&nbsp; <em>✓</em> totals.test.ts <span class="hint">4 tests</span></div>
+            <div class="line">Empty carts now return an error.</div>
+            <div><b>Run npm run build?</b></div>
+            <div><span class="path">❯ 1. Yes</span></div>
+            <div>&nbsp; 2. No</div>
+          </div>
+          <div class="app-keys">{keys.map((key) => <span>{key}</span>)}</div>
+        </div>
+      </div>
+    </div>
+    <div class="phone">
+      <div class="phone-glass">
+        <div class="phone-status">
+          <DeviceClock />
+          <i></i>
+          <svg viewBox="0 0 58 12" fill="currentColor">
+            <path d="M1 7h2v4H1zm4-2h2v6H5zm4-2h2v8H9zm4-2h2v10h-2z"/>
+            <path d="M18 4a10 10 0 0 1 14 0l-1.6 1.6a8 8 0 0 0-10.8 0ZM21 7q4-4 8 0l-1.6 1.6a3.5 3.5 0 0 0-4.8 0Zm2.5 2.5q1.5-1.5 3 0L25 11Z"/>
+            <rect x="35" y="1.5" width="19" height="9" rx="2.5" stroke="currentColor" fill="none"/>
+            <rect x="37" y="3.5" width="15" height="5" rx="1"/><path d="M56 4.5h1v3h-1z"/>
+          </svg>
+        </div>
+        <div class="app-title"><b>Build logs</b><small><i></i>Build VPS</small></div>
+        <div class="app-screen">
+          <div><span class="hint">$</span> npm run build</div>
+          <div class="line"><span class="path">vite</span> building…</div>
+          <div><em>✓</em> 182 modules</div>
+          <div class="line"><span class="hint">dist/</span>index.html</div>
+          <div><span class="hint">dist/</span><span class="path">app.css</span></div>
+          <div><span class="hint">dist/</span><span class="path">app.js</span></div>
+          <div class="line"><em>✓ built in 2.36s</em></div>
+          <div class="line"><span class="hint">$</span> <i class="cursor"></i></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

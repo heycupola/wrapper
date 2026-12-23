@@ -1,4 +1,3 @@
-import { site, viewerCost } from "../site";
 import { localeIds, type LocaleId } from "./locales";
 import { translations } from "./translations";
 
@@ -18,6 +17,7 @@ export type Copy = {
     star: string;
     stars: string;
     faq: string;
+    guides: string;
     classic: string;
     support: string;
     license: string;
@@ -40,11 +40,6 @@ export type Copy = {
   aiGuide: string;
   shortcuts: [string, string, string];
   keyboardLink: string;
-  viewerTitle: string;
-  viewerText: [string, string];
-  storeName: string;
-  storeDetail: string;
-  viewerNote: string;
   questionsTitle: string;
   supportLink: string;
   questions: { title: string; answer: string; link?: string }[];
@@ -147,27 +142,24 @@ export type Copy = {
   markdownSource: string;
 };
 
-const storeDetail = site.appStore
-  ? `App Store · ${site.viewerPrice} · iOS 18+`
-  : "TestFlight beta · free · iOS 18+";
-
 export const en: Copy = {
   description:
-    "Follow a coding agent, or any terminal session, from another computer or your phone. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
-  headline: "Wrapper — Start here. Pick up anywhere.",
+    "Run Claude Code, Codex or any terminal session on your Mac, Linux box, VPS or Windows (WSL 2). Rejoin it live from your iPhone, iPad or another computer. No Wrapper account.",
+  headline: "Wrapper — Claude Code, Codex and any terminal from your phone",
   title: ["Start here.", "Pick up anywhere."],
   lead: "Run Claude Code, Codex or any terminal command on your Mac, Linux box or VPS. Rejoin the same live session from another laptop or your phone. No Wrapper account in between.",
   nav: {
     skip: "Skip to content",
     how: "How it works",
     install: "Install",
-    app: "App",
+    app: "Pricing",
     docs: "Docs",
     home: "Wrapper home",
     github: "Wrapper on GitHub, {n} {stars}",
     star: "star",
     stars: "stars",
     faq: "FAQ",
+    guides: "Guides",
     classic: "Classic",
     support: "Support",
     license: "License",
@@ -213,16 +205,6 @@ export const en: Copy = {
   aiGuide: "AI coding guide",
   shortcuts: ["Share session", "Allow typing", "Stop sharing"],
   keyboardLink: "Keyboard shortcuts",
-  viewerTitle: "The viewer app.",
-  viewerText: [
-    "A native viewer for iPhone and iPad. Pair with a QR code, then follow long runs, approve edits and type from your phone.",
-    `The CLI on your computer stays free. The viewer ${viewerCost} No Wrapper account.`,
-  ],
-  storeName: "iPhone and iPad",
-  storeDetail,
-  viewerNote: `The viewer opens sessions on computers you pair. Nothing runs on the phone itself.${
-    site.appStore || site.testflightPairing ? "" : " QR pairing needs viewer 0.2.0 or later."
-  }`,
   questionsTitle: "Questions?",
   supportLink: "Get support",
   questions: [
@@ -231,6 +213,12 @@ export const en: Copy = {
       answer:
         "Anything you can run in your terminal. Follow an AI coding agent, edit a file in Vim or check a build. Wrapper shares the terminal itself, so there’s no plugin or supported-tools list.",
       link: "Use an agent remotely",
+    },
+    {
+      title: "How is Wrapper different from Claude Code Remote Control?",
+      answer:
+        "Remote Control is part of Claude Code and goes through Anthropic’s servers. Wrapper shares the terminal itself, so one app follows Claude Code, Codex, a shell or a build. Your devices connect to your own computer, with no Wrapper account.",
+      link: "Compare the options",
     },
     {
       title: "Do I need a Wrapper account?",
@@ -260,7 +248,8 @@ export const en: Copy = {
     },
     {
       title: "What does Wrapper cost?",
-      answer: `The CLI is free for personal and unmodified internal use, including at work. You can’t sell Wrapper, charge for access or use a modified version commercially without permission. The iOS viewer is a separate app. It ${viewerCost}`,
+      answer:
+        "The CLI is free for personal and unmodified internal use, including at work. You can’t sell Wrapper, charge for access or use a modified version commercially without permission. The iOS viewer is a separate app. {viewerCost}",
     },
   ],
   install: {

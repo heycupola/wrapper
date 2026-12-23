@@ -1,0 +1,39 @@
+{{!-- Search metadata, one entry for each chapter in SUMMARY.md. mdBook has no
+     per-page description or canonical URL. `cargo xtask check-sites` checks that
+     every chapter has an entry here and a line in src/sitemap.xml. index.md is
+     mdBook's copy of the first chapter. --}}
+{{#*inline "meta"}}
+        <title>{{ name }} - Wrapper docs</title>
+        <meta name="description" content="{{ about }}">
+        <link rel="canonical" href="https://docs.wrapper.sh/{{ url }}">
+        <meta property="og:url" content="https://docs.wrapper.sh/{{ url }}">
+        <meta property="og:title" content="{{ name }}">
+        <meta property="og:description" content="{{ about }}">
+        <meta name="twitter:title" content="{{ name }}">
+        <meta name="twitter:description" content="{{ about }}">
+{{/inline}}
+{{#if (eq path "introduction.md")}}{{> meta url="" name="Get started with Wrapper" about="Start Claude Code, Codex or any terminal program on your computer, then answer its next prompt from a phone or laptop. No Wrapper account."}}{{/if}}
+{{#if (eq path "index.md")}}{{> meta url="" name="Get started with Wrapper" about="Start Claude Code, Codex or any terminal program on your computer, then answer its next prompt from a phone or laptop. No Wrapper account."}}{{/if}}
+{{#if (eq path "guides/installation.md")}}{{> meta url="guides/installation.html" name="Install the Wrapper CLI" about="Install Wrapper on macOS, Linux or Windows with WSL 2: install script, Homebrew, .deb and .rpm packages, manual downloads, updates and removal."}}{{/if}}
+{{#if (eq path "guides/windows.md")}}{{> meta url="guides/windows.html" name="Install Wrapper on Windows with WSL 2" about="Set up Wrapper inside WSL 2, install it from PowerShell, and give your phone or laptop a network path to a shared WSL session."}}{{/if}}
+{{#if (eq path "guides/classic.md")}}{{> meta url="guides/classic.html" name="Migrate from Wrapper Classic" about="Move from the account-based Wrapper Classic to the local-first CLI, and check which version you have."}}{{/if}}
+{{#if (eq path "guides/local-attach.md")}}{{> meta url="guides/local-attach.html" name="Attach to a session on the same computer" about="Open one shell in two terminal windows with wrapper run and wrapper attach. No network, pairing or tunnel needed."}}{{/if}}
+{{#if (eq path "guides/remote-share.md")}}{{> meta url="guides/remote-share.html" name="Share a terminal with another computer" about="Pair a laptop with your desktop or server, attach to its live terminal session, detach, and return later with the same command."}}{{/if}}
+{{#if (eq path "guides/mobile-viewer.md")}}{{> meta url="guides/mobile-viewer.html" name="Pair an iPhone or iPad" about="Pair the Wrapper viewer with your computer by QR code, open a shared terminal session on iOS, and test the connection before you leave Wi-Fi."}}{{/if}}
+{{#if (eq path "guides/ai-coding.md")}}{{> meta url="guides/ai-coding.html" name="Use Claude Code and Codex remotely" about="Share Claude Code or Codex from your terminal, review an edit on your phone or laptop, and decide which devices can approve it."}}{{/if}}
+{{#if (eq path "guides/linux-remote.md")}}{{> meta url="guides/linux-remote.html" name="Keep a terminal session running on a Linux server" about="Run a coding agent or long job on a VPS or home server with tmux and Wrapper, and return to it after your laptop sleeps."}}{{/if}}
+{{#if (eq path "guides/devices.md")}}{{> meta url="guides/devices.html" name="Manage devices and view-only guests" about="Choose owner or view-only access, let a guest type in one session, and revoke a paired device or a lost phone."}}{{/if}}
+{{#if (eq path "reference/transports.md")}}{{> meta url="reference/transports.html" name="Connect over LAN, Tailscale or a tunnel" about="Choose how devices reach your computer: local network, Tailscale or another VPN, or an optional Cloudflare quick tunnel. Ports and encryption included."}}{{/if}}
+{{#if (eq path "configuration/security.md")}}{{> meta url="configuration/security.html" name="Security and privacy" about="How Wrapper encrypts terminal traffic, what paired devices and network operators can see, and how to cut off access."}}{{/if}}
+{{#if (eq path "reference/cli.md")}}{{> meta url="reference/cli.html" name="Wrapper CLI commands and shortcuts" about="Every Wrapper command, option and in-session keyboard shortcut, from wrapper share and wrapper attach to device and gateway management."}}{{/if}}
+{{#if (eq path "configuration/environment.md")}}{{> meta url="configuration/environment.html" name="Settings and files" about="Environment variables, the config.json settings, keybinding prefix, and the files and directories the Wrapper CLI uses."}}{{/if}}
+{{#if (eq path "troubleshooting.md")}}{{> meta url="troubleshooting.html" name="Troubleshooting" about="Fix common Wrapper problems: a device that cannot connect, missing sessions, pairing errors, tunnel trouble, a port in use or a rejected settings file."}}{{/if}}
+{{#if (eq path "reference/architecture.md")}}{{> meta url="reference/architecture.html" name="Architecture" about="How the Wrapper CLI, session host, gateway and paired devices fit together, and which code implements each part."}}{{/if}}
+{{#if (eq path "development/setup.md")}}{{> meta url="development/setup.html" name="Build Wrapper from source" about="Set up a Rust checkout of Wrapper, build the CLI, run the tests and preview the website and docs."}}{{/if}}
+{{#if is_print}}
+        <title>{{ title }}</title>
+{{/if}}
+{{#if (eq path "404.md")}}
+        <title>{{ title }}</title>
+        <meta name="robots" content="noindex">
+{{/if}}

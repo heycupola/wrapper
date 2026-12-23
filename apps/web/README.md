@@ -12,7 +12,7 @@ There is no live shell or external script.
 The home page ships in 20 languages. `/` is US English. Other languages
 live at `/<language>/`. On the first visit the site follows the browser
 language, which follows the operating system. An unknown language stays
-on US English. Choosing a language in the header stores `wrapper_lang`.
+on US English. Choosing a language in the footer stores `wrapper_lang`.
 The CLI and the docs stay in US English.
 
 The landing page plays three simulated sessions once: approving an edit in
@@ -22,7 +22,8 @@ enabled, use the playback control to switch between the prompt and the outcome.
 Without JavaScript, the first prompt and installation options remain visible.
 
 Choose a computer under Terminal at `/#install` to change the preview,
-keyboard and install methods. The iOS viewer has its own section at `/#viewer`.
+keyboard and install methods. The iOS viewer and its price are right under
+the hero, at `/#viewer`.
 
 Practice sharing with a guest at `/#access`. Press Control and backslash
 together, release both, then press `S` to share. Repeat the prefix before
@@ -71,8 +72,15 @@ social image, then rebuild both sites before running `check-sites`.
   see `static/fonts/WEBFONTS.txt` for the font credits and license.
 
 Each page sets its title, description, canonical URL, Open Graph and Twitter
-tags. The home page also carries `WebSite`, `SoftwareApplication` and
-`FAQPage` structured data. The canonical host is `https://wrapper.sh`;
+tags. The home page's title and description are `headline` and `description`
+in the copy, in every language. The home page also carries `WebSite`,
+`SoftwareApplication` and `FAQPage` structured data. A page in
+`src/content/pages/` with `guide: true` carries `TechArticle` data and is
+listed in `/llms.txt` under Guides. Add its link to `guides.md` too. The
+facts about other products in `compare.md` have a date: check them against
+the linked sources when you change it. `cargo xtask check-sites` fails when
+an indexable page has no canonical URL, title or description of its own, or
+is missing from its sitemap. The canonical host is `https://wrapper.sh`;
 `www.wrapper.sh` redirects to it.
 
 ## Local download preview
@@ -106,10 +114,12 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   `heycupola/tap/wrapper@0.2`.
 - Keep `testflightPairing` false until the public TestFlight invite serves
   viewer 0.2.0 or later, which pairs with a QR code.
-- The viewer is a yearly subscription. `viewerPrice` repeats its US price
-  from App Store Connect. When the app is on sale, set `appStore` to its
-  App Store URL. The landing page, FAQ, mobile guide, introduction, and
-  root README then describe a current subscription instead of the beta.
+- The viewer is a yearly subscription. `viewerPrice` is its US price from
+  App Store Connect. `src/i18n/viewer.ts` has the words for before and after
+  sales start, in every language. When the app is on sale, set `appStore` to
+  its App Store URL and the hero, pricing section, FAQ and Markdown twins
+  switch together. Update the mobile guide, introduction and root README by
+  hand.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.
 - Publish `public/` at the domain root. For Vercel, use `apps/web` as the

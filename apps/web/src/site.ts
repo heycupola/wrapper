@@ -1,9 +1,6 @@
 export const site = {
   url: "https://wrapper.sh",
   name: "Wrapper",
-  headline: "Wrapper — Start here. Pick up anywhere.",
-  description:
-    "Follow a coding agent, or any terminal session, from another computer or your phone. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
   docs: "https://docs.wrapper.sh",
   repo: "https://github.com/heycupola/wrapper",
   // Set this to the verified v-prefixed single-binary release tag after the
@@ -13,19 +10,32 @@ export const site = {
   testflightPairing: false,
   // The viewer's App Store URL. Empty until the app is on sale: the copy then
   // speaks of the subscription in the future tense and links to TestFlight.
+  // `src/i18n/viewer.ts` has the words for both stages in every language.
   appStore: "",
-  // The yearly subscription's US price, as App Store Connect has it.
-  viewerPrice: "$9.99 a year",
+  // The US price of one year, as App Store Connect has it.
+  viewerPrice: "$9.99",
 };
 
-if (site.appStore && !site.appStore.startsWith("https://apps.apple.com/")) {
+/** Structured data that every page's own data refers to. */
+export const organization = {
+  "@type": "Organization",
+  "@id": "https://cupo.la/#organization",
+  name: "Cupola Labs, LLC",
+  url: "https://cupo.la/",
+  sameAs: ["https://github.com/heycupola", "https://x.com/heycupola"],
+};
+export const website = {
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  name: site.name,
+  alternateName: ["Wrapper CLI", "wrapper.sh"],
+  url: `${site.url}/`,
+  publisher: { "@id": organization["@id"] },
+};
+
+if (site.appStore && !/^https:\/\/apps\.apple\.com\/(.+\/)?id\d{6,}$/.test(site.appStore)) {
   throw new Error("appStore must be empty or the viewer's App Store URL");
 }
-
-/** What the viewer costs, as a clause that follows its subject ("The viewer", "It"). */
-export const viewerCost = site.appStore
-  ? `is a subscription in the App Store: ${site.viewerPrice} until you cancel.`
-  : `will be a subscription in the App Store: ${site.viewerPrice} until you cancel. The TestFlight beta is free.`;
 
 // Classic and direct-pairing releases use the same archive names. A Classic
 // tag here would turn every download button into an incompatible install.
