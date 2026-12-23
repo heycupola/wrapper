@@ -177,13 +177,18 @@ keys, links or tints. Shelly belongs on the welcome screen and in empty states.
 
 ## Voice
 
-Use US English (`en-US`) for the CLI, website, iOS viewer, and docs.
+Write the CLI and the docs in US English (`en-US`). The website and the iOS
+viewer use that same source copy, and they also ship it in the languages
+listed on the site. If a visitor's language is not in that set, show US English.
 Keep commands, protocol values, and user-provided text intact.
 Write short, literal sentences. Say the mechanism instead of the adjective.
+Name a coding agent when it makes the mechanism clear, then say that any
+terminal command works. Do not repeat the same agent sentence on every surface.
 
 - "Your AI agents, from any device."
 - "Run them on a VPS. Rejoin from a laptop or phone."
 - "Share any terminal. No Wrapper account."
+- "A coding agent needs no plugin. If it runs in the terminal, a paired device can follow it."
 - "Scan the QR code and check that the codes match."
 - "Nothing leaves your machine until you share a session."
 

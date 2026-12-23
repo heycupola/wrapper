@@ -1,26 +1,33 @@
 ---
 // Shortcut practice for an already wrapped, initially private session.
-import { home as copy } from "../home";
+import { homeFor } from "../home";
+import { copy } from "../i18n/copy";
+import type { LocaleId } from "../i18n/locales";
 
-const { shortcuts } = copy.access;
+interface Props {
+  locale?: LocaleId;
+}
+const { locale = "en" } = Astro.props;
+const { shortcuts } = homeFor(locale).access;
+const text = copy(locale).demo;
 const digits = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "-", "="];
 const top = ["Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "[", "]"];
 const home = ["A", "S", "D", "F", "G", "H", "J", "K", "L", ";", "'"];
 const bottom = ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"];
 ---
 
-<section id="practice" class="keyboard" aria-label="Practice in-session shortcuts" data-session="private" hidden>
+<section id="practice" class="keyboard" aria-label={text.practice} data-session="private" hidden>
   <div class="demo-bar">
-    <span>Practice guest shortcuts<span id="layout"></span></span>
-    <button type="button" id="reset" hidden>Reset</button>
+    <span>{text.practiceTitle}<span id="layout"></span></span>
+    <button type="button" id="reset" hidden>{text.reset}</button>
   </div>
   <div role="status" aria-atomic="true">
     <h3 id="session"></h3>
     <p id="feedback"></p>
   </div>
 
-  <p class="sr-only" id="key-help">Tap the keys in order, or use your keyboard. Use the left and right arrows to move between keys. Escape cancels.</p>
-  <fieldset class="board" aria-label="Practice Wrapper shortcuts" aria-describedby="key-help">
+  <p class="sr-only" id="key-help">{text.keyHelp}</p>
+  <fieldset class="board" aria-label={text.board} aria-describedby="key-help">
     <button type="button" data-key="escape" class="escape" aria-label="Escape">
       <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M0 0H16V4H4V16H0ZM6 6H16V16H6Z"></path></svg>
     </button>
@@ -59,7 +66,7 @@ const bottom = ["Z", "X", "C", "V", "B", "N", "M", ",", ".", "/"];
       <button type="button" data-action={key} aria-controls="demo session" hidden>
         <span>{label}</span>
         <span class="chord">
-          <kbd>Ctrl</kbd> + <kbd aria-label="backslash">\</kbd> then <kbd>{key.toUpperCase()}</kbd>
+          <kbd>Ctrl</kbd> + <kbd aria-label="backslash">\</kbd> {text.then} <kbd>{key.toUpperCase()}</kbd>
         </span>
       </button>
     ))}

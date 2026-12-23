@@ -24,6 +24,9 @@ Other terminals on the same machine can attach to it. When you share it, devices
 you have paired can open it too: another computer running `wrapper`, or the
 [iOS viewer](#ios-viewer).
 
+A coding agent needs no Wrapper plugin. Wrapper shares the terminal the agent
+already runs in, so a paired device can follow the run and answer its prompts.
+
 - **Your real shell.** Prompt, plugins, history, files, and credentials stay on
   your computer.
 - **One binary.** macOS and Linux, arm64 and x86_64. Windows runs the Linux

@@ -26,7 +26,7 @@ pub fn banner() -> String {
     };
     let reset = if amber.is_empty() { "" } else { "\x1b[0m" };
     format!(
-        "████████\n██ {amber}▄▄▄▄▄{reset}  wrapper\n██ {amber}█████{reset}  Your terminal, on your phone.\n██ {amber}█████{reset}"
+        "████████\n██ {amber}▄▄▄▄▄{reset}  wrapper\n██ {amber}█████{reset}  Agents and terminals, on your phone.\n██ {amber}█████{reset}"
     )
 }
 

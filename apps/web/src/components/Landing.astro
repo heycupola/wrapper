@@ -1,0 +1,156 @@
+---
+import Demo from "./Demo.astro";
+import Install from "./Install.astro";
+import Keyboard from "./Keyboard.astro";
+import OsIcon from "./OsIcon.astro";
+import { homeFor, inline } from "../home";
+import { copy } from "../i18n/copy";
+import { homePath, markdownPath, type LocaleId } from "../i18n/locales";
+import Base from "../layouts/Base.astro";
+import { questionsFor } from "../questions";
+import { docs, site } from "../site";
+
+interface Props {
+  locale?: LocaleId;
+  /** `/en/` is an explicit English choice and should not be the canonical home. */
+  explicitEnglish?: boolean;
+}
+
+const { locale = "en", explicitEnglish = false } = Astro.props;
+const text = copy(locale);
+const home = homeFor(locale);
+const questions = questionsFor(locale);
+const { connect, access, viewer } = home;
+const canonical = explicitEnglish ? `${site.url}/` : undefined;
+
+const publisher = { "@type": "Organization", name: "Cupola Labs, LLC", url: "https://cupo.la/" };
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    { "@type": "WebSite", name: "Wrapper", url: `${site.url}${homePath(locale)}`, inLanguage: locale, publisher },
+    {
+      "@type": "SoftwareApplication",
+      name: "Wrapper CLI",
+      description: text.description,
+      operatingSystem: "macOS, Linux, Windows via WSL 2",
+      applicationCategory: "DeveloperApplication",
+      license: `${site.url}/license/`,
+      url: `${site.url}${homePath(locale)}`,
+      image: `${site.url}/og.png`,
+      publisher,
+      offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
+    },
+    {
+      "@type": "FAQPage",
+      mainEntity: questions.map((item) => ({
+        "@type": "Question",
+        name: item.title,
+        acceptedAnswer: { "@type": "Answer", text: item.answer },
+      })),
+    },
+  ],
+};
+---
+
+<Base
+  layout="landing"
+  home
+  locale={locale}
+  homeHref={homePath(locale, explicitEnglish || locale !== "en")}
+  canonical={canonical}
+  noindex={explicitEnglish}
+  markdown={markdownPath(locale)}
+  title={locale === "en" ? undefined : text.title.join(" ")}
+  description={text.description}
+>
+  <Fragment slot="head">
+    <link rel="stylesheet" href="/landing.css" />
+    <link rel="stylesheet" href="/devices.css" />
+    <link rel="preload" href="/fonts/geist-mono-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="modulepreload" href="/player.js" />
+    <script is:inline type="application/json" id="ui-copy" set:html={JSON.stringify(text.demo)} />
+    <script is:inline type="module" src="/demo.js"></script>
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+  </Fragment>
+  <main id="main">
+    <section id="overview" class="hero" aria-labelledby="title" data-session="owner">
+      <div class="intro">
+        <h1 id="title">{home.title[0]}<br />{home.title[1]}</h1>
+        <p>{home.lead}</p>
+      </div>
+      <Demo locale={locale} />
+      <Install locale={locale} />
+    </section>
+
+    <section id="connect" class="paths" aria-labelledby="connect-title">
+      <div class="description">
+        <h2 id="connect-title">{connect.title}</h2>
+        <p>{connect.lead}</p>
+      </div>
+      <ul class="path-list">
+        {connect.paths.map((path) => (
+          <li>
+            <span class="eyebrow">{path.device}</span>
+            <h3>{path.title}</h3>
+            <p>{path.text}</p>
+            <pre><code>{path.commands.map((line) => <span>{line}</span>)}</code></pre>
+            <a class="text-link" href={path.href}>{path.link} <span aria-hidden="true">{path.href.startsWith("#") ? "↓" : "↗"}</span></a>
+          </li>
+        ))}
+      </ul>
+    </section>
+
+    <section id="access" class="spread" aria-labelledby="access-title">
+      <div class="description">
+        <h2 id="access-title">{access.title}</h2>
+        {access.text.map((item) => <p set:html={inline(item)} />)}
+        <div class="guides">
+          {access.guides.map((guide) => (
+            <a class="text-link" href={guide.href}>{guide.label} <span aria-hidden="true">↗</span></a>
+          ))}
+        </div>
+      </div>
+      <Keyboard locale={locale} />
+      <noscript><a class="text-link" href={`${docs}/guides/local-attach.html#in-session-keys`}>{text.keyboardLink} ↗</a></noscript>
+    </section>
+
+    <section id="viewer" class="spread viewer" aria-labelledby="viewer-title">
+      <div class="description">
+        <h2 id="viewer-title">{viewer.title}</h2>
+        {viewer.text.map((item) => <p>{item}</p>)}
+        <div class="guides">
+          <a class="text-link" href={viewer.guide.href}>{viewer.guide.label} <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <div class="store-link">
+        <a class="store" href={viewer.store.href}>
+          <OsIcon name="apple" />
+          <span class="store-name">{viewer.store.name}<small>{viewer.store.detail}</small></span>
+          <span class="action" aria-hidden="true">↗</span>
+        </a>
+        <p class="fine">{viewer.note}</p>
+      </div>
+    </section>
+
+    <section id="questions" class="spread faq" aria-labelledby="questions-title">
+      <div class="description">
+        <h2 id="questions-title">{home.questions.title}</h2>
+        <a class="text-link" href={home.questions.support.href}>{home.questions.support.label} <span aria-hidden="true">→</span></a>
+        <img src="/shelly.svg" width="196" height="154" alt="" loading="lazy" />
+      </div>
+      <div class="questions">
+        {
+          questions.map((item) => (
+            <details name="faq">
+              <summary>{item.title}</summary>
+              <p>
+                {item.answer}
+                {item.guide && <> <a href={`${docs}/guides/${item.guide}.html`}>{item.link} ↗</a></>}
+              </p>
+            </details>
+          ))
+        }
+      </div>
+    </section>
+  </main>
+</Base>
