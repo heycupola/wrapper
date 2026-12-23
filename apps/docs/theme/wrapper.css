@@ -834,6 +834,8 @@ img {
     /* Long CLI commands must leave room for their explanations on phones. */
     table :is(td, th) { padding-inline: 8px; }
     table td { overflow-wrap: anywhere; }
+    /* Four columns or more have no room left for words: scroll sideways instead. */
+    table:has(th:nth-child(4)) { min-width: 640px; }
     table td:first-child code { white-space: normal; }
     .search-button kbd,
     #mdbook-menu-bar .right-buttons > a:is(.site-link, .print-link) { display: none; }
