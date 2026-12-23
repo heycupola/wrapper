@@ -5,6 +5,10 @@ the tests from your laptop. All three views use the same checkout, tools,
 and running agent. Wrapper shares the terminal, so the agent doesn't need
 a plugin.
 
+Claude Code and Codex have remote features of their own.
+[Compare them with Wrapper](https://wrapper.sh/compare/) if you're still
+choosing.
+
 ## Before you start
 
 On the computer with your code, [install Wrapper](installation.md).

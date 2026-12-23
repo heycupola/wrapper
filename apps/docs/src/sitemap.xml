@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url><loc>https://docs.wrapper.sh/</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/installation.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/windows.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/classic.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/local-attach.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/remote-share.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/mobile-viewer.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/ai-coding.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/linux-remote.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/guides/devices.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/reference/transports.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/configuration/security.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/reference/cli.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/configuration/environment.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/troubleshooting.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/reference/architecture.html</loc></url>
+  <url><loc>https://docs.wrapper.sh/development/setup.html</loc></url>
+</urlset>

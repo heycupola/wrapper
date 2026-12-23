@@ -5,14 +5,14 @@ import Keyboard from "./Keyboard.astro";
 import OsIcon from "./OsIcon.astro";
 import { homeFor, inline } from "../home";
 import { copy } from "../i18n/copy";
-import { homePath, markdownPath, type LocaleId } from "../i18n/locales";
+import { homePath, localeInfo, markdownPath, type LocaleId } from "../i18n/locales";
 import Base from "../layouts/Base.astro";
 import { questionsFor } from "../questions";
-import { docs, site } from "../site";
+import { docs, organization, site, website } from "../site";
 
 interface Props {
   locale?: LocaleId;
-  /** `/en/` is an explicit English choice and should not be the canonical home. */
+  /** `/en/` is an explicit English choice. Its canonical URL is `/`, so links to it count for the home page. */
   explicitEnglish?: boolean;
 }
 
@@ -23,13 +23,14 @@ const questions = questionsFor(locale);
 const { connect, access, viewer } = home;
 const canonical = explicitEnglish ? `${site.url}/` : undefined;
 
-const publisher = { "@type": "Organization", name: "Cupola Labs, LLC", url: "https://cupo.la/" };
+const publisher = organization;
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", name: "Wrapper", url: `${site.url}${homePath(locale)}`, inLanguage: locale, publisher },
+    website,
     {
       "@type": "SoftwareApplication",
+      "@id": `${site.url}/#cli`,
       name: "Wrapper CLI",
       description: text.description,
       operatingSystem: "macOS, Linux, Windows via WSL 2",
@@ -37,9 +38,28 @@ const structuredData = {
       license: `${site.url}/license/`,
       url: `${site.url}${homePath(locale)}`,
       image: `${site.url}/og.png`,
+      inLanguage: localeInfo(locale).html,
+      ...(site.cliRelease && { softwareVersion: site.cliRelease.slice(1) }),
+      downloadUrl: `${site.docs}/guides/installation.html`,
+      softwareHelp: `${site.docs}/`,
+      sameAs: site.repo,
       publisher,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
+    // The viewer is described as a product only once people can buy it.
+    ...(site.appStore ? [{
+      "@type": "MobileApplication",
+      "@id": `${site.url}/#viewer-app`,
+      name: "Wrapper",
+      description: viewer.text[0],
+      operatingSystem: "iOS 18, iPadOS 18",
+      applicationCategory: "DeveloperApplication",
+      url: `${site.url}${homePath(locale)}#viewer`,
+      installUrl: site.appStore,
+      image: `${site.url}/icon-512.png`,
+      publisher,
+      offers: { "@type": "Offer", price: site.viewerPrice.match(/[\d.]+/)?.[0], priceCurrency: "USD", url: site.appStore },
+    }] : []),
     {
       "@type": "FAQPage",
       mainEntity: questions.map((item) => ({
@@ -58,9 +78,7 @@ const structuredData = {
   locale={locale}
   homeHref={homePath(locale, explicitEnglish || locale !== "en")}
   canonical={canonical}
-  noindex={explicitEnglish}
   markdown={markdownPath(locale)}
-  title={locale === "en" ? undefined : text.title.join(" ")}
   description={text.description}
 >
   <Fragment slot="head">
@@ -145,7 +163,7 @@ const structuredData = {
               <summary>{item.title}</summary>
               <p>
                 {item.answer}
-                {item.guide && <> <a href={`${docs}/guides/${item.guide}.html`}>{item.link} ↗</a></>}
+                {item.guide && <> <a href={item.guide}>{item.link} {item.guide.startsWith("/") ? "→" : "↗"}</a></>}
               </p>
             </details>
           ))

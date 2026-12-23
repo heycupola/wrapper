@@ -231,6 +231,13 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
 .prose p, .prose li { line-height: 1.75; margin-top: 16px; overflow-wrap: anywhere; }
 .prose p a, .prose li a { text-decoration: underline; text-underline-offset: 4px; }
 .prose code { padding: 2px 5px; border-radius: 4px; background: var(--well); }
+.prose pre { overflow-x: auto; margin: 18px 0 0; padding: 14px 16px; border-radius: 8px; background: var(--well); }
+.prose pre code { padding: 0; background: none; }
+.prose h3 { margin-top: 32px; font-size: 1.15rem; }
+.prose img { width: 100%; height: auto; margin-top: 28px; border: 1px solid var(--line); border-radius: 12px; }
+.prose table { display: block; overflow-x: auto; margin-top: 24px; border-collapse: collapse; font-size: .92rem; line-height: 1.5; }
+.prose th, .prose td { min-width: 9.5rem; padding: 10px 14px 10px 0; border-bottom: 1px solid var(--line); text-align: start; vertical-align: top; }
+.prose :is(th, td):first-child { min-width: 7.5rem; font-weight: 650; }
 .license-text {
   white-space: pre-wrap;
   overflow-wrap: anywhere;

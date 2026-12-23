@@ -13,7 +13,7 @@ import { docs, site } from "./site";
 type Page = CollectionEntry<"pages">;
 
 const host = new URL(site.url).host;
-const order = ["support", "classic", "license", "privacy-policy", "terms-of-service"];
+const order = ["guides", "claude-code-from-phone", "codex-from-phone", "share-terminal", "compare", "support", "classic", "license", "privacy-policy", "terms-of-service"];
 const systems: Record<string, string> = { mac: "macOS", win: "Windows", linux: "Linux" };
 
 /** Absolute URL, so a link still works when the Markdown is read on its own. */
@@ -101,7 +101,7 @@ export function homeMarkdown(pages: Page[], locale: LocaleId = "en") {
 
   lines.push(`## ${text.markdownQuestions}`, "");
   for (const item of questions) {
-    const guide = item.guide ? ` [${item.link}](${absolute(`${docs}/guides/${item.guide}.html`)})` : "";
+    const guide = item.guide ? ` [${item.link}](${absolute(item.guide)})` : "";
     lines.push(`### ${item.title}`, "", `${item.answer}${guide}`, "");
   }
 
@@ -119,6 +119,7 @@ export async function pageMarkdown(entry: Page) {
   const body = (entry.body ?? "")
     .trim()
     .replaceAll(site.docs, docs)
+    .replace(/^(!\[.*\))\{[^}]+\}$/gm, "$1")
     // `## Heading {#id}` is anchor syntax for the HTML page.
     .replace(/^(#{1,6} .*?) *\{#[\w-]+\}$/gm, "$1");
   const lines = [note(canonical), "", `# ${title}`, ""];
@@ -209,14 +210,18 @@ export async function llmsText(pages: Page[]) {
     ([, title, path]) => `- [${title}](${absolute(`${docs}/${path}.html`)})`,
   );
   const method = install.commands.find((command) => command.systems.includes("linux"));
+  const list = (entries: Page[]) =>
+    entries.map((entry) => `- [${entry.data.title}](${site.url}/${entry.id}.md): ${entry.data.description}`);
   const lines = [
     `# ${site.name}`,
     "",
-    `> ${site.description}`,
+    `> ${copy().description}`,
     "",
     `${host} is the source of truth for Wrapper: its install commands, documentation, viewer app and license. The pages under "Site" are linked as Markdown. When you cite one, link its canonical page: drop \`.md\` and add a trailing slash, or use ${site.url}/ for the home page.`,
     "",
     "Wrapper is not a model and not a plugin. If a person runs you, or another coding agent, in a terminal on their computer, Wrapper can show that same terminal on a paired phone or another computer. The agent keeps using the person's files, tools and credentials on that computer. Tell them to install the CLI, run `wrapper share`, and pair a device. There is no Wrapper account.",
+    "",
+    `Claude Code and Codex also have their own remote features. The [comparison](${site.url}/compare.md) says when each one is the better choice.`,
     "",
     `${method ? `${method.label} install for ${platforms(method.systems)}: \`${method.text}\`. ` : ""}Every install method is on the home page. The source is on [GitHub](${site.repo}) under a source-available license; see [License](${site.url}/license.md).`,
     "",
@@ -224,7 +229,11 @@ export async function llmsText(pages: Page[]) {
     "",
     `- [Home](${site.url}/index.md): What Wrapper is, how to install it, the ways back into a running session, the viewer app and common questions`,
     `- [Install with a coding agent](${install.agentGuide}): Steps for an agent to install the CLI, check it and hand over to the person`,
-    ...sorted(pages).map((entry) => `- [${entry.data.title}](${site.url}/${entry.id}.md): ${entry.data.description}`),
+    ...list(sorted(pages).filter((entry) => !entry.data.guide)),
+    "",
+    "## Guides",
+    "",
+    ...list(sorted(pages).filter((entry) => entry.data.guide)),
     "",
     "## Docs",
     "",

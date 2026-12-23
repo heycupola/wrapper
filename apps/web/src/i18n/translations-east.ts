@@ -3,8 +3,8 @@ import type { Copy } from "./copy";
 export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Hant" | "id" | "vi", Copy> = {
   uk: {
     description:
-      "Стежте за агентом програмування або будь-якою сесією термінала з іншого комп’ютера чи з телефона. Вона й далі працює на Mac, Linux-хості, VPS або Windows через WSL 2. Облікового запису Wrapper немає.",
-    headline: "Wrapper — Почніть тут. Продовжіть будь-де.",
+      "Запускайте Claude Code, Codex або будь-яку сесію термінала на Mac, Linux, VPS чи Windows (WSL 2). Повертайтеся до неї наживо з телефона або іншого комп’ютера. Без облікового запису Wrapper.",
+    headline: "Wrapper — Claude Code, Codex і термінал із телефона",
     title: ["Почніть тут.", "Продовжіть будь-де."],
     lead: "Запустіть Claude Code, Codex або будь-яку команду термінала на Mac, Linux-машині чи VPS. Поверніться до тієї самої живої сесії з іншого ноутбука чи з телефона. Обліковий запис Wrapper між вами не потрібен.",
     nav: {
@@ -18,6 +18,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "зірка",
       stars: "зірки",
       faq: "Питання",
+      guides: "Посібники",
       classic: "Classic",
       support: "Підтримка",
       license: "Ліцензія",
@@ -80,6 +81,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "Усе, що можна запустити в терміналі. Стежте за агентом програмування зі ШІ, редагуйте файл у Vim або перевіряйте збірку. Wrapper ділиться самим терміналом, тож немає плагіна чи списку підтримуваних інструментів.",
         link: "Використовувати агента віддалено",
+      },
+      {
+        title: "Чим Wrapper відрізняється від Claude Code Remote Control?",
+        answer:
+          "Remote Control — частина Claude Code і працює через сервери Anthropic. Wrapper ділиться самим терміналом, тож в одному застосунку видно Claude Code, Codex, оболонку або збірку. Ваші пристрої під’єднуються до вашого комп’ютера, без облікового запису Wrapper.",
+        link: "Порівняти варіанти",
       },
       {
         title: "Чи потрібен обліковий запис Wrapper?",
@@ -218,8 +225,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   ar: {
     description:
-      "تابع وكيل برمجة، أو أي جلسة طرفية، من حاسوب آخر أو من هاتفك. تبقى الجلسة تعمل على Mac أو مضيف Linux أو VPS أو Windows عبر WSL 2. لا حاجة إلى حساب Wrapper.",
-    headline: "Wrapper — ابدأ هنا. تابع من أي مكان.",
+      "شغّل Claude Code أو Codex أو أي جلسة طرفية على Mac أو Linux أو VPS أو Windows (WSL 2)، ثم عُد إليها مباشرةً من هاتفك أو من حاسوب آخر. لا حاجة إلى حساب Wrapper.",
+    headline: "Wrapper — ‏Claude Code وCodex والطرفية من هاتفك",
     title: ["ابدأ هنا.", "تابع من أي مكان."],
     lead: "شغّل Claude Code أو Codex أو أي أمر طرفية على Mac أو جهاز Linux أو VPS. عد إلى الجلسة الحية نفسها من حاسوب محمول آخر أو من هاتفك. لا يوجد حساب Wrapper بينهما.",
     nav: {
@@ -233,6 +240,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "نجمة",
       stars: "نجوم",
       faq: "الأسئلة الشائعة",
+      guides: "أدلة",
       classic: "Classic",
       support: "الدعم",
       license: "الترخيص",
@@ -295,6 +303,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "أي شيء يمكنك تشغيله في طرفيتك. تابع وكيل برمجة بالذكاء الاصطناعي، أو حرّر ملفًا في Vim، أو تحقق من بناء. يشارك Wrapper الطرفية نفسها، لذلك لا توجد إضافة ولا قائمة أدوات مدعومة.",
         link: "استخدم وكيلًا عن بُعد",
+      },
+      {
+        title: "ما الفرق بين Wrapper وClaude Code Remote Control؟",
+        answer:
+          "‏Remote Control جزء من Claude Code ويمر عبر خوادم Anthropic. أما Wrapper فيشارك الطرفية نفسها، لذلك يتابع تطبيق واحد Claude Code أو Codex أو صدفة أو عملية بناء. تتصل أجهزتك بحاسوبك أنت، من دون حساب Wrapper.",
+        link: "قارن الخيارات",
       },
       {
         title: "هل أحتاج إلى حساب Wrapper؟",
@@ -433,8 +447,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   hi: {
     description:
-      "किसी कोडिंग एजेंट या किसी भी टर्मिनल सत्र को दूसरे कंप्यूटर या अपने फ़ोन से देखें। यह आपके Mac, Linux होस्ट, VPS या WSL 2 वाले Windows पर चलता रहता है। Wrapper खाते की ज़रूरत नहीं।",
-    headline: "Wrapper — यहाँ शुरू करें। कहीं से भी जारी रखें।",
+      "Claude Code, Codex या कोई भी टर्मिनल सत्र अपने Mac, Linux, VPS या Windows (WSL 2) पर चलाएँ। फिर फ़ोन या दूसरे कंप्यूटर से उसी लाइव सत्र पर लौटें। Wrapper खाते की ज़रूरत नहीं।",
+    headline: "Wrapper — फ़ोन से Claude Code, Codex और टर्मिनल",
     title: ["यहाँ शुरू करें।", "कहीं से भी जारी रखें।"],
     lead: "Claude Code, Codex या कोई भी टर्मिनल कमांड अपने Mac, Linux मशीन या VPS पर चलाएँ। उसी जीवंत सत्र में दूसरे लैपटॉप या अपने फ़ोन से लौटें। बीच में Wrapper खाता नहीं है।",
     nav: {
@@ -448,6 +462,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "स्टार",
       stars: "स्टार",
       faq: "सामान्य प्रश्न",
+      guides: "गाइड",
       classic: "Classic",
       support: "सहायता",
       license: "लाइसेंस",
@@ -510,6 +525,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "वह सब जो आप अपने टर्मिनल में चला सकते हैं। किसी एआई कोडिंग एजेंट को देखें, Vim में फ़ाइल संपादित करें या बिल्ड जाँचें। Wrapper स्वयं टर्मिनल साझा करता है, इसलिए कोई प्लगइन या समर्थित टूल सूची नहीं है।",
         link: "एजेंट को दूर से इस्तेमाल करें",
+      },
+      {
+        title: "Wrapper, Claude Code Remote Control से कैसे अलग है?",
+        answer:
+          "Remote Control, Claude Code का हिस्सा है और Anthropic के सर्वरों से होकर चलता है। Wrapper स्वयं टर्मिनल साझा करता है, इसलिए एक ही ऐप में Claude Code, Codex, शेल या बिल्ड देख सकते हैं। आपके डिवाइस सीधे आपके अपने कंप्यूटर से जुड़ते हैं, Wrapper खाते के बिना।",
+        link: "विकल्पों की तुलना करें",
       },
       {
         title: "क्या मुझे Wrapper खाता चाहिए?",
@@ -648,8 +669,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   ja: {
     description:
-      "コーディングエージェントや任意のターミナルセッションを、別のコンピュータやスマートフォンから追えます。セッションは Mac、Linux ホスト、VPS、または WSL 2 経由の Windows で動き続けます。Wrapper のアカウントは不要です。",
-    headline: "Wrapper — ここで始める。どこでも再開する。",
+      "Claude Code、Codex、任意のターミナルセッションを Mac、Linux、VPS、Windows（WSL 2）で実行し、スマートフォンや別のコンピュータから同じライブセッションに戻れます。Wrapper のアカウントは不要です。",
+    headline: "Wrapper — Claude Code や Codex、ターミナルをスマホから",
     title: ["ここで始める。", "どこでも再開する。"],
     lead: "Claude Code、Codex、または任意のターミナルコマンドを Mac、Linux マシン、VPS で実行します。同じライブセッションに、別のノート PC やスマートフォンから戻れます。間に Wrapper のアカウントは入りません。",
     nav: {
@@ -663,6 +684,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "スター",
       stars: "スター",
       faq: "よくある質問",
+      guides: "ガイド",
       classic: "Classic",
       support: "サポート",
       license: "ライセンス",
@@ -725,6 +747,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "ターミナルで実行できるものなら何でも使えます。AI コーディングエージェントを追う、Vim でファイルを編集する、ビルドを確認する、といった作業です。Wrapper はターミナルそのものを共有するため、プラグインや対応ツール一覧はありません。",
         link: "エージェントを遠隔で使う",
+      },
+      {
+        title: "Claude Code Remote Control とは何が違いますか？",
+        answer:
+          "Remote Control は Claude Code の機能で、Anthropic のサーバーを経由します。Wrapper はターミナルそのものを共有するため、1 つのアプリで Claude Code、Codex、シェル、ビルドを追えます。デバイスはあなた自身のコンピュータに接続し、Wrapper のアカウントは不要です。",
+        link: "選択肢を比較する",
       },
       {
         title: "Wrapper のアカウントは必要ですか？",
@@ -863,8 +891,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   ko: {
     description:
-      "코딩 에이전트나 어떤 터미널 세션이든 다른 컴퓨터나 휴대폰에서 따라갈 수 있습니다. 세션은 Mac, Linux 호스트, VPS 또는 WSL 2를 통한 Windows에서 계속 실행됩니다. Wrapper 계정은 필요 없습니다.",
-    headline: "Wrapper — 여기서 시작하세요. 어디서든 이어가세요.",
+      "Claude Code, Codex 또는 어떤 터미널 세션이든 Mac, Linux, VPS, Windows(WSL 2)에서 실행하세요. 휴대폰이나 다른 컴퓨터에서 같은 라이브 세션으로 돌아올 수 있습니다. Wrapper 계정은 필요 없습니다.",
+    headline: "Wrapper — 휴대폰에서 쓰는 Claude Code, Codex, 터미널",
     title: ["여기서 시작하세요.", "어디서든 이어가세요."],
     lead: "Claude Code, Codex 또는 어떤 터미널 명령이든 Mac, Linux 머신 또는 VPS에서 실행하세요. 같은 라이브 세션에 다른 노트북이나 휴대폰에서 다시 들어오세요. 중간에 Wrapper 계정은 없습니다.",
     nav: {
@@ -878,6 +906,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "스타",
       stars: "스타",
       faq: "자주 묻는 질문",
+      guides: "가이드",
       classic: "Classic",
       support: "지원",
       license: "라이선스",
@@ -940,6 +969,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "터미널에서 실행할 수 있는 것이면 무엇이든 됩니다. AI 코딩 에이전트를 따라가거나, Vim에서 파일을 편집하거나, 빌드를 확인할 수 있습니다. Wrapper는 터미널 자체를 공유하므로 플러그인이나 지원 도구 목록이 없습니다.",
         link: "에이전트를 원격으로 사용",
+      },
+      {
+        title: "Claude Code Remote Control과 무엇이 다른가요?",
+        answer:
+          "Remote Control은 Claude Code의 기능이며 Anthropic 서버를 거칩니다. Wrapper는 터미널 자체를 공유하므로 앱 하나로 Claude Code, Codex, 셸, 빌드를 따라갈 수 있습니다. 기기는 내 컴퓨터에 연결되며 Wrapper 계정은 필요 없습니다.",
+        link: "옵션 비교하기",
       },
       {
         title: "Wrapper 계정이 필요한가요?",
@@ -1078,8 +1113,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   "zh-Hans": {
     description:
-      "从另一台电脑或手机跟进编码代理，或任何终端会话。会话会继续在你的 Mac、Linux 主机、VPS，或通过 WSL 2 的 Windows 上运行。无需 Wrapper 账号。",
-    headline: "Wrapper — 从这里开始。随处继续。",
+      "在你的 Mac、Linux 主机、VPS 或 Windows（WSL 2）上运行 Claude Code、Codex 或任何终端会话，再用手机或另一台电脑回到同一个实时会话。无需 Wrapper 账号。",
+    headline: "Wrapper — 用手机操作 Claude Code、Codex 和终端",
     title: ["从这里开始。", "随处继续。"],
     lead: "在 Mac、Linux 机器或 VPS 上运行 Claude Code、Codex 或任何终端命令。从另一台笔记本电脑或手机回到同一个实时会话。中间没有 Wrapper 账号。",
     nav: {
@@ -1093,6 +1128,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "星标",
       stars: "星标",
       faq: "常见问题",
+      guides: "指南",
       classic: "Classic",
       support: "支持",
       license: "许可证",
@@ -1155,6 +1191,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "任何能在终端里运行的东西。跟进 AI 编码代理、在 Vim 中编辑文件，或检查一次构建。Wrapper 共享的是终端本身，因此没有插件，也没有受支持工具列表。",
         link: "远程使用代理",
+      },
+      {
+        title: "Wrapper 与 Claude Code Remote Control 有什么不同？",
+        answer:
+          "Remote Control 是 Claude Code 的一部分，经由 Anthropic 的服务器。Wrapper 共享的是终端本身，因此一个应用就能跟进 Claude Code、Codex、命令行或构建。你的设备连接到你自己的电脑，无需 Wrapper 账号。",
+        link: "比较各种方案",
       },
       {
         title: "我需要 Wrapper 账号吗？",
@@ -1292,8 +1334,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   "zh-Hant": {
     description:
-      "從另一部電腦或手機跟進程式代理，或任何終端機工作階段。工作階段會繼續在你的 Mac、Linux 主機、VPS，或透過 WSL 2 的 Windows 上執行。不需要 Wrapper 帳號。",
-    headline: "Wrapper — 從這裡開始。隨處接續。",
+      "在你的 Mac、Linux 主機、VPS 或 Windows（WSL 2）上執行 Claude Code、Codex 或任何終端機工作階段，再用手機或另一部電腦回到同一個即時工作階段。不需要 Wrapper 帳號。",
+    headline: "Wrapper — 用手機操作 Claude Code、Codex 和終端機",
     title: ["從這裡開始。", "隨處接續。"],
     lead: "在 Mac、Linux 機器或 VPS 上執行 Claude Code、Codex 或任何終端機指令。從另一部筆記型電腦或手機回到同一個即時工作階段。中間沒有 Wrapper 帳號。",
     nav: {
@@ -1307,6 +1349,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "星標",
       stars: "星標",
       faq: "常見問題",
+      guides: "指南",
       classic: "Classic",
       support: "支援",
       license: "授權",
@@ -1369,6 +1412,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "任何能在終端機執行的東西。跟進程式代理、在 Vim 編輯檔案，或檢查一次建置。Wrapper 分享的是終端機本身，因此沒有外掛，也沒有支援工具清單。",
         link: "遠端使用代理",
+      },
+      {
+        title: "Wrapper 與 Claude Code Remote Control 有什麼不同？",
+        answer:
+          "Remote Control 是 Claude Code 的一部分，會經過 Anthropic 的伺服器。Wrapper 分享的是終端機本身，因此一個 App 就能跟進 Claude Code、Codex、命令列或建置。你的裝置連線到你自己的電腦，不需要 Wrapper 帳號。",
+        link: "比較各種方案",
       },
       {
         title: "我需要 Wrapper 帳號嗎？",
@@ -1506,8 +1555,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   id: {
     description:
-      "Ikuti agen pengodean, atau sesi terminal apa pun, dari komputer lain atau ponsel Anda. Sesi tetap berjalan di Mac, host Linux, VPS, atau Windows melalui WSL 2. Tidak perlu akun Wrapper.",
-    headline: "Wrapper — Mulai di sini. Lanjutkan di mana saja.",
+      "Jalankan Claude Code, Codex, atau sesi terminal apa pun di Mac, Linux, VPS, atau Windows (WSL 2). Kembali ke sesi langsung itu dari ponsel atau komputer lain. Tidak perlu akun Wrapper.",
+    headline: "Wrapper — Claude Code, Codex, dan terminal dari ponsel",
     title: ["Mulai di sini.", "Lanjutkan di mana saja."],
     lead: "Jalankan Claude Code, Codex, atau perintah terminal apa pun di Mac, mesin Linux, atau VPS. Masuk lagi ke sesi langsung yang sama dari laptop lain atau ponsel Anda. Tidak ada akun Wrapper di antaranya.",
     nav: {
@@ -1521,6 +1570,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "bintang",
       stars: "bintang",
       faq: "Tanya jawab",
+      guides: "Panduan",
       classic: "Classic",
       support: "Dukungan",
       license: "Lisensi",
@@ -1583,6 +1633,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "Apa pun yang bisa Anda jalankan di terminal. Ikuti agen pengodean AI, sunting berkas di Vim, atau periksa sebuah hasil bangun. Wrapper membagikan terminal itu sendiri, jadi tidak ada pengaya atau daftar alat yang didukung.",
         link: "Gunakan agen dari jarak jauh",
+      },
+      {
+        title: "Apa bedanya Wrapper dengan Claude Code Remote Control?",
+        answer:
+          "Remote Control adalah bagian dari Claude Code dan melewati server Anthropic. Wrapper membagikan terminal itu sendiri, jadi satu aplikasi bisa mengikuti Claude Code, Codex, shell, atau proses build. Perangkat Anda terhubung ke komputer Anda sendiri, tanpa akun Wrapper.",
+        link: "Bandingkan pilihannya",
       },
       {
         title: "Apakah saya perlu akun Wrapper?",
@@ -1721,8 +1777,8 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
   },
   vi: {
     description:
-      "Theo dõi một tác nhân lập trình, hoặc bất kỳ phiên terminal nào, từ máy tính khác hoặc điện thoại của bạn. Phiên vẫn chạy trên Mac, máy chủ Linux, VPS hoặc Windows qua WSL 2. Không cần tài khoản Wrapper.",
-    headline: "Wrapper — Bắt đầu tại đây. Tiếp tục ở bất cứ đâu.",
+      "Chạy Claude Code, Codex hoặc bất kỳ phiên terminal nào trên Mac, Linux, VPS hoặc Windows (WSL 2). Quay lại đúng phiên đang chạy từ điện thoại hoặc máy tính khác. Không cần tài khoản Wrapper.",
+    headline: "Wrapper — Claude Code, Codex và terminal từ điện thoại",
     title: ["Bắt đầu tại đây.", "Tiếp tục ở bất cứ đâu."],
     lead: "Chạy Claude Code, Codex hoặc bất kỳ lệnh terminal nào trên Mac, máy Linux hoặc VPS. Quay lại cùng phiên trực tiếp từ laptop khác hoặc điện thoại của bạn. Không có tài khoản Wrapper ở giữa.",
     nav: {
@@ -1736,6 +1792,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       star: "sao",
       stars: "sao",
       faq: "Câu hỏi thường gặp",
+      guides: "Hướng dẫn",
       classic: "Classic",
       support: "Hỗ trợ",
       license: "Giấy phép",
@@ -1798,6 +1855,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "Bất cứ thứ gì bạn chạy được trong terminal. Theo dõi tác nhân lập trình AI, sửa tệp trong Vim hoặc kiểm tra một bản dựng. Wrapper chia sẻ chính terminal, nên không có tiện ích hay danh sách công cụ được hỗ trợ.",
         link: "Dùng tác nhân từ xa",
+      },
+      {
+        title: "Wrapper khác Claude Code Remote Control ở điểm nào?",
+        answer:
+          "Remote Control là một phần của Claude Code và đi qua máy chủ của Anthropic. Wrapper chia sẻ chính terminal, nên một ứng dụng theo dõi được Claude Code, Codex, shell hoặc một bản dựng. Thiết bị của bạn kết nối tới máy tính của chính bạn, không cần tài khoản Wrapper.",
+        link: "So sánh các lựa chọn",
       },
       {
         title: "Tôi có cần tài khoản Wrapper không?",

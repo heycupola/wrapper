@@ -8,8 +8,8 @@ type Other = Exclude<LocaleId, "en">;
 export const translations: Record<Other, Copy> = {
   tr: {
     description:
-      "Bir kodlama ajanını veya herhangi bir terminal oturumunu başka bir bilgisayardan ya da telefonunuzdan izleyin. Oturum Mac, Linux, VPS veya WSL 2 ile Windows üzerinde çalışmaya devam eder. Wrapper hesabı yok.",
-    headline: "Wrapper — Burada başlayın. Her yerden devam edin.",
+      "Claude Code, Codex veya herhangi bir terminal oturumunu Mac, Linux, VPS ya da Windows (WSL 2) üzerinde çalıştırın. Aynı canlı oturuma telefonunuzdan veya başka bir bilgisayardan dönün. Wrapper hesabı yok.",
+    headline: "Wrapper — Telefonunuzdan Claude Code, Codex ve terminal",
     title: ["Burada başlayın.", "Her yerden devam edin."],
     lead: "Claude Code, Codex veya herhangi bir terminal komutunu Mac, Linux makine veya VPS üzerinde çalıştırın. Aynı canlı oturuma başka bir dizüstünden veya telefonunuzdan dönün. Arada Wrapper hesabı yok.",
     nav: {
@@ -23,6 +23,7 @@ export const translations: Record<Other, Copy> = {
       star: "yıldız",
       stars: "yıldız",
       faq: "SSS",
+      guides: "Rehberler",
       classic: "Classic",
       support: "Destek",
       license: "Lisans",
@@ -85,6 +86,12 @@ export const translations: Record<Other, Copy> = {
         answer:
           "Terminalde çalıştırabildiğiniz her şeyi. Bir yapay zeka kodlama ajanını izleyin, Vim’de dosya düzenleyin veya bir derlemeyi kontrol edin. Wrapper terminalin kendisini paylaşır; eklenti veya desteklenen araç listesi yoktur.",
         link: "Bir ajanı uzaktan kullanın",
+      },
+      {
+        title: "Wrapper’ın Claude Code Remote Control’dan farkı ne?",
+        answer:
+          "Remote Control, Claude Code’un bir parçasıdır ve Anthropic’in sunucuları üzerinden çalışır. Wrapper terminalin kendisini paylaşır; tek uygulamayla Claude Code’u, Codex’i, bir kabuğu veya bir derlemeyi izlersiniz. Cihazlarınız kendi bilgisayarınıza bağlanır, Wrapper hesabı gerekmez.",
+        link: "Seçenekleri karşılaştırın",
       },
       {
         title: "Wrapper hesabı gerekir mi?",

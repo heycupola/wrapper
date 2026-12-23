@@ -71,8 +71,15 @@ social image, then rebuild both sites before running `check-sites`.
   see `static/fonts/WEBFONTS.txt` for the font credits and license.
 
 Each page sets its title, description, canonical URL, Open Graph and Twitter
-tags. The home page also carries `WebSite`, `SoftwareApplication` and
-`FAQPage` structured data. The canonical host is `https://wrapper.sh`;
+tags. The home page's title and description are `headline` and `description`
+in the copy, in every language. The home page also carries `WebSite`,
+`SoftwareApplication` and `FAQPage` structured data. A page in
+`src/content/pages/` with `guide: true` carries `TechArticle` data and is
+listed in `/llms.txt` under Guides. Add its link to `guides.md` too. The
+facts about other products in `compare.md` have a date: check them against
+the linked sources when you change it. `cargo xtask check-sites` fails when
+an indexable page has no canonical URL, title or description of its own, or
+is missing from its sitemap. The canonical host is `https://wrapper.sh`;
 `www.wrapper.sh` redirects to it.
 
 ## Local download preview

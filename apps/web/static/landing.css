@@ -213,7 +213,7 @@ label input {
   border-color: var(--amber);
   color: var(--ink);
 }
-.prompt {
+.command.prompt {
   padding: 10px;
   background: var(--well);
   border: 1px solid var(--line);

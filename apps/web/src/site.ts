@@ -1,9 +1,6 @@
 export const site = {
   url: "https://wrapper.sh",
   name: "Wrapper",
-  headline: "Wrapper — Start here. Pick up anywhere.",
-  description:
-    "Follow a coding agent, or any terminal session, from another computer or your phone. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
   docs: "https://docs.wrapper.sh",
   repo: "https://github.com/heycupola/wrapper",
   // Set this to the verified v-prefixed single-binary release tag after the
@@ -16,6 +13,23 @@ export const site = {
   appStore: "",
   // The yearly subscription's US price, as App Store Connect has it.
   viewerPrice: "$9.99 a year",
+};
+
+/** Structured data that every page's own data refers to. */
+export const organization = {
+  "@type": "Organization",
+  "@id": "https://cupo.la/#organization",
+  name: "Cupola Labs, LLC",
+  url: "https://cupo.la/",
+  sameAs: ["https://github.com/heycupola", "https://x.com/heycupola"],
+};
+export const website = {
+  "@type": "WebSite",
+  "@id": `${site.url}/#website`,
+  name: site.name,
+  alternateName: ["Wrapper CLI", "wrapper.sh"],
+  url: `${site.url}/`,
+  publisher: { "@id": organization["@id"] },
 };
 
 if (site.appStore && !site.appStore.startsWith("https://apps.apple.com/")) {

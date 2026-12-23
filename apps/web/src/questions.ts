@@ -1,7 +1,16 @@
 import { copy } from "./i18n/copy";
 import type { LocaleId } from "./i18n/locales";
+import { docs } from "./site";
 
-const guides = ["ai-coding", undefined, undefined, undefined, "linux-remote", undefined, undefined] as const;
+/** Where each question's link goes, in the order of `questions` in the copy. */
+const guides = [
+  `${docs}/guides/ai-coding.html`,
+  "/compare/",
+  undefined,
+  undefined,
+  undefined,
+  `${docs}/guides/linux-remote.html`,
+];
 
 /** The FAQ section and its FAQPage structured data share this list. */
 export function questionsFor(locale: LocaleId = "en") {

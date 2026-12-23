@@ -18,6 +18,7 @@ export type Copy = {
     star: string;
     stars: string;
     faq: string;
+    guides: string;
     classic: string;
     support: string;
     license: string;
@@ -153,8 +154,8 @@ const storeDetail = site.appStore
 
 export const en: Copy = {
   description:
-    "Follow a coding agent, or any terminal session, from another computer or your phone. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
-  headline: "Wrapper — Start here. Pick up anywhere.",
+    "Run Claude Code, Codex or any terminal session on your Mac, Linux box, VPS or Windows (WSL 2). Rejoin it live from your phone or another computer. No Wrapper account.",
+  headline: "Wrapper — Claude Code, Codex and any terminal from your phone",
   title: ["Start here.", "Pick up anywhere."],
   lead: "Run Claude Code, Codex or any terminal command on your Mac, Linux box or VPS. Rejoin the same live session from another laptop or your phone. No Wrapper account in between.",
   nav: {
@@ -168,6 +169,7 @@ export const en: Copy = {
     star: "star",
     stars: "stars",
     faq: "FAQ",
+    guides: "Guides",
     classic: "Classic",
     support: "Support",
     license: "License",
@@ -231,6 +233,12 @@ export const en: Copy = {
       answer:
         "Anything you can run in your terminal. Follow an AI coding agent, edit a file in Vim or check a build. Wrapper shares the terminal itself, so there’s no plugin or supported-tools list.",
       link: "Use an agent remotely",
+    },
+    {
+      title: "How is Wrapper different from Claude Code Remote Control?",
+      answer:
+        "Remote Control is part of Claude Code and goes through Anthropic’s servers. Wrapper shares the terminal itself, so one app follows Claude Code, Codex, a shell or a build. Your devices connect to your own computer, with no Wrapper account.",
+      link: "Compare the options",
     },
     {
       title: "Do I need a Wrapper account?",
