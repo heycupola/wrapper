@@ -5,6 +5,7 @@ import Keyboard from "./Keyboard.astro";
 import OsIcon from "./OsIcon.astro";
 import { homeFor, inline } from "../home";
 import { copy } from "../i18n/copy";
+import { searchTitles } from "../i18n/search-titles";
 import { homePath, markdownPath, type LocaleId } from "../i18n/locales";
 import Base from "../layouts/Base.astro";
 import { questionsFor } from "../questions";
@@ -27,7 +28,15 @@ const publisher = { "@type": "Organization", name: "Cupola Labs, LLC", url: "htt
 const structuredData = {
   "@context": "https://schema.org",
   "@graph": [
-    { "@type": "WebSite", name: "Wrapper", url: `${site.url}${homePath(locale)}`, inLanguage: locale, publisher },
+    {
+      "@type": "WebSite",
+      name: "Wrapper",
+      // "Wrapper" is also a common word; these tell search engines which one this is.
+      alternateName: ["wrapper.sh", "Wrapper CLI"],
+      url: `${site.url}${homePath(locale)}`,
+      inLanguage: locale,
+      publisher,
+    },
     {
       "@type": "SoftwareApplication",
       name: "Wrapper CLI",
@@ -37,6 +46,8 @@ const structuredData = {
       license: `${site.url}/license/`,
       url: `${site.url}${homePath(locale)}`,
       image: `${site.url}/og.png`,
+      sameAs: [site.repo],
+      ...(site.cliRelease ? { softwareVersion: site.cliRelease.slice(1), downloadUrl: `${site.repo}/releases/tag/${site.cliRelease}` } : {}),
       publisher,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
@@ -61,6 +72,7 @@ const structuredData = {
   noindex={explicitEnglish}
   markdown={markdownPath(locale)}
   title={locale === "en" ? undefined : text.title.join(" ")}
+  searchTitle={searchTitles[locale]}
   description={text.description}
 >
   <Fragment slot="head">

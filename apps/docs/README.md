@@ -21,6 +21,11 @@ mdbook serve apps/docs    # preview at http://localhost:3000
   device credentials, and real user paths out of examples.
 - Check commands against the current Rust CLI. Keep old sign-in and relay
   workflows in the [Classic migration guide](src/guides/classic.md).
+- A page starts with an HTML comment that holds its `description` for search
+  results and link previews, and an optional `title` where the chapter name
+  alone doesn't say enough. `cargo xtask docs-meta` writes both into the
+  built page, adds its canonical address, and writes `sitemap.xml` and
+  `robots.txt`. It fails when a page has no description.
 - `theme/` holds the template, styles, and favicons. It matches
   [wrapper.sh](https://wrapper.sh/) and
   [`packages/brand/BRAND.md`](../../packages/brand/BRAND.md): Cal Sans
@@ -42,6 +47,7 @@ website and generated Markdown to renamed chapters and missing anchors.
 
 ```bash
 mdbook build apps/docs
+cargo xtask docs-meta
 make -C apps/web build
 cargo xtask check-sites
 ```

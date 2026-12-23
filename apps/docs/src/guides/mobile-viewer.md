@@ -1,3 +1,6 @@
+<!-- title: Use your terminal from an iPhone or iPad -->
+<!-- description: Pair an iPhone or iPad with a QR code to watch a build, answer a coding agent’s prompt, and type in a terminal that runs on your computer. -->
+
 # Pair an iPhone or iPad
 
 Use the iOS viewer to check a build or answer a [coding agent's

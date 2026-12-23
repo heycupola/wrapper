@@ -1,3 +1,6 @@
+<!-- title: Use Claude Code and Codex from your phone -->
+<!-- description: Run Claude Code or Codex on your computer, then review its edits and approve its prompts from a phone or second laptop. No agent plugin needed. -->
+
 # Work with coding agents
 
 Start a task at your desk, review a proposed edit on your phone, then run

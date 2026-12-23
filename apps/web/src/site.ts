@@ -3,7 +3,7 @@ export const site = {
   name: "Wrapper",
   headline: "Wrapper — Start here. Pick up anywhere.",
   description:
-    "Follow a coding agent, or any terminal session, from another computer or your phone. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
+    "Follow Claude Code, Codex or any terminal session from your phone or another computer. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
   docs: "https://docs.wrapper.sh",
   repo: "https://github.com/heycupola/wrapper",
   // Set this to the verified v-prefixed single-binary release tag after the

@@ -1,3 +1,5 @@
+<!-- description: Environment variables, config.json options, and the files that the Wrapper CLI keeps on your computer. -->
+
 # Settings and files
 
 Wrapper works without a configuration file. Use an environment variable to

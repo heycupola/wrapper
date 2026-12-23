@@ -1,3 +1,5 @@
+<!-- description: Fix a phone or laptop that can’t connect, a session that isn’t shared, pairing problems, and display issues in Wrapper. -->
+
 # Troubleshooting
 
 Start on the **host**, the computer where the program runs. Use a second

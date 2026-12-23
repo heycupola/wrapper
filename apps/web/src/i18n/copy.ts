@@ -153,7 +153,7 @@ const storeDetail = site.appStore
 
 export const en: Copy = {
   description:
-    "Follow a coding agent, or any terminal session, from another computer or your phone. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
+    "Follow Claude Code, Codex or any terminal session from your phone or another computer. It keeps running on your Mac, Linux host, VPS or Windows via WSL 2. No Wrapper account.",
   headline: "Wrapper — Start here. Pick up anywhere.",
   title: ["Start here.", "Pick up anywhere."],
   lead: "Run Claude Code, Codex or any terminal command on your Mac, Linux box or VPS. Rejoin the same live session from another laptop or your phone. No Wrapper account in between.",

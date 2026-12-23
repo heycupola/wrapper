@@ -15,6 +15,7 @@
 - [Pair an iPhone or iPad](guides/mobile-viewer.md)
 - [Work with coding agents](guides/ai-coding.md)
 - [Linux servers and SSH](guides/linux-remote.md)
+- [Compare with other tools](guides/compare.md)
 
 # Manage access
 

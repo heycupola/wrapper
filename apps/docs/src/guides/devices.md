@@ -1,3 +1,6 @@
+<!-- title: Share a terminal view-only and manage devices -->
+<!-- description: Let someone watch your terminal without typing, choose owners and guests, and revoke a paired phone or computer. -->
+
 # Devices and guests
 
 Every paired device can open **all the sessions you share** on this host,

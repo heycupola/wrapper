@@ -1,3 +1,6 @@
+<!-- title: Install the Wrapper CLI on macOS, Linux, or WSL 2 -->
+<!-- description: Install the Wrapper CLI with one command, Homebrew, APT, or DNF on macOS, Linux, and Windows with WSL 2. Update, verify, or remove it. -->
+
 # Install the CLI
 
 Install `wrapper` on the computer that runs your project. Install it on a

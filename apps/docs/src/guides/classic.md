@@ -1,3 +1,5 @@
+<!-- description: Move from the account-based Wrapper Classic v0.2 to direct device pairing in v0.3. What changes, what doesn’t transfer, and how to run both. -->
+
 # Migrate from Wrapper Classic
 
 Wrapper v0.3.0 replaces accounts and hosted relay codes with direct device

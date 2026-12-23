@@ -1,3 +1,6 @@
+<!-- title: Share a live terminal with another computer -->
+<!-- description: Pair a laptop with your desktop or server once, attach to its running terminal session, and detach without stopping the program. -->
+
 # Share a terminal with another computer
 
 Use a laptop to pick up a session running on your desktop or server. The

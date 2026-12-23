@@ -1,3 +1,6 @@
+<!-- title: Run Claude Code or Codex and rejoin from any device -->
+<!-- description: Start Claude Code, Codex, or any terminal program on your computer, then answer its next prompt from your phone or laptop. Set up your first Wrapper session. -->
+
 # Your first Wrapper session
 
 Start Claude Code, Codex, or any terminal program on your computer. Answer

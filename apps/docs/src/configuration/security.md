@@ -1,3 +1,5 @@
+<!-- description: How Wrapper encrypts terminal traffic end to end, what a paired device can see and do, and how to cut off access. -->
+
 # Security and privacy
 
 A shared terminal can show source code, file paths, and secrets printed by

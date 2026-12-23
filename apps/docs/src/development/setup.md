@@ -1,3 +1,6 @@
+<!-- title: Build Wrapper from source -->
+<!-- description: Build and test the Wrapper CLI from source with Rust, without replacing the copy on your PATH. -->
+
 # Build from source
 
 Build and test `wrapper` without replacing the copy on your `PATH`. To run

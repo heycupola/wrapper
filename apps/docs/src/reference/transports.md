@@ -1,3 +1,6 @@
+<!-- title: Connect over LAN, Tailscale, or a Cloudflare tunnel -->
+<!-- description: Choose how a phone or laptop reaches your computer: the same Wi-Fi, Tailscale or another VPN, or a temporary Cloudflare quick tunnel. -->
+
 # Networks and tunnels
 
 A pairing tells a device **which computer to trust**. It still needs a

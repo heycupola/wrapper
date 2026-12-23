@@ -1,3 +1,6 @@
+<!-- title: Keep Claude Code running on a Linux server or VPS -->
+<!-- description: Keep a coding agent or long job running on a Linux server while your laptop sleeps. Start it over SSH, hold it in tmux, and join from any device. -->
+
 # Keep a session running on a Linux server
 
 Run the job on a Linux desktop, home server, or VPS so your laptop can sleep.

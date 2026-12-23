@@ -1,3 +1,6 @@
+<!-- title: Share one terminal between two windows -->
+<!-- description: Open the same live shell in two terminal windows on one computer. No pairing, network connection, or account needed. -->
+
 # Attach on the same computer
 
 Try Wrapper with two terminal windows and no second device. Both windows

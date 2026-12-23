@@ -2,6 +2,7 @@
 //! live in the release workflow, not here.
 
 mod brand;
+mod docs;
 mod release;
 mod sites;
 
@@ -25,9 +26,10 @@ fn main() -> Result<()> {
         Some("checksums") => release::checksums(&root.join("dist")),
         Some("formula") => release::formula(&root.join("release-metadata")),
         Some("link-preview") => sites::link_preview(&root),
+        Some("docs-meta") => docs::write(&root),
         Some("check-sites") => sites::check(&root),
         _ => bail!(
-            "usage: cargo xtask brand [mobile-checkout] | package <binary> | checksums | formula | link-preview | check-sites"
+            "usage: cargo xtask brand [mobile-checkout] | package <binary> | checksums | formula | link-preview | docs-meta | check-sites"
         ),
     }
 }

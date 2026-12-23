@@ -6,6 +6,8 @@ import { docs, githubStars, preview, site } from "../site";
 
 interface Props {
   title?: string;
+  /** The whole `<title>`, when search should show other words than the headline. */
+  searchTitle?: string;
   description?: string;
   /** Path of this page's 1200×630 social image. */
   image?: string;
@@ -24,6 +26,7 @@ interface Props {
 
 const {
   title,
+  searchTitle,
   description,
   image = "/og.png",
   layout = "reading",
@@ -64,7 +67,7 @@ const logo = lockup.replace(
     <meta name="theme-color" media="(prefers-color-scheme: light)" content="#ffffff" />
     <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101010" />
     {(preview || noindex) && <meta name="robots" content="noindex" />}
-    <title>{headline}</title>
+    <title>{searchTitle ?? headline}</title>
     <meta name="description" content={description ?? text.description} />
     {!noindex && <link rel="canonical" href={canonical} />}
     {home && readyLocales().map((id) => {

@@ -6,6 +6,7 @@ on:
     branches: [main]
     paths:
       - "apps/docs/**"
+      - "tools/xtask/src/docs.rs"
       - ".github/workflows/docs.yml"
   workflow_dispatch:
 
@@ -22,6 +23,7 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v5
+      - uses: Swatinem/rust-cache@v2
       - name: Install verified mdBook
         env:
           GH_TOKEN: ${{ github.token }}
@@ -32,6 +34,8 @@ jobs:
           tar xzf mdbook-v0.5.4-x86_64-unknown-linux-gnu.tar.gz
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
       - run: mdbook build apps/docs
+      - name: Write search titles, canonical addresses and the sitemap
+        run: cargo xtask docs-meta
       - uses: actions/upload-pages-artifact@v4
         with:
           path: apps/docs/book

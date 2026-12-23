@@ -1,3 +1,5 @@
+<!-- description: How the Wrapper session host, gateway, and viewers work together in one Rust executable. -->
+
 # Architecture
 
 One Rust executable, `wrapper`, can host a terminal, run the gateway, or

@@ -1,3 +1,6 @@
+<!-- title: Wrapper CLI commands and keyboard shortcuts -->
+<!-- description: Every wrapper command and option, from share and attach to pair and devices, with the Ctrl+\ shortcuts for a running session. -->
+
 # Commands and shortcuts
 
 This reference covers the local-first `wrapper` CLI, starting with v0.3.0.

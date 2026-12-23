@@ -1,3 +1,6 @@
+<!-- title: Install Wrapper on Windows with WSL 2 -->
+<!-- description: Install Wrapper on Windows from PowerShell, run it in WSL 2, and set up the network so that a phone or laptop can connect. -->
+
 # Install Wrapper on Windows with WSL 2
 
 Use PowerShell to install Wrapper, then use a **Linux terminal** to run it.
