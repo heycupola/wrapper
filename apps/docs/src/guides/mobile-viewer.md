@@ -17,7 +17,7 @@ If the only build asks you to sign in to Wrapper, it's the
 compatible build is available to you, [use another computer](remote-share.md).
 
 The TestFlight beta is free. The App Store viewer will require a yearly
-subscription to pair. The planned US price is **$29.99 a year** until you
+subscription to pair. The planned US price is **$19.99 a year** until you
 cancel. See [viewer pricing](https://wrapper.sh/#viewer) and the
 [app terms](https://wrapper.sh/terms-of-service/). The CLI doesn't require
 a subscription.
