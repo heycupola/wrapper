@@ -24,7 +24,7 @@ export function homeFor(locale: LocaleId = "en") {
     title: text.title,
     lead: text.lead,
     connect: {
-      title: text.connectTitle,
+      title: text.nav.how,
       lead: text.connectLead,
       paths: text.paths.map((path, index) => ({
         ...path,

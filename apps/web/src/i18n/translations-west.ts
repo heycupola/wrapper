@@ -32,25 +32,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Diese Seite als Markdown ansehen",
       viewMarkdownTitle: "Als Markdown ansehen, so wie Sprachmodelle sie lesen",
     },
-    connectTitle: "Eine Sitzung. Drei Wege zurück.",
     connectLead:
       "Die Sitzung läuft dort weiter, wo Sie sie gestartet haben. Jedes Gerät koppelt sich einmal mit einem Code, den Sie bestätigen. Der Terminalverkehr ist Ende-zu-Ende verschlüsselt.",
     paths: [
       {
         device: "Ein anderer Laptop",
-        title: "Von jedem Computer zurückkehren.",
         text: "Koppeln Sie ihn einmal mit einem privaten Link. Verbinden Sie sich vom Terminal, trennen Sie sich danach, und die Sitzung läuft weiter.",
         link: "Einen anderen Computer koppeln",
       },
       {
         device: "Ein Server oder VPS",
-        title: "Agenten laufen lassen, während Ihr Laptop schläft.",
         text: "Installieren Sie Wrapper auf einem Linux-Host und teilen Sie über SSH. Erreichen Sie ihn über Tailscale, Ihr eigenes VPN oder einen schnellen Tunnel.",
         link: "Immer laufender Linux-Host",
       },
       {
         device: "Ihr Telefon",
-        title: "Beantworten Sie Aufforderungen fern vom Schreibtisch.",
         text: "Scannen Sie den QR-Code in der iOS-Betrachter-App. Beobachten Sie den Lauf, genehmigen Sie die Änderung und tippen Sie, wenn nötig.",
         link: "Betrachter-App holen",
       },
@@ -58,7 +54,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Ein Terminal teilen.",
     accessText: [
       "Führen Sie `wrapper share` auf Ihrem Computer oder Server aus. Scannen Sie den QR-Code in der [Betrachter-App](#viewer), oder fügen Sie den Link auf einem anderen Computer ein, und bestätigen Sie dann den passenden Code.",
-      "Ihre eigenen Geräte können sofort tippen. Für einen Gast verwenden Sie `wrapper pair --view-only`. Sie entscheiden, wann getippt werden darf.",
+      "Ihre eigenen Geräte können sofort tippen. Für einen Gast verwenden Sie `wrapper pair --view-only`.",
     ],
     pairingGuide: "Kopplungsanleitung",
     aiGuide: "Anleitung für KI-Programmierung",
@@ -245,25 +241,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Voir cette page en Markdown",
       viewMarkdownTitle: "Voir en Markdown, comme les modèles de langage la lisent",
     },
-    connectTitle: "Une session. Trois façons d’y revenir.",
     connectLead:
       "La session continue de tourner là où vous l’avez lancée. Chaque appareil s’appaire une fois avec un code que vous confirmez, et le trafic du terminal est chiffré de bout en bout.",
     paths: [
       {
         device: "Un autre portable",
-        title: "Revenez depuis n’importe quel ordinateur.",
         text: "Appairez-le une fois avec un lien privé. Attachez-vous depuis son terminal, détachez-vous ensuite, et la session continue de tourner.",
         link: "Appairer un autre ordinateur",
       },
       {
         device: "Un serveur ou un VPS",
-        title: "Laissez les agents tourner pendant que votre portable dort.",
         text: "Installez Wrapper sur un hôte Linux et partagez via SSH. Joignez-le par Tailscale, votre propre VPN ou un tunnel rapide.",
         link: "Hôte Linux toujours allumé",
       },
       {
         device: "Votre téléphone",
-        title: "Répondez aux invites loin de votre bureau.",
         text: "Scannez le code QR dans le visualiseur iOS. Suivez l’exécution, approuvez la modification et tapez si besoin.",
         link: "Obtenir l’app visualiseur",
       },
@@ -271,7 +263,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Partager un terminal.",
     accessText: [
       "Lancez `wrapper share` sur votre ordinateur ou serveur. Scannez le code QR dans l’[app visualiseur](#viewer), ou collez le lien sur un autre ordinateur, puis confirmez le code correspondant.",
-      "Vos propres appareils peuvent taper tout de suite. Pour un invité, utilisez `wrapper pair --view-only`. Vous décidez quand la saisie est permise.",
+      "Vos propres appareils peuvent taper tout de suite. Pour un invité, utilisez `wrapper pair --view-only`.",
     ],
     pairingGuide: "Guide d’appairage",
     aiGuide: "Guide de code avec l’IA",
@@ -458,25 +450,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Ver esta página en Markdown",
       viewMarkdownTitle: "Ver en Markdown, como la leen los modelos de lenguaje",
     },
-    connectTitle: "Una sesión. Tres formas de volver.",
     connectLead:
       "La sesión sigue en marcha donde la empezaste. Cada dispositivo se empareja una vez con un código que confirmas, y el tráfico del terminal va cifrado de extremo a extremo.",
     paths: [
       {
         device: "Otro portátil",
-        title: "Vuelve desde cualquier ordenador.",
         text: "Empareja una vez con un enlace privado. Conéctate desde su terminal, desconéctate cuando termines, y la sesión sigue en marcha.",
         link: "Emparejar otro ordenador",
       },
       {
         device: "Un servidor o VPS",
-        title: "Deja que los agentes trabajen mientras tu portátil duerme.",
         text: "Instala Wrapper en un host Linux y comparte por SSH. Accede mediante Tailscale, tu propia VPN o un túnel rápido.",
         link: "Host Linux siempre encendido",
       },
       {
         device: "Tu teléfono",
-        title: "Responde a las peticiones lejos del escritorio.",
         text: "Escanea el código QR en el visor de iOS. Observa la ejecución, aprueba el cambio y escribe cuando haga falta.",
         link: "Obtener la app visor",
       },
@@ -484,7 +472,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Comparte un terminal.",
     accessText: [
       "Ejecuta `wrapper share` en tu ordenador o servidor. Escanea el código QR en la [app visor](#viewer), o pega el enlace en otro ordenador, y luego confirma el código coincidente.",
-      "Tus propios dispositivos pueden escribir al momento. Para un invitado, usa `wrapper pair --view-only`. Tú decides cuándo puede escribir.",
+      "Tus propios dispositivos pueden escribir al momento. Para un invitado, usa `wrapper pair --view-only`.",
     ],
     pairingGuide: "Guía de emparejamiento",
     aiGuide: "Guía de programación con IA",
@@ -671,25 +659,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Vedi questa pagina in Markdown",
       viewMarkdownTitle: "Vedi in Markdown, come la leggono i modelli linguistici",
     },
-    connectTitle: "Una sessione. Tre modi per rientrare.",
     connectLead:
       "La sessione continua a girare dove l’hai avviata. Ogni dispositivo si abbina una volta con un codice che confermi, e il traffico del terminale è cifrato da capo a capo.",
     paths: [
       {
         device: "Un altro portatile",
-        title: "Rientra da qualsiasi computer.",
         text: "Abbinalo una volta con un link privato. Collegati dal suo terminale, scollegati quando hai finito, e la sessione continua a girare.",
         link: "Abbina un altro computer",
       },
       {
         device: "Un server o un VPS",
-        title: "Lascia lavorare gli agenti mentre il portatile dorme.",
         text: "Installa Wrapper su un host Linux e condividi via SSH. Raggiungilo con Tailscale, la tua VPN o un tunnel rapido.",
         link: "Host Linux sempre acceso",
       },
       {
         device: "Il tuo telefono",
-        title: "Rispondi alle richieste lontano dalla scrivania.",
         text: "Scansiona il codice QR nel visualizzatore iOS. Segui l’esecuzione, approva la modifica e scrivi quando serve.",
         link: "Scarica l’app visualizzatore",
       },
@@ -697,7 +681,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Condividi un terminale.",
     accessText: [
       "Esegui `wrapper share` sul computer o sul server. Scansiona il codice QR nell’[app visualizzatore](#viewer), oppure incolla il link su un altro computer, poi conferma il codice corrispondente.",
-      "I tuoi dispositivi possono scrivere subito. Per un ospite usa `wrapper pair --view-only`. Decidi tu quando può scrivere.",
+      "I tuoi dispositivi possono scrivere subito. Per un ospite usa `wrapper pair --view-only`.",
     ],
     pairingGuide: "Guida all’abbinamento",
     aiGuide: "Guida alla programmazione con IA",
@@ -884,25 +868,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Bekijk deze pagina als Markdown",
       viewMarkdownTitle: "Bekijk als Markdown, zoals taalmodellen die lezen",
     },
-    connectTitle: "Eén sessie. Drie manieren terug.",
     connectLead:
       "De sessie blijft draaien waar je haar startte. Elk apparaat koppelt één keer met een code die je bevestigt, en het terminalverkeer is end-to-end versleuteld.",
     paths: [
       {
         device: "Een andere laptop",
-        title: "Ga verder vanaf elke computer.",
         text: "Koppel hem één keer met een privélink. Koppel vanaf de terminal, ontkoppel als je klaar bent, en de sessie blijft draaien.",
         link: "Koppel een andere computer",
       },
       {
         device: "Een server of VPS",
-        title: "Laat agenten draaien terwijl je laptop slaapt.",
         text: "Installeer Wrapper op een Linux-host en deel via SSH. Bereik hem via Tailscale, je eigen VPN of een snelle tunnel.",
         link: "Altijd-aan Linux-host",
       },
       {
         device: "Je telefoon",
-        title: "Beantwoord vragen weg van je bureau.",
         text: "Scan de QR-code in de iOS-weergave. Volg de run, keur de wijziging goed en typ wanneer dat nodig is.",
         link: "Haal de weergave-app",
       },
@@ -910,7 +890,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Deel een terminal.",
     accessText: [
       "Voer `wrapper share` uit op je computer of server. Scan de QR-code in de [weergave-app](#viewer), of plak de link op een andere computer, en bevestig daarna de bijbehorende code.",
-      "Je eigen apparaten kunnen meteen typen. Voor een gast gebruik je `wrapper pair --view-only`. Jij bepaalt wanneer typen mag.",
+      "Je eigen apparaten kunnen meteen typen. Voor een gast gebruik je `wrapper pair --view-only`.",
     ],
     pairingGuide: "Koppelgids",
     aiGuide: "Gids voor programmeren met AI",
@@ -1097,25 +1077,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Ver esta página em Markdown",
       viewMarkdownTitle: "Ver em Markdown, do jeito que os modelos de linguagem leem",
     },
-    connectTitle: "Uma sessão. Três jeitos de voltar.",
     connectLead:
       "A sessão continua rodando onde você a iniciou. Cada dispositivo pareia uma vez com um código que você confirma, e o tráfego do terminal é criptografado de ponta a ponta.",
     paths: [
       {
         device: "Outro notebook",
-        title: "Volte de qualquer computador.",
         text: "Pareie uma vez com um link privado. Conecte pelo terminal, desconecte quando terminar, e a sessão continua rodando.",
         link: "Parear outro computador",
       },
       {
         device: "Um servidor ou VPS",
-        title: "Deixe os agentes rodarem enquanto o notebook dorme.",
         text: "Instale o Wrapper num host Linux e compartilhe por SSH. Acesse pelo Tailscale, pela sua VPN ou por um túnel rápido.",
         link: "Host Linux sempre ligado",
       },
       {
         device: "Seu celular",
-        title: "Responda aos pedidos longe da mesa.",
         text: "Escaneie o código QR no visualizador do iOS. Acompanhe a execução, aprove a edição e digite quando precisar.",
         link: "Obter o app visualizador",
       },
@@ -1123,7 +1099,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Compartilhe um terminal.",
     accessText: [
       "Rode `wrapper share` no computador ou no servidor. Escaneie o código QR no [app visualizador](#viewer), ou cole o link em outro computador, e então confirme o código correspondente.",
-      "Seus próprios dispositivos podem digitar na hora. Para um convidado, use `wrapper pair --view-only`. Você decide quando a digitação é permitida.",
+      "Seus próprios dispositivos podem digitar na hora. Para um convidado, use `wrapper pair --view-only`.",
     ],
     pairingGuide: "Guia de pareamento",
     aiGuide: "Guia de programação com IA",
@@ -1310,25 +1286,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Zobacz tę stronę jako Markdown",
       viewMarkdownTitle: "Zobacz jako Markdown, tak jak czytają ją modele językowe",
     },
-    connectTitle: "Jedna sesja. Trzy drogi powrotu.",
     connectLead:
       "Sesja dalej działa tam, gdzie ją uruchomiłeś. Każde urządzenie paruje się raz kodem, który potwierdzasz, a ruch terminala jest szyfrowany end-to-end.",
     paths: [
       {
         device: "Inny laptop",
-        title: "Wróć z dowolnego komputera.",
         text: "Sparuj go raz prywatnym linkiem. Podłącz się z jego terminala, odłącz gdy skończysz, a sesja dalej działa.",
         link: "Sparuj inny komputer",
       },
       {
         device: "Serwer albo VPS",
-        title: "Niech agenci działają, gdy laptop śpi.",
         text: "Zainstaluj Wrapper na hoście Linux i udostępniaj przez SSH. Dotrzyj przez Tailscale, własny VPN albo szybki tunel.",
         link: "Zawsze włączony host Linux",
       },
       {
         device: "Twój telefon",
-        title: "Odpowiadaj na monity z dala od biurka.",
         text: "Zeskanuj kod QR w przeglądarce iOS. Obserwuj przebieg, zatwierdź zmianę i pisz, gdy trzeba.",
         link: "Pobierz aplikację podglądu",
       },
@@ -1336,7 +1308,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Udostępnij terminal.",
     accessText: [
       "Uruchom `wrapper share` na komputerze albo serwerze. Zeskanuj kod QR w [aplikacji podglądu](#viewer) albo wklej link na innym komputerze, potem potwierdź pasujący kod.",
-      "Twoje własne urządzenia mogą od razu pisać. Dla gościa użyj `wrapper pair --view-only`. Ty decydujesz, kiedy wolno pisać.",
+      "Twoje własne urządzenia mogą od razu pisać. Dla gościa użyj `wrapper pair --view-only`.",
     ],
     pairingGuide: "Przewodnik parowania",
     aiGuide: "Przewodnik kodowania z AI",
@@ -1523,25 +1495,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Visa den här sidan som Markdown",
       viewMarkdownTitle: "Visa som Markdown, så som språkmodeller läser den",
     },
-    connectTitle: "En session. Tre sätt tillbaka.",
     connectLead:
       "Sessionen fortsätter köra där du startade den. Varje enhet paras en gång med en kod som du bekräftar, och terminaltrafiken är krypterad från ände till ände.",
     paths: [
       {
         device: "En annan laptop",
-        title: "Gå tillbaka från vilken dator som helst.",
         text: "Para den en gång med en privat länk. Anslut från dess terminal, koppla från när du är klar, och sessionen fortsätter köra.",
         link: "Para en annan dator",
       },
       {
         device: "En server eller VPS",
-        title: "Låt agenter köra medan laptopen sover.",
         text: "Installera Wrapper på en Linux-värd och dela via SSH. Nå den via Tailscale, ditt eget VPN eller en snabb tunnel.",
         link: "Alltid-på Linux-värd",
       },
       {
         device: "Din telefon",
-        title: "Svara på uppmaningar borta från skrivbordet.",
         text: "Skanna QR-koden i iOS-visaren. Följ körningen, godkänn ändringen och skriv när du behöver.",
         link: "Hämta visarappen",
       },
@@ -1549,7 +1517,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Dela en terminal.",
     accessText: [
       "Kör `wrapper share` på din dator eller server. Skanna QR-koden i [visarappen](#viewer), eller klistra in länken på en annan dator, och bekräfta sedan den matchande koden.",
-      "Dina egna enheter kan skriva direkt. För en gäst använder du `wrapper pair --view-only`. Du bestämmer när de får skriva.",
+      "Dina egna enheter kan skriva direkt. För en gäst använder du `wrapper pair --view-only`.",
     ],
     pairingGuide: "Parningsguide",
     aiGuide: "Guide för kodning med AI",
@@ -1736,25 +1704,21 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewMarkdown: "Смотреть эту страницу в Markdown",
       viewMarkdownTitle: "Смотреть в Markdown, как её читают языковые модели",
     },
-    connectTitle: "Одна сессия. Три способа вернуться.",
     connectLead:
       "Сессия продолжает работать там, где вы её запустили. Каждое устройство сопрягается один раз кодом, который вы подтверждаете, а трафик терминала шифруется сквозным образом.",
     paths: [
       {
         device: "Другой ноутбук",
-        title: "Вернитесь с любого компьютера.",
         text: "Сопрягите его один раз частной ссылкой. Подключитесь из его терминала, отключитесь когда закончите, и сессия продолжит работать.",
         link: "Сопрячь другой компьютер",
       },
       {
         device: "Сервер или VPS",
-        title: "Пусть агенты работают, пока ноутбук спит.",
         text: "Установите Wrapper на хост Linux и делитесь через SSH. Дойдите до него через Tailscale, свой VPN или быстрый туннель.",
         link: "Постоянно включённый хост Linux",
       },
       {
         device: "Ваш телефон",
-        title: "Отвечайте на запросы вдали от стола.",
         text: "Отсканируйте QR-код в просмотрщике iOS. Следите за запуском, одобрите правку и печатайте, когда нужно.",
         link: "Получить приложение просмотра",
       },
@@ -1762,7 +1726,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
     accessTitle: "Поделитесь терминалом.",
     accessText: [
       "Запустите `wrapper share` на компьютере или сервере. Отсканируйте QR-код в [приложении просмотра](#viewer) или вставьте ссылку на другом компьютере, затем подтвердите совпадающий код.",
-      "Ваши собственные устройства могут сразу печатать. Для гостя используйте `wrapper pair --view-only`. Вы решаете, когда можно печатать.",
+      "Ваши собственные устройства могут сразу печатать. Для гостя используйте `wrapper pair --view-only`.",
     ],
     pairingGuide: "Руководство по сопряжению",
     aiGuide: "Руководство по программированию с ИИ",

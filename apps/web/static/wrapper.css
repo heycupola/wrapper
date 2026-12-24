@@ -14,6 +14,36 @@
   src: url("/fonts/geist-mono-latin.woff2") format("woff2");
   font-display: swap;
 }
+/* Arial with the web fonts' metrics, so text keeps its place when they load. */
+@font-face {
+  font-family: "Cal Sans Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  size-adjust: 92.16%;
+  ascent-override: 108.51%;
+  descent-override: 32.55%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2026;
+}
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+  font-weight: 400 599;
+  size-adjust: 103%;
+  ascent-override: 103.5%;
+  descent-override: 29.13%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2026;
+}
+@font-face {
+  font-family: "Manrope Fallback";
+  src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+  font-weight: 600 800;
+  size-adjust: 98%;
+  ascent-override: 108.78%;
+  descent-override: 30.61%;
+  line-gap-override: 0%;
+  unicode-range: U+20-7E, U+A0-FF, U+2010-2026;
+}
 
 :root {
   color-scheme: light dark;
@@ -27,7 +57,7 @@
   --on-amber: #1a1204;
   --accent: #8a5000;
   --raised: inset 0 1px 0 #ffffff1a, 0 1px 2px #1717150b, 0 3px 6px -3px #17171515;
-  --display: "Cal Sans", Manrope, system-ui, sans-serif;
+  --display: "Cal Sans", "Cal Sans Fallback", Manrope, system-ui, sans-serif;
   --mono: "Geist Mono", ui-monospace, monospace;
   --edge: max(5vw, 18px, (100% - 1320px) / 2, env(safe-area-inset-left), env(safe-area-inset-right));
   background: var(--canvas);
@@ -49,7 +79,7 @@
 *, *::before, *::after { box-sizing: border-box; }
 body {
   margin: 0;
-  font: 500 1.0625rem/1.6 Manrope, system-ui, sans-serif;
+  font: 500 1.0625rem/1.6 Manrope, "Manrope Fallback", system-ui, sans-serif;
   letter-spacing: -.016em;
   -webkit-font-smoothing: antialiased;
 }
@@ -250,7 +280,7 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
   font: 400 clamp(.75rem, 1.4vw, .88rem)/1.65 var(--mono);
   color: var(--muted);
 }
-.fine, .eyebrow { color: var(--muted); font-size: .9rem; }
+.fine { color: var(--muted); font-size: .9rem; }
 
 @media (max-width: 59rem) {
   :root { --edge: max(5vw, 18px, (100% - 680px) / 2, env(safe-area-inset-left), env(safe-area-inset-right)); }
