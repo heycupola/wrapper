@@ -13,7 +13,7 @@ export const site = {
   // `src/i18n/viewer.ts` has the words for both stages in every language.
   appStore: "",
   // The US price of one year, as App Store Connect has it.
-  viewerPrice: "$9.99",
+  viewerPrice: "$29.99",
 };
 
 /** Structured data that every page's own data refers to. */
