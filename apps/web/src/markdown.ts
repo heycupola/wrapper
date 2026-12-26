@@ -93,7 +93,7 @@ export function homeMarkdown(pages: Page[], locale: LocaleId = "en") {
 
   lines.push(`## ${connect.title}`, "", connect.lead, "");
   for (const path of connect.paths) {
-    lines.push(`### ${path.device}: ${path.title}`, "", path.text, "", "```bash", ...path.commands, "```", "");
+    lines.push(`### ${path.device}`, "", path.text, "", "```bash", ...path.commands, "```", "");
     lines.push(`[${path.link}](${absolute(path.href)})`, "");
   }
 

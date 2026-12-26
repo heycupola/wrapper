@@ -32,7 +32,7 @@ label input {
   font-size: clamp(1rem, 1.34vw, 1.19rem);
   line-height: 1.58;
   text-wrap: pretty;
-  max-width: 43ch;
+  max-width: 26.9em; /* not ch: it changes when the web font loads */
 }
 /* First session and help */
 .spread { padding-block: clamp(66px, 6.2vw, 94px); border-top: 1px solid var(--line); }
@@ -74,15 +74,22 @@ label input {
 .path-list li {
   display: flex;
   flex-direction: column;
+  position: relative;
   min-width: 0;
   padding: 24px 24px 12px;
   border: 1px solid var(--line);
   border-radius: 16px;
 }
-.path-list .eyebrow { font: 600 .75rem/1.3 var(--mono); letter-spacing: 0; }
-.path-list h3 { margin-top: 12px; font-size: clamp(1.3rem, 1.75vw, 1.6rem); }
+.path-list h3 { font-size: clamp(1.3rem, 1.75vw, 1.6rem); }
 .path-list p { margin: 10px 0 22px; color: var(--muted); font-size: .98rem; line-height: 1.55; text-wrap: pretty; }
+/* The whole card is the link. The commands stay above it, to select. */
+.path-list li:hover { border-color: var(--muted); }
+.path-list .text-link::after { content: ""; position: absolute; inset: 0; border-radius: 16px; }
+.path-list .text-link:focus-visible { outline: none; }
+.path-list .text-link:focus-visible::after { outline: 2px solid var(--accent); outline-offset: 2px; }
 .path-list pre {
+  position: relative;
+  z-index: 1;
   margin: auto 0 0;
   padding: 12px 14px;
   border-radius: 10px;
@@ -102,7 +109,7 @@ label input {
   font-weight: 620;
   line-height: 1.5;
   text-wrap: balance;
-  max-width: 46ch;
+  max-width: 29.7em;
 }
 .cost:hover { color: var(--ink); }
 .cost span { color: var(--accent); }
@@ -531,7 +538,7 @@ details[open] summary::after { content: "−"; }
 @media (max-width: 40rem) {
   .hero { gap: 24px; padding-block: 26px 42px; }
   .intro h1 { font-size: 11.4vw; }
-  .intro p { font-size: .98rem; max-width: 38ch; }
+  .intro p { font-size: .98rem; max-width: 23.8em; }
   .spread, .paths { padding-block: 42px; gap: 22px; }
   .path-list li { padding: 20px 18px 10px; }
   .viewer { --pad: 20px; border-radius: 20px; }
