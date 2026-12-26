@@ -37,25 +37,21 @@ export const translations: Record<Other, Copy> = {
       viewMarkdown: "Bu sayfayı Markdown olarak görüntüle",
       viewMarkdownTitle: "Dil modellerinin okuduğu gibi Markdown olarak görüntüle",
     },
-    connectTitle: "Tek oturum. Üç dönüş yolu.",
     connectLead:
       "Oturum, başlattığınız yerde çalışmaya devam eder. Her cihaz bir kez, onayladığınız bir kodla eşleşir. Terminal trafiği uçtan uca şifrelenir.",
     paths: [
       {
         device: "Başka bir dizüstü",
-        title: "Herhangi bir bilgisayardan dönün.",
         text: "Özel bir bağlantıyla bir kez eşleştirin. Terminalinden bağlanın, işiniz bitince ayrılın; oturum çalışmaya devam eder.",
         link: "Başka bir bilgisayar eşleştir",
       },
       {
         device: "Bir sunucu veya VPS",
-        title: "Dizüstünüz uyurken ajanlar çalışsın.",
         text: "Wrapper’ı bir Linux sunucuya kurun ve SSH üzerinden paylaşın. Tailscale, kendi VPN’iniz veya geçici bir tünelle ulaşın.",
         link: "Sürekli açık Linux sunucu",
       },
       {
         device: "Telefonunuz",
-        title: "Masadan uzaktayken istemlere yanıt verin.",
         text: "iOS görüntüleyicide QR kodunu tarayın. Çalışmayı izleyin, düzenlemeyi onaylayın ve gerektiğinde yazın.",
         link: "Görüntüleyici uygulamayı alın",
       },
@@ -63,7 +59,7 @@ export const translations: Record<Other, Copy> = {
     accessTitle: "Bir terminal paylaşın.",
     accessText: [
       "Bilgisayarınızda veya sunucunuzda `wrapper share` çalıştırın. [Görüntüleyici uygulamada](#viewer) QR kodunu tarayın veya bağlantıyı başka bir bilgisayara yapıştırın, sonra eşleşen kodu onaylayın.",
-      "Kendi cihazlarınız hemen yazabilir. Bir konuk için `wrapper pair --view-only` kullanın. Ne zaman yazabileceklerine siz karar verirsiniz.",
+      "Kendi cihazlarınız hemen yazabilir. Bir konuk için `wrapper pair --view-only` kullanın.",
     ],
     pairingGuide: "Eşleştirme kılavuzu",
     aiGuide: "Yapay zeka ile kodlama kılavuzu",

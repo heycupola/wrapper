@@ -32,25 +32,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "Переглянути цю сторінку як Markdown",
       viewMarkdownTitle: "Переглянути як Markdown, так як її читають мовні моделі",
     },
-    connectTitle: "Одна сесія. Три способи повернутися.",
     connectLead:
       "Сесія й далі працює там, де ви її почали. Кожен пристрій один раз з’єднується кодом, який ви підтверджуєте. Трафік термінала шифрується наскрізь.",
     paths: [
       {
         device: "Інший ноутбук",
-        title: "Поверніться з будь-якого комп’ютера.",
         text: "З’єднайте його один раз приватним посиланням. Підключіться з його термінала, від’єднайтеся, коли закінчите, і сесія продовжить працювати.",
         link: "З’єднати інший комп’ютер",
       },
       {
         device: "Сервер або VPS",
-        title: "Нехай агенти працюють, поки ноутбук спить.",
         text: "Встановіть Wrapper на Linux-хост і поділіться через SSH. Дістаньтеся до нього через Tailscale, власний VPN або швидкий тунель.",
         link: "Завжди увімкнений Linux-хост",
       },
       {
         device: "Ваш телефон",
-        title: "Відповідайте на запити далеко від столу.",
         text: "Відскануйте QR-код у переглядачі для iOS. Стежте за виконанням, підтвердіть правку і друкуйте, коли потрібно.",
         link: "Отримати застосунок переглядача",
       },
@@ -58,7 +54,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "Поділіться терміналом.",
     accessText: [
       "Запустіть `wrapper share` на комп’ютері або сервері. Відскануйте QR-код у [застосунку переглядача](#viewer) або вставте посилання на іншому комп’ютері, потім підтвердіть відповідний код.",
-      "Ваші власні пристрої можуть одразу друкувати. Для гостя використайте `wrapper pair --view-only`. Ви вирішуєте, коли він зможе друкувати.",
+      "Ваші власні пристрої можуть одразу друкувати. Для гостя використайте `wrapper pair --view-only`.",
     ],
     pairingGuide: "Посібник зі з’єднання",
     aiGuide: "Посібник із програмування з ШІ",
@@ -245,25 +241,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "اعرض هذه الصفحة بصيغة Markdown",
       viewMarkdownTitle: "اعرض بصيغة Markdown، كما تقرؤها نماذج اللغة",
     },
-    connectTitle: "جلسة واحدة. ثلاث طرق للعودة.",
     connectLead:
       "تبقى الجلسة تعمل حيث بدأتها. يقترن كل جهاز مرة واحدة برمز تؤكده، وحركة الطرفية مشفّرة من طرف إلى طرف.",
     paths: [
       {
         device: "حاسوب محمول آخر",
-        title: "عد من أي حاسوب.",
         text: "اقرنه مرة واحدة برابط خاص. اتصل من طرفيته، وافصل عندما تنتهي، وتبقى الجلسة تعمل.",
         link: "اقرن حاسوبًا آخر",
       },
       {
         device: "خادم أو VPS",
-        title: "دع الوكلاء يعملون بينما ينام حاسوبك المحمول.",
         text: "ثبّت Wrapper على مضيف Linux وشارك عبر SSH. صِل إليه عبر Tailscale أو شبكة VPN الخاصة بك أو نفق سريع.",
         link: "مضيف Linux يعمل دائمًا",
       },
       {
         device: "هاتفك",
-        title: "أجب عن المطالبات بعيدًا عن مكتبك.",
         text: "امسح رمز QR في عارض iOS. راقب التشغيل، ووافق على التعديل، واكتب عند الحاجة.",
         link: "احصل على تطبيق العارض",
       },
@@ -271,7 +263,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "شارك طرفية.",
     accessText: [
       "شغّل `wrapper share` على حاسوبك أو خادمك. امسح رمز QR في [تطبيق العارض](#viewer)، أو الصق الرابط على حاسوب آخر، ثم أكّد الرمز المطابق.",
-      "يمكن لأجهزتك أن تكتب فورًا. للضيف، استخدم `wrapper pair --view-only`. أنت تقرر متى يمكنه الكتابة.",
+      "يمكن لأجهزتك أن تكتب فورًا. للضيف، استخدم `wrapper pair --view-only`.",
     ],
     pairingGuide: "دليل الاقتران",
     aiGuide: "دليل البرمجة بالذكاء الاصطناعي",
@@ -458,25 +450,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "इस पृष्ठ को Markdown के रूप में देखें",
       viewMarkdownTitle: "Markdown के रूप में देखें, जैसे भाषा मॉडल पढ़ते हैं",
     },
-    connectTitle: "एक सत्र। वापस आने के तीन रास्ते।",
     connectLead:
       "सत्र वहीं चलता रहता है जहाँ आपने उसे शुरू किया। हर डिवाइस एक बार उस कोड से जुड़ता है जिसे आप पुष्टि करते हैं, और टर्मिनल ट्रैफ़िक शुरू से अंत तक एन्क्रिप्ट रहता है।",
     paths: [
       {
         device: "दूसरा लैपटॉप",
-        title: "किसी भी कंप्यूटर से लौटें।",
         text: "इसे एक निजी लिंक से एक बार जोड़ें। उसके टर्मिनल से जुड़ें, काम पूरा होने पर अलग हों, और सत्र चलता रहता है।",
         link: "दूसरा कंप्यूटर जोड़ें",
       },
       {
         device: "सर्वर या VPS",
-        title: "लैपटॉप सोते समय एजेंट चलते रहें।",
         text: "Linux होस्ट पर Wrapper इंस्टॉल करें और SSH पर साझा करें। Tailscale, अपने VPN या तेज़ टनल से उस तक पहुँचें।",
         link: "हमेशा चालू Linux होस्ट",
       },
       {
         device: "आपका फ़ोन",
-        title: "डेस्क से दूर रहते हुए प्रॉम्प्ट का उत्तर दें।",
         text: "iOS व्यूअर में QR कोड स्कैन करें। रन देखें, संपादन स्वीकार करें और ज़रूरत पड़ने पर टाइप करें।",
         link: "व्यूअर ऐप लें",
       },
@@ -484,7 +472,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "एक टर्मिनल साझा करें।",
     accessText: [
       "अपने कंप्यूटर या सर्वर पर `wrapper share` चलाएँ। [व्यूअर ऐप](#viewer) में QR कोड स्कैन करें, या लिंक दूसरे कंप्यूटर पर चिपकाएँ, फिर मेल खाते कोड की पुष्टि करें।",
-      "आपके अपने डिवाइस तुरंत टाइप कर सकते हैं। अतिथि के लिए `wrapper pair --view-only` इस्तेमाल करें। वे कब टाइप कर सकें, यह आप तय करते हैं।",
+      "आपके अपने डिवाइस तुरंत टाइप कर सकते हैं। अतिथि के लिए `wrapper pair --view-only` इस्तेमाल करें।",
     ],
     pairingGuide: "जोड़ने की मार्गदर्शिका",
     aiGuide: "एआई कोडिंग गाइड",
@@ -671,25 +659,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "このページを Markdown として表示",
       viewMarkdownTitle: "言語モデルが読む形で Markdown として表示",
     },
-    connectTitle: "ひとつのセッション。戻る方法は三つ。",
     connectLead:
       "セッションは開始した場所で動き続けます。各デバイスは、確認したコードで一度だけペアリングします。ターミナルの通信はエンドツーエンドで暗号化されます。",
     paths: [
       {
         device: "別のノート PC",
-        title: "どのコンピュータからでも戻れる。",
         text: "プライベートなリンクで一度ペアリングします。そのターミナルから接続し、終わったら切断します。セッションは動き続けます。",
         link: "別のコンピュータをペアリング",
       },
       {
         device: "サーバーまたは VPS",
-        title: "ノート PC が眠っている間もエージェントを動かす。",
         text: "Linux ホストに Wrapper を入れ、SSH で共有します。Tailscale、自分の VPN、またはクイックトンネルで到達できます。",
         link: "常時稼働の Linux ホスト",
       },
       {
         device: "スマートフォン",
-        title: "机から離れていてもプロンプトに答える。",
         text: "iOS ビューアで QR コードを読み取ります。実行を見守り、編集を承認し、必要なときに入力します。",
         link: "ビューアアプリを入手",
       },
@@ -697,7 +681,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "ターミナルを共有する。",
     accessText: [
       "コンピュータまたはサーバーで `wrapper share` を実行します。[ビューアアプリ](#viewer)で QR コードを読み取るか、別のコンピュータにリンクを貼り付け、一致するコードを確認します。",
-      "自分のデバイスはすぐに入力できます。ゲストには `wrapper pair --view-only` を使います。入力を許可するタイミングは自分で決めます。",
+      "自分のデバイスはすぐに入力できます。ゲストには `wrapper pair --view-only` を使います。",
     ],
     pairingGuide: "ペアリングガイド",
     aiGuide: "AI コーディングガイド",
@@ -884,25 +868,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "이 페이지를 Markdown으로 보기",
       viewMarkdownTitle: "언어 모델이 읽는 방식으로 Markdown 보기",
     },
-    connectTitle: "하나의 세션. 다시 들어오는 세 가지 방법.",
     connectLead:
       "세션은 시작한 곳에서 계속 실행됩니다. 각 기기는 확인한 코드로 한 번만 페어링하며, 터미널 트래픽은 종단 간 암호화됩니다.",
     paths: [
       {
         device: "다른 노트북",
-        title: "어떤 컴퓨터에서든 다시 들어오세요.",
         text: "비공개 링크로 한 번 페어링하세요. 그 터미널에서 연결하고, 끝나면 분리하세요. 세션은 계속 실행됩니다.",
         link: "다른 컴퓨터 페어링",
       },
       {
         device: "서버 또는 VPS",
-        title: "노트북이 잠든 동안에도 에이전트가 실행되게 하세요.",
         text: "Linux 호스트에 Wrapper를 설치하고 SSH로 공유하세요. Tailscale, 자체 VPN 또는 빠른 터널로 접속하세요.",
         link: "항상 켜진 Linux 호스트",
       },
       {
         device: "휴대폰",
-        title: "책상에서 떨어져 있어도 프롬프트에 답하세요.",
         text: "iOS 뷰어에서 QR 코드를 스캔하세요. 실행을 보고, 편집을 승인하고, 필요할 때 입력하세요.",
         link: "뷰어 앱 받기",
       },
@@ -910,7 +890,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "터미널을 공유하세요.",
     accessText: [
       "컴퓨터나 서버에서 `wrapper share`를 실행하세요. [뷰어 앱](#viewer)에서 QR 코드를 스캔하거나, 다른 컴퓨터에 링크를 붙여 넣은 뒤 일치하는 코드를 확인하세요.",
-      "내 기기는 바로 입력할 수 있습니다. 손님에게는 `wrapper pair --view-only`를 사용하세요. 언제 입력할 수 있는지는 직접 정합니다.",
+      "내 기기는 바로 입력할 수 있습니다. 손님에게는 `wrapper pair --view-only`를 사용하세요.",
     ],
     pairingGuide: "페어링 가이드",
     aiGuide: "AI 코딩 가이드",
@@ -1097,25 +1077,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "以 Markdown 查看本页",
       viewMarkdownTitle: "以语言模型读取的方式查看 Markdown",
     },
-    connectTitle: "一个会话。三种回来的方式。",
     connectLead:
       "会话会在你启动它的地方继续运行。每台设备用你确认的代码配对一次，终端流量端到端加密。",
     paths: [
       {
         device: "另一台笔记本电脑",
-        title: "从任何电脑重新接入。",
         text: "用私人链接配对一次。从它的终端接入，用完后断开，会话会继续运行。",
         link: "配对另一台电脑",
       },
       {
         device: "服务器或 VPS",
-        title: "笔记本电脑休眠时，让代理继续运行。",
         text: "在 Linux 主机上安装 Wrapper，并通过 SSH 共享。通过 Tailscale、你自己的 VPN 或快速隧道访问它。",
         link: "始终在线的 Linux 主机",
       },
       {
         device: "你的手机",
-        title: "离开书桌也能回复提示。",
         text: "在 iOS 查看器中扫描二维码。观看运行、批准编辑，并在需要时输入。",
         link: "获取查看器应用",
       },
@@ -1123,7 +1099,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "共享一个终端。",
     accessText: [
       "在电脑或服务器上运行 `wrapper share`。在[查看器应用](#viewer)中扫描二维码，或把链接粘贴到另一台电脑，然后确认匹配的代码。",
-      "你自己的设备可以马上输入。对访客，使用 `wrapper pair --view-only`。何时允许输入由你决定。",
+      "你自己的设备可以马上输入。对访客，使用 `wrapper pair --view-only`。",
     ],
     pairingGuide: "配对指南",
     aiGuide: "AI 编码指南",
@@ -1309,25 +1285,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "以 Markdown 檢視這一頁",
       viewMarkdownTitle: "以語言模型讀取的方式檢視 Markdown",
     },
-    connectTitle: "一個工作階段。三種回來的方式。",
     connectLead:
       "工作階段會在你啟動它的地方繼續執行。每部裝置用你確認的代碼配對一次，終端機流量採端對端加密。",
     paths: [
       {
         device: "另一部筆記型電腦",
-        title: "從任何電腦重新加入。",
         text: "用私人連結配對一次。從它的終端機接上，用完後卸離，工作階段會繼續執行。",
         link: "配對另一部電腦",
       },
       {
         device: "伺服器或 VPS",
-        title: "筆記型電腦休眠時，讓代理繼續執行。",
         text: "在 Linux 主機安裝 Wrapper，並透過 SSH 分享。透過 Tailscale、你自己的 VPN 或快速通道連上它。",
         link: "持續運作的 Linux 主機",
       },
       {
         device: "你的手機",
-        title: "離開座位也能回覆提示。",
         text: "在 iOS 檢視器掃描 QR 碼。觀看執行、核准編輯，並在需要時輸入。",
         link: "取得檢視器應用程式",
       },
@@ -1335,7 +1307,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "分享一個終端機。",
     accessText: [
       "在電腦或伺服器上執行 `wrapper share`。在[檢視器應用程式](#viewer)掃描 QR 碼，或把連結貼到另一部電腦，再確認相符的代碼。",
-      "你自己的裝置可以立刻輸入。對訪客請使用 `wrapper pair --view-only`。何時允許輸入由你決定。",
+      "你自己的裝置可以立刻輸入。對訪客請使用 `wrapper pair --view-only`。",
     ],
     pairingGuide: "配對指南",
     aiGuide: "AI 程式設計指南",
@@ -1521,25 +1493,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "Lihat halaman ini sebagai Markdown",
       viewMarkdownTitle: "Lihat sebagai Markdown, seperti yang dibaca model bahasa",
     },
-    connectTitle: "Satu sesi. Tiga cara untuk masuk lagi.",
     connectLead:
       "Sesi tetap berjalan di tempat Anda memulainya. Setiap perangkat berpasangan sekali dengan kode yang Anda konfirmasi, dan lalu lintas terminal dienkripsi ujung ke ujung.",
     paths: [
       {
         device: "Laptop lain",
-        title: "Masuk lagi dari komputer mana pun.",
         text: "Pasangkan sekali dengan tautan pribadi. Sambungkan dari terminalnya, lepaskan setelah selesai, dan sesi tetap berjalan.",
         link: "Pasangkan komputer lain",
       },
       {
         device: "Server atau VPS",
-        title: "Biarkan agen berjalan saat laptop Anda tidur.",
         text: "Pasang Wrapper di host Linux dan bagikan melalui SSH. Jangkau melalui Tailscale, VPN Anda sendiri, atau terowongan cepat.",
         link: "Host Linux yang selalu menyala",
       },
       {
         device: "Ponsel Anda",
-        title: "Jawab permintaan jauh dari meja kerja.",
         text: "Pindai kode QR di penampil iOS. Pantau jalannya proses, setujui suntingan, dan ketik saat perlu.",
         link: "Dapatkan aplikasi penampil",
       },
@@ -1547,7 +1515,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "Bagikan sebuah terminal.",
     accessText: [
       "Jalankan `wrapper share` di komputer atau server Anda. Pindai kode QR di [aplikasi penampil](#viewer), atau tempel tautan di komputer lain, lalu konfirmasi kode yang cocok.",
-      "Perangkat Anda sendiri bisa langsung mengetik. Untuk tamu, gunakan `wrapper pair --view-only`. Anda yang menentukan kapan mereka boleh mengetik.",
+      "Perangkat Anda sendiri bisa langsung mengetik. Untuk tamu, gunakan `wrapper pair --view-only`.",
     ],
     pairingGuide: "Panduan penyandingan",
     aiGuide: "Panduan pengodean AI",
@@ -1734,25 +1702,21 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewMarkdown: "Xem trang này dạng Markdown",
       viewMarkdownTitle: "Xem dạng Markdown, như mô hình ngôn ngữ đọc",
     },
-    connectTitle: "Một phiên. Ba cách quay lại.",
     connectLead:
       "Phiên vẫn chạy ở nơi bạn đã bắt đầu. Mỗi thiết bị ghép nối một lần bằng mã bạn xác nhận, và lưu lượng terminal được mã hóa đầu cuối.",
     paths: [
       {
         device: "Một laptop khác",
-        title: "Quay lại từ bất kỳ máy tính nào.",
         text: "Ghép nối một lần bằng liên kết riêng. Gắn vào từ terminal của máy đó, tách ra khi xong, và phiên vẫn chạy.",
         link: "Ghép nối máy tính khác",
       },
       {
         device: "Máy chủ hoặc VPS",
-        title: "Để tác nhân chạy khi laptop của bạn ngủ.",
         text: "Cài Wrapper trên máy chủ Linux và chia sẻ qua SSH. Truy cập qua Tailscale, VPN của bạn hoặc đường hầm nhanh.",
         link: "Máy chủ Linux luôn bật",
       },
       {
         device: "Điện thoại của bạn",
-        title: "Trả lời lời nhắc khi không ngồi tại bàn.",
         text: "Quét mã QR trong trình xem iOS. Theo dõi lần chạy, duyệt chỉnh sửa và gõ khi cần.",
         link: "Tải ứng dụng trình xem",
       },
@@ -1760,7 +1724,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
     accessTitle: "Chia sẻ một terminal.",
     accessText: [
       "Chạy `wrapper share` trên máy tính hoặc máy chủ của bạn. Quét mã QR trong [ứng dụng trình xem](#viewer), hoặc dán liên kết trên máy tính khác, rồi xác nhận mã khớp.",
-      "Thiết bị của bạn có thể gõ ngay. Với khách, dùng `wrapper pair --view-only`. Bạn quyết định khi nào họ được gõ.",
+      "Thiết bị của bạn có thể gõ ngay. Với khách, dùng `wrapper pair --view-only`.",
     ],
     pairingGuide: "Hướng dẫn ghép nối",
     aiGuide: "Hướng dẫn lập trình với AI",

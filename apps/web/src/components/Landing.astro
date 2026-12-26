@@ -146,8 +146,7 @@ const structuredData = {
       <ul class="path-list">
         {connect.paths.map((path) => (
           <li>
-            <span class="eyebrow">{path.device}</span>
-            <h3>{path.title}</h3>
+            <h3>{path.device}</h3>
             <p>{path.text}</p>
             <pre><code>{path.commands.map((line) => <span>{line}</span>)}</code></pre>
             <a class="text-link" href={path.href}>{path.link} <span aria-hidden="true">{path.href.startsWith("#") ? "↑" : "↗"}</span></a>

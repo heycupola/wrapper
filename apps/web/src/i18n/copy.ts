@@ -31,9 +31,8 @@ export type Copy = {
     viewMarkdown: string;
     viewMarkdownTitle: string;
   };
-  connectTitle: string;
   connectLead: string;
-  paths: { device: string; title: string; text: string; link: string }[];
+  paths: { device: string; text: string; link: string }[];
   accessTitle: string;
   accessText: [string, string];
   pairingGuide: string;
@@ -173,25 +172,21 @@ export const en: Copy = {
     viewMarkdown: "View this page as Markdown",
     viewMarkdownTitle: "View as Markdown, the way language models read it",
   },
-  connectTitle: "One session. Three ways back in.",
   connectLead:
     "The session keeps running where you started it. Each device pairs once with a code you confirm, and the terminal traffic is end-to-end encrypted.",
   paths: [
     {
       device: "Another laptop",
-      title: "Rejoin from any computer.",
       text: "Pair it once with a private link. Attach from its terminal, detach when you’re done, and the session keeps running.",
       link: "Pair another computer",
     },
     {
       device: "A server or VPS",
-      title: "Let agents run while your laptop sleeps.",
       text: "Install Wrapper on a Linux host and share over SSH. Reach it through Tailscale, your own VPN or a quick tunnel.",
       link: "Always-on Linux host",
     },
     {
       device: "Your phone",
-      title: "Answer prompts away from your desk.",
       text: "Scan the QR code in the iOS viewer. Watch the run, approve the edit and type when you need to.",
       link: "Get the viewer app",
     },
@@ -199,7 +194,7 @@ export const en: Copy = {
   accessTitle: "Share a terminal.",
   accessText: [
     "Run `wrapper share` on your computer or server. Scan the QR code in the [viewer app](#viewer), or paste the link on another computer, then confirm the matching code.",
-    "Your own devices can type right away. For a guest, use `wrapper pair --view-only`. You decide when they can type.",
+    "Your own devices can type right away. For a guest, use `wrapper pair --view-only`.",
   ],
   pairingGuide: "Pairing guide",
   aiGuide: "AI coding guide",

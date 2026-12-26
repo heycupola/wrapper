@@ -17,10 +17,40 @@
     src: url("../fonts/geist-mono-latin.woff2") format("woff2");
     font-display: swap;
 }
+/* Arial with the web fonts' metrics, so text keeps its place when they load. */
+@font-face {
+    font-family: "Cal Sans Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+    size-adjust: 92.16%;
+    ascent-override: 108.51%;
+    descent-override: 32.55%;
+    line-gap-override: 0%;
+    unicode-range: U+20-7E, U+A0-FF, U+2010-2026;
+}
+@font-face {
+    font-family: "Manrope Fallback";
+    src: local("Arial"), local("ArialMT"), local("Liberation Sans");
+    font-weight: 400 599;
+    size-adjust: 103%;
+    ascent-override: 103.5%;
+    descent-override: 29.13%;
+    line-gap-override: 0%;
+    unicode-range: U+20-7E, U+A0-FF, U+2010-2026;
+}
+@font-face {
+    font-family: "Manrope Fallback";
+    src: local("Arial Bold"), local("Arial-BoldMT"), local("Liberation Sans Bold");
+    font-weight: 600 800;
+    size-adjust: 98%;
+    ascent-override: 108.78%;
+    descent-override: 30.61%;
+    line-gap-override: 0%;
+    unicode-range: U+20-7E, U+A0-FF, U+2010-2026;
+}
 
 :root {
-    --display-font: "Cal Sans", Manrope, system-ui, sans-serif;
-    --sans-font: Manrope, ui-sans-serif, system-ui, -apple-system, sans-serif;
+    --display-font: "Cal Sans", "Cal Sans Fallback", Manrope, system-ui, sans-serif;
+    --sans-font: Manrope, "Manrope Fallback", ui-sans-serif, system-ui, -apple-system, sans-serif;
     --mono-font: "Geist Mono", ui-monospace, "SF Mono", Menlo, monospace;
     --code-font-size: 0.875em;
     --content-max-width: 720px;
@@ -64,7 +94,7 @@
     --theme-popup-bg: var(--surface);
     --theme-popup-border: var(--line);
     --quote-bg: transparent;
-    --quote-border: var(--line-strong);
+    --quote-border: transparent;
     --warning-border: var(--fg);
     --table-border-color: var(--line);
     --table-header-bg: transparent;
@@ -464,7 +494,7 @@ mark {
 .on-this-page {
     margin: 4px 0 8px 14px;
     padding-inline-start: 0;
-    border-inline-start: 1px solid var(--line-strong);
+    border: 0;
 }
 
 .on-this-page .section {
@@ -475,9 +505,7 @@ mark {
 .on-this-page .section .section { padding-inline-start: 12px; }
 
 .on-this-page li a {
-    margin-inline-start: -1px;
     padding: 3px 10px 3px 12px;
-    border-inline-start: 2px solid transparent;
     border-radius: 0;
     color: var(--muted);
 }
@@ -485,7 +513,6 @@ mark {
 .on-this-page li a:hover { background: none; }
 
 .chapter .on-this-page a.current-header {
-    border-inline-start-color: var(--accent);
     color: var(--fg);
     font-weight: 650;
 }
@@ -669,22 +696,18 @@ table td:first-child code { white-space: nowrap; }
 
 blockquote {
     margin: 1.4em 0;
-    padding: 2px 0 2px 18px;
+    padding: 14px 18px;
     border: 0;
-    border-inline-start: 2px solid var(--quote-border);
-    border-radius: 0;
-    background: none;
+    border-radius: var(--radius);
+    background: var(--well);
     color: var(--muted);
 }
 
 .blockquote-tag {
-    padding: 2px 0 2px 18px;
-    border-block: 0;
-    border-inline-end: 0;
-    border-inline-start-width: 2px;
-    border-inline-start-style: solid;
-    border-radius: 0;
-    background: none;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: var(--radius);
+    background: var(--well);
     color: var(--fg);
 }
 
