@@ -1,14 +1,16 @@
 ---
 title: "Privacy Policy"
 description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated: 2026-12-20
+updated: 2026-12-26
 ---
 
 Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
 CLI and the iOS viewer that pairs directly with it. It does not
 describe [Wrapper Classic](/classic/) or the earlier sign-in beta. Your computer runs the terminal and the
-gateway. We do not operate a server that receives your sessions or collect
-analytics or advertising identifiers.
+gateway. We do not operate a server that receives your sessions, and we do not
+collect app usage analytics or advertising identifiers. We do receive
+subscription records, as described under
+[Downloads and support](#downloads-and-support).
 
 ## This website
 
@@ -80,6 +82,14 @@ handled by the App Store and TestFlight under
 The App Store version of the viewer asks the App Store, on your device,
 whether your subscription is active. The viewer does not ask for payment
 details, and the sales reports Apple gives us do not identify you.
+
+When you buy, renew, cancel or get a refund for a subscription, Apple sends us a
+notification through [RevenueCat](https://www.revenuecat.com/privacy/), which
+passes it to Autumn, our billing service. It includes the product, price, dates,
+country or region, and transaction identifiers. It does not include your name,
+email address, payment details or terminal content. We use it to manage
+subscriptions and understand sales. The record has a random identifier, and we
+do not link it to you.
 
 The installers download releases from GitHub. Homebrew uses a tap on GitHub.
 The documentation is served by GitHub Pages.
