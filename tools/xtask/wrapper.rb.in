@@ -9,6 +9,15 @@ class Wrapper < Formula
   # Wrapper Source License 1.0: source-available, not an SPDX or OSI license.
   license :cannot_represent
 
+  # Prebuilt, so installing needs no Xcode Command Line Tools.
+  bottle do
+    root_url "https://github.com/heycupola/wrapper/releases/download/v@VERSION@"
+    sha256 cellar: :any_skip_relocation, arm64_monterey: "@arm64_monterey@"
+    sha256 cellar: :any_skip_relocation, monterey:       "@monterey@"
+    sha256 cellar: :any_skip_relocation, arm64_linux:    "@arm64_linux@"
+    sha256 cellar: :any_skip_relocation, x86_64_linux:   "@x86_64_linux@"
+  end
+
   on_macos do
     if Hardware::CPU.arm?
       url "https://github.com/heycupola/wrapper/releases/download/v#{version}/wrapper-darwin-arm64.tar.gz"
