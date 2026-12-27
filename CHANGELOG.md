@@ -11,6 +11,7 @@
 ### Fixed
 
 - `brew install` and `brew upgrade` no longer stop when the Mac's Command Line Tools are outdated.
+- Sharing no longer fails with "gateway log must be private" when an existing log has wider permissions. Wrapper corrects them.
 
 ## 0.3.0
 
