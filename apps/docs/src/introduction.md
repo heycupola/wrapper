@@ -64,9 +64,8 @@ everyone, even if you type it from your phone.
 
 ## How a device reaches your computer
 
-Keep the host awake and its terminal open. For a long run over SSH, use
-[tmux on a Linux server](guides/linux-remote.md). To reconnect away from
-Wi-Fi, set up a [private network or temporary tunnel](reference/transports.md)
+Keep the host awake and its terminal open. To use your phone on cellular data
+or another network, [set up your computer or a VPS](guides/away-from-home.md)
 before you leave. Wrapper encrypts terminal traffic end to end between your
 device and the host. There is no Wrapper-operated relay.
 
@@ -78,12 +77,12 @@ personal and unmodified internal use, including at work. The
 modifications, resale, and charging for access. Run `wrapper license` for
 the full terms.
 
-The [iPhone and iPad viewer](guides/mobile-viewer.md#availability) is separate.
-The TestFlight beta is free. The App Store version will require a yearly
-subscription.
+The [iPhone and iPad viewer](guides/mobile-viewer.md#availability) is a
+separate app with a yearly subscription.
 
 ## Next steps
 
+- [Use Wrapper away from home](guides/away-from-home.md).
 - [Review an agent's proposed edit from your phone](guides/ai-coding.md#review-an-edit-on-another-device).
 - [Let someone watch without giving them a keyboard](guides/devices.md#let-someone-watch).
 - [Look up a command or shortcut](reference/cli.md).

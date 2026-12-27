@@ -95,6 +95,7 @@ local attach.
 3. Check for guest Wi-Fi isolation, a firewall, or a `gateway.bind` value
    that excludes the interface. On Windows, see [WSL networking](guides/windows.md#network).
    A phone on cellular data can't use a home LAN address.
+   [Set up a connection for away from home](guides/away-from-home.md).
 4. For a direct `ws://` address, test the host's health check from another
    computer on the same network. Substitute your host's IP and port:
 
@@ -105,6 +106,17 @@ local attach.
    `{"ok":true,"service":"wrapper-gateway"}` means this network path works.
    It doesn't check pairing or whether a session is shared. If it times
    out, check the address and network before generating more links.
+
+## `gateway log must be private`
+
+Wrapper v0.3.0 doesn't share if other users can read its log file. From
+v0.4.0 on, Wrapper corrects the permissions itself, except for a file you set
+with `WRAPPER_LOG_FILE`. [Update Wrapper](guides/installation.md#update), or
+change the permissions and share again:
+
+```bash
+chmod 600 ~/.local/state/wrapper/logs/wrapper.log
+```
 
 ## Pairing fails
 

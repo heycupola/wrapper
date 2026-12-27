@@ -103,7 +103,7 @@ sharing or `s` to share again. Exiting the shell ends the session for everyone.
 
 Use the same LAN, a private network such as Tailscale, or an optional
 Cloudflare quick tunnel. The tunnel address is temporary. Cloudflare sees
-connection metadata but not terminal content. [Choose a connection path](./apps/docs/src/reference/transports.md)
+connection metadata but not terminal content. [Set up your computer or a VPS](./apps/docs/src/guides/away-from-home.md)
 before you leave your network.
 
 Keep the host awake and its terminal open. To keep a job running after an
