@@ -112,9 +112,8 @@ SSH logout, [start it inside tmux on a Linux server](./apps/docs/src/guides/linu
 ## iOS viewer
 
 The native viewer for iPhone and iPad is a separate app and needs iOS 18
-or later. [Open TestFlight](https://testflight.apple.com/join/EcExtPqx) and
-install viewer **0.2.0 or later**. The beta is free. The App Store version
-will be **$19.99 a year** until you cancel.
+or later. [Get it on the App Store](https://apps.apple.com/app/id6803500891). It needs a
+subscription, **$19.99 a year** in the US until you cancel.
 See [Pair an iPhone or iPad](./apps/docs/src/guides/mobile-viewer.md).
 
 ## Build from source
