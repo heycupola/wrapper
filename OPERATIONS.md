@@ -38,13 +38,16 @@ installations keep working; only new installs and updates are affected.
    run then installs, runs and removes the `.deb` with APT on the Ubuntu runner
    and the `.rpm` with DNF in a digest-pinned Fedora container without network.
 3. `cargo xtask checksums` checks all four archives in `dist/` and writes
-   `checksums.txt`. It then checks every Linux package against the binary in
+   `checksums.txt`. It repackages each archive as a Homebrew bottle and writes
+   `bottle-checksums.txt`. It then checks every Linux package against the binary in
    the matching archive and writes `linux-packages-checksums.txt`.
    `checksums.txt` must keep listing exactly the four archives, because the
-   install script and Homebrew rely on it. The release
-   workflow on `main` publishes the archives, the Linux packages and both
-   checksum files, compares GitHub's package digests with
-   `linux-packages-checksums.txt`, then checks the archive digests before
+   install script and the Homebrew formula rely on it. Without the bottles,
+   Homebrew treats the formula as a source build and refuses to install it on a
+   Mac with outdated Command Line Tools. The release
+   workflow on `main` publishes the archives, the bottles, the Linux packages
+   and all checksum files, compares GitHub's package digests with
+   `linux-packages-checksums.txt`, then checks the archive and bottle digests before
    updating the Homebrew tap. Development versions such as `0.3.0-dev.1`
    never publish to the stable channel. With no previous workspace version
    the automatic release is skipped: dispatch the first stable release

@@ -18,11 +18,24 @@ const PLATFORMS: [&str; 4] = [
     "linux-arm64",
     "linux-x86_64",
 ];
+/// Homebrew's name for each platform. A macOS bottle also installs on every
+/// newer macOS, so the tag is the oldest release to support.
+const BOTTLE_TAGS: [(&str, &str); 4] = [
+    (PLATFORMS[0], "arm64_monterey"),
+    (PLATFORMS[1], "monterey"),
+    (PLATFORMS[2], "arm64_linux"),
+    (PLATFORMS[3], "x86_64_linux"),
+];
+const BOTTLE_CHECKSUMS: &str = "bottle-checksums.txt";
 const MEMBER: &str = "bin/wrapper";
 const LICENSE: &str = include_str!("../../../LICENSE");
 
 fn filename(platform: &str) -> String {
     format!("wrapper-{platform}.tar.gz")
+}
+
+fn bottle_filename(version: &str, tag: &str) -> String {
+    format!("wrapper-{version}.{tag}.bottle.tar.gz")
 }
 
 fn digest(path: &Path) -> Result<String> {
@@ -42,12 +55,16 @@ fn platform() -> Result<&'static str> {
 }
 
 fn archive(binary: &Path, path: &Path) -> Result<()> {
+    write_archive(path, MEMBER, binary.metadata()?.len(), File::open(binary)?)
+}
+
+fn write_archive(path: &Path, member: &str, size: u64, binary: impl Read) -> Result<()> {
     let mut writer = Builder::new(GzEncoder::new(File::create(path)?, Compression::best()));
     let mut header = Header::new_ustar();
     header.set_mode(0o755);
-    header.set_size(binary.metadata()?.len());
+    header.set_size(size);
     header.set_cksum();
-    writer.append_data(&mut header, MEMBER, File::open(binary)?)?;
+    writer.append_data(&mut header, member, binary)?;
     writer.into_inner()?.finish()?;
     Ok(())
 }
@@ -145,8 +162,18 @@ pub fn package(binary: &Path, dist: &Path) -> Result<()> {
     Ok(())
 }
 
-/// `checksums.txt` lists exactly the four archives the installer and Homebrew
-/// use; the Linux packages get their own file.
+/// Repackages a verified archive in the layout Homebrew pours into its Cellar.
+/// Without a bottle Homebrew treats the formula as a source build and demands
+/// current Xcode Command Line Tools.
+fn bottle(source: &Path, path: &Path, version: &str) -> Result<()> {
+    let mut archive = Archive::new(GzDecoder::new(File::open(source)?));
+    let binary = archive.entries()?.next().context("empty archive")??;
+    let member = format!("wrapper/{version}/{MEMBER}");
+    write_archive(path, &member, binary.size(), binary)
+}
+
+/// `checksums.txt` lists exactly the four archives the installer uses; the
+/// Homebrew bottles and the Linux packages get their own files.
 pub fn checksums(dist: &Path) -> Result<()> {
     let mut output = String::new();
     let mut linux = BTreeMap::new();
@@ -161,10 +188,25 @@ pub fn checksums(dist: &Path) -> Result<()> {
     }
     fs::write(dist.join("checksums.txt"), &output)?;
     print!("{output}");
+    let version = env!("CARGO_PKG_VERSION");
+    let mut bottles = String::new();
+    for (target, tag) in BOTTLE_TAGS {
+        let name = bottle_filename(version, tag);
+        let file = dist.join(&name);
+        bottle(&dist.join(filename(target)), &file, version)?;
+        bottles.push_str(&format!("{}  {name}\n", digest(&file)?));
+    }
+    fs::write(dist.join(BOTTLE_CHECKSUMS), &bottles)?;
+    print!("{bottles}");
     linux::checksums(dist, &linux)
 }
 
-fn release_digests<'a>(checksums: &'a str, metadata: &Value) -> Result<BTreeMap<String, &'a str>> {
+/// Returns the digest of each file in `names`, which must be the exact set.
+fn release_digests<'a>(
+    checksums: &'a str,
+    metadata: &Value,
+    names: &[String],
+) -> Result<BTreeMap<String, &'a str>> {
     let assets = metadata["assets"]
         .as_array()
         .context("missing release assets")?;
@@ -179,10 +221,7 @@ fn release_digests<'a>(checksums: &'a str, metadata: &Value) -> Result<BTreeMap<
             hash.len() == 64 && hash.bytes().all(|b| b.is_ascii_hexdigit()),
             "invalid digest"
         );
-        let platform = PLATFORMS
-            .into_iter()
-            .find(|p| filename(p) == file)
-            .context("unexpected asset")?;
+        ensure!(names.iter().any(|n| n == file), "unexpected asset {file}");
         let asset = assets
             .iter()
             .find(|a| a["name"] == file)
@@ -192,26 +231,32 @@ fn release_digests<'a>(checksums: &'a str, metadata: &Value) -> Result<BTreeMap<
             "GitHub digest mismatch for {file}"
         );
         ensure!(
-            hashes.insert(platform.to_string(), hash).is_none(),
+            hashes.insert(file.to_string(), hash).is_none(),
             "duplicate asset"
         );
     }
-    ensure!(hashes.len() == PLATFORMS.len(), "incomplete checksum set");
+    ensure!(hashes.len() == names.len(), "incomplete checksum set");
     Ok(hashes)
 }
 
 pub fn formula(metadata: &Path) -> Result<()> {
     let checksums = fs::read_to_string(metadata.join("checksums.txt"))?;
+    let bottles = fs::read_to_string(metadata.join(BOTTLE_CHECKSUMS))?;
     let json = serde_json::from_reader(File::open(metadata.join("assets.json"))?)?;
-    let hashes = release_digests(&checksums, &json)?;
     let version = env!("CARGO_PKG_VERSION");
     ensure!(
         env::var("VERSION")? == version,
         "release must match the workspace version"
     );
     let mut formula = include_str!("../wrapper.rb.in").replace("@VERSION@", version);
-    for (target, hash) in hashes {
-        formula = formula.replace(&format!("@{target}@"), hash);
+    let archives = release_digests(&checksums, &json, &PLATFORMS.map(filename))?;
+    for target in PLATFORMS {
+        formula = formula.replace(&format!("@{target}@"), archives[&filename(target)]);
+    }
+    let names = BOTTLE_TAGS.map(|(_, tag)| bottle_filename(version, tag));
+    let bottles = release_digests(&bottles, &json, &names)?;
+    for (_, tag) in BOTTLE_TAGS {
+        formula = formula.replace(&format!("@{tag}@"), bottles[&bottle_filename(version, tag)]);
     }
     print!("{formula}");
     Ok(())
@@ -227,11 +272,27 @@ mod tests {
         let hash = "a".repeat(64);
         let names = PLATFORMS.map(filename);
         let assets = json!({"assets": names.each_ref().map(|name| json!({"name":name,"digest":format!("sha256:{hash}")}))});
-        let sums = names.map(|n| format!("{hash}  {n}\n")).concat();
-        assert_eq!(release_digests(&sums, &assets).unwrap().len(), 4);
-        assert!(release_digests(&sums.replacen('a', "b", 1), &assets).is_err());
-        assert!(release_digests(&sums.repeat(2), &assets).is_err());
-        assert!(release_digests(sums.lines().next().unwrap(), &assets).is_err());
+        let sums = names.each_ref().map(|n| format!("{hash}  {n}\n")).concat();
+        assert_eq!(release_digests(&sums, &assets, &names).unwrap().len(), 4);
+        assert!(release_digests(&sums.replacen('a', "b", 1), &assets, &names).is_err());
+        assert!(release_digests(&sums.repeat(2), &assets, &names).is_err());
+        assert!(release_digests(sums.lines().next().unwrap(), &assets, &names).is_err());
+    }
+
+    #[test]
+    fn bottle_holds_the_binary_in_its_cellar_path() {
+        let temp = tempfile::tempdir().unwrap();
+        let [bin, tar, out] = ["wrapper", "a.tar.gz", "b.tar.gz"].map(|n| temp.path().join(n));
+        fs::write(&bin, "binary").unwrap();
+        archive(&bin, &tar).unwrap();
+        bottle(&tar, &out, "1.2.3").unwrap();
+        let poured = temp.path().join("cellar");
+        fs::create_dir(&poured).unwrap();
+        Archive::new(GzDecoder::new(File::open(&out).unwrap()))
+            .unpack(&poured)
+            .unwrap();
+        let poured = poured.join("wrapper/1.2.3/bin/wrapper");
+        assert_eq!(digest(&poured).unwrap(), digest(&bin).unwrap());
     }
 
     #[test]

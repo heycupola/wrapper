@@ -43,7 +43,7 @@ jobs:
           # Manual dispatch must not put a development build in the stable tap.
           [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\+[0-9A-Za-z.]+)?$ ]]
           mkdir release-metadata
-          gh release download "v$VERSION" -R heycupola/wrapper -p checksums.txt -D release-metadata
+          gh release download "v$VERSION" -R heycupola/wrapper -p checksums.txt -p bottle-checksums.txt -D release-metadata
           gh release view "v$VERSION" -R heycupola/wrapper --json assets > release-metadata/assets.json
       - if: inputs.compare_build
         uses: actions/download-artifact@v4
@@ -51,7 +51,9 @@ jobs:
           name: checksums
           path: dist
       - if: inputs.compare_build
-        run: cmp dist/checksums.txt release-metadata/checksums.txt
+        run: |
+          cmp dist/checksums.txt release-metadata/checksums.txt
+          cmp dist/bottle-checksums.txt release-metadata/bottle-checksums.txt
       - name: Verify the release and generate its formula
         run: |
           cargo xtask formula > wrapper.rb

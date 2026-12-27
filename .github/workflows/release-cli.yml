@@ -70,16 +70,16 @@ jobs:
         with:
           path: dist
           merge-multiple: true
-      - name: Publish the verified archives and Linux packages
+      - name: Publish the verified archives, Homebrew bottles and Linux packages
         working-directory: dist
         env:
           VERSION: ${{ needs.candidate.outputs.version }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          sha256sum --check checksums.txt linux-packages-checksums.txt
+          sha256sum --check checksums.txt bottle-checksums.txt linux-packages-checksums.txt
           gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
-            --title "Wrapper v$VERSION" --generate-notes wrapper-*.tar.gz checksums.txt \
+            --title "Wrapper v$VERSION" --generate-notes wrapper-*.tar.gz checksums.txt bottle-checksums.txt \
             wrapper-linux-*.deb wrapper-linux-*.rpm linux-packages-checksums.txt
           gh release view "v$VERSION" --repo "$GITHUB_REPOSITORY" --json assets --jq \
             '.assets[] | select(.name | test("^wrapper-linux-(arm64|x86_64)\\.(deb|rpm)$")) | "\(.digest | ltrimstr("sha256:"))  \(.name)"' \
