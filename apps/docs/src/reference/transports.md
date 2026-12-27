@@ -36,7 +36,8 @@ the Linux address may be behind NAT.
 
 ## Tailscale and other private networks
 
-For a connection you can use regularly away from home:
+For a connection you can use regularly away from home. The
+[step-by-step guide](../guides/away-from-home.md) covers the whole setup.
 
 1. Connect the host and your device to the same Tailscale network. Allow
    the device to reach the host's gateway port in your network policy.
