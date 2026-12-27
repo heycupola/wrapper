@@ -77,8 +77,7 @@ terminal stays open; it doesn't sandbox the agent or its commands.
 
 ## Reach it away from your desk
 
-- [Test a route off Wi-Fi](mobile-viewer.md#before-leaving-wi-fi) while you
-  can still see the host. Wrapper doesn't send agent prompts by push notification.
+- [Set up and test the connection](away-from-home.md) before you leave. Wrapper doesn't send agent prompts by push notification.
 - Keep the host awake and its terminal open. On macOS,
   `caffeinate -i wrapper share` prevents idle sleep during the session.
   Closing the lid can still put a laptop to sleep.

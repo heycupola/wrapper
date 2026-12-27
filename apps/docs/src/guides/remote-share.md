@@ -53,7 +53,7 @@ computer on this laptop, not a session. To skip the picker, use
 `wrapper status` **on the host**. Running `wrapper status` on the laptop
 lists only sessions started on the laptop.
 
-After v0.3.0, list the computers this laptop has paired with, or forget one:
+From v0.4.0 on, list the computers this laptop has paired with, or forget one:
 
 ```bash
 wrapper remote list
@@ -112,7 +112,8 @@ device from returning, [revoke its device ID](devices.md#revoke-a-device).
 ## Remote access away from your network
 
 The laptop needs a working address for the host each time it connects.
-Before leaving, test the connection over [Tailscale or another VPN](../reference/transports.md#tailscale-and-other-private-networks).
+Before leaving, [set up and test Tailscale](away-from-home.md) or
+[another VPN](../reference/transports.md#tailscale-and-other-private-networks).
 `wrapper remote on` only enables the optional temporary tunnel. You don't
 need it to connect over a LAN or VPN.
 

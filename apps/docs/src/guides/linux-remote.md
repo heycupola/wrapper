@@ -4,6 +4,10 @@ Run the job on a Linux desktop, home server, or VPS so your laptop can sleep.
 Use SSH to start the work, **tmux** to keep the host terminal open after
 logout, and **Wrapper** to join it from your devices.
 
+Setting up a new VPS for your phone? Follow
+[Use Wrapper away from home](away-from-home.md#on-a-vps) first. This page
+explains the server's options in more detail.
+
 ## Install
 
 From your laptop, connect to the server. Replace `devbox` with your SSH host:
@@ -50,11 +54,17 @@ bind to `127.0.0.1` instead. Restart an existing gateway after changing
 
 ## Share a session over SSH
 
-On the server, change to the project directory. Start the host **inside**
-tmux from a plain SSH shell:
+On the server, change to the project directory and start tmux from a plain
+SSH shell:
 
 ```bash
-tmux new -s work 'wrapper share'
+tmux new -s work
+```
+
+Then start the host **inside** tmux:
+
+```bash
+wrapper share
 ```
 
 1. If asked about the tunnel, decline for a LAN or VPN. For your first
