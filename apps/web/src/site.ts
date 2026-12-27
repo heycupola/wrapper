@@ -5,7 +5,7 @@ export const site = {
   repo: "https://github.com/heycupola/wrapper",
   // Set this to the verified v-prefixed single-binary release tag after the
   // GitHub assets, Homebrew formula and both installer scripts are in sync.
-  cliRelease: "v0.3.0",
+  cliRelease: "v0.4.0",
   testflight: "https://testflight.apple.com/join/EcExtPqx",
   testflightPairing: false,
   // The viewer's App Store URL. Empty until the app is on sale: the copy then
