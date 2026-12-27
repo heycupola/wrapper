@@ -99,7 +99,7 @@ a link argument so the credential stays out of shell history and process
 listings. After pairing, use `wrapper attach --remote work`. See
 [Pair another computer](../guides/remote-share.md#pair-another-computer).
 
-After v0.3.0, you can also manage the computers you've paired with:
+From v0.4.0 on, you can also manage the computers you've paired with:
 
 - `wrapper remote list` shows their names and last known addresses.
 - `wrapper remote remove <name>` forgets one and deletes the credential saved
@@ -156,7 +156,7 @@ file. See [automatic wrapping](../guides/installation.md#optional-wrap-every-new
 
 ## Tab completion
 
-After v0.3.0, `wrapper completions <shell>` prints a completion script for
+From v0.4.0 on, `wrapper completions <shell>` prints a completion script for
 `bash`, `zsh`, or `fish`. Load it from your shell's profile:
 
 ```bash
@@ -176,7 +176,7 @@ wrapper completions fish > ~/.config/fish/completions/wrapper.fish
 
 ## JSON output
 
-After v0.3.0, `wrapper status`, `wrapper devices`, and `wrapper remote list`
+From v0.4.0 on, `wrapper status`, `wrapper devices`, and `wrapper remote list`
 accept `--json`. Each prints an array, which is empty when there's nothing to
 list. For example, print the ID of every shared session:
 
