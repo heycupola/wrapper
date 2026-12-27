@@ -11,6 +11,7 @@
 # Use a session
 
 - [Attach locally](guides/local-attach.md)
+- [Use Wrapper away from home](guides/away-from-home.md)
 - [Share with another computer](guides/remote-share.md)
 - [Pair an iPhone or iPad](guides/mobile-viewer.md)
 - [Work with coding agents](guides/ai-coding.md)

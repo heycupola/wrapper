@@ -103,11 +103,13 @@ jobs:
             sudo apt-get install -y --no-install-recommends dpkg-dev rpm
           fi
       - run: cargo xtask checksums
-      - run: cd dist && sha256sum --check checksums.txt linux-packages-checksums.txt
+      - run: cd dist && sha256sum --check checksums.txt bottle-checksums.txt linux-packages-checksums.txt
       - uses: actions/upload-artifact@v4
         with:
           name: checksums
           path: |
             dist/checksums.txt
+            dist/bottle-checksums.txt
+            dist/wrapper-*.bottle.tar.gz
             dist/linux-packages-checksums.txt
           if-no-files-found: error

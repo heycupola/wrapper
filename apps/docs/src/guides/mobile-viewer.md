@@ -65,11 +65,10 @@ select the same computer. You don't need another code.
 
 ## Before leaving Wi-Fi
 
-Keep the computer awake. To use cellular data, first connect both devices
-to [Tailscale](../reference/transports.md#tailscale-and-other-private-networks)
-or enable the [optional quick tunnel](../reference/transports.md#cloudflare-quick-tunnel)
-on the host. Reconnect once while still on Wi-Fi to learn the new addresses.
-Then turn off Wi-Fi on the phone and reopen the session to test the route.
+To use cellular data or another network, follow
+[Use Wrapper away from home](away-from-home.md). If the phone is already
+paired, set up Tailscale or the tunnel, then open the computer once while
+still on Wi-Fi so that the phone learns the new address.
 
 The CLI's [doorbell](local-attach.md#doorbell) is a desktop notification,
 not a phone alert.

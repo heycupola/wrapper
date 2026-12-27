@@ -123,7 +123,8 @@ different contents.
 | Linux x64 (`x86_64`) | `wrapper-linux-x86_64.tar.gz` |
 
 The macOS archives aren't notarized. If Gatekeeper blocks a browser
-download, use the [script](#install-script) or [Homebrew](#homebrew).
+download, use the [script](#install-script) or [Homebrew](#homebrew), or
+download the archive with `curl`.
 
 Set `file` to your archive name in Bash or Zsh and check its checksum:
 
@@ -143,10 +144,6 @@ install -m 755 bin/wrapper "$HOME/.local/bin/wrapper"
 ```
 
 Add `~/.local/bin` to your shell's `PATH` if necessary.
-
-The macOS archives are not notarized. macOS blocks a binary that came from an
-archive a browser downloaded. Use the [install script](#install-script) or
-[Homebrew](#homebrew) instead, or download the archive with `curl`.
 
 ## Linux packages
 

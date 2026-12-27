@@ -1,12 +1,17 @@
 # Release notes
 
-## Unreleased
+## 0.4.0
 
 ### Added
 
 - List paired computers with `wrapper remote list` and forget one with `wrapper remote remove`.
 - Read sessions, devices and paired computers from scripts with [`--json`](apps/docs/src/reference/cli.md#json-output).
 - Complete commands and options with [Tab](apps/docs/src/reference/cli.md#tab-completion) in Bash, Zsh and fish.
+
+### Fixed
+
+- `brew install` and `brew upgrade` no longer stop when the Mac's Command Line Tools are outdated.
+- Sharing no longer fails with "gateway log must be private" when an existing log has wider permissions. Wrapper corrects them.
 
 ## 0.3.0
 
