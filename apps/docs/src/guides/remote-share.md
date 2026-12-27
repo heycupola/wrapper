@@ -53,7 +53,7 @@ computer on this laptop, not a session. To skip the picker, use
 `wrapper status` **on the host**. Running `wrapper status` on the laptop
 lists only sessions started on the laptop.
 
-After v0.3.0, list the computers this laptop has paired with, or forget one:
+From v0.4.0 on, list the computers this laptop has paired with, or forget one:
 
 ```bash
 wrapper remote list

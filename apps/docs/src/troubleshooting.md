@@ -36,6 +36,14 @@ the one your installer updated. A script installation and a Homebrew
 installation are independent. [Update the copy you use](guides/installation.md#update)
 or adjust `PATH`, then open a new terminal.
 
+## macOS prints `zsh: killed`
+
+Classic v0.2 releases for Apple silicon carry an invalid code signature, so
+macOS stops them at launch. Update with the
+[install script](guides/installation.md#install-script), then open a new
+terminal. If `which -a wrapper` still lists the old copy first,
+[update that copy too](guides/installation.md#update).
+
 ## A command from an old guide fails
 
 Run `wrapper --help`. `auth` means [Classic](guides/classic.md). `pair`
