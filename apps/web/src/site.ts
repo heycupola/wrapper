@@ -6,12 +6,8 @@ export const site = {
   // Set this to the verified v-prefixed single-binary release tag after the
   // GitHub assets, Homebrew formula and both installer scripts are in sync.
   cliRelease: "v0.3.0",
-  testflight: "https://testflight.apple.com/join/EcExtPqx",
-  testflightPairing: false,
-  // The viewer's App Store URL. Empty until the app is on sale: the copy then
-  // speaks of the subscription in the future tense and links to TestFlight.
-  // `src/i18n/viewer.ts` has the words for both stages in every language.
-  appStore: "",
+  // No country in the path, so the App Store opens in the visitor's own.
+  appStore: "https://apps.apple.com/app/id6803500891",
   // The US price of one year, as App Store Connect has it.
   viewerPrice: "$19.99",
 };
@@ -32,10 +28,6 @@ export const website = {
   url: `${site.url}/`,
   publisher: { "@id": organization["@id"] },
 };
-
-if (site.appStore && !/^https:\/\/apps\.apple\.com\/(.+\/)?id\d{6,}$/.test(site.appStore)) {
-  throw new Error("appStore must be empty or the viewer's App Store URL");
-}
 
 // Classic and direct-pairing releases use the same archive names. A Classic
 // tag here would turn every download button into an incompatible install.

@@ -112,13 +112,10 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
   v0.2.4 downloads for people who still have that binary. The current
   formula is `heycupola/tap/wrapper`; Classic stays at
   `heycupola/tap/wrapper@0.2`.
-- Keep `testflightPairing` false until the public TestFlight invite serves
-  viewer 0.2.0 or later, which pairs with a QR code.
 - The viewer is a yearly subscription. `viewerPrice` is its US price from
-  App Store Connect. `src/i18n/viewer.ts` has the words for before and after
-  sales start, in every language. When the app is on sale, set `appStore` to
-  its App Store URL and the hero, pricing section, FAQ and Markdown twins
-  switch together. Update the mobile guide, introduction and root README by
+  App Store Connect, and `appStore` is its App Store URL.
+  `src/i18n/viewer.ts` has the words around them in every language. When the
+  price changes, update the mobile guide, introduction and root README by
   hand.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.

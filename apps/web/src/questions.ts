@@ -10,7 +10,7 @@ const guides = [
   undefined,
   undefined,
   undefined,
-  `${docs}/guides/linux-remote.html`,
+  `${docs}/guides/away-from-home.html`,
 ];
 
 /** The FAQ section and its FAQPage structured data share this list. */

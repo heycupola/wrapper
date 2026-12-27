@@ -20,9 +20,9 @@ For other questions, email [support@wrapper.sh](mailto:support@wrapper.sh).
 
 ## Phone and tablet
 
-[Open TestFlight](https://testflight.apple.com/join/EcExtPqx) on iPhone or
-iPad. QR pairing needs viewer **0.2.0 or later**. If the build asks you to
-sign in, it is the older beta and cannot pair with the local-first CLI.
+Get the viewer on the [App Store](https://apps.apple.com/app/id6803500891).
+It needs iOS or iPadOS 18 or later. If your app asks you to sign in, it is an
+old beta that cannot pair. Install the App Store version instead.
 
 See the [pairing guide](https://docs.wrapper.sh/guides/mobile-viewer.html)
 or [pair a second computer](https://docs.wrapper.sh/guides/remote-share.html#pair-another-computer)
