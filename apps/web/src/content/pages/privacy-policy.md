@@ -35,10 +35,12 @@ use of Wrapper or to a subscription.
 the list for us. It also keeps a record of the emails it sent, including the
 ones that ask you to confirm.
 
-Every news email has an unsubscribe link. The one in the welcome email deletes
-your address. If you use the one in a later email, Resend keeps the address
-marked as unsubscribed, so that we do not write to it again. To have it deleted
-too, write to [support@wrapper.sh](mailto:support@wrapper.sh).
+The page that confirms your address has an unsubscribe link, which deletes the
+address. To see that page again, sign up with the same address. Every news
+email has an unsubscribe link too. If you use that one, Resend keeps the
+address marked as unsubscribed, so that we do not write to it again. To have an
+address deleted at any time, write to
+[support@wrapper.sh](mailto:support@wrapper.sh).
 
 ## Your computer
 

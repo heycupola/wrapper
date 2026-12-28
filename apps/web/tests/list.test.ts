@@ -81,18 +81,26 @@ test("refuses bots, other sites and things that are not addresses", async () => 
   expect(normalize("first.last+tag@mail.example.co.uk")).toBe("first.last+tag@mail.example.co.uk");
 });
 
-test("is closed without a key or a postal address", async () => {
+test("without a postal address, only the confirmation and the goodbye go out", async () => {
   list.postalAddress = "";
-  expect((await subscribe(post({ email: "a@b.co" }))).status).toBe(503);
-  list.postalAddress = "1 Main St";
+  expect((await subscribe(post({ email: "a@b.co" }))).status).toBe(204);
+  const joined = await confirm(post({ token: seal("confirm", "a@b.co", confirmExpiry()) }));
+  expect(contacts.has("a@b.co")).toBe(true);
+  expect((await unsubscribe(post({ token: (await joined.json()).leave }))).status).toBe(204);
+  expect(contacts.size).toBe(0);
+  expect(emails().map((call) => call.body.subject)).toEqual(["Confirm your email address", "You're unsubscribed from Wrapper"]);
+});
+
+test("is closed without a key", async () => {
   delete process.env.RESEND_API_KEY;
   expect((await subscribe(post({ email: "a@b.co" }))).status).toBe(503);
 });
 
 test("confirming adds the address and welcomes it once", async () => {
   const token = seal("confirm", "ada@example.com", confirmExpiry());
-  expect((await confirm(post({ token }))).status).toBe(204);
-  expect((await confirm(post({ token }))).status).toBe(204);
+  const leave = seal("unsubscribe", "ada@example.com");
+  expect(await (await confirm(post({ token }))).json()).toEqual({ leave });
+  expect(await (await confirm(post({ token }))).json()).toEqual({ leave });
   expect(contacts.get("ada@example.com")).toEqual({ unsubscribed: false });
   expect(emails().map((call) => call.body.subject)).toEqual(["Welcome to Wrapper"]);
   expect(emails()[0].body.headers["List-Unsubscribe-Post"]).toBe("List-Unsubscribe=One-Click");

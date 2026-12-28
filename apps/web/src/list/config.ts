@@ -5,7 +5,7 @@ export const list = {
   replyTo: "support@wrapper.sh",
   // The "Wrapper" segment in Cupola Labs' Resend account.
   segment: "449507dc-b198-465d-8b6a-cb605c6b871c",
-  // US law asks for one in mail that people sign up for. The site shows the
-  // form, and the API accepts sign-ups, only when it is set.
+  // US law asks for one in marketing email. While it is empty, only the
+  // confirmation and the goodbye go out: no welcome and no news.
   postalAddress: "",
 };
