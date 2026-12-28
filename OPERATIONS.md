@@ -78,7 +78,8 @@ installations keep working; only new installs and updates are affected.
    from the Ubuntu 22.04 runners). They are unsigned files, not an APT
    or DNF repository, so upgrading means installing the newer file. Keep them
    behind `cliRelease` in `apps/web/src/site.ts` until a single-binary
-   release has been checked this way.
+   release has been checked this way. Setting `cliRelease` also emails the
+   release's changes to the [mailing list](apps/web/README.md#mailing-list).
 5. Verify `install.ps1` on Windows using `-Check` and a WSL 2 distribution,
    then install and run `wrapper share` in a disposable distribution. Confirm
    that the tap, installers and archives are the same release. Verify that
@@ -112,8 +113,8 @@ serve a fake install script, so treat it as a security matter.
 ## Incidents
 
 Possible incidents are a compromised release asset, a modified install script,
-a lost domain, or a leaked maintainer credential (GitHub, domain registrar, or
-static host).
+a lost domain, or a leaked maintainer credential (GitHub, domain registrar,
+static host, or Resend).
 
 1. Contain: delete or mark the affected release as broken, take the bad script
    offline, and revoke the leaked credential.
@@ -129,5 +130,5 @@ Vulnerabilities are reported and handled as described in
 ## Credentials
 
 Keep the list of people with access to the GitHub organization, the domain
-registrar, and the static host private and short. Use hardware-backed two-factor
+registrar, the static host, and Resend private and short. Use hardware-backed two-factor
 authentication, and remove access when someone leaves.
