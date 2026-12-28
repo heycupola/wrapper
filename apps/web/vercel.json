@@ -2,7 +2,7 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": null,
   "installCommand": "bun install --frozen-lockfile",
-  "buildCommand": "bun run build",
+  "buildCommand": "bun run build && bun run announce",
   "outputDirectory": "public",
   "cleanUrls": true,
   "rewrites": [{ "source": "/opengraph-image", "destination": "/og.png" }],

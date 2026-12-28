@@ -1,0 +1,20 @@
+---
+import { asset } from "../asset";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Confirm your email address" noindex>
+  <script is:inline type="module" slot="head" src={asset("/list.js")}></script>
+  <main
+    id="main"
+    class="prose"
+    data-list="confirm"
+    data-done="You’re on the list|We’ll write when there’s news."
+    data-expired="This link has expired|Sign up again on the home page to get a new one."
+    data-failed="That didn’t work|Open the link in the email again in a few minutes."
+  >
+    <a class="text-link" href="/">← Wrapper</a>
+    <h1>Confirming your address</h1>
+    <p role="status">One moment.</p>
+  </main>
+</Base>
