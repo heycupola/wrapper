@@ -162,6 +162,13 @@ Shelly, the [hermit crab](../../apps/web/static/shelly.svg), carries a
 terminal for a shell. The amber, ink and cream drawing belongs in empty
 states and help sections. Keep it separate from the mark and wordmark.
 
+## Email
+
+Emails follow the website: the same canvas, type and one amber button, with
+commands on the terminal canvas. `packages/email/src/layout.ts` is the only
+layout. The logo is the dark icon tile, because some inboxes recolor the page
+but not its images.
+
 ## Viewer app
 
 The iOS viewer follows the website, not the dark phosphor palette:
