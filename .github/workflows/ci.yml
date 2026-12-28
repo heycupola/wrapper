@@ -50,6 +50,8 @@ jobs:
         run: make -C apps/web build
       - run: bun test
         working-directory: packages/email
+      - run: bun test
+        working-directory: apps/web
       - name: Install verified mdBook
         env:
           GH_TOKEN: ${{ github.token }}

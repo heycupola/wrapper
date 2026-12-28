@@ -418,6 +418,35 @@ label input {
 .hashes { gap: 8px; }
 .hashes a { text-decoration: underline; text-decoration-color: var(--line); text-underline-offset: 3px; }
 
+/* News by email. The status line keeps its space before there is a message. */
+.signup { align-self: center; }
+.field {
+  display: flex;
+  gap: 6px;
+  max-width: 520px;
+  padding: 6px;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--well);
+}
+.field:focus-within { border-color: var(--accent); }
+.field input {
+  flex: 1;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 0;
+  outline: none;
+  background: none;
+  color: var(--ink);
+  font: inherit;
+}
+[dir="rtl"] .field input:placeholder-shown { text-align: right; }
+.field input::placeholder { color: var(--muted); opacity: 1; }
+.signup button { flex: none; min-height: 44px; padding: 0 20px; border-radius: 9px; background: var(--amber); color: var(--on-amber); font-weight: 680; }
+.signup button:enabled:hover { background: #ffc454; }
+.signup > p { min-height: 3.2em; margin: 10px 6px 0; color: var(--muted); font-size: .94rem; line-height: 1.6; }
+
 /* FAQ */
 .faq .description {
   display: grid;

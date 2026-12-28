@@ -280,6 +280,8 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
   font: 400 clamp(.75rem, 1.4vw, .88rem)/1.65 var(--mono);
   color: var(--muted);
 }
+.prose button { min-height: 46px; margin-top: 24px; padding: 0 20px; border-radius: 10px; background: var(--amber); color: var(--on-amber); font-weight: 680; }
+.prose button:enabled:hover { background: #ffc454; }
 .fine { color: var(--muted); font-size: .9rem; }
 
 @media (max-width: 59rem) {

@@ -1,7 +1,8 @@
 # Environments
 
-Wrapper has no hosted backend, so there are no server environments, deploy
-secrets, or databases. "Environment" means two things here: how one `wrapper`
+Wrapper has no hosted backend and no database. The one hosted service is the
+website's [mailing list](apps/web/README.md#mailing-list): three functions and
+one secret, `RESEND_API_KEY`, in Vercel. "Environment" means two things here: how one `wrapper`
 binary separates normal use from development, and which static artifacts the
 project publishes.
 
@@ -36,9 +37,9 @@ Other variables (`WRAPPER_GATEWAY_PORT`, `WRAPPER_PREFIX`, `WRAPPER_LOG`,
 Release targets: `darwin-arm64`, `darwin-x86_64`, `linux-arm64`,
 `linux-x86_64`. Windows uses Linux inside WSL 2.
 
-The website and the documentation are static files. They need no server code,
-environment variables, cookies, or analytics, and any static file host can serve
-them. Rebuild the website when either installer changes. Use the
+The website and the documentation are static files. They build without
+environment variables or analytics, and any static file host can serve them. Only
+the mailing list needs Vercel. Rebuild the website when either installer changes. Use the
 [preview target](apps/web/README.md#local-download-preview) only for local
 testing; its output includes unsigned binaries and a copy of the docs.
 
