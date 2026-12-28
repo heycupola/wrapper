@@ -93,10 +93,10 @@ database: an address waits for its confirmation inside the link it was sent.
 | Email | Sent when |
 | --- | --- |
 | Confirm your address | Someone signs up. At most one a day for each address. |
-| Welcome | They open the link, which works for 48 hours. |
-| Wrapper x.y.z | A production build has a new `cliRelease`. The changes come from `CHANGELOG.md`. |
-| The app is out | A production build has an `appStore` URL. |
-| Goodbye | They unsubscribe from the welcome email. |
+| Welcome | They open the link, which works for 48 hours. Needs a postal address. |
+| Wrapper x.y.z | A production build has a new `cliRelease`. The changes come from `CHANGELOG.md`. Needs a postal address. |
+| The app is out | A production build has an `appStore` URL. Needs a postal address. |
+| Goodbye | They unsubscribe from the confirmation page or the welcome email. |
 
 `scripts/announce.ts` sends the two news emails after a production build, one
 hour later, to everyone on the list. Cancel one under Broadcasts in Resend
@@ -105,7 +105,10 @@ sent broadcasts and drafts in place. To add an opening line to a release
 email, put a paragraph under the version's heading in `CHANGELOG.md`.
 
 - `src/list/config.ts` has the sender, the segment and the postal address.
-  Without a postal address there is no form and nothing is sent.
+  US law asks for that address in marketing email, so without one only the
+  confirmation and the goodbye go out. The first production build with one
+  announces the current release, and the app if it is out, to everyone on the
+  list. To hold one back, first make a draft with its name in Resend.
 - `RESEND_API_KEY` in Vercel needs full access, because it manages contacts and
   broadcasts. The links in emails are encrypted with it. After you replace it,
   unsubscribe links in earlier welcome emails stop working and their page points

@@ -30,12 +30,14 @@ if (page) {
   const heading = page.querySelector("h1");
   const text = page.querySelector("[role=status]");
   const button = page.querySelector("button");
+  const leave = page.querySelector("[data-leave]");
   const token = location.hash.slice(1);
   const run = async () => {
     if (button) button.disabled = true;
     const response = token ? await post(page.dataset.list, { token }).catch(() => undefined) : { status: 410 };
     const result = response?.ok ? "done" : response?.status === 410 ? "expired" : "failed";
     [heading.textContent, text.textContent] = page.dataset[result].split("|");
+    if (leave && result === "done") leave.href = `/unsubscribe/#${(await response.json()).leave}`;
     if (button) {
       button.hidden = result !== "failed";
       button.disabled = false;
