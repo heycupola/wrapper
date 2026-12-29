@@ -10,11 +10,17 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 flate2 = "1"
+futures-util.workspace = true
 png = "0.18"
 serde_json.workspace = true
 sha2.workspace = true
 tar = { version = "0.4", default-features = false }
 tempfile.workspace = true
+tokio = { workspace = true, features = ["rt-multi-thread"] }
+tokio-tungstenite.workspace = true
 ttf-parser = "0.25"
 tiny-skia = { version = "0.11", default-features = false, features = ["std", "simd"] }
 url.workspace = true
+wrapper-protocol.workspace = true
+wrapper-state.workspace = true
+wrapper-terminal.workspace = true

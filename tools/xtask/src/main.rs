@@ -2,6 +2,7 @@
 //! live in the release workflow, not here.
 
 mod brand;
+mod net;
 mod release;
 mod sites;
 
@@ -26,8 +27,10 @@ fn main() -> Result<()> {
         Some("formula") => release::formula(&root.join("release-metadata")),
         Some("link-preview") => sites::link_preview(&root),
         Some("check-sites") => sites::check(&root),
+        Some("net") => net::run(&root, &args[1..]),
+        Some("net-program") => net::program(&args[1..]),
         _ => bail!(
-            "usage: cargo xtask brand [mobile-checkout] | package <binary> | checksums | formula | link-preview | check-sites"
+            "usage: cargo xtask brand [mobile-checkout] | package <binary> | checksums | formula | link-preview | check-sites | net [recording…]"
         ),
     }
 }

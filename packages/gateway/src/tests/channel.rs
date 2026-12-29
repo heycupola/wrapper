@@ -316,6 +316,94 @@ impl Device {
     }
 }
 
+#[tokio::test]
+async fn synchronized_screens_pass_when_device_and_host_know_them() {
+    let gw = Gateway::start().await;
+    let host = FakeHost::start("SESSIONAAAAA").await;
+    gw.share(&host, "SESSIONAAAAA", true, false);
+    let (mut device, id, token) = gw.pair("viewer").await;
+    eventually_sessions(&mut device, 1).await;
+    let screen = json!({ "seq": 7, "size": { "cols": 52, "rows": 34 } });
+    let open =
+        json!({ "t": "session.open", "id": 5, "sessionId": "SESSIONAAAAA", "screen": screen });
+
+    // A host from before the update sends its raw stream.
+    let ready = device.request(open.clone()).await;
+    assert_eq!(ready["t"], "session.ready", "{ready}");
+    assert!(ready.get("screen").is_none());
+    device.recv_until(|v| v["type"] == "output").await;
+
+    // A device from before the update is not told about screens.
+    *host.screens.lock().unwrap() = true;
+    let mut old = gw.auth(&id, &token).await;
+    let (ready, _) = old.open("SESSIONAAAAA").await;
+    assert!(ready.get("screen").is_none());
+
+    let mut device = gw.auth(&id, &token).await;
+    let ready = device.request(open).await;
+    assert_eq!(ready["screen"], true);
+    assert_eq!(
+        *host.queries.lock().unwrap(),
+        ["&screen=7&cols=52&rows=34", "", "&screen=7&cols=52&rows=34"]
+    );
+    let sent = json!({
+        "protocolVersion": 1, "type": "screen", "sessionId": "SESSIONAAAAA", "seq": 8, "base": 7,
+        "size": { "cols": 52, "rows": 34 }, "top": 3, "scrolled": 1, "first": 0, "echo": true,
+        "input": 0, "data": "\u{1b}[H$ ", "last": true
+    });
+    host.send(sent.clone());
+    assert_eq!(device.recv_until(|v| v["type"] == "screen").await, sent);
+    let lines = json!({
+        "protocolVersion": 1, "type": "screen.lines", "sessionId": "SESSIONAAAAA",
+        "from": 0, "count": 1, "data": "old", "last": true
+    });
+    host.send(lines.clone());
+    assert_eq!(device.recv().await, lines);
+
+    // Watching needs confirmations and scrollback, but no typing.
+    let session = "SESSIONAAAAA";
+    let received = host.frames().len();
+    for frame in [
+        json!({ "type": "input", "sessionId": session, "data": "x", "n": 1 }),
+        json!({ "type": "screen.ack", "sessionId": session, "seq": 8, "more": 1 }),
+        json!({ "type": "screen.history", "sessionId": session, "before": 3, "count": 2 }),
+    ] {
+        device.send(frame).await;
+    }
+    let frames = host.wait_frames(received + 2).await;
+    assert_eq!(
+        frames[received..],
+        [
+            json!({ "protocolVersion": 1, "type": "screen.ack", "sessionId": session, "seq": 8 }),
+            json!({ "protocolVersion": 1, "type": "screen.history", "sessionId": session, "before": 3, "count": 2 }),
+        ]
+    );
+    gw.set_share(session, true, true);
+    device.recv_until(|v| v["canInput"] == true).await;
+    device
+        .send(json!({ "type": "input", "sessionId": session, "data": "x", "n": 2 }))
+        .await;
+    let frames = host.wait_frames(received + 3).await;
+    assert_eq!(frames[received + 2]["n"], 2);
+}
+
+#[tokio::test]
+async fn watchers_learn_that_a_session_waits() {
+    let gw = Gateway::start().await;
+    let host = FakeHost::start("SESSIONAAAAA").await;
+    gw.share(&host, "SESSIONAAAAA", true, false);
+    let (mut device, _, _) = gw.pair("viewer").await;
+    eventually_sessions(&mut device, 1).await;
+    let list = device
+        .request(json!({ "t": "sessions.watch", "id": 8 }))
+        .await;
+    assert!(list["sessions"][0].get("waiting").is_none());
+    wrapper_state::set_waiting(&gw.state_dir, "SESSIONAAAAA", true).unwrap();
+    assert_eq!(device.recv().await["sessions"][0]["waiting"], true);
+    wrapper_state::set_waiting(&gw.state_dir, "SESSIONAAAAA", false).unwrap();
+    assert!(device.recv().await["sessions"][0].get("waiting").is_none());
+}
+
 /// `sessions.list` until it has `count` entries (the registry is polled).
 async fn eventually_sessions(device: &mut Device, count: usize) -> Value {
     for _ in 0..200 {
@@ -449,6 +537,7 @@ async fn unreachable_or_refusing_hosts_leave_the_channel_usable() {
             created_at: "2026-01-01T00:00:00.000Z".into(),
             shared: true,
             guest_input: false,
+            waiting: false,
             local_token: "x".into(),
         },
     )
