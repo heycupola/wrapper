@@ -7,6 +7,7 @@ import OsIcon from "./OsIcon.astro";
 import ViewerDevices from "./ViewerDevices.astro";
 import { homeFor, inline } from "../home";
 import { copy } from "../i18n/copy";
+import { news } from "../i18n/news";
 import { homePath, localeInfo, markdownPath, type LocaleId } from "../i18n/locales";
 import Base from "../layouts/Base.astro";
 import { questionsFor } from "../questions";
@@ -25,6 +26,7 @@ const questions = questionsFor(locale);
 const { connect, access, viewer } = home;
 // The words around the figure, which some languages put before it.
 const period = viewer.price.split("{price}").map((part) => part.trim());
+const signup = news[locale];
 const canonical = explicitEnglish ? `${site.url}/` : undefined;
 
 const publisher = organization;
@@ -91,6 +93,7 @@ const structuredData = {
     <link rel="modulepreload" href="/player.js" />
     <script is:inline type="application/json" id="ui-copy" set:html={JSON.stringify(text.demo)} />
     <script is:inline type="module" src={asset("/demo.js")}></script>
+    <script is:inline type="module" src={asset("/list.js")}></script>
     <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
   </Fragment>
   <main id="main">
@@ -187,6 +190,23 @@ const structuredData = {
           ))
         }
       </div>
+    </section>
+
+    <section id="news" class="spread" aria-labelledby="news-title">
+      <div class="description">
+        <h2 id="news-title">{signup.title}</h2>
+        <p id="news-lead">{signup.lead}</p>
+      </div>
+      <form class="signup" data-list="subscribe" data-done={signup.sent} data-failed={signup.failed}>
+        <div class="field">
+          <input type="email" name="email" required maxlength="254" autocomplete="email" dir="ltr"
+            placeholder={signup.label} aria-label={signup.label} aria-describedby="news-lead" />
+          <button disabled>{signup.button}</button>
+        </div>
+        {/* People never see this one. */}
+        <input class="sr-only" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <p role="status"></p>
+      </form>
     </section>
   </main>
 </Base>

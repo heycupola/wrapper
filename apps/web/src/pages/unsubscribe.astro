@@ -1,0 +1,21 @@
+---
+import { asset } from "../asset";
+import Base from "../layouts/Base.astro";
+---
+
+<Base title="Unsubscribe" noindex>
+  <script is:inline type="module" slot="head" src={asset("/list.js")}></script>
+  <main
+    id="main"
+    class="prose"
+    data-list="unsubscribe"
+    data-done="You’re unsubscribed|We deleted your address."
+    data-expired="This link doesn’t work|Write to support@wrapper.sh and we’ll remove your address."
+    data-failed="That didn’t work|Try again in a few minutes, or write to support@wrapper.sh."
+  >
+    <a class="text-link" href="/">← Wrapper</a>
+    <h1>Unsubscribe from Wrapper news</h1>
+    <p role="status">We’ll delete your address.</p>
+    <button>Unsubscribe</button>
+  </main>
+</Base>

@@ -90,6 +90,7 @@ button, select { font: inherit; letter-spacing: inherit; color: inherit; }
 button { background: none; border: 0; padding: 0; }
 button:enabled, select { cursor: pointer; }
 [hidden] { display: none !important; }
+[data-leave]:not([href]) { visibility: hidden; }
 :focus-visible, label:has(input:focus-visible) { outline: 2px solid var(--accent); outline-offset: 4px; }
 h1, h2, h3, p, figure, fieldset { margin: 0; }
 h1, h2, h3 {
@@ -280,6 +281,8 @@ nav a { min-height: 44px; gap: 8px; white-space: nowrap; }
   font: 400 clamp(.75rem, 1.4vw, .88rem)/1.65 var(--mono);
   color: var(--muted);
 }
+.prose button { min-height: 46px; margin-top: 24px; padding: 0 20px; border-radius: 10px; background: var(--amber); color: var(--on-amber); font-weight: 680; }
+.prose button:enabled:hover { background: #ffc454; }
 .fine { color: var(--muted); font-size: .9rem; }
 
 @media (max-width: 59rem) {

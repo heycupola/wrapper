@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "astro dev --host 127.0.0.1",
     "build": "astro build && cp ../cli/scripts/install.sh public/install && cp ../cli/scripts/install.sh public/install.sh && cp ../cli/scripts/install.ps1 public/install.ps1",
+    "test": "bun test",
+    "announce": "bun scripts/announce.ts",
     "preview": "astro preview --host 127.0.0.1"
   },
   "dependencies": {
