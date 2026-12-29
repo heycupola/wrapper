@@ -149,9 +149,13 @@ function blockText(block: Block): string {
   }
 }
 
+/** Gmail turns URLs and street addresses into blue links of its own. */
+const autoLinks = `
+.terminal a, .address a { color: inherit !important; text-decoration: none !important; }`;
+
 export function renderEmail({ subject, preview, heading, blocks, list }: Message): Email {
   const footer = `<p class="muted" style="margin:0;${small}font-size:13px;line-height:20px;">Wrapper by Cupola${
-    list ? `<br>${escape(list.postalAddress)}<br><a class="muted" href="${href(list.unsubscribeUrl)}" style="color:${light.muted};text-decoration:underline;">Unsubscribe</a>` : ""
+    list ? `<br><span class="address">${escape(list.postalAddress)}</span><br><a class="muted" href="${href(list.unsubscribeUrl)}" style="color:${light.muted};text-decoration:underline;">Unsubscribe</a>` : ""
   }</p>`;
 
   const html = `<!doctype html>
@@ -167,6 +171,8 @@ export function renderEmail({ subject, preview, heading, blocks, list }: Message
 <style>${fontFaces}
 </style>
 <style>${styles}
+</style>
+<style>${autoLinks}
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:${light.canvas};-webkit-text-size-adjust:100%;">
