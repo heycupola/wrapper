@@ -234,7 +234,7 @@ export const en: Copy = {
       title: "Can I connect away from home?",
       answer:
         "Yes, if your computer is awake and reachable. For long runs, host sessions on an always-on Linux server or VPS instead. Use a private network like Tailscale, a configured host or an optional Cloudflare quick tunnel. Tunnel addresses are temporary.",
-      link: "Use an always-on host",
+      link: "Use Wrapper away from home",
     },
     {
       title: "What happens if I close the viewer?",

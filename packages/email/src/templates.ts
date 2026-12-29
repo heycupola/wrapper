@@ -4,10 +4,10 @@ import { type Email, type MailingList, renderEmail } from "./layout.js";
 export function confirmAddress(input: { confirmUrl: string }): Email {
   return renderEmail({
     subject: "Confirm your email address",
-    preview: "Then we'll write when the app is out and when there's a new release.",
+    preview: "Then we'll write when there's a new release.",
     heading: "Confirm your email address",
     blocks: [
-      { type: "text", text: "You signed up for Wrapper news. Confirm this address, and we'll write when the iPhone and iPad app is out and when there's a new release." },
+      { type: "text", text: "You signed up for Wrapper news. Confirm this address, and we'll write when there's a new release." },
       { type: "button", label: "Confirm address", href: input.confirmUrl },
       { type: "note", text: "The link works for 48 hours. If you didn't sign up, ignore this email. We only keep your address if you confirm it." },
     ],

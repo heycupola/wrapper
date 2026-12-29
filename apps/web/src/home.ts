@@ -54,9 +54,8 @@ export function homeFor(locale: LocaleId = "en") {
       price: offer.price,
       status: offer.status,
       terms: offer.terms,
-      pairing: offer.pairing,
       guide: { label: text.pairingGuide, href: `${docs}/guides/mobile-viewer.html` },
-      store: { name: offer.button, detail: offer.detail, href: site.appStore || site.testflight },
+      store: { name: offer.button, detail: offer.detail, href: site.appStore },
     },
     questions: { title: text.questionsTitle, support: { label: text.supportLink, href: "/support/" } },
   };

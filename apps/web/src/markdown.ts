@@ -89,7 +89,7 @@ export function homeMarkdown(pages: Page[], locale: LocaleId = "en") {
   lines.push(`- Wrapper CLI: $0. ${viewer.free}`);
   lines.push(`- ${viewer.app}: ${viewer.price.replace("{price}", site.viewerPrice)}. ${viewer.status} ${viewer.terms}`);
   lines.push(`- [${viewer.store.name}](${absolute(viewer.store.href)}): ${viewer.store.detail}`);
-  lines.push("", `${viewer.pairing} [${viewer.guide.label}](${absolute(viewer.guide.href)})`.trim(), "");
+  lines.push("", `[${viewer.guide.label}](${absolute(viewer.guide.href)})`, "");
 
   lines.push(`## ${connect.title}`, "", connect.lead, "");
   for (const path of connect.paths) {

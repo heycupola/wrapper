@@ -52,8 +52,7 @@ const structuredData = {
       publisher,
       offers: { "@type": "Offer", price: "0", priceCurrency: "USD" },
     },
-    // The viewer is described as a product only once people can buy it.
-    ...(site.appStore ? [{
+    {
       "@type": "MobileApplication",
       "@id": `${site.url}/#viewer-app`,
       name: "Wrapper",
@@ -65,7 +64,7 @@ const structuredData = {
       image: `${site.url}/icon-512.png`,
       publisher,
       offers: { "@type": "Offer", price: site.viewerPrice.match(/[\d.]+/)?.[0], priceCurrency: "USD", url: site.appStore },
-    }] : []),
+    },
     {
       "@type": "FAQPage",
       mainEntity: questions.map((item) => ({
@@ -135,7 +134,7 @@ const structuredData = {
               <span class="store-name">{viewer.store.name}<small>{viewer.store.detail}</small></span>
               <span class="action" aria-hidden="true">↗</span>
             </a>
-            <p class="fine">{viewer.terms}{viewer.pairing && ` ${viewer.pairing}`}</p>
+            <p class="fine">{viewer.terms}</p>
           </div>
         </div>
       </div>
