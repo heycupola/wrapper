@@ -99,7 +99,7 @@ export const translations: Record<Other, Copy> = {
         title: "Evden uzaktayken bağlanabilir miyim?",
         answer:
           "Evet, bilgisayarınız açıksa ve erişilebilirse. Uzun çalışmalar için oturumları sürekli açık bir Linux sunucu veya VPS üzerinde barındırın. Tailscale gibi özel bir ağ, yapılandırılmış bir sunucu veya isteğe bağlı bir Cloudflare hızlı tüneli kullanın. Tünel adresleri geçicidir.",
-        link: "Sürekli açık bir sunucu kullanın",
+        link: "Wrapper’ı evden uzakta kullanın",
       },
       {
         title: "Görüntüleyiciyi kapatırsam ne olur?",

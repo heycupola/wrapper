@@ -94,7 +94,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Kann ich mich verbinden, wenn ich nicht zu Hause bin?",
         answer:
           "Ja, wenn Ihr Computer wach und erreichbar ist. Für lange Läufe hosten Sie Sitzungen besser auf einem immer laufenden Linux-Server oder VPS. Nutzen Sie ein privates Netz wie Tailscale, einen eingerichteten Host oder einen optionalen Cloudflare-Schnell-Tunnel. Tunneladressen sind vorübergehend.",
-        link: "Einen immer laufenden Host nutzen",
+        link: "Wrapper unterwegs nutzen",
       },
       {
         title: "Was passiert, wenn ich den Betrachter schließe?",
@@ -303,7 +303,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Puis-je me connecter hors de chez moi ?",
         answer:
           "Oui, si votre ordinateur est allumé et joignable. Pour les longues exécutions, hébergez plutôt les sessions sur un serveur Linux ou un VPS toujours allumé. Utilisez un réseau privé comme Tailscale, un hôte configuré ou un tunnel rapide Cloudflare facultatif. Les adresses de tunnel sont temporaires.",
-        link: "Utiliser un hôte toujours allumé",
+        link: "Utiliser Wrapper hors de chez vous",
       },
       {
         title: "Que se passe-t-il si je ferme le visualiseur ?",
@@ -512,7 +512,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "¿Puedo conectarme fuera de casa?",
         answer:
           "Sí, si tu ordenador está encendido y es accesible. Para ejecuciones largas, aloja las sesiones en un servidor Linux o VPS siempre encendido. Usa una red privada como Tailscale, un host configurado o un túnel rápido opcional de Cloudflare. Las direcciones del túnel son temporales.",
-        link: "Usar un host siempre encendido",
+        link: "Usar Wrapper fuera de casa",
       },
       {
         title: "¿Qué ocurre si cierro el visor?",
@@ -721,7 +721,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Posso collegarmi fuori casa?",
         answer:
           "Sì, se il computer è acceso e raggiungibile. Per le esecuzioni lunghe, ospita le sessioni su un server Linux o un VPS sempre acceso. Usa una rete privata come Tailscale, un host configurato o un tunnel rapido Cloudflare facoltativo. Gli indirizzi del tunnel sono temporanei.",
-        link: "Usa un host sempre acceso",
+        link: "Usa Wrapper fuori casa",
       },
       {
         title: "Cosa succede se chiudo il visualizzatore?",
@@ -930,7 +930,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Kan ik verbinden als ik niet thuis ben?",
         answer:
           "Ja, als je computer wakker en bereikbaar is. Voor lange runs host je sessies beter op een altijd-aan Linux-server of VPS. Gebruik een privénetwerk zoals Tailscale, een ingestelde host of een optionele Cloudflare-snelle tunnel. Tunneladressen zijn tijdelijk.",
-        link: "Gebruik een altijd-aan host",
+        link: "Gebruik Wrapper buitenshuis",
       },
       {
         title: "Wat gebeurt er als ik de weergave sluit?",
@@ -1139,7 +1139,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Posso conectar fora de casa?",
         answer:
           "Sim, se o computador estiver ligado e acessível. Para execuções longas, hospede as sessões num servidor Linux ou VPS sempre ligado. Use uma rede privada como o Tailscale, um host configurado ou um túnel rápido opcional da Cloudflare. Os endereços do túnel são temporários.",
-        link: "Usar um host sempre ligado",
+        link: "Usar o Wrapper fora de casa",
       },
       {
         title: "O que acontece se eu fechar o visualizador?",
@@ -1348,7 +1348,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Czy mogę połączyć się poza domem?",
         answer:
           "Tak, jeśli komputer jest włączony i osiągalny. Przy długich przebiegach lepiej hostować sesje na zawsze włączonym serwerze Linux albo VPS. Użyj sieci prywatnej takiej jak Tailscale, skonfigurowanego hosta albo opcjonalnego szybkiego tunelu Cloudflare. Adresy tunelu są tymczasowe.",
-        link: "Użyj zawsze włączonego hosta",
+        link: "Używaj Wrappera poza domem",
       },
       {
         title: "Co się stanie, gdy zamknę aplikację podglądu?",
@@ -1557,7 +1557,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Kan jag ansluta när jag inte är hemma?",
         answer:
           "Ja, om datorn är vaken och nåbar. För långa körningar är det bättre att köra sessionerna på en alltid-på Linux-server eller VPS. Använd ett privat nätverk som Tailscale, en konfigurerad värd eller en valfri snabb Cloudflare-tunnel. Tunneladresser är tillfälliga.",
-        link: "Använd en alltid-på värd",
+        link: "Använd Wrapper när du inte är hemma",
       },
       {
         title: "Vad händer om jag stänger visaren?",
@@ -1766,7 +1766,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         title: "Можно ли подключиться не из дома?",
         answer:
           "Да, если компьютер включён и доступен. Для долгих запусков лучше держать сессии на постоянно включённом сервере Linux или VPS. Используйте частную сеть вроде Tailscale, настроенный хост или необязательный быстрый туннель Cloudflare. Адреса туннеля временные.",
-        link: "Использовать постоянно включённый хост",
+        link: "Wrapper вне дома",
       },
       {
         title: "Что будет, если я закрою просмотрщик?",

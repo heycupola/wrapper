@@ -13,7 +13,7 @@ type News = {
 export const news: Record<LocaleId, News> = {
   en: {
     title: "News by email",
-    lead: "New releases and the app launch. Nothing else.",
+    lead: "New releases. Nothing else.",
     label: "Email address",
     button: "Sign up",
     sent: "Check your inbox and confirm your address.",
@@ -21,7 +21,7 @@ export const news: Record<LocaleId, News> = {
   },
   "zh-Hans": {
     title: "邮件通知",
-    lead: "只在新版本发布和应用上线时发送。",
+    lead: "只在新版本发布时发送。",
     label: "邮箱地址",
     button: "订阅",
     sent: "请查看收件箱并确认你的邮箱地址。",
@@ -29,7 +29,7 @@ export const news: Record<LocaleId, News> = {
   },
   hi: {
     title: "ईमेल से खबरें",
-    lead: "सिर्फ़ नई रिलीज़ और ऐप के लॉन्च की सूचना।",
+    lead: "सिर्फ़ नई रिलीज़ की सूचना।",
     label: "ईमेल पता",
     button: "साइन अप करें",
     sent: "अपना इनबॉक्स देखें और ईमेल पते की पुष्टि करें।",
@@ -37,7 +37,7 @@ export const news: Record<LocaleId, News> = {
   },
   es: {
     title: "Novedades por correo",
-    lead: "Nuevas versiones y el lanzamiento de la app. Nada más.",
+    lead: "Nuevas versiones. Nada más.",
     label: "Correo electrónico",
     button: "Suscribirme",
     sent: "Revisa tu bandeja de entrada y confirma tu dirección.",
@@ -45,7 +45,7 @@ export const news: Record<LocaleId, News> = {
   },
   fr: {
     title: "Les nouveautés par e-mail",
-    lead: "Les nouvelles versions et la sortie de l’app. Rien d’autre.",
+    lead: "Les nouvelles versions. Rien d’autre.",
     label: "Adresse e-mail",
     button: "S’inscrire",
     sent: "Consultez votre boîte de réception et confirmez votre adresse.",
@@ -53,7 +53,7 @@ export const news: Record<LocaleId, News> = {
   },
   ar: {
     title: "الأخبار عبر البريد الإلكتروني",
-    lead: "الإصدارات الجديدة وإطلاق التطبيق فقط.",
+    lead: "الإصدارات الجديدة فقط.",
     label: "البريد الإلكتروني",
     button: "اشترك",
     sent: "افتح بريدك الوارد وأكّد عنوانك.",
@@ -61,7 +61,7 @@ export const news: Record<LocaleId, News> = {
   },
   "pt-BR": {
     title: "Novidades por e-mail",
-    lead: "Novas versões e o lançamento do app. Nada mais.",
+    lead: "Novas versões. Nada mais.",
     label: "Endereço de e-mail",
     button: "Inscrever-se",
     sent: "Confira sua caixa de entrada e confirme seu endereço.",
@@ -69,7 +69,7 @@ export const news: Record<LocaleId, News> = {
   },
   ru: {
     title: "Новости по почте",
-    lead: "Только новые версии и выход приложения.",
+    lead: "Только новые версии.",
     label: "Адрес эл. почты",
     button: "Подписаться",
     sent: "Проверьте почту и подтвердите адрес.",
@@ -77,7 +77,7 @@ export const news: Record<LocaleId, News> = {
   },
   id: {
     title: "Kabar lewat email",
-    lead: "Rilis baru dan peluncuran aplikasi. Itu saja.",
+    lead: "Rilis baru. Itu saja.",
     label: "Alamat email",
     button: "Daftar",
     sent: "Periksa kotak masuk dan konfirmasi alamat Anda.",
@@ -85,7 +85,7 @@ export const news: Record<LocaleId, News> = {
   },
   de: {
     title: "Neuigkeiten per E-Mail",
-    lead: "Neue Versionen und der Start der App. Sonst nichts.",
+    lead: "Neue Versionen. Sonst nichts.",
     label: "E-Mail-Adresse",
     button: "Anmelden",
     sent: "Öffne dein Postfach und bestätige deine Adresse.",
@@ -93,7 +93,7 @@ export const news: Record<LocaleId, News> = {
   },
   ja: {
     title: "メールでお知らせ",
-    lead: "新しいリリースとアプリの公開だけをお知らせします。",
+    lead: "新しいリリースだけをお知らせします。",
     label: "メールアドレス",
     button: "登録",
     sent: "受信トレイを開いて、メールアドレスを確認してください。",
@@ -101,7 +101,7 @@ export const news: Record<LocaleId, News> = {
   },
   tr: {
     title: "E-postayla haberler",
-    lead: "Yalnızca yeni sürümler ve uygulamanın çıkışı.",
+    lead: "Yalnızca yeni sürümler.",
     label: "E-posta adresi",
     button: "Kaydol",
     sent: "Gelen kutunu aç ve adresini onayla.",
@@ -109,7 +109,7 @@ export const news: Record<LocaleId, News> = {
   },
   ko: {
     title: "이메일 소식",
-    lead: "새 릴리스와 앱 출시 소식만 보냅니다.",
+    lead: "새 릴리스 소식만 보냅니다.",
     label: "이메일 주소",
     button: "등록",
     sent: "받은편지함에서 이메일 주소를 확인해 주세요.",
@@ -117,7 +117,7 @@ export const news: Record<LocaleId, News> = {
   },
   it: {
     title: "Novità via email",
-    lead: "Nuove versioni e l’uscita dell’app. Nient’altro.",
+    lead: "Nuove versioni. Nient’altro.",
     label: "Indirizzo email",
     button: "Iscriviti",
     sent: "Controlla la posta in arrivo e conferma il tuo indirizzo.",
@@ -125,7 +125,7 @@ export const news: Record<LocaleId, News> = {
   },
   vi: {
     title: "Tin tức qua email",
-    lead: "Chỉ có bản phát hành mới và ngày ra mắt ứng dụng.",
+    lead: "Chỉ có bản phát hành mới.",
     label: "Địa chỉ email",
     button: "Đăng ký",
     sent: "Hãy mở hộp thư đến và xác nhận địa chỉ của bạn.",
@@ -133,7 +133,7 @@ export const news: Record<LocaleId, News> = {
   },
   pl: {
     title: "Nowości e-mailem",
-    lead: "Nowe wersje i premiera aplikacji. Nic więcej.",
+    lead: "Nowe wersje. Nic więcej.",
     label: "Adres e-mail",
     button: "Zapisz się",
     sent: "Sprawdź skrzynkę odbiorczą i potwierdź adres.",
@@ -141,7 +141,7 @@ export const news: Record<LocaleId, News> = {
   },
   uk: {
     title: "Новини поштою",
-    lead: "Лише нові версії та вихід застосунку.",
+    lead: "Лише нові версії.",
     label: "Адреса ел. пошти",
     button: "Підписатися",
     sent: "Перевірте пошту й підтвердьте адресу.",
@@ -149,7 +149,7 @@ export const news: Record<LocaleId, News> = {
   },
   nl: {
     title: "Nieuws per e-mail",
-    lead: "Nieuwe versies en de lancering van de app. Verder niets.",
+    lead: "Nieuwe versies. Verder niets.",
     label: "E-mailadres",
     button: "Aanmelden",
     sent: "Open je inbox en bevestig je adres.",
@@ -157,7 +157,7 @@ export const news: Record<LocaleId, News> = {
   },
   "zh-Hant": {
     title: "電子郵件通知",
-    lead: "只在新版本發布和 App 上線時寄送。",
+    lead: "只在新版本發布時寄送。",
     label: "電子郵件地址",
     button: "訂閱",
     sent: "請查看收件匣並確認你的電子郵件地址。",
@@ -165,7 +165,7 @@ export const news: Record<LocaleId, News> = {
   },
   sv: {
     title: "Nyheter via e-post",
-    lead: "Nya versioner och appens lansering. Inget annat.",
+    lead: "Nya versioner. Inget annat.",
     label: "E-postadress",
     button: "Anmäl dig",
     sent: "Öppna inkorgen och bekräfta din adress.",
