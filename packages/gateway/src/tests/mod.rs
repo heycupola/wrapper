@@ -206,6 +206,7 @@ impl Gateway {
                 created_at: "2026-01-01T00:00:00.000Z".into(),
                 shared,
                 guest_input: guest,
+                waiting: false,
                 local_token: host.token.clone(),
             },
         )
@@ -413,6 +414,10 @@ pub(crate) struct FakeHost {
     pub token: String,
     pub received: Arc<Mutex<Vec<Value>>>,
     pub rejected: Arc<Mutex<usize>>,
+    /// Answers `&screen=` and what follows, as a current host does.
+    pub screens: Arc<Mutex<bool>>,
+    /// What followed the token in each request.
+    pub queries: Arc<Mutex<Vec<String>>>,
     commands: broadcast::Sender<Arc<HostCmd>>,
     task: JoinHandle<()>,
 }
@@ -424,6 +429,8 @@ impl FakeHost {
         let token = b64(&random::<24>());
         let received = Arc::new(Mutex::new(Vec::new()));
         let rejected = Arc::new(Mutex::new(0));
+        let screens = Arc::new(Mutex::new(false));
+        let queries = Arc::new(Mutex::new(Vec::new()));
         let (commands, _) = broadcast::channel(1024);
         let task = tokio::spawn(FakeHost::serve(
             listener,
@@ -431,6 +438,8 @@ impl FakeHost {
             token.clone(),
             received.clone(),
             rejected.clone(),
+            screens.clone(),
+            queries.clone(),
             commands.clone(),
         ));
         FakeHost {
@@ -438,32 +447,44 @@ impl FakeHost {
             token,
             received,
             rejected,
+            screens,
+            queries,
             commands,
             task,
         }
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn serve(
         listener: TcpListener,
         session: String,
         token: String,
         received: Arc<Mutex<Vec<Value>>>,
         rejected: Arc<Mutex<usize>>,
+        screens: Arc<Mutex<bool>>,
+        queries: Arc<Mutex<Vec<String>>>,
         commands: broadcast::Sender<Arc<HostCmd>>,
     ) {
         while let Ok((stream, _)) = listener.accept().await {
             let expected = format!("/?token={token}");
-            let rejected = rejected.clone();
-            let check = move |req: &Request, resp: Response| -> Result<Response, ErrorResponse> {
-                if req.uri().to_string() == expected {
-                    Ok(resp)
-                } else {
-                    *rejected.lock().unwrap() += 1;
-                    let mut deny = ErrorResponse::new(None);
-                    *deny.status_mut() = http::StatusCode::UNAUTHORIZED;
-                    Err(deny)
-                }
-            };
+            let (rejected, queries) = (rejected.clone(), queries.clone());
+            let screens = *screens.lock().unwrap();
+            let check =
+                move |req: &Request, mut resp: Response| -> Result<Response, ErrorResponse> {
+                    if let Some(rest) = req.uri().to_string().strip_prefix(&expected) {
+                        queries.lock().unwrap().push(rest.to_owned());
+                        if screens && rest.starts_with("&screen=") {
+                            let value = http::HeaderValue::from_static("1");
+                            resp.headers_mut().insert("x-wrapper-screen", value);
+                        }
+                        Ok(resp)
+                    } else {
+                        *rejected.lock().unwrap() += 1;
+                        let mut deny = ErrorResponse::new(None);
+                        *deny.status_mut() = http::StatusCode::UNAUTHORIZED;
+                        Err(deny)
+                    }
+                };
             let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(stream, check).await else {
                 continue;
             };

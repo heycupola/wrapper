@@ -103,7 +103,11 @@ enum Command {
     #[command(subcommand)]
     Gateway(Gateway),
     /// Ring the doorbell inside a wrapped terminal.
-    Notify,
+    Notify {
+        /// Also tell paired devices whether this session waits for you.
+        #[arg(long, value_enum)]
+        state: Option<State>,
+    },
     /// Show local gateway diagnostics.
     Logs {
         #[arg(short, long)]
@@ -196,6 +200,12 @@ fn print_json(value: &impl Serialize) -> Result<()> {
     print(text.as_bytes())
 }
 
+#[derive(Clone, Copy, clap::ValueEnum)]
+enum State {
+    Waiting,
+    Working,
+}
+
 /// Copies fields one by one, because a record also holds the attach token.
 fn session_json(session: &SessionRecord) -> Value {
     json!({
@@ -207,6 +217,7 @@ fn session_json(session: &SessionRecord) -> Value {
         "createdAt": session.created_at,
         "shared": session.shared,
         "guestInput": session.guest_input,
+        "waiting": session.waiting,
     })
 }
 
@@ -216,8 +227,9 @@ fn describe(session: &SessionRecord) -> String {
         (true, true) => "shared · guest typing",
         (true, false) => "shared",
     };
+    let waiting = if session.waiting { " · waiting" } else { "" };
     format!(
-        ":{}  {scope}  {}  {}",
+        ":{}  {scope}{waiting}  {}  {}",
         session.port,
         session.label.as_ref().unwrap_or(&session.shell),
         session.cwd
@@ -371,10 +383,19 @@ fn run() -> Result<i32> {
             print(&shell.completions(&Cli::command()))?;
         }
         Command::License => print(LICENSE.as_bytes())?,
-        Command::Notify => {
+        Command::Notify { state } => {
             if env::var("WRAPPER_WRAPPED").as_deref() != Ok("1") {
                 eprintln!("wrapper: run `wrapper notify` inside a wrapped terminal.");
                 return Ok(2);
+            }
+            if let Some(state) = state {
+                let id = env::var("WRAPPER_SESSION_ID")
+                    .context("this session was started by an older Wrapper; start a new one")?;
+                let waiting = matches!(state, State::Waiting);
+                wrapper_state::set_waiting(&Paths::resolve()?.state, &id, waiting)?;
+                if !waiting {
+                    return Ok(0);
+                }
             }
             io::stdout().write_all(b"\x07")?;
         }

@@ -3,6 +3,7 @@
 //! goes through here.
 
 use crate::frame::{Frames, Request, parse_request};
+use crate::size::Size;
 use futures_util::{SinkExt, StreamExt};
 use std::sync::Arc;
 use std::time::Duration;
@@ -12,7 +13,7 @@ use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::handshake::server::{
     ErrorResponse, Request as Upgrade, Response,
 };
-use tokio_tungstenite::tungstenite::http::StatusCode;
+use tokio_tungstenite::tungstenite::http::{HeaderValue, StatusCode};
 use tokio_tungstenite::tungstenite::protocol::frame::CloseFrame;
 use tokio_tungstenite::tungstenite::protocol::{WebSocketConfig, frame::coding::CloseCode};
 
@@ -21,6 +22,8 @@ use tokio_tungstenite::tungstenite::protocol::{WebSocketConfig, frame::coding::C
 pub(crate) const CLIENT_QUEUE: usize = 128;
 /// An `input` of 65536 UTF-16 units, JSON-escaped, with room to spare.
 const MAX_INBOUND: usize = 512 * 1024;
+/// Answers `?screen=<seq>`: older hosts ignore the question.
+pub const SCREEN_HEADER: &str = "x-wrapper-screen";
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub(crate) const CLOSE_NORMAL: u16 = 1000;
@@ -31,6 +34,9 @@ pub(crate) enum Event {
     Joined {
         client: u64,
         tx: mpsc::Sender<Message>,
+        /// The screen it shows already (0 for none), when it asks for a
+        /// synchronized screen instead of the raw stream.
+        screen: Option<(u64, Option<Size>)>,
     },
     Request {
         client: u64,
@@ -82,8 +88,17 @@ async fn client(
     frames: Arc<Frames>,
     events: mpsc::Sender<Event>,
 ) {
-    let check = |req: &Upgrade, resp: Response| -> Result<Response, ErrorResponse> {
+    let mut screen = None;
+    let check = |req: &Upgrade, mut resp: Response| -> Result<Response, ErrorResponse> {
         if authorized(req.uri().query(), &token) {
+            let number = |key| parameter(req.uri().query(), key)?.parse::<u64>().ok();
+            let size = number("cols").zip(number("rows"));
+            let size = size.map(|(cols, rows)| Size::clamped(cols, rows));
+            screen = number("screen").map(|seq| (seq, size));
+            if screen.is_some() {
+                resp.headers_mut()
+                    .insert(SCREEN_HEADER, HeaderValue::from_static("1"));
+            }
             return Ok(resp);
         }
         let mut denied = ErrorResponse::new(Some("Unauthorized".into()));
@@ -95,7 +110,11 @@ async fn client(
         return;
     };
     let (tx, mut rx) = mpsc::channel(CLIENT_QUEUE);
-    if events.send(Event::Joined { client, tx }).await.is_err() {
+    if events
+        .send(Event::Joined { client, tx, screen })
+        .await
+        .is_err()
+    {
         return;
     }
     let (mut sink, mut incoming) = ws.split();
@@ -137,12 +156,14 @@ async fn client(
     let _ = events.send(Event::Left { client }).await;
 }
 
+fn parameter<'a>(query: Option<&'a str>, key: &str) -> Option<&'a str> {
+    let mut pairs = query?.split('&').filter_map(|pair| pair.split_once('='));
+    pairs.find(|(k, _)| *k == key).map(|(_, value)| value)
+}
+
 fn authorized(query: Option<&str>, token: &str) -> bool {
-    query
-        .unwrap_or_default()
-        .split('&')
-        .filter_map(|pair| pair.strip_prefix("token="))
-        .any(|presented| constant_time_eq(presented.as_bytes(), token.as_bytes()))
+    parameter(query, "token")
+        .is_some_and(|presented| constant_time_eq(presented.as_bytes(), token.as_bytes()))
 }
 
 fn constant_time_eq(a: &[u8], b: &[u8]) -> bool {

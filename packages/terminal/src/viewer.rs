@@ -1,10 +1,12 @@
 //! A terminal displaying someone else's session: `attach` over the loopback
 //! WebSocket, `view` over frames the CLI relays from a remote gateway.
 
+use crate::Incoming;
 use crate::console::{Console, Event as Signal, READ_BYTES, RawMode, Screen, Signals};
 use crate::feedback::{self, BEL, CLEAR_TITLE, Hud, Role};
 use crate::frame::{Frames, Update, parse_update};
 use crate::input::{Command, PrefixFilter, prefix_label, strip_terminal_replies};
+use crate::mirror::Mirror;
 use crate::server;
 use crate::text::{FRAME_BYTES, Utf8Stream, chunks};
 use crate::vt::Scanner;
@@ -19,12 +21,14 @@ use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream};
 
 const CONNECT_ATTEMPTS: u32 = 5;
+/// How long a message stays over a synchronized screen.
+const NOTICE: Duration = Duration::from_secs(4);
 const CONNECT_RETRY: Duration = Duration::from_millis(100);
 
 /// Where frames come from and go to.
 pub(crate) trait Link {
     /// `None` once the connection is gone.
-    async fn recv(&mut self) -> Option<Value>;
+    async fn recv(&mut self) -> Option<Incoming>;
     async fn send(&mut self, frame: Value) -> bool;
 }
 
@@ -53,7 +57,7 @@ impl WsLink {
 }
 
 impl Link for WsLink {
-    async fn recv(&mut self) -> Option<Value> {
+    async fn recv(&mut self) -> Option<Incoming> {
         loop {
             let text = match self.0.next().await? {
                 Ok(Message::Text(text)) => text.to_string(),
@@ -62,7 +66,7 @@ impl Link for WsLink {
                 Ok(_) => continue,
             };
             if let Ok(value) = serde_json::from_str(&text) {
-                return Some(value);
+                return Some(Incoming::Frame(value));
             }
         }
     }
@@ -73,12 +77,12 @@ impl Link for WsLink {
 }
 
 pub(crate) struct ChannelLink {
-    pub incoming: mpsc::Receiver<Value>,
+    pub incoming: mpsc::Receiver<Incoming>,
     pub outgoing: mpsc::Sender<Value>,
 }
 
 impl Link for ChannelLink {
-    async fn recv(&mut self) -> Option<Value> {
+    async fn recv(&mut self) -> Option<Incoming> {
         self.incoming.recv().await
     }
 
@@ -121,6 +125,8 @@ pub(crate) async fn run(
         can_input: true,
         title_dirty: false,
         injected: Vec::new(),
+        mirror: None,
+        notice_until: None,
     };
     let mut signals = Signals::new(options.process_signals)?;
     if let Some(raw) = &mut viewer.raw {
@@ -138,6 +144,7 @@ pub(crate) async fn run(
     let mut input_open = true;
     let code = loop {
         let deadline = viewer.prefix.deadline();
+        let screen_deadline = viewer.screen_deadline();
         tokio::select! {
             biased;
             signal = signals.recv() => match signal {
@@ -173,24 +180,56 @@ pub(crate) async fn run(
             () = viewer.output.write_pending(), if viewer.output.backlog() > 0 => {}
             frame = link.recv(), if viewer.output.backlog() < READ_BYTES * 4 => match frame {
                 None => {
+                    viewer.leave_screen();
                     viewer.inject(&feedback::inline("disconnected"));
                     break 0;
                 }
-                Some(frame) => match parse_update(frame) {
+                Some(Incoming::Lost) => viewer.lost(),
+                Some(Incoming::Frame(frame)) => match parse_update(frame) {
                     Update::Opened(_) => {
                         viewer.opened = true;
+                        if let Some(mirror) = &mut viewer.mirror {
+                            mirror.reconnected();
+                            viewer.notice(None);
+                        }
                         viewer.send_size(&mut link).await;
                         viewer.paint_title();
                     }
                     Update::Output(data) => viewer.show(data.as_bytes()),
+                    Update::Screen(frame) => {
+                        let now = Instant::now();
+                        let mirror = viewer.mirror();
+                        if let Some(seq) = mirror.apply(frame, now.into_std()) {
+                            viewer.paint();
+                            link.send(viewer.frames.confirm(seq)).await;
+                        }
+                    }
+                    Update::Lines(lines) => {
+                        let size = viewer.output.size();
+                        let out = viewer.mirror().fill(lines, size);
+                        viewer.show(out.as_bytes());
+                    }
                     Update::Caps { can_input } => {
                         viewer.can_input = can_input;
+                        if let Some(mirror) = viewer.mirror.as_mut().filter(|_| !can_input) {
+                            mirror.forget_guesses();
+                            viewer.paint();
+                        }
                         viewer.paint_title();
                     }
                     Update::Closed(code) => break code.unwrap_or(0),
                     Update::Ignored => {}
                 },
             },
+            () = sleep_until(screen_deadline.unwrap_or_else(Instant::now)), if screen_deadline.is_some() => {
+                if viewer.notice_until.is_some_and(|at| at <= Instant::now()) {
+                    viewer.notice(None);
+                }
+                let mirror = viewer.mirror.as_mut().filter(|_| viewer.opened);
+                if let Some((before, count)) = mirror.and_then(|m| m.ask(Instant::now().into_std())) {
+                    link.send(viewer.frames.history(before, count)).await;
+                }
+            }
             () = sleep_until(deadline.unwrap_or_else(Instant::now)), if deadline.is_some() => {
                 let mut out = Vec::new();
                 viewer.prefix.expire(&mut out);
@@ -199,6 +238,7 @@ pub(crate) async fn run(
             }
         }
     };
+    viewer.leave_screen();
     if viewer.hud && viewer.output.is_tty() {
         viewer.title_dirty = false;
         viewer.output.push(CLEAR_TITLE);
@@ -223,9 +263,69 @@ struct Viewer {
     can_input: bool,
     title_dirty: bool,
     injected: Vec<u8>,
+    /// Set once the host sends a synchronized screen.
+    mirror: Option<Mirror>,
+    notice_until: Option<Instant>,
 }
 
 impl Viewer {
+    fn mirror(&mut self) -> &mut Mirror {
+        if self.mirror.is_none() {
+            // Moves what the terminal shows into its scrollback.
+            let rows = self.output.size().map_or(0, |s| usize::from(s.rows));
+            self.output.push("\n".repeat(rows.max(1) - 1).as_bytes());
+        }
+        self.mirror
+            .get_or_insert_with(|| Mirror::new(Instant::now().into_std()))
+    }
+
+    fn paint(&mut self) {
+        let size = self.output.size();
+        if let Some(mirror) = &mut self.mirror {
+            let out = mirror.paint(size);
+            self.show(out.as_bytes());
+        }
+    }
+
+    fn notice(&mut self, text: Option<&str>) {
+        self.notice_until = text.map(|_| Instant::now() + NOTICE);
+        if let Some(mirror) = &mut self.mirror {
+            mirror.notice(text.map(|t| format!(" [wrapper] {t}")));
+            self.paint();
+        }
+    }
+
+    /// A message to the person at this terminal.
+    fn tell(&mut self, text: &str) {
+        if self.mirror.is_some() {
+            self.notice(Some(text));
+        } else {
+            self.inject(&feedback::inline(text));
+        }
+    }
+
+    fn lost(&mut self) {
+        self.opened = false;
+        if let Some(mirror) = &mut self.mirror {
+            mirror.forget_guesses();
+        }
+        self.tell(&format!("reconnecting · {} then d to leave", self.label));
+        self.notice_until = None;
+        self.paint_title();
+    }
+
+    fn leave_screen(&mut self) {
+        if let Some(mirror) = self.mirror.take() {
+            self.show(mirror.leave().as_bytes());
+        }
+    }
+
+    fn screen_deadline(&self) -> Option<Instant> {
+        let mirror = self.mirror.as_ref().filter(|_| self.opened);
+        let ask = mirror.and_then(Mirror::deadline).map(Instant::from_std);
+        self.notice_until.into_iter().chain(ask).min()
+    }
+
     fn show(&mut self, bytes: &[u8]) {
         self.output.push(bytes);
         let scan = self.scanner.scan(bytes);
@@ -262,12 +362,10 @@ impl Viewer {
                         "watch only"
                     };
                     let line = format!("viewing {} · {} · {access}", self.tag, self.status());
-                    self.inject(&feedback::inline(&line));
+                    self.tell(&line);
                 }
                 Command::Share | Command::Unshare | Command::Typing => {
-                    self.inject(&feedback::inline(
-                        "only the session host can share or allow typing",
-                    ));
+                    self.tell("only the session host can share or allow typing");
                     self.inject(BEL);
                 }
             }
@@ -282,11 +380,18 @@ impl Viewer {
         let mut text = String::new();
         self.utf8.decode(bytes, &mut text);
         for chunk in chunks(&text, FRAME_BYTES) {
-            link.send(self.frames.input(chunk)).await;
+            let now = Instant::now().into_std();
+            let n = self.mirror.as_mut().map(|m| m.typed(chunk, now));
+            link.send(self.frames.input(chunk, n)).await;
         }
+        self.paint();
     }
 
     async fn send_size(&mut self, link: &mut impl Link) {
+        if let Some(mirror) = &mut self.mirror {
+            mirror.repaint();
+            self.paint();
+        }
         if !self.opened {
             return;
         }

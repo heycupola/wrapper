@@ -8,7 +8,7 @@ use crate::host::{self, Env};
 use crate::pty::{open_pair, set_nonblocking};
 use crate::size::Size;
 use crate::viewer::{self, ChannelLink, WsLink};
-use crate::{GatewayHooks, HostOptions};
+use crate::{GatewayHooks, HostOptions, Incoming};
 use anyhow::{Result, bail};
 use futures_util::{SinkExt, StreamExt};
 use rustix::termios::tcsetwinsize;
@@ -587,16 +587,18 @@ async fn remote_view_follows_caps_and_keeps_characters_whole() {
     let script = async {
         let id = "4J8K2PQ7XYZA";
         let caps = |can| json!({ "type": "viewer.caps", "sessionId": id, "peerId": "dev_x", "canInput": can });
-        to_viewer.send(caps(false)).await.unwrap();
+        to_viewer.send(Incoming::Frame(caps(false))).await.unwrap();
         to_viewer
-            .send(json!({ "type": "session.opened", "sessionId": id, "size": { "cols": 70, "rows": 22 } }))
+            .send(Incoming::Frame(json!({ "type": "session.opened", "sessionId": id, "size": { "cols": 70, "rows": 22 } })))
             .await
             .unwrap();
         let resize = from_viewer.recv().await.unwrap();
         assert_eq!(resize["type"], "resize");
         assert_eq!(resize["size"], json!({ "cols": 70, "rows": 22 }));
         to_viewer
-            .send(json!({ "type": "output", "sessionId": id, "data": "remote é\r\n" }))
+            .send(Incoming::Frame(
+                json!({ "type": "output", "sessionId": id, "data": "remote é\r\n" }),
+            ))
             .await
             .unwrap();
         term.expect("remote é").await;
@@ -608,7 +610,7 @@ async fn remote_view_follows_caps_and_keeps_characters_whole() {
             assert_eq!(frame["type"], "resize");
         }
 
-        to_viewer.send(caps(true)).await.unwrap();
+        to_viewer.send(Incoming::Frame(caps(true))).await.unwrap();
         sleep(Duration::from_millis(50)).await;
         let e = "é".as_bytes();
         term.keys(&e[..1]).await;
@@ -627,7 +629,9 @@ async fn remote_view_follows_caps_and_keeps_characters_whole() {
         }
 
         to_viewer
-            .send(json!({ "type": "session.closed", "sessionId": id, "exitCode": 7 }))
+            .send(Incoming::Frame(
+                json!({ "type": "session.closed", "sessionId": id, "exitCode": 7 }),
+            ))
             .await
             .unwrap();
     };

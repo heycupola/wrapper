@@ -27,6 +27,9 @@ wrapper-protocol.workspace = true
 wrapper-state.workspace = true
 wrapper-terminal.workspace = true
 
+[dev-dependencies]
+rustix = { workspace = true, features = ["pty"] }
+
 [target.'cfg(target_os = "macos")'.dependencies]
 flate2 = "1"
 tar = { version = "0.4", default-features = false }

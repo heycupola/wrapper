@@ -42,10 +42,20 @@ const DEVICE_SENDS: [&str; 8] = [
     "ping",
     "pong",
 ];
-const HOST_SENDS: [&str; 4] = ["session.opened", "output", "error", "session.closed"];
+const HOST_SENDS: [&str; 6] = [
+    "session.opened",
+    "output",
+    "screen",
+    "screen.lines",
+    "error",
+    "session.closed",
+];
+/// The session host's answer to `?screen=<seq>`.
+const SCREEN_HEADER: &str = "x-wrapper-screen";
 
 type Host = WebSocketStream<MaybeTlsStream<TcpStream>>;
-type Connecting = BoxFuture<Option<Host>>;
+/// The connection, and whether the host sends a synchronized screen on it.
+type Connecting = BoxFuture<Option<(Host, bool)>>;
 
 pub(crate) async fn public(State(shared): State<Arc<Shared>>, req: Request) -> Response {
     if req.method() != Method::GET {
@@ -441,7 +451,8 @@ impl Channel {
                 self.shared.set_watching(self.id, false);
             }
             (_, "session.open") => {
-                return self.open(msg["sessionId"].as_str().unwrap_or_default(), id);
+                let session = msg["sessionId"].as_str().unwrap_or_default();
+                return self.open(session, msg.get("screen"), id);
             }
             _ => self.reject("bad_request", "Already authenticated.", id),
         }
@@ -481,7 +492,12 @@ impl Channel {
         self.send(&with_id("sessions", id, json!({ "sessions": sessions })));
     }
 
-    fn open(&mut self, session_id: &str, id: Option<u64>) -> Option<Connecting> {
+    fn open(
+        &mut self,
+        session_id: &str,
+        screen: Option<&Value>,
+        id: Option<u64>,
+    ) -> Option<Connecting> {
         if self.session_used {
             self.reject("bad_request", "A channel carries at most one session.", id);
             return None;
@@ -496,11 +512,18 @@ impl Channel {
         self.session = Some(record.id.clone());
         self.open_id = id;
         self.can_input = access(role, record.guest_input) == "rw";
-        let url = format!(
+        let mut url = format!(
             "ws://127.0.0.1:{}/?token={}",
             record.port,
             encode_component(&record.local_token)
         );
+        // Hosts that started before an update ignore this and send `output`.
+        if let Some(seq) = screen.and_then(|s| s["seq"].as_u64()) {
+            url += &format!("&screen={seq}");
+            if let Some(size) = screen.and_then(|s| s.get("size")) {
+                url += &format!("&cols={}&rows={}", size["cols"], size["rows"]);
+            }
+        }
         let wait = self.shared.cfg.tuning.host_connect_timeout;
         let config = ts::protocol::WebSocketConfig::default()
             .max_message_size(Some(MAX_HOST_FRAME))
@@ -508,14 +531,17 @@ impl Channel {
         Some(Box::pin(async move {
             let connect = tokio_tungstenite::connect_async_with_config(url, Some(config), true);
             match tokio::time::timeout(wait, connect).await {
-                Ok(Ok((stream, _))) => Some(stream),
+                Ok(Ok((stream, response))) => {
+                    let screen = response.headers().contains_key(SCREEN_HEADER);
+                    Some((stream, screen))
+                }
                 _ => None,
             }
         }))
     }
 
-    fn connected(&mut self, host: Option<Host>) -> Option<SplitStream<Host>> {
-        let (Some(host), Some(session)) = (host, self.session.clone()) else {
+    fn connected(&mut self, host: Option<(Host, bool)>) -> Option<SplitStream<Host>> {
+        let (Some((host, screen)), Some(session)) = (host, self.session.clone()) else {
             if self.phase == Phase::Ready {
                 // Unreachable host: reported like a missing session; the channel stays usable.
                 self.shared.clear_session(self.id);
@@ -532,11 +558,11 @@ impl Channel {
         self.host_out = Some(Outbox::spawn(sink, self.shared.cfg.tuning.host_buffer));
         self.phase = Phase::Attached;
         let access = if self.can_input { "rw" } else { "view" };
-        self.send(&with_id(
-            "session.ready",
-            self.open_id,
-            json!({ "sessionId": session, "access": access }),
-        ));
+        let mut ready = json!({ "sessionId": session, "access": access });
+        if screen {
+            ready["screen"] = true.into();
+        }
+        self.send(&with_id("session.ready", self.open_id, ready));
         self.send_caps();
         Some(stream)
     }
@@ -577,8 +603,8 @@ impl Channel {
         }
     }
 
-    /// Device → host: `input` only with `rw` access, `resize` and `detach`
-    /// unchanged, nothing else. `from` is never forwarded.
+    /// Device → host: `input` only with `rw` access, `resize`, `detach`,
+    /// `screen.ack` and `screen.history` unchanged, nothing else. `from` is never forwarded.
     fn device_frame(&mut self, frame: &Value) {
         if self.phase != Phase::Attached || !valid_frame(frame) {
             return;
@@ -591,7 +617,17 @@ impl Channel {
         }
         let mut out = json!({ "protocolVersion": 1, "type": frame["type"], "sessionId": session });
         match frame["type"].as_str() {
-            Some("input") if self.can_input => out["data"] = frame["data"].clone(),
+            Some("input") if self.can_input => {
+                out["data"] = frame["data"].clone();
+                if let Some(n) = frame.get("n") {
+                    out["n"] = n.clone();
+                }
+            }
+            Some("screen.ack") => out["seq"] = frame["seq"].clone(),
+            Some("screen.history") => {
+                out["before"] = frame["before"].clone();
+                out["count"] = frame["count"].clone();
+            }
             Some("resize") => {
                 out["size"] =
                     json!({ "cols": frame["size"]["cols"], "rows": frame["size"]["rows"] });

@@ -421,7 +421,7 @@ impl Shared {
         let mut out = Vec::new();
         let mut size = 64;
         for s in st.sessions.iter().filter(|s| s.shared).take(1024) {
-            let entry = json!({
+            let mut entry = json!({
                 "id": s.id,
                 "title": title(s),
                 "shell": clip_utf16(&s.shell, 1024),
@@ -429,6 +429,9 @@ impl Shared {
                 "createdAt": clip_utf16(&s.created_at, 64),
                 "access": access(role, s.guest_input),
             });
+            if s.waiting {
+                entry["waiting"] = true.into();
+            }
             size += entry.to_string().len() + 1;
             if size > MAX_MESSAGE {
                 break;
@@ -469,7 +472,7 @@ impl Shared {
     /// Closes channels on unshare (4011) or end (4001), sends fresh caps on
     /// guest typing changes and pushes `sessions` to watchers.
     pub fn apply_sessions(&self, next: Vec<SessionRecord>) {
-        type Visible<'a> = (&'a str, String, &'a str, &'a str, &'a str, bool);
+        type Visible<'a> = (&'a str, String, &'a str, &'a str, &'a str, bool, bool);
         fn visible(records: &[SessionRecord]) -> Vec<Visible<'_>> {
             records
                 .iter()
@@ -482,6 +485,7 @@ impl Shared {
                         &*s.cwd,
                         &*s.created_at,
                         s.guest_input,
+                        s.waiting,
                     )
                 })
                 .collect()

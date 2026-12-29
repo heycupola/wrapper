@@ -106,6 +106,9 @@ pub struct SessionRecord {
     pub shared: bool,
     #[serde(default)]
     pub guest_input: bool,
+    /// The program said that it waits for a person.
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub waiting: bool,
     pub local_token: String,
 }
 
@@ -198,6 +201,32 @@ pub fn set_share(state_dir: &Path, id: &str, shared: bool, guest_input: bool) ->
     })
 }
 
+/// Writes nothing when the session already says so.
+pub fn set_waiting(state_dir: &Path, id: &str, waiting: bool) -> Result<()> {
+    let sessions = list_sessions(state_dir)?;
+    let current = sessions
+        .iter()
+        .find(|s| s.id == id)
+        .context("session ended")?;
+    if current.waiting == waiting {
+        return Ok(());
+    }
+    edit(state_dir, |sessions| {
+        if let Some(record) = sessions.iter_mut().find(|s| s.id == id) {
+            record.waiting = waiting;
+        }
+        Ok(())
+    })
+}
+
+/// Differs whenever the registry was written: it is replaced by rename.
+pub type Stamp = (u64, u64, i64, i64);
+
+pub fn stamp(state_dir: &Path) -> Option<Stamp> {
+    let meta = state_dir.join(REGISTRY_FILE).symlink_metadata().ok()?;
+    Some((meta.ino(), meta.len(), meta.mtime(), meta.mtime_nsec()))
+}
+
 pub fn unregister(state_dir: &Path, id: &str) -> Result<()> {
     edit(state_dir, |sessions| {
         sessions.retain(|s| s.id != id);
@@ -220,6 +249,7 @@ mod tests {
             created_at: now(),
             shared: false,
             guest_input: false,
+            waiting: false,
             local_token: "local".into(),
         }
     }

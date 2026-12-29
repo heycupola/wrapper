@@ -5,7 +5,7 @@ use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
-pub(crate) struct Size {
+pub struct Size {
     pub cols: u16,
     pub rows: u16,
 }
@@ -57,6 +57,8 @@ pub(crate) enum Participant {
     Client(u64),
 }
 
+const MAX_CLIENT: u16 = 1000;
+
 /// Every display of the PTY reports its size; the PTY uses the smallest
 /// cols and rows among them, so no display receives a frame it cannot hold.
 #[derive(Default)]
@@ -65,7 +67,13 @@ pub(crate) struct Consensus {
 }
 
 impl Consensus {
-    pub fn set(&mut self, who: Participant, size: Size) {
+    /// The host keeps a copy of the screen, so a device cannot ask for one of
+    /// any size.
+    pub fn set(&mut self, who: Participant, mut size: Size) {
+        if who != Participant::Owner {
+            size.cols = size.cols.min(MAX_CLIENT);
+            size.rows = size.rows.min(MAX_CLIENT);
+        }
         self.sizes.insert(who, size);
     }
 
@@ -136,12 +144,20 @@ mod tests {
         );
         c.set(Participant::Client(1), Size { cols: 80, rows: 60 });
         assert_eq!(c.size(), Some(Size { cols: 80, rows: 50 }));
+        c.set(
+            Participant::Client(2),
+            Size {
+                cols: u16::MAX,
+                rows: u16::MAX,
+            },
+        );
         c.remove(Participant::Client(1));
+        c.remove(Participant::Owner);
         assert_eq!(
             c.size(),
             Some(Size {
-                cols: 200,
-                rows: 50
+                cols: 1000,
+                rows: 1000
             })
         );
     }

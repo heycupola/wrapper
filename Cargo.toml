@@ -23,6 +23,8 @@ wrapper-gateway = { path = "packages/gateway" }
 wrapper-protocol = { path = "packages/protocol" }
 wrapper-state = { path = "packages/state" }
 wrapper-terminal = { path = "packages/terminal" }
+# The terminal behind a synchronized screen (GATEWAY.md section 5.2).
+alacritty_terminal = { version = "0.26", default-features = false }
 anyhow = "1"
 axum = { version = "0.8", default-features = false, features = ["http1", "tokio", "json", "query", "ws"] }
 base64 = "0.22"

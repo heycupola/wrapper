@@ -7,8 +7,10 @@ use crate::frame::{Frames, Request};
 use crate::input::{Command, PrefixFilter, prefix_label};
 use crate::pty::{Pty, Spawn};
 use crate::replay::{REPLAY_BYTES, Replay};
+use crate::screen::{Screen as Picture, Terminal};
 use crate::server::{self, CLOSE_NORMAL, CLOSE_SESSION_ENDED, Event};
 use crate::size::{Consensus, Participant, Size};
+use crate::sync::{self, Kept, Watcher};
 use crate::text::{FRAME_BYTES, Utf8Stream, chunks};
 use crate::vt::Scanner;
 use crate::{GatewayHooks, HostOptions};
@@ -71,6 +73,8 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
     let mut child_env: Vec<(OsString, OsString)> = vec![
         ("WRAPPER_WRAPPED".into(), "1".into()),
         ("WRAPPER_NESTING_GUARD".into(), "1".into()),
+        // For `wrapper notify --state`.
+        ("WRAPPER_SESSION_ID".into(), id.clone().into()),
     ];
     if std::env::var_os("TERM").is_none_or(|t| t.is_empty()) {
         child_env.push(("TERM".into(), "xterm-256color".into()));
@@ -106,6 +110,7 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
                 created_at: now(),
                 shared: options.shared,
                 guest_input: options.shared && options.writable,
+                waiting: false,
                 local_token: token.clone(),
             },
         )?;
@@ -159,6 +164,10 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
         utf8: Utf8Stream::default(),
         text: String::new(),
         replay: Replay::new(REPLAY_BYTES),
+        terminal: Terminal::new(size),
+        seq: 0,
+        kept: Kept::default(),
+        registry: None,
         clients: Vec::new(),
         sizes,
         sharing: false,
@@ -227,12 +236,14 @@ enum HookResult {
 struct Client {
     id: u64,
     tx: mpsc::Sender<Message>,
+    /// Set for a synchronized screen; the others get the raw stream.
+    watcher: Option<Watcher>,
 }
 
 /// One hot PTY can fill the entire bounded queue before Tokio schedules the
 /// socket writers on this thread. Give them one turn, shared across viewers.
 /// Never wait on an individual viewer or grow its queue.
-async fn queue_frame(clients: &[Client], message: Message) -> Vec<u64> {
+async fn queue_frame(clients: impl Iterator<Item = &Client>, message: Message) -> Vec<u64> {
     let mut slow = Vec::new();
     let mut yielded = false;
     for client in clients {
@@ -279,6 +290,13 @@ struct Host<H> {
     utf8: Utf8Stream,
     text: String,
     replay: Replay,
+    /// What the program shows, for synchronized screens.
+    terminal: Terminal,
+    /// Number of the last screen.
+    seq: u64,
+    kept: Kept,
+    /// The registry as it was when a key last looked for a waiting program.
+    registry: Option<wrapper_state::Stamp>,
     clients: Vec<Client>,
     sizes: Consensus,
     share: Share,
@@ -332,6 +350,7 @@ impl<H: GatewayHooks> Host<H> {
         let end = loop {
             let prefix_deadline = self.prefix.deadline();
             let note_check = self.note_due;
+            let screen_due = self.screen_due();
             tokio::select! {
                 biased;
                 signal = signals.recv() => match signal {
@@ -377,6 +396,7 @@ impl<H: GatewayHooks> Host<H> {
                     self.paint_title();
                 }
                 () = sleep_until(note_check.unwrap_or_else(Instant::now)), if note_check.is_some() => self.show_notes(),
+                () = sleep_until(screen_due.unwrap_or_else(Instant::now)), if screen_due.is_some() => self.send_screens(false),
                 status = child.wait() => break status.map_or(End::Failed, End::Exited),
             }
         };
@@ -403,6 +423,7 @@ impl<H: GatewayHooks> Host<H> {
         let mut tail = String::new();
         self.utf8.finish(&mut tail);
         self.broadcast_text(&tail).await;
+        self.send_screens(true);
         if self.options.hud && self.output.is_tty() {
             self.output.push(CLEAR_TITLE);
         }
@@ -469,7 +490,9 @@ impl<H: GatewayHooks> Host<H> {
             self.doorbell();
         }
         self.replay.push(bytes);
-        if self.clients.is_empty() {
+        self.terminal.feed(bytes);
+        self.screen_changed();
+        if self.clients.iter().all(|c| c.watcher.is_some()) {
             self.utf8.skip(bytes);
         } else {
             let mut text = std::mem::take(&mut self.text);
@@ -483,36 +506,130 @@ impl<H: GatewayHooks> Host<H> {
     }
 
     async fn broadcast_text(&mut self, text: &str) {
-        if self.clients.is_empty() {
-            return;
-        }
         for chunk in chunks(text, FRAME_BYTES) {
-            self.broadcast(Message::text(self.frames.output(chunk)))
-                .await;
+            let message = Message::text(self.frames.output(chunk));
+            let raw = self.clients.iter().filter(|c| c.watcher.is_none());
+            for id in queue_frame(raw, message).await {
+                self.remove_client(id);
+            }
         }
     }
 
     async fn broadcast(&mut self, message: Message) {
-        for id in queue_frame(&self.clients, message).await {
+        for id in queue_frame(self.clients.iter(), message).await {
             self.remove_client(id);
         }
     }
 
     fn remove_client(&mut self, id: u64) {
-        self.clients.retain(|c| c.id != id);
+        if let Some(at) = self.clients.iter().position(|c| c.id == id)
+            && let Some(watcher) = self.clients.remove(at).watcher
+        {
+            self.kept.keep(watcher);
+        }
         self.sizes.remove(Participant::Client(id));
         self.apply_size();
     }
 
+    fn watchers(&mut self) -> impl Iterator<Item = &mut Watcher> {
+        self.clients.iter_mut().filter_map(|c| c.watcher.as_mut())
+    }
+
+    fn screen_changed(&mut self) {
+        let now = Instant::now().into_std();
+        self.watchers().for_each(|w| w.changed(now));
+    }
+
+    fn screen_due(&self) -> Option<Instant> {
+        let mut watchers = self.clients.iter().filter_map(|c| c.watcher.as_ref());
+        watchers.clone().next()?;
+        let due = watchers.clone().filter_map(Watcher::due).min();
+        // A picture the program began and never finished.
+        let stuck = self
+            .terminal
+            .deadline()
+            .filter(|_| watchers.next().is_some());
+        due.into_iter().chain(stuck).min().map(Instant::from_std)
+    }
+
+    /// Sends the current screen to every device it is time for, or to all of
+    /// them at the end of the session.
+    fn send_screens(&mut self, all: bool) {
+        let now = Instant::now().into_std();
+        if self.terminal.deadline().is_some_and(|at| at <= now) {
+            self.terminal.expire(now);
+            self.screen_changed();
+        }
+        let echo = !self.pty.hides_input();
+        let mut picture: Option<Picture> = None;
+        let mut slow = Vec::new();
+        for client in &mut self.clients {
+            let Some(watcher) = &mut client.watcher else {
+                continue;
+            };
+            if !all && watcher.due().is_none_or(|at| at > now) {
+                continue;
+            }
+            let to = picture.get_or_insert_with(|| {
+                self.seq += 1;
+                self.terminal.screen(self.seq)
+            });
+            let frames = watcher.send(&self.terminal, to, echo, self.frames.id(), now);
+            // The queue has room for far more than a device may have on its way.
+            if frames
+                .into_iter()
+                .any(|frame| client.tx.try_send(Message::text(frame)).is_err())
+            {
+                slow.push(client.id);
+            }
+        }
+        for id in slow {
+            self.remove_client(id);
+        }
+    }
+
+    fn watcher(&mut self, client: u64) -> Option<&mut Watcher> {
+        let client = self.clients.iter_mut().find(|c| c.id == client)?;
+        client.watcher.as_mut()
+    }
+
+    /// Someone answers: the program no longer waits.
+    fn stop_waiting(&mut self) {
+        let stamp = wrapper_state::stamp(&self.options.state_dir);
+        if stamp != self.registry {
+            let _ = wrapper_state::set_waiting(&self.options.state_dir, self.frames.id(), false);
+            self.registry = wrapper_state::stamp(&self.options.state_dir);
+        }
+    }
+
     fn event(&mut self, event: Event) {
         match event {
-            Event::Joined { client, tx } => {
+            Event::Joined { client, tx, screen } => {
+                if let Some((_, Some(size))) = screen {
+                    self.sizes.set(Participant::Client(client), size);
+                    self.apply_size();
+                }
                 let _ = tx.try_send(Message::text(self.frames.opened(self.pty_size)));
+                if let Some((seq, _)) = screen {
+                    let watchers = self.clients.iter().filter_map(|c| c.watcher.as_ref());
+                    let base = self.kept.find(seq, watchers);
+                    let watcher = Some(Watcher::new(base, Instant::now().into_std()));
+                    self.clients.push(Client {
+                        id: client,
+                        tx,
+                        watcher,
+                    });
+                    return;
+                }
                 let replay = self.replay.snapshot(self.utf8.pending());
                 for chunk in chunks(&replay, FRAME_BYTES) {
                     let _ = tx.try_send(Message::text(self.frames.output(chunk)));
                 }
-                self.clients.push(Client { id: client, tx });
+                self.clients.push(Client {
+                    id: client,
+                    tx,
+                    watcher: None,
+                });
                 // A prompt is already in the replay; a full-screen program
                 // has to repaint for the new viewer.
                 if !self.pty.idle() {
@@ -520,7 +637,29 @@ impl<H: GatewayHooks> Host<H> {
                 }
             }
             Event::Request { client, request } => match request {
-                Request::Input(data) => self.send_pty(data.as_bytes(), INPUT_CAP),
+                Request::Input(data, n) => {
+                    self.send_pty(data.as_bytes(), INPUT_CAP);
+                    if let Some(watcher) = self.watcher(client) {
+                        watcher.typed(n, Instant::now().into_std());
+                    }
+                    self.stop_waiting();
+                }
+                Request::Confirm(seq) => {
+                    if let Some(watcher) = self.watcher(client) {
+                        watcher.confirm(seq, Instant::now().into_std());
+                    }
+                }
+                Request::History { before, count } => {
+                    let frames = sync::history(&self.terminal, self.frames.id(), before, count);
+                    let known = self.clients.iter().find(|c| c.id == client);
+                    let full = known.is_some_and(|c| {
+                        let mut frames = frames.into_iter().map(Message::text);
+                        frames.any(|frame| c.tx.try_send(frame).is_err())
+                    });
+                    if full {
+                        self.remove_client(client);
+                    }
+                }
                 Request::Resize(size) => {
                     if self.clients.iter().any(|c| c.id == client) {
                         self.sizes.set(Participant::Client(client), size);
@@ -550,6 +689,8 @@ impl<H: GatewayHooks> Host<H> {
         if let Some(size) = self.sizes.size().filter(|s| *s != self.pty_size) {
             self.pty.resize(size);
             self.pty_size = size;
+            self.terminal.resize(size);
+            self.screen_changed();
         }
     }
 
@@ -573,6 +714,7 @@ impl<H: GatewayHooks> Host<H> {
         self.prefix.feed(bytes, &mut forward, &mut commands);
         if !forward.is_empty() {
             self.last_owner_input = Some(Instant::now());
+            self.stop_waiting();
             self.send_pty(&forward, usize::MAX);
         }
         let armed = self.prefix.armed();
@@ -870,18 +1012,26 @@ pub(crate) fn local_token() -> String {
 mod tests {
     use super::*;
 
+    fn client(id: u64, tx: mpsc::Sender<Message>) -> Client {
+        Client {
+            id,
+            tx,
+            watcher: None,
+        }
+    }
+
     #[tokio::test]
     async fn burst_only_evicts_the_viewer_that_stays_full() {
         let (active, mut active_rx) = mpsc::channel(1);
         let (stalled, mut stalled_rx) = mpsc::channel(1);
         let (ready, mut ready_rx) = mpsc::channel(2);
-        let clients = [
-            Client { id: 1, tx: ready },
-            Client { id: 2, tx: stalled },
-            Client { id: 3, tx: active },
-        ];
-        assert!(queue_frame(&clients, Message::text("a")).await.is_empty());
-        let mut next = std::pin::pin!(queue_frame(&clients, Message::text("b")));
+        let clients = [client(1, ready), client(2, stalled), client(3, active)];
+        assert!(
+            queue_frame(clients.iter(), Message::text("a"))
+                .await
+                .is_empty()
+        );
+        let mut next = std::pin::pin!(queue_frame(clients.iter(), Message::text("b")));
         // Simulate one writer running while the host yields. No timers or
         // assumptions about how Tokio orders spawned tasks.
         assert!(futures_util::poll!(&mut next).is_pending());
