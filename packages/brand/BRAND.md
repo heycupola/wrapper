@@ -158,8 +158,8 @@ Show a real task, not a row of vendor logos. Start with a coding agent and
 make it clear that any terminal command works. Match the visitor's platform
 where possible; Windows runs the CLI in WSL 2.
 
-Shelly, the [hermit crab](../../apps/web/static/shelly.svg), carries a
-terminal for a shell. The amber, ink and cream drawing belongs in empty
+Shelly is the [hermit crab](../../apps/web/static/shelly.svg), drawn without a
+terminal on her back. The amber, ink and cream drawing belongs in empty
 states and help sections. Keep it separate from the mark and wordmark.
 
 ## Email
