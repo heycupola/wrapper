@@ -65,11 +65,26 @@ number. With multiple sessions and no interactive prompt, supply `--id`.
 To leave without ending the program, use `Ctrl+\` then `d` in the attached
 terminal. The original host terminal must stay open.
 
+From v0.5.0 on, `attach --remote` survives a dropped connection. It says
+`reconnecting` in the first row, tries again for as long as the terminal is
+open, and goes on with the current screen. See
+[Slow and unreliable networks](transports.md#slow-and-unreliable-networks).
+
 ### Ring the terminal bell
 
 `wrapper notify` writes a bell inside a wrapped terminal. The host can show
 a [desktop notification](../guides/local-attach.md#doorbell). Outside a
 wrapped terminal the command exits with status `2`.
+
+From v0.5.0 on, a program can also say that it waits for you:
+
+- `wrapper notify --state waiting` marks the session. Version 0.3.0 of the
+  mobile app shows **Waiting for you** in the list, and `wrapper status --json` has
+  `"waiting": true`.
+- `wrapper notify --state working` takes the mark away. So does typing into
+  the session.
+
+[Set it up for Claude Code](../guides/ai-coding.md#see-which-agent-waits).
 
 ## Pairing and devices
 
@@ -182,6 +197,12 @@ list. For example, print the ID of every shared session:
 
 ```bash
 wrapper status --json | jq -r '.[] | select(.shared) | .id'
+```
+
+From v0.5.0 on, a session has a `waiting` field:
+
+```bash
+wrapper status --json | jq -r '.[] | select(.waiting) | .command'
 ```
 
 The output never contains tokens or keys. It does contain directory names,

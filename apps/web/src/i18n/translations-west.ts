@@ -97,6 +97,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Wrapper unterwegs nutzen",
       },
       {
+        title: "Was passiert bei einer langsamen oder instabilen Verbindung?",
+        answer:
+          "Dein Gerät überspringt alte Bildaufbauten und zeigt den aktuellen Bildschirm. Bricht die Verbindung ab, verbindet es sich neu, und dein Befehl läuft weiter. Beide Computer brauchen Wrapper 0.5.0. Die App für iPhone und iPad kann das ab Version 0.3.0.",
+        link: "Ein Terminal bei schlechtem Netz nutzen",
+      },
+      {
         title: "Was passiert, wenn ich den Betrachter schließe?",
         answer:
           "Ihr Befehl läuft auf Ihrem Computer weiter. Öffnen Sie den Betrachter erneut, um sich wieder zu verbinden. Wenn Sie die Shell auf dem Computer beenden, endet die Sitzung.",
@@ -151,7 +157,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Nur ansehen",
       space: "Leertaste",
       returnKey: "Return",
-      transcript: "Claude Code fragt, ob checkout.ts bearbeitet werden darf. Dieselbe Aufforderung erscheint auf dem Telefon.",
+      transcript: "Claude Code fragt, ob call.ts bearbeitet werden darf. Dieselbe Aufforderung erscheint auf dem Telefon.",
       examples: "Terminalbeispiele",
       play: "Beispiele abspielen",
       pause: "Beispiele pausieren",
@@ -162,7 +168,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Nächstes Beispiel",
       back: "Zurück zu den Beispielen",
       captions: [
-        "Eine Korrektur in checkout.ts in Claude Code genehmigen",
+        "Eine Korrektur in Claude Code genehmigen",
         "Codex sagen, welche Felder exportiert werden",
         "Eine Bereitstellung auf dem Heimweg beobachten",
       ],
@@ -199,7 +205,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Kopiert",
       selected: "Ausgewählt · {keys} zum Kopieren",
       keyboard: " · {name}-Tastatur",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux-Laptop" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux-Laptop" },
     },
     notFoundTitle: "Seite nicht gefunden",
     notFound: "Seite nicht gefunden.",
@@ -306,6 +312,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Utiliser Wrapper hors de chez vous",
       },
       {
+        title: "Que se passe-t-il avec une connexion lente ou instable ?",
+        answer:
+          "Votre appareil saute les anciens affichages et montre l’écran actuel. Si la connexion est coupée, il se reconnecte et votre commande continue. Les deux ordinateurs ont besoin de Wrapper 0.5.0. L’app pour iPhone et iPad le fait à partir de la version 0.3.0.",
+        link: "Utiliser un terminal sur un mauvais réseau",
+      },
+      {
         title: "Que se passe-t-il si je ferme le visualiseur ?",
         answer:
           "Votre commande continue de tourner sur votre ordinateur. Rouvrez le visualiseur pour vous reconnecter. Si vous quittez le shell sur l’ordinateur, la session se termine.",
@@ -360,7 +372,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Lecture seule",
       space: "espace",
       returnKey: "retour",
-      transcript: "Claude Code demande à modifier checkout.ts. La même invite apparaît sur le téléphone.",
+      transcript: "Claude Code demande à modifier call.ts. La même invite apparaît sur le téléphone.",
       examples: "Exemples de terminal",
       play: "Lire les exemples",
       pause: "Mettre les exemples en pause",
@@ -371,7 +383,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Exemple suivant",
       back: "Retour aux exemples",
       captions: [
-        "Approuver une correction de checkout.ts dans Claude Code",
+        "Approuver une correction dans Claude Code",
         "Dire à Codex quels champs exporter",
         "Suivre un déploiement sur le chemin du retour",
       ],
@@ -408,7 +420,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Copié",
       selected: "Sélectionné · {keys} pour copier",
       keyboard: " · clavier {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Portable Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Portable Linux" },
     },
     notFoundTitle: "Page introuvable",
     notFound: "Page introuvable.",
@@ -515,6 +527,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Usar Wrapper fuera de casa",
       },
       {
+        title: "¿Qué pasa con una conexión lenta o inestable?",
+        answer:
+          "Tu dispositivo omite los redibujados antiguos y muestra la pantalla actual. Si se corta la conexión, se vuelve a conectar y tu comando sigue en marcha. Los dos ordenadores necesitan Wrapper 0.5.0. La app para iPhone y iPad lo hace a partir de la versión 0.3.0.",
+        link: "Usar un terminal con mala conexión",
+      },
+      {
         title: "¿Qué ocurre si cierro el visor?",
         answer:
           "Tu comando sigue en marcha en tu ordenador. Vuelve a abrir el visor para reconectar. Si sales del shell en el ordenador, la sesión termina.",
@@ -569,7 +587,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Solo lectura",
       space: "espacio",
       returnKey: "intro",
-      transcript: "Claude Code pide permiso para editar checkout.ts. La misma petición aparece en el teléfono.",
+      transcript: "Claude Code pide permiso para editar call.ts. La misma petición aparece en el teléfono.",
       examples: "Ejemplos de terminal",
       play: "Reproducir ejemplos",
       pause: "Pausar ejemplos",
@@ -580,7 +598,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Ejemplo siguiente",
       back: "Volver a los ejemplos",
       captions: [
-        "Aprobar una corrección de checkout.ts en Claude Code",
+        "Aprobar una corrección en Claude Code",
         "Decir a Codex qué campos exportar",
         "Seguir un despliegue de camino a casa",
       ],
@@ -617,7 +635,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Copiado",
       selected: "Seleccionado · {keys} para copiar",
       keyboard: " · teclado {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Portátil Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Portátil Linux" },
     },
     notFoundTitle: "Página no encontrada",
     notFound: "Página no encontrada.",
@@ -724,6 +742,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Usa Wrapper fuori casa",
       },
       {
+        title: "Che cosa succede con una connessione lenta o instabile?",
+        answer:
+          "Il tuo dispositivo salta le schermate vecchie e mostra quella attuale. Se la connessione cade, si ricollega e il comando continua a funzionare. Su entrambi i computer serve Wrapper 0.5.0. L’app per iPhone e iPad lo fa dalla versione 0.3.0.",
+        link: "Usare un terminale con una rete scadente",
+      },
+      {
         title: "Cosa succede se chiudo il visualizzatore?",
         answer:
           "Il comando continua a girare sul computer. Riapri il visualizzatore per riconnetterti. Se esci dalla shell sul computer, la sessione termina.",
@@ -778,7 +802,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Sola visualizzazione",
       space: "spazio",
       returnKey: "invio",
-      transcript: "Claude Code chiede di modificare checkout.ts. La stessa richiesta compare sul telefono.",
+      transcript: "Claude Code chiede di modificare call.ts. La stessa richiesta compare sul telefono.",
       examples: "Esempi di terminale",
       play: "Riproduci esempi",
       pause: "Metti in pausa gli esempi",
@@ -789,7 +813,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Esempio successivo",
       back: "Torna agli esempi",
       captions: [
-        "Approva una correzione di checkout.ts in Claude Code",
+        "Approva una correzione in Claude Code",
         "Di’ a Codex quali campi esportare",
         "Segui un rilascio mentre torni a casa",
       ],
@@ -826,7 +850,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Copiato",
       selected: "Selezionato · {keys} per copiare",
       keyboard: " · tastiera {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Portatile Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Portatile Linux" },
     },
     notFoundTitle: "Pagina non trovata",
     notFound: "Pagina non trovata.",
@@ -933,6 +957,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Gebruik Wrapper buitenshuis",
       },
       {
+        title: "Wat gebeurt er bij een trage of instabiele verbinding?",
+        answer:
+          "Je apparaat slaat oude schermverversingen over en toont het huidige scherm. Valt de verbinding weg, dan maakt het opnieuw verbinding en loopt je opdracht door. Beide computers hebben Wrapper 0.5.0 nodig. De app voor iPhone en iPad doet dit vanaf versie 0.3.0.",
+        link: "Een terminal gebruiken op een slecht netwerk",
+      },
+      {
         title: "Wat gebeurt er als ik de weergave sluit?",
         answer:
           "Je commando blijft draaien op je computer. Open de weergave opnieuw om opnieuw te verbinden. Als je de shell op de computer afsluit, eindigt de sessie.",
@@ -987,7 +1017,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Alleen kijken",
       space: "spatie",
       returnKey: "return",
-      transcript: "Claude Code vraagt om checkout.ts te bewerken. Dezelfde vraag verschijnt op de telefoon.",
+      transcript: "Claude Code vraagt om call.ts te bewerken. Dezelfde vraag verschijnt op de telefoon.",
       examples: "Terminalvoorbeelden",
       play: "Voorbeelden afspelen",
       pause: "Voorbeelden pauzeren",
@@ -998,7 +1028,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Volgend voorbeeld",
       back: "Terug naar voorbeelden",
       captions: [
-        "Keur een correctie in checkout.ts goed in Claude Code",
+        "Keur een correctie goed in Claude Code",
         "Vertel Codex welke velden te exporteren",
         "Volg een uitrol onderweg naar huis",
       ],
@@ -1035,7 +1065,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Gekopieerd",
       selected: "Geselecteerd · {keys} om te kopiëren",
       keyboard: " · {name}-toetsenbord",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux-laptop" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux-laptop" },
     },
     notFoundTitle: "Pagina niet gevonden",
     notFound: "Pagina niet gevonden.",
@@ -1142,6 +1172,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Usar o Wrapper fora de casa",
       },
       {
+        title: "O que acontece em uma conexão lenta ou instável?",
+        answer:
+          "Seu dispositivo pula as telas antigas e mostra a atual. Se a conexão cair, ele se reconecta e seu comando continua rodando. Os dois computadores precisam do Wrapper 0.5.0. O app para iPhone e iPad faz isso a partir da versão 0.3.0.",
+        link: "Usar um terminal em uma rede ruim",
+      },
+      {
         title: "O que acontece se eu fechar o visualizador?",
         answer:
           "Seu comando continua rodando no computador. Abra o visualizador de novo para reconectar. Se você sair do shell no computador, a sessão termina.",
@@ -1196,7 +1232,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Somente visualização",
       space: "espaço",
       returnKey: "enter",
-      transcript: "O Claude Code pede para editar checkout.ts. O mesmo pedido aparece no celular.",
+      transcript: "O Claude Code pede para editar call.ts. O mesmo pedido aparece no celular.",
       examples: "Exemplos de terminal",
       play: "Reproduzir exemplos",
       pause: "Pausar exemplos",
@@ -1207,7 +1243,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Próximo exemplo",
       back: "Voltar aos exemplos",
       captions: [
-        "Aprovar uma correção de checkout.ts no Claude Code",
+        "Aprovar uma correção no Claude Code",
         "Dizer ao Codex quais campos exportar",
         "Acompanhar uma implantação no caminho de casa",
       ],
@@ -1244,7 +1280,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Copiado",
       selected: "Selecionado · {keys} para copiar",
       keyboard: " · teclado {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Notebook Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Notebook Linux" },
     },
     notFoundTitle: "Página não encontrada",
     notFound: "Página não encontrada.",
@@ -1351,6 +1387,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Używaj Wrappera poza domem",
       },
       {
+        title: "Co się dzieje przy wolnym lub niestabilnym połączeniu?",
+        answer:
+          "Urządzenie pomija stare odrysowania i pokazuje bieżący ekran. Gdy połączenie się zerwie, łączy się ponownie, a polecenie działa dalej. Na obu komputerach potrzebny jest Wrapper 0.5.0. Aplikacja na iPhone’a i iPada robi to od wersji 0.3.0.",
+        link: "Terminal przy słabej sieci",
+      },
+      {
         title: "Co się stanie, gdy zamknę aplikację podglądu?",
         answer:
           "Polecenie dalej działa na komputerze. Otwórz aplikację podglądu ponownie, żeby się połączyć. Jeśli wyjdziesz z powłoki na komputerze, sesja się kończy.",
@@ -1405,7 +1447,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Tylko podgląd",
       space: "spacja",
       returnKey: "return",
-      transcript: "Claude Code pyta o edycję checkout.ts. Ten sam monit pojawia się na telefonie.",
+      transcript: "Claude Code pyta o edycję call.ts. Ten sam monit pojawia się na telefonie.",
       examples: "Przykłady terminala",
       play: "Odtwórz przykłady",
       pause: "Wstrzymaj przykłady",
@@ -1416,7 +1458,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Następny przykład",
       back: "Wróć do przykładów",
       captions: [
-        "Zatwierdź poprawkę checkout.ts w Claude Code",
+        "Zatwierdź poprawkę w Claude Code",
         "Powiedz Codex, które pola wyeksportować",
         "Obserwuj wdrożenie w drodze do domu",
       ],
@@ -1453,7 +1495,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Skopiowano",
       selected: "Zaznaczono · {keys}, aby skopiować",
       keyboard: " · klawiatura {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Laptop Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Laptop Linux" },
     },
     notFoundTitle: "Nie znaleziono strony",
     notFound: "Nie znaleziono strony.",
@@ -1560,6 +1602,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Använd Wrapper när du inte är hemma",
       },
       {
+        title: "Vad händer vid en långsam eller ostadig anslutning?",
+        answer:
+          "Din enhet hoppar över gamla omritningar och visar den aktuella skärmen. Om anslutningen bryts ansluter den igen och kommandot fortsätter att köra. Båda datorerna behöver Wrapper 0.5.0. Appen för iPhone och iPad gör det från version 0.3.0.",
+        link: "Använd en terminal på ett dåligt nätverk",
+      },
+      {
         title: "Vad händer om jag stänger visaren?",
         answer:
           "Ditt kommando fortsätter köra på datorn. Öppna visaren igen för att återansluta. Om du avslutar skalet på datorn tar sessionen slut.",
@@ -1614,7 +1662,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Endast visning",
       space: "mellanslag",
       returnKey: "retur",
-      transcript: "Claude Code frågar om att redigera checkout.ts. Samma uppmaning syns på telefonen.",
+      transcript: "Claude Code frågar om att redigera call.ts. Samma uppmaning syns på telefonen.",
       examples: "Terminalexempel",
       play: "Spela upp exempel",
       pause: "Pausa exempel",
@@ -1625,7 +1673,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Nästa exempel",
       back: "Tillbaka till exemplen",
       captions: [
-        "Godkänn en rättelse i checkout.ts i Claude Code",
+        "Godkänn en rättelse i Claude Code",
         "Säg till Codex vilka fält som ska exporteras",
         "Följ en driftsättning på väg hem",
       ],
@@ -1662,7 +1710,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Kopierat",
       selected: "Markerat · {keys} för att kopiera",
       keyboard: " · {name}-tangentbord",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux-laptop" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux-laptop" },
     },
     notFoundTitle: "Sidan hittades inte",
     notFound: "Sidan hittades inte.",
@@ -1769,6 +1817,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Wrapper вне дома",
       },
       {
+        title: "Что происходит при медленном или нестабильном соединении?",
+        answer:
+          "Устройство пропускает старые перерисовки и показывает текущий экран. Если соединение прервётся, оно подключится снова, а ваша команда продолжит работать. На обоих компьютерах нужен Wrapper 0.5.0. В приложении для iPhone и iPad это есть начиная с версии 0.3.0.",
+        link: "Терминал при плохой сети",
+      },
+      {
         title: "Что будет, если я закрою просмотрщик?",
         answer:
           "Команда продолжает работать на компьютере. Откройте просмотрщик снова, чтобы переподключиться. Если вы выйдете из оболочки на компьютере, сессия закончится.",
@@ -1823,7 +1877,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       viewOnly: "Только просмотр",
       space: "пробел",
       returnKey: "return",
-      transcript: "Claude Code спрашивает разрешение править checkout.ts. Тот же запрос появляется на телефоне.",
+      transcript: "Claude Code спрашивает разрешение править call.ts. Тот же запрос появляется на телефоне.",
       examples: "Примеры терминала",
       play: "Воспроизвести примеры",
       pause: "Приостановить примеры",
@@ -1834,7 +1888,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       next: "Следующий пример",
       back: "Назад к примерам",
       captions: [
-        "Одобрить исправление checkout.ts в Claude Code",
+        "Одобрить исправление в Claude Code",
         "Сказать Codex, какие поля экспортировать",
         "Следить за выкладкой по дороге домой",
       ],
@@ -1871,7 +1925,7 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
       copied: "Скопировано",
       selected: "Выбрано · {keys}, чтобы скопировать",
       keyboard: " · клавиатура {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Ноутбук Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Ноутбук Linux" },
     },
     notFoundTitle: "Страница не найдена",
     notFound: "Страница не найдена.",

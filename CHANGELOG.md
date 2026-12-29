@@ -1,5 +1,19 @@
 # Release notes
 
+## 0.5.0
+
+### Added
+
+- Paired devices follow the screen on [slow and unreliable networks](apps/docs/src/reference/transports.md#slow-and-unreliable-networks). They skip old redraws and get the current screen after a drop. Both sides need this version. The iPhone and iPad app needs 0.3.0.
+- `wrapper attach --remote` [reconnects by itself](apps/docs/src/reference/cli.md#attach) when the connection drops.
+- Characters you type on a paired computer appear right away on a slow connection, except at a password prompt.
+- See [which agent waits for you](apps/docs/src/guides/ai-coding.md#see-which-agent-waits) with `wrapper notify --state waiting` and `wrapper status --json`.
+- Measure a slow network yourself with [`cargo xtask net`](apps/docs/src/reference/transports.md#measure-it).
+
+### Changed
+
+- A device can scroll back through at least the last 5,000 lines of a session.
+
 ## 0.4.0
 
 ### Added

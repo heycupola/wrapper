@@ -110,6 +110,46 @@ On a successful connection the device learns the current list. If every
 saved address is stale, [refresh the addresses with a new link](../guides/remote-share.md#remote-access-away-from-your-network)
 or reconnect on a known network.
 
+## Slow and unreliable networks
+
+From v0.5.0 on, a paired device follows the **screen** instead of the raw
+output, on every path above. This needs v0.5.0 on the host, and v0.5.0 of the
+CLI or version 0.3.0 of the iPhone and iPad app on the device. With an older
+version on either side, both use the raw output as before.
+
+- **The connection can't keep up:** the host sends what changed between the
+  last screen the device has and the current one. Screens in between are
+  skipped, so old frames don't queue up in front of the current one.
+- **The connection drops:** the device reconnects by itself and gets the
+  current screen, however much the program printed in the meantime. The
+  program doesn't notice.
+- **The round trip is long:** a character you type appears dimmed right away
+  and turns solid once the program has shown it. Wrapper does this only after
+  the prompt has shown an earlier character, never at a password prompt, and
+  never on a device that can't type.
+- **You want to scroll back:** lines that were skipped are fetched when the
+  program is quiet. The host keeps at least the last 5,000 lines.
+
+The original terminal on the host always gets the program's own output,
+unchanged. Not carried to the device: inline images, and desktop
+notifications that a program sends itself.
+
+### Measure it
+
+The [repository](../development/setup.md) has a test that puts a slow
+network between a real host and a simulated device, and plays recordings of
+Claude Code, Codex, `htop` and `vim`:
+
+```bash
+cargo build --release -p wrapper
+cargo xtask net --trip 300 --loss 5 --minutes 10
+```
+
+`--trip` is the round trip in milliseconds, `--loss` the share of lost
+packets in percent. It prints the bytes sent with and without screen sync, how
+long a key takes, and what happens after 30 seconds without a network. A lost
+packet is simulated as a delay, the way TCP shows it to a program.
+
 ## What Wrapper does not do
 
 Wrapper doesn't open router ports, change firewall rules, or negotiate NAT

@@ -11,7 +11,8 @@ export const getStaticPaths = (async () =>
 
 const { entry } = Astro.props;
 const { title, description, updated, guide } = entry.data;
-const html = (entry.rendered?.html ?? "").replaceAll(site.docs, docs).replace("{viewerCost}", viewerOffer("en").cost);
+// In brackets, because braces at the end of a paragraph are attributes there.
+const html = (entry.rendered?.html ?? "").replaceAll(site.docs, docs).replace("[viewerCost]", viewerOffer("en").cost);
 // Use the same terms as `wrapper license` and the Linux packages.
 const license = entry.id === "license" ? await readFile("../../LICENSE", "utf8") : undefined;
 const date = updated?.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });

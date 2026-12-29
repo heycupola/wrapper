@@ -28,7 +28,7 @@ directory, files, credentials, and processes stay on the host.
 A coding agent needs no Wrapper plugin. Wrapper shares the terminal the agent
 already runs in, so a paired device can follow the run and answer its prompts.
 See how that [compares](https://wrapper.sh/compare/) with Claude Code Remote
-Control, Codex in the ChatGPT app, and SSH with tmux.
+Control, Codex in the ChatGPT app, T3 Code, and SSH or Mosh with tmux.
 
 Wrapper is one Rust binary. Pair a device with a QR code or private link.
 There is no Wrapper account and no telemetry. Terminal traffic between a
