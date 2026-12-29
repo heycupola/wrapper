@@ -1,34 +1,38 @@
 ---
 title: "Claude Code Remote Control alternatives compared"
-description: "Four ways to reach a coding agent on your computer from a phone: Wrapper, Claude Code Remote Control, Codex in the ChatGPT app, and SSH with tmux."
-updated: 2026-12-23
+description: "Five ways to reach a coding agent on your computer from a phone: Wrapper, Claude Code Remote Control, Codex in the ChatGPT app, T3 Code, and SSH or Mosh with tmux."
+updated: 2026-12-29
 guide: true
 ---
 
-All four let you follow work on your own computer from somewhere else. The
+All of them let you follow work on your own computer from somewhere else. The
 short version:
 
 - **Claude Code Remote Control** if you only use Claude Code with a claude.ai
   subscription.
 - **Codex in the ChatGPT app** if you use Codex in the ChatGPT desktop app.
-- **SSH with tmux** if you want standard tools and already manage SSH keys.
+- **T3 Code** if you use several agents and would rather have an app with
+  threads and diffs than a terminal.
+- **SSH or Mosh with tmux** if you want standard tools and already manage SSH
+  keys. Mosh is the better of the two on a bad network.
 - **Wrapper** if you use more than one agent, use the Codex CLI, sign in to
   Claude Code with an API key, or want a guest to watch without typing.
 
 We make Wrapper. The facts about the others come from their own documentation,
-linked below, checked on December 23, 2026.
+linked below, checked on December 23, 2026, and for T3 Code and Mosh on
+December 29.
 
-| | Wrapper | Claude Code Remote Control | Codex in the ChatGPT app | SSH with tmux |
-| --- | --- | --- | --- | --- |
-| What you see | The live terminal | A Claude Code chat | A Codex chat | The live terminal |
-| Works with | Any terminal program | Claude Code | Codex in the desktop app, including its SSH hosts | Any terminal program |
-| Computer | macOS, Linux, Windows via WSL 2 | Where Claude Code runs | macOS, Windows | Any SSH server |
-| Phone | iPhone, iPad | iOS, Android, browser | iOS, Android | Any SSH client |
-| Account | None | claude.ai subscription | ChatGPT | A login on the computer |
-| Traffic goes through | LAN, VPN or optional tunnel | Anthropic's API | OpenAI's relay | LAN, VPN or open port |
-| Session stored by a provider | No | Yes, while connected | Not stated | No |
-| Push notifications | No | Yes | Yes | No |
-| Price | Free CLI, [separate viewer app](/#viewer) | Part of the subscription | Part of ChatGPT, including the Free plan | Free tools |
+| | Wrapper | Claude Code Remote Control | Codex in the ChatGPT app | T3 Code | SSH or Mosh with tmux |
+| --- | --- | --- | --- | --- | --- |
+| What you see | The live terminal | A Claude Code chat | A Codex chat | Threads and diffs in its own app | The live terminal |
+| Works with | Any terminal program | Claude Code | Codex in the desktop app, including its SSH hosts | Claude Code, Codex and other supported agents | Any terminal program |
+| Computer | macOS, Linux, Windows via WSL 2 | Where Claude Code runs | macOS, Windows | macOS, Windows, Linux | Any SSH server, for Mosh with `mosh-server` |
+| Phone | iPhone, iPad | iOS, Android, browser | iOS, Android | iOS, Android, browser | Any SSH client, for Mosh one that supports it |
+| Account | None | claude.ai subscription | ChatGPT | None on your own network, a T3 account for T3 Connect | A login on the computer |
+| Traffic goes through | LAN, VPN or optional tunnel | Anthropic's API | OpenAI's relay | LAN, VPN or a Cloudflare tunnel | LAN, VPN or open port, for Mosh also UDP |
+| Session stored by a provider | No | Yes, while connected | Not stated | No | No |
+| Push notifications | No | Yes | Yes | Yes, through T3 Connect | No |
+| Price | Free CLI, [separate viewer app](/#viewer) | Part of the subscription | Part of ChatGPT, including the Free plan | Free, open source | Free tools |
 
 ## Claude Code Remote Control
 
@@ -64,12 +68,39 @@ You can't set it up from the Codex CLI or IDE extension. Sources:
 [OpenAI's remote connections guide](https://learn.chatgpt.com/docs/remote-connections)
 and [its announcement](https://openai.com/index/work-with-codex-from-anywhere/).
 
-## SSH with tmux
+## T3 Code
+
+T3 Code runs on your computer and drives the agents you are signed in to,
+among them Claude Code, Codex and OpenCode. You don't see their terminal. Its
+desktop, web and phone apps draw the conversation, the diffs and the approvals
+themselves, so little has to cross a slow network. It can also open a terminal
+on the host.
+
+It is free and MIT-licensed. Devices connect over your LAN, Tailscale or T3
+Connect, which needs an account and covers three computers for free. Sources:
+[T3 Code on GitHub](https://github.com/pingdotgg/t3code) and
+[its remote access guide](https://github.com/pingdotgg/t3code/blob/main/docs/user/remote-access.md).
+
+Choose it if you want one app for the agents it supports. Choose Wrapper if you
+want the agent's own terminal with all its commands, or share things that
+aren't agents.
+
+## SSH or Mosh with tmux
 
 Start the agent in tmux on a machine that runs an SSH server, then attach from
 any SSH client. It is free, mature and works with every program. You set up
 the keys, the network route and a phone client yourself, and a guest needs a
 login on your machine.
+
+[Mosh](https://mosh.org/) signs in over SSH and then sends the state of the
+screen over UDP. It stays connected when you change networks or your laptop
+sleeps, and shows what you type before the server answers. It needs
+`mosh-server` on the computer and an open UDP port, and it carries only the
+visible screen, so you scroll back in tmux.
+
+From v0.5.0 on, Wrapper also sends the screen instead of every redraw, and
+fetches older lines separately. See
+[a terminal on a bad network](/bad-network/).
 
 ## Wrapper
 
@@ -79,7 +110,7 @@ end-to-end encrypted, from your computer. There is no Wrapper account or relay.
 You can pair a guest who watches and cannot type.
 
 The CLI is free for personal and internal use. The viewer is a separate app.
-{viewerCost}
+[viewerCost]
 
 Its limits: no Android app, no push notifications to the phone, and Windows
 only through WSL 2. You choose the network route yourself when you leave your
@@ -95,5 +126,6 @@ the end of your SSH connection.
 - [Claude Code from your phone](/claude-code-from-phone/)
 - [The Codex CLI from your phone](/codex-from-phone/)
 - [A shared terminal session](/share-terminal/)
+- [A terminal on a bad network](/bad-network/)
 
-Wrapper is not affiliated with Anthropic or OpenAI.
+Wrapper is not affiliated with Anthropic, OpenAI, T3 Tools or Mosh.

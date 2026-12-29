@@ -141,6 +141,11 @@ don't need a new QR code. Closing the viewer leaves the program running.
 Wrapper [doesn't send notifications](ai-coding.md#reach-it-away-from-your-desk)
 to the phone, so check back when you expect a prompt.
 
+On a train or in a basement the connection may drop. The viewer reconnects by
+itself. With v0.5.0 on the host and version 0.3.0 of the app, it also skips
+what it can't show in time, so
+[a slow network doesn't leave it behind](../reference/transports.md#slow-and-unreliable-networks).
+
 **Don't type `exit` in the shared shell.** That ends the session, and you
 can't start another one from the viewer. To run something else, quit the
 program and use the same shell.

@@ -67,14 +67,22 @@ sharing that session. See [Devices and guests](../guides/devices.md).
 
 ## What a new viewer sees
 
-The host keeps up to 256 KiB of recent terminal output in memory to help a
-viewer catch up. This can include output from **before you shared** or while
-the session was unshared. Clearing the screen is not a privacy boundary.
+A viewer can scroll back. The host keeps at least the last 5,000 lines of the
+session in memory, and up to 256 KiB of raw output for older viewers. This
+can include output from **before you shared** or while the session was
+unshared. Clearing the screen is not a privacy boundary.
 Start a fresh session if a guest shouldn't see earlier output.
 
 Keep credentials out of command arguments, session output, and screenshots.
 Session listings can include the command and working directory. Unsharing
 can't take back anything a viewer has already seen or recorded.
+
+## Typing at a password prompt
+
+On a slow network a device shows typed characters before the host has
+answered. It never does that while the terminal has echo turned off, as at a
+password prompt, or on a device that can't type. What you type at such a
+prompt appears nowhere, as without Wrapper.
 
 ## Local sessions
 

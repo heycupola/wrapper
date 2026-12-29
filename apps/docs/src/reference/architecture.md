@@ -29,8 +29,13 @@ Follow a session from a local shell to a paired phone:
 
 All viewers share the same PTY. The host takes the smallest row and column
 counts across the attached displays and resizes the PTY as viewers join,
-resize, and leave. It keeps a bounded replay of recent output in memory
-for new viewers. There is no hosted recording or separate shell per device.
+resize, and leave. There is no hosted recording or separate shell per device.
+
+The host runs the program's output through a terminal model of its own, which
+holds the current screen and the scrollback in memory. A paired device gets
+the [difference to the last screen it confirmed](transports.md#slow-and-unreliable-networks).
+Local viewers and devices with an older version get the raw output, starting
+with a bounded replay of recent output.
 
 ## Three different listeners
 
@@ -72,11 +77,11 @@ The repository is a Cargo workspace (edition 2024, Rust 1.89 or newer).
 | Path                 | Crate              | Role                                                   |
 | -------------------- | ------------------ | ------------------------------------------------------ |
 | `apps/cli`           | `wrapper`          | The command-line binary                                 |
-| `packages/terminal`  | `wrapper-terminal` | Native session host and PTY                             |
+| `packages/terminal`  | `wrapper-terminal` | Session host, PTY, terminal model and screen sync        |
 | `packages/gateway`   | `wrapper-gateway`  | Gateway server, pairing, devices, tunnel provider       |
 | `packages/protocol`  | `wrapper-protocol` | Wire format shared by the gateway and device clients    |
 | `packages/state`     | `wrapper-state`    | Private, atomically written per-user files              |
-| `tools/xtask`        | `xtask`            | Release packaging, shared assets, and cross-site checks |
+| `tools/xtask`        | `xtask`            | Release packaging, network test, and cross-site checks  |
 | `apps/web`           |                    | Static website for `wrapper.sh`, built with Astro       |
 | `apps/docs`          |                    | This documentation, built with mdBook                   |
 

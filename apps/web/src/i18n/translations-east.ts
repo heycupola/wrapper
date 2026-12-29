@@ -97,6 +97,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "Wrapper далеко від дому",
       },
       {
+        title: "Що відбувається за повільного або нестабільного з’єднання?",
+        answer:
+          "Пристрій пропускає старі перемальовування й показує поточний екран. Якщо з’єднання обірветься, він підключиться знову, а ваша команда працюватиме далі. На обох комп’ютерах потрібен Wrapper 0.5.0. Застосунок для iPhone та iPad робить це від версії 0.3.0.",
+        link: "Термінал за поганої мережі",
+      },
+      {
         title: "Що станеться, якщо я закрию переглядач?",
         answer:
           "Ваша команда й далі працює на комп’ютері. Відкрийте переглядач знову, щоб підключитися. Якщо ви вийдете з оболонки на комп’ютері, сесія завершиться.",
@@ -151,7 +157,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "Лише перегляд",
       space: "пробіл",
       returnKey: "return",
-      transcript: "Claude Code просить дозволу змінити checkout.ts. Той самий запит з’являється на телефоні.",
+      transcript: "Claude Code просить дозволу змінити call.ts. Той самий запит з’являється на телефоні.",
       examples: "Приклади термінала",
       play: "Відтворити приклади",
       pause: "Призупинити приклади",
@@ -162,7 +168,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "Наступний приклад",
       back: "Назад до прикладів",
       captions: [
-        "Підтвердити виправлення оформлення замовлення у Claude Code",
+        "Підтвердити виправлення у Claude Code",
         "Сказати Codex, які поля експортувати",
         "Стежити за розгортанням дорогою додому",
       ],
@@ -199,7 +205,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "Скопійовано",
       selected: "Вибрано · {keys}, щоб скопіювати",
       keyboard: " · клавіатура {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Ноутбук Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Ноутбук Linux" },
     },
     notFoundTitle: "Сторінку не знайдено",
     notFound: "Сторінку не знайдено.",
@@ -306,6 +312,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "استخدم Wrapper بعيدًا عن المنزل",
       },
       {
+        title: "ماذا يحدث عند اتصال بطيء أو غير مستقر؟",
+        answer:
+          "يتخطى جهازك عمليات الرسم القديمة ويعرض الشاشة الحالية. إذا انقطع الاتصال فإنه يتصل مجددًا ويستمر أمرك في العمل. يحتاج الحاسوبان إلى Wrapper 0.5.0. ويدعم تطبيق iPhone وiPad ذلك بدءًا من الإصدار 0.3.0.",
+        link: "استخدم الطرفية على شبكة سيئة",
+      },
+      {
         title: "ماذا يحدث إذا أغلقت العارض؟",
         answer:
           "يبقى أمرك يعمل على حاسوبك. أعد فتح العارض لإعادة الاتصال. إذا خرجت من الصدفة على الحاسوب، تنتهي الجلسة.",
@@ -360,7 +372,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "عرض فقط",
       space: "مسافة",
       returnKey: "return",
-      transcript: "يطلب Claude Code تعديل checkout.ts. تظهر المطالبة نفسها على الهاتف.",
+      transcript: "يطلب Claude Code تعديل call.ts. تظهر المطالبة نفسها على الهاتف.",
       examples: "أمثلة الطرفية",
       play: "شغّل الأمثلة",
       pause: "أوقف الأمثلة مؤقتًا",
@@ -371,7 +383,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "المثال التالي",
       back: "العودة إلى الأمثلة",
       captions: [
-        "وافق على إصلاح الدفع في Claude Code",
+        "وافق على إصلاح في Claude Code",
         "أخبر Codex بالحقول التي يصدّرها",
         "راقب النشر في طريق العودة إلى المنزل",
       ],
@@ -408,7 +420,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "تم النسخ",
       selected: "محدد · {keys} للنسخ",
       keyboard: " · لوحة مفاتيح {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "حاسوب Linux محمول" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "حاسوب Linux محمول" },
     },
     notFoundTitle: "الصفحة غير موجودة",
     notFound: "الصفحة غير موجودة.",
@@ -515,6 +527,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "घर से दूर Wrapper इस्तेमाल करें",
       },
       {
+        title: "धीमे या बार-बार टूटने वाले कनेक्शन पर क्या होता है?",
+        answer:
+          "आपका डिवाइस पुराने रीड्रॉ छोड़कर मौजूदा स्क्रीन दिखाता है। कनेक्शन टूटने पर वह फिर से जुड़ता है और आपका कमांड चलता रहता है। दोनों कंप्यूटरों पर Wrapper 0.5.0 चाहिए। iPhone और iPad ऐप में यह संस्करण 0.3.0 से मिलता है।",
+        link: "खराब नेटवर्क पर टर्मिनल इस्तेमाल करें",
+      },
+      {
         title: "अगर मैं व्यूअर बंद कर दूँ तो क्या होगा?",
         answer:
           "आपका कमांड कंप्यूटर पर चलता रहता है। फिर से जुड़ने के लिए व्यूअर खोलें। अगर आप कंप्यूटर पर शेल से बाहर निकलते हैं, तो सत्र समाप्त हो जाता है।",
@@ -569,7 +587,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "केवल देखें",
       space: "स्पेस",
       returnKey: "return",
-      transcript: "Claude Code, checkout.ts संपादित करने की अनुमति माँगता है। वही प्रॉम्प्ट फ़ोन पर दिखता है।",
+      transcript: "Claude Code, call.ts संपादित करने की अनुमति माँगता है। वही प्रॉम्प्ट फ़ोन पर दिखता है।",
       examples: "टर्मिनल उदाहरण",
       play: "उदाहरण चलाएँ",
       pause: "उदाहरण रोकें",
@@ -580,7 +598,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "अगला उदाहरण",
       back: "उदाहरणों पर वापस",
       captions: [
-        "Claude Code में चेकआउट सुधार स्वीकार करें",
+        "Claude Code में एक सुधार स्वीकार करें",
         "Codex को बताएँ कि कौन से फ़ील्ड निर्यात करने हैं",
         "घर लौटते समय डिप्लॉय देखें",
       ],
@@ -617,7 +635,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "कॉपी हो गया",
       selected: "चयनित · कॉपी करने के लिए {keys}",
       keyboard: " · {name} कीबोर्ड",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux लैपटॉप" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux लैपटॉप" },
     },
     notFoundTitle: "पृष्ठ नहीं मिला",
     notFound: "पृष्ठ नहीं मिला।",
@@ -724,6 +742,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "外出先で Wrapper を使う",
       },
       {
+        title: "接続が遅い、または不安定なときはどうなりますか？",
+        answer:
+          "デバイスは古い再描画を飛ばして、現在の画面を表示します。接続が切れると再接続し、コマンドはそのまま動き続けます。両方のコンピュータに Wrapper 0.5.0 が必要です。iPhone と iPad のアプリはバージョン 0.3.0 から対応します。",
+        link: "不安定なネットワークでターミナルを使う",
+      },
+      {
         title: "ビューアを閉じるとどうなりますか？",
         answer:
           "コマンドはコンピュータ上で動き続けます。再接続するにはビューアを開き直します。コンピュータ上のシェルを終了すると、セッションは終わります。",
@@ -778,7 +802,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "閲覧のみ",
       space: "スペース",
       returnKey: "return",
-      transcript: "Claude Code が checkout.ts の編集許可を求めています。同じプロンプトがスマートフォンにも表示されます。",
+      transcript: "Claude Code が call.ts の編集許可を求めています。同じプロンプトがスマートフォンにも表示されます。",
       examples: "ターミナルの例",
       play: "例を再生",
       pause: "例を一時停止",
@@ -789,7 +813,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "次の例",
       back: "例に戻る",
       captions: [
-        "Claude Code でチェックアウトの修正を承認する",
+        "Claude Code で修正を承認する",
         "Codex に書き出すフィールドを伝える",
         "帰宅途中にデプロイを見守る",
       ],
@@ -826,7 +850,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "コピーしました",
       selected: "選択済み · コピーするには {keys}",
       keyboard: " · {name} キーボード",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux ノート PC" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux ノート PC" },
     },
     notFoundTitle: "ページが見つかりません",
     notFound: "ページが見つかりません。",
@@ -933,6 +957,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "집 밖에서 Wrapper 사용",
       },
       {
+        title: "연결이 느리거나 불안정하면 어떻게 되나요?",
+        answer:
+          "기기가 오래된 화면 갱신을 건너뛰고 현재 화면을 보여 줍니다. 연결이 끊기면 다시 연결되고 명령은 계속 실행됩니다. 두 컴퓨터 모두 Wrapper 0.5.0이 필요합니다. iPhone 및 iPad 앱은 버전 0.3.0부터 지원합니다.",
+        link: "나쁜 네트워크에서 터미널 사용하기",
+      },
+      {
         title: "뷰어를 닫으면 어떻게 되나요?",
         answer:
           "명령은 컴퓨터에서 계속 실행됩니다. 다시 연결하려면 뷰어를 다시 여세요. 컴퓨터에서 셸을 종료하면 세션이 끝납니다.",
@@ -987,7 +1017,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "보기 전용",
       space: "스페이스",
       returnKey: "return",
-      transcript: "Claude Code가 checkout.ts 편집을 요청합니다. 같은 프롬프트가 휴대폰에도 나타납니다.",
+      transcript: "Claude Code가 call.ts 편집을 요청합니다. 같은 프롬프트가 휴대폰에도 나타납니다.",
       examples: "터미널 예시",
       play: "예시 재생",
       pause: "예시 일시정지",
@@ -998,7 +1028,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "다음 예시",
       back: "예시로 돌아가기",
       captions: [
-        "Claude Code에서 체크아웃 수정 승인",
+        "Claude Code에서 수정 승인",
         "Codex에 내보낼 필드 알려 주기",
         "집에 가는 길에 배포 지켜보기",
       ],
@@ -1035,7 +1065,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "복사됨",
       selected: "선택됨 · 복사하려면 {keys}",
       keyboard: " · {name} 키보드",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux 노트북" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux 노트북" },
     },
     notFoundTitle: "페이지를 찾을 수 없음",
     notFound: "페이지를 찾을 수 없습니다.",
@@ -1142,6 +1172,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "离家时使用 Wrapper",
       },
       {
+        title: "连接缓慢或不稳定时会怎样？",
+        answer:
+          "你的设备会跳过旧的重绘，直接显示当前屏幕。连接断开后它会重新连接，你的命令继续运行。两台电脑都需要 Wrapper 0.5.0。iPhone 和 iPad 应用从 0.3.0 版起支持。",
+        link: "在糟糕的网络上使用终端",
+      },
+      {
         title: "如果我关闭查看器会怎样？",
         answer:
           "你的命令会继续在电脑上运行。重新打开查看器即可重新连接。如果你在电脑上退出命令行，会话就会结束。",
@@ -1196,7 +1232,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "仅查看",
       space: "空格",
       returnKey: "return",
-      transcript: "Claude Code 请求编辑 checkout.ts。同样的提示会出现在手机上。",
+      transcript: "Claude Code 请求编辑 call.ts。同样的提示会出现在手机上。",
       examples: "终端示例",
       play: "播放示例",
       pause: "暂停示例",
@@ -1207,7 +1243,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "下一个示例",
       back: "返回示例",
       captions: [
-        "在 Claude Code 中批准一次结账修复",
+        "在 Claude Code 中批准一次修复",
         "告诉 Codex 要导出哪些字段",
         "回家路上观看一次部署",
       ],
@@ -1243,7 +1279,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "已复制",
       selected: "已选中 · 按 {keys} 复制",
       keyboard: " · {name} 键盘",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux 笔记本电脑" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux 笔记本电脑" },
     },
     notFoundTitle: "找不到页面",
     notFound: "找不到页面。",
@@ -1350,6 +1386,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "離家時使用 Wrapper",
       },
       {
+        title: "連線緩慢或不穩定時會怎樣？",
+        answer:
+          "你的裝置會略過舊的重繪，直接顯示目前的畫面。連線中斷後它會重新連線，你的命令會繼續執行。兩台電腦都需要 Wrapper 0.5.0。iPhone 和 iPad App 從 0.3.0 版開始支援。",
+        link: "在不良的網路上使用終端機",
+      },
+      {
         title: "如果我關閉檢視器會怎樣？",
         answer:
           "你的指令會繼續在電腦上執行。重新開啟檢視器即可重新連線。如果你在電腦上離開命令列，工作階段就會結束。",
@@ -1404,7 +1446,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "僅檢視",
       space: "空白鍵",
       returnKey: "return",
-      transcript: "Claude Code 要求編輯 checkout.ts。同樣的提示會出現在手機上。",
+      transcript: "Claude Code 要求編輯 call.ts。同樣的提示會出現在手機上。",
       examples: "終端機範例",
       play: "播放範例",
       pause: "暫停範例",
@@ -1415,7 +1457,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "下一個範例",
       back: "回到範例",
       captions: [
-        "在 Claude Code 核准一次結帳修正",
+        "在 Claude Code 核准一次修正",
         "告訴 Codex 要匯出哪些欄位",
         "回家路上觀看一次部署",
       ],
@@ -1451,7 +1493,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "已複製",
       selected: "已選取 · 按 {keys} 複製",
       keyboard: " · {name} 鍵盤",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux 筆記型電腦" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux 筆記型電腦" },
     },
     notFoundTitle: "找不到頁面",
     notFound: "找不到頁面。",
@@ -1558,6 +1600,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "Gunakan Wrapper saat jauh dari rumah",
       },
       {
+        title: "Apa yang terjadi pada koneksi yang lambat atau tidak stabil?",
+        answer:
+          "Perangkat Anda melewati gambar ulang yang lama dan menampilkan layar saat ini. Jika koneksi terputus, perangkat tersambung lagi dan perintah Anda tetap berjalan. Kedua komputer memerlukan Wrapper 0.5.0. Aplikasi iPhone dan iPad melakukannya mulai versi 0.3.0.",
+        link: "Gunakan terminal di jaringan yang buruk",
+      },
+      {
         title: "Apa yang terjadi jika saya menutup penampil?",
         answer:
           "Perintah Anda tetap berjalan di komputer. Buka lagi penampil untuk menyambung ulang. Jika Anda keluar dari shell perintah di komputer, sesi berakhir.",
@@ -1612,7 +1660,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "Hanya lihat",
       space: "spasi",
       returnKey: "return",
-      transcript: "Claude Code meminta izin menyunting checkout.ts. Permintaan yang sama muncul di ponsel.",
+      transcript: "Claude Code meminta izin menyunting call.ts. Permintaan yang sama muncul di ponsel.",
       examples: "Contoh terminal",
       play: "Putar contoh",
       pause: "Jeda contoh",
@@ -1623,7 +1671,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "Contoh berikutnya",
       back: "Kembali ke contoh",
       captions: [
-        "Setujui perbaikan pembayaran di Claude Code",
+        "Setujui perbaikan di Claude Code",
         "Beri tahu Codex bidang mana yang diekspor",
         "Pantau penerapan dalam perjalanan pulang",
       ],
@@ -1660,7 +1708,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "Disalin",
       selected: "Dipilih · {keys} untuk menyalin",
       keyboard: " · papan ketik {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Laptop Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Laptop Linux" },
     },
     notFoundTitle: "Halaman tidak ditemukan",
     notFound: "Halaman tidak ditemukan.",
@@ -1767,6 +1815,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "Dùng Wrapper khi không ở nhà",
       },
       {
+        title: "Điều gì xảy ra khi kết nối chậm hoặc không ổn định?",
+        answer:
+          "Thiết bị của bạn bỏ qua các lần vẽ lại cũ và hiển thị màn hình hiện tại. Nếu mất kết nối, thiết bị kết nối lại và lệnh của bạn vẫn chạy. Cả hai máy tính cần Wrapper 0.5.0. Ứng dụng iPhone và iPad làm được điều này từ phiên bản 0.3.0.",
+        link: "Dùng terminal trên mạng kém",
+      },
+      {
         title: "Điều gì xảy ra nếu tôi đóng trình xem?",
         answer:
           "Lệnh của bạn vẫn chạy trên máy tính. Mở lại trình xem để kết nối lại. Nếu bạn thoát trình bao lệnh trên máy tính, phiên sẽ kết thúc.",
@@ -1821,7 +1875,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       viewOnly: "Chỉ xem",
       space: "cách",
       returnKey: "return",
-      transcript: "Claude Code xin phép sửa checkout.ts. Cùng lời nhắc hiện trên điện thoại.",
+      transcript: "Claude Code xin phép sửa call.ts. Cùng lời nhắc hiện trên điện thoại.",
       examples: "Ví dụ terminal",
       play: "Phát ví dụ",
       pause: "Tạm dừng ví dụ",
@@ -1832,7 +1886,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       next: "Ví dụ sau",
       back: "Quay lại ví dụ",
       captions: [
-        "Duyệt bản sửa thanh toán trong Claude Code",
+        "Duyệt một bản sửa trong Claude Code",
         "Bảo Codex xuất những trường nào",
         "Theo dõi một lần triển khai trên đường về nhà",
       ],
@@ -1869,7 +1923,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
       copied: "Đã sao chép",
       selected: "Đã chọn · {keys} để sao chép",
       keyboard: " · bàn phím {name}",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Laptop Linux" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Laptop Linux" },
     },
     notFoundTitle: "Không tìm thấy trang",
     notFound: "Không tìm thấy trang.",

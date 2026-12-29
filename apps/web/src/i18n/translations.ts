@@ -102,6 +102,12 @@ export const translations: Record<Other, Copy> = {
         link: "Wrapper’ı evden uzakta kullanın",
       },
       {
+        title: "Yavaş veya kopan bir bağlantıda ne olur?",
+        answer:
+          "Cihazınız eski çizimleri atlar ve güncel ekranı gösterir. Bağlantı koparsa yeniden bağlanır, komutunuz çalışmaya devam eder. İki bilgisayarda da Wrapper 0.5.0 gerekir. iPhone ve iPad uygulaması bunu 0.3.0 sürümünden itibaren yapar.",
+        link: "Kötü bağlantıda terminal kullanın",
+      },
+      {
         title: "Görüntüleyiciyi kapatırsam ne olur?",
         answer:
           "Komutunuz bilgisayarınızda çalışmaya devam eder. Yeniden bağlanmak için görüntüleyiciyi açın. Bilgisayardaki kabuktan çıkarsanız oturum biter.",
@@ -156,7 +162,7 @@ export const translations: Record<Other, Copy> = {
       viewOnly: "Yalnızca izleme",
       space: "boşluk",
       returnKey: "return",
-      transcript: "Claude Code, checkout.ts dosyasını düzenlemek için soruyor. Aynı istem telefonda da görünür.",
+      transcript: "Claude Code, call.ts dosyasını düzenlemek için soruyor. Aynı istem telefonda da görünür.",
       examples: "Terminal örnekleri",
       play: "Örnekleri oynat",
       pause: "Örnekleri duraklat",
@@ -167,7 +173,7 @@ export const translations: Record<Other, Copy> = {
       next: "Sonraki örnek",
       back: "Örneklere dön",
       captions: [
-        "Claude Code’da bir ödeme düzeltmesini onaylayın",
+        "Claude Code’da bir düzeltmeyi onaylayın",
         "Codex’e hangi alanları dışa aktaracağını söyleyin",
         "Eve dönerken bir dağıtımı izleyin",
       ],
@@ -203,7 +209,7 @@ export const translations: Record<Other, Copy> = {
       copied: "Kopyalandı",
       selected: "Seçildi · kopyalamak için {keys}",
       keyboard: " · {name} klavye",
-      computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux dizüstü" },
+      computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux dizüstü" },
     },
     notFoundTitle: "Sayfa bulunamadı",
     notFound: "Sayfa bulunamadı.",

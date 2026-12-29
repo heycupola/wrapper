@@ -237,6 +237,12 @@ export const en: Copy = {
       link: "Use Wrapper away from home",
     },
     {
+      title: "What happens on a slow or unreliable connection?",
+      answer:
+        "Your device skips old redraws and shows the current screen. If the connection drops, it reconnects and your command keeps running. Both computers need Wrapper 0.5.0. The iPhone and iPad app does this from version 0.3.0 on.",
+      link: "Use a terminal on a bad network",
+    },
+    {
       title: "What happens if I close the viewer?",
       answer:
         "Your command keeps running on your computer. Reopen the viewer to reconnect. If you exit the shell on the computer, the session ends.",
@@ -291,7 +297,7 @@ export const en: Copy = {
     viewOnly: "View only",
     space: "space",
     returnKey: "return",
-    transcript: "Claude Code asks to edit checkout.ts. The same prompt appears on the phone.",
+    transcript: "Claude Code asks to edit call.ts. The same prompt appears on the phone.",
     examples: "Terminal examples",
     play: "Play examples",
     pause: "Pause examples",
@@ -302,7 +308,7 @@ export const en: Copy = {
     next: "Next example",
     back: "Back to examples",
     captions: [
-      "Approve a checkout fix in Claude Code",
+      "Approve a fix in Claude Code",
       "Tell Codex which fields to export",
       "Watch a deploy on the way home",
     ],
@@ -339,7 +345,7 @@ export const en: Copy = {
     copied: "Copied",
     selected: "Selected · {keys} to copy",
     keyboard: " · {name} keyboard",
-    computers: { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux laptop" },
+    computers: { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux laptop" },
   },
   notFoundTitle: "Page not found",
   notFound: "Page not found.",

@@ -10,13 +10,13 @@ QR code with the Wrapper viewer on your iPhone or iPad, and the same terminal
 opens on your phone. Claude Code keeps running on the computer, with your
 files, tools and sign-in. The phone shows the screen and sends what you type.
 
-![Illustration of a shared session: an edit prompt on a laptop, and the same prompt on a paired iPhone](/guides/claude-code.webp){width=1258 height=882}
+![Illustration of a shared session: an edit prompt on a laptop, and the same prompt on a paired iPhone](/guides/claude-code.webp){width=1224 height=858}
 
 ## What you need
 
 - A Mac, a Linux machine or [Windows with WSL 2](https://docs.wrapper.sh/guides/windows.html), with Claude Code installed and signed in.
 - The [Wrapper CLI](/#install). It is free for personal and internal use.
-- The [viewer app](/#viewer) on an iPhone or iPad with iOS 18 or later. {viewerCost}
+- The [viewer app](/#viewer) on an iPhone or iPad with iOS 18 or later. [viewerCost]
 
 There is no Android app. You can also use [another computer](https://docs.wrapper.sh/guides/remote-share.html) instead of a phone.
 

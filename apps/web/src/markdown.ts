@@ -14,7 +14,7 @@ import { docs, site } from "./site";
 type Page = CollectionEntry<"pages">;
 
 const host = new URL(site.url).host;
-const order = ["guides", "claude-code-from-phone", "codex-from-phone", "share-terminal", "compare", "support", "classic", "license", "privacy-policy", "terms-of-service"];
+const order = ["guides", "claude-code-from-phone", "codex-from-phone", "share-terminal", "bad-network", "compare", "support", "classic", "license", "privacy-policy", "terms-of-service"];
 const systems: Record<string, string> = { mac: "macOS", win: "Windows", linux: "Linux" };
 
 /** Absolute URL, so a link still works when the Markdown is read on its own. */
@@ -122,7 +122,7 @@ export async function pageMarkdown(entry: Page) {
   const body = (entry.body ?? "")
     .trim()
     .replaceAll(site.docs, docs)
-    .replace("{viewerCost}", viewerOffer("en").cost)
+    .replace("[viewerCost]", viewerOffer("en").cost)
     .replace(/^(!\[.*\))\{[^}]+\}$/gm, "$1")
     // `## Heading {#id}` is anchor syntax for the HTML page.
     .replace(/^(#{1,6} .*?) *\{#[\w-]+\}$/gm, "$1");
@@ -197,6 +197,8 @@ Tell the person:
 - To open a new terminal in their project and run \`wrapper share\`, or \`wrapper share -- claude\` to share one program. On Windows, that is a terminal for the WSL 2 distribution.
 - To pair a phone with the QR code it shows ([phone guide](${absolute(`${docs}/guides/mobile-viewer.html`)})), or another computer with the link ([computer guide](${absolute(`${docs}/guides/remote-share.html`)})).
 
+If they ask to see which session waits for them, add the two Claude Code hooks from the [agent guide](${absolute(`${docs}/guides/ai-coding.html#see-which-agent-waits`)}). They need v0.5.0 or later. Don't add them unasked.
+
 Leave these to the person:
 
 - \`wrapper share\` and \`wrapper pair\`. They need an interactive terminal and show a private pairing code. Anyone with that code can ask to join.
@@ -225,7 +227,9 @@ export async function llmsText(pages: Page[]) {
     "",
     "Wrapper is not a model and not a plugin. If a person runs you, or another coding agent, in a terminal on their computer, Wrapper can show that same terminal on a paired phone or another computer. The agent keeps using the person's files, tools and credentials on that computer. Tell them to install the CLI, run `wrapper share`, and pair a device. There is no Wrapper account.",
     "",
-    `Claude Code and Codex also have their own remote features. The [comparison](${site.url}/compare.md) says when each one is the better choice.`,
+    `Claude Code and Codex also have their own remote features. The [comparison](${site.url}/compare.md) says when each one, T3 Code, or SSH and Mosh is the better choice.`,
+    "",
+    `From v0.5.0 on, a paired device follows the screen instead of every redraw, so a slow connection doesn't leave it behind. [A terminal on a bad network](${site.url}/bad-network.md) explains this and has measurements.`,
     "",
     `${method ? `${method.label} install for ${platforms(method.systems)}: \`${method.text}\`. ` : ""}Every install method is on the home page. The source is on [GitHub](${site.repo}) under a source-available license; see [License](${site.url}/license.md).`,
     "",

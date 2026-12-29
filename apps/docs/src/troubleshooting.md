@@ -14,6 +14,7 @@ wrapper devices
 - **`shared`, but the host is unreachable:** [check the gateway and network](#a-device-cannot-connect).
 - **Can't add a device:** [check the pairing window](#pairing-fails).
 - **Connected but can't type:** [check the device role](#i-can-watch-but-cant-type).
+- **Slow, or the picture is behind:** [check the network and both versions](#the-screen-is-slow-or-behind).
 - **Used to work:** [check saved addresses and credentials](#a-paired-device-stopped-working).
 
 These results can include computer names, addresses, commands, and
@@ -138,6 +139,25 @@ shows `shared · guest typing` when it's on. [Check roles before enabling it](gu
 
 Even a paired owner can't use the host's share shortcuts from an attached
 terminal. To leave that terminal, use `Ctrl+\` then `d`.
+
+## The screen is slow or behind
+
+From v0.5.0 on, a paired device
+[skips what it can't show in time](reference/transports.md#slow-and-unreliable-networks)
+and reconnects by itself.
+
+- **It falls behind or disconnects under heavy output:** run
+  `wrapper --version` on the host and, for `attach --remote`, on the
+  connecting computer. Both need v0.5.0. A gateway or session that was already
+  running keeps its old version until you restart it. The iPhone and iPad app
+  needs version 0.3.0.
+- **`reconnecting` stays in the first row:** the host is unreachable.
+  [Check the connection](#a-device-cannot-connect). Press `Ctrl+\` then `d`
+  to leave. The session keeps running.
+- **Typed characters are dimmed:** they're on their way to the host. They turn
+  solid when the program shows them.
+- **Older lines appear after a moment:** the device fetches them once the
+  program is quiet.
 
 ## A paired device stopped working
 

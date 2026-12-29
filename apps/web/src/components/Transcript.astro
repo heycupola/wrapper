@@ -10,17 +10,18 @@ const captions = copy(locale).demo.captions;
 ---
 
 <div class="example" data-program="claude" data-caption={captions[0]}>
-  <div><span class="prompt">❯</span> claude</div>
-  <div class="line">› Stop double orders</div>
-  <div><em>+ if (busy) return;</em></div>
+  <div><span class="prompt">❯</span> wrapper share -- claude</div>
+  <div class="line">› Call back if the line drops</div>
+  <div><em>+ return callBack();</em></div>
   <div class="terminal-pending line">
-    <div>Edit <span class="path">checkout.ts</span>?</div>
+    <div>Edit <span class="path">call.ts</span>?</div>
     <div><b>❯ 1. Yes</b></div>
     <div class="hint">&nbsp; 2. No</div>
   </div>
-  <div class="working line">Editing <span class="path">checkout.ts</span>…</div>
+  <div class="working line">Editing <span class="path">call.ts</span>…</div>
   <div class="result line">
-    <div>Edited <span class="path">checkout.ts</span></div>
+    <div>Edited <span class="path">call.ts</span></div>
+    <div><em>●</em> Bash(relic run)</div>
     <div><em>✓ 18 tests passed</em></div>
     <div class="line">› <i class="cursor"></i></div>
   </div>
