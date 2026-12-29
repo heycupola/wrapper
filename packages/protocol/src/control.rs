@@ -37,7 +37,10 @@ pub fn parse_control(value: &Value) -> Option<Value> {
             message.required("token", token)?;
         }
         "sessions.list" | "sessions.watch" | "sessions.unwatch" | "ping" | "pong" => {}
-        "session.open" => message.required("sessionId", session_id)?,
+        "session.open" => {
+            message.required("sessionId", session_id)?;
+            message.optional("screen", screen)?;
+        }
         "paired" => {
             message.required("deviceId", device_id)?;
             message.required("token", token)?;
@@ -54,6 +57,7 @@ pub fn parse_control(value: &Value) -> Option<Value> {
         "session.ready" => {
             message.required("sessionId", session_id)?;
             message.required("access", access)?;
+            message.optional("screen", |v| v.as_bool().map(Value::from))?;
         }
         "addresses" => message.required("addresses", addresses)?,
         "error" => {
@@ -154,6 +158,21 @@ fn access(value: &Value) -> Option<Value> {
     one_of(value, ACCESS).map(Value::from)
 }
 
+fn size(value: &Value) -> Option<Value> {
+    let mut size = Fields::of(value)?;
+    for key in ["cols", "rows"] {
+        size.required(key, |v| message_id(v).filter(|&n| n > 0).map(Value::from))?;
+    }
+    size.done()
+}
+
+fn screen(value: &Value) -> Option<Value> {
+    let mut screen = Fields::of(value)?;
+    screen.required("seq", |v| message_id(v).map(Value::from))?;
+    screen.optional("size", size)?;
+    screen.done()
+}
+
 fn device(value: &Value) -> Option<Value> {
     let mut device = Fields::of(value)?;
     device.required("name", name)?;
@@ -194,5 +213,6 @@ fn session(value: &Value) -> Option<Value> {
     session.required("cwd", |v| text(v, 0, 4096))?;
     session.required("createdAt", |v| text(v, 0, 64))?;
     session.required("access", access)?;
+    session.optional("waiting", |v| v.as_bool().map(Value::from))?;
     session.done()
 }

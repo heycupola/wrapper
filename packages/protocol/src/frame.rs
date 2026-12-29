@@ -1,7 +1,7 @@
 use serde_json::{Map, Value};
 
-use crate::MAX_TERMINAL_DATA;
 use crate::check::{one, one_of, optional, safe_int, string};
+use crate::{MAX_HISTORY_LINES, MAX_TERMINAL_DATA};
 
 const MAX_ERROR_MESSAGE: usize = 1024;
 
@@ -34,6 +34,7 @@ fn check(value: &Value) -> Option<()> {
         "input" => {
             data(field("data")?)?;
             peer(frame, "from")?;
+            optional(frame, "n", positive)?;
         }
         "resize" => {
             size(field("size")?)?;
@@ -61,9 +62,38 @@ fn check(value: &Value) -> Option<()> {
             field("canInput")?.as_bool()?;
             optional(frame, "isOwner", Value::as_bool)?;
         }
+        "screen" => {
+            positive(field("seq")?)?;
+            for key in ["base", "top", "scrolled", "first", "input"] {
+                count(field(key)?)?;
+            }
+            size(field("size")?)?;
+            field("echo")?.as_bool()?;
+            field("last")?.as_bool()?;
+            data(field("data")?)?;
+        }
+        "screen.ack" => count(field("seq")?).map(drop)?,
+        "screen.history" => {
+            count(field("before")?)?;
+            count(field("count")?).filter(|n| (1..=MAX_HISTORY_LINES).contains(n))?;
+        }
+        "screen.lines" => {
+            count(field("from")?)?;
+            count(field("count")?)?;
+            data(field("data")?)?;
+            field("last")?.as_bool()?;
+        }
         _ => return None,
     }
     Some(())
+}
+
+fn count(value: &Value) -> Option<u64> {
+    safe_int(value).and_then(|n| u64::try_from(n).ok())
+}
+
+fn positive(value: &Value) -> Option<u64> {
+    count(value).filter(|&n| n > 0)
 }
 
 fn session_id(value: &Value) -> Option<()> {

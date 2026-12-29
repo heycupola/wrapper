@@ -85,6 +85,54 @@
       "direction": "client-to-host",
       "expectedType": "detach",
       "wire": "{\"protocolVersion\":1,\"type\":\"detach\",\"sessionId\":\"ABCDEFGHJKLM\",\"from\":\"viewer-1\"}"
+    },
+    {
+      "name": "numbered-input",
+      "direction": "client-to-host",
+      "expectedType": "input",
+      "wire": "{\"protocolVersion\":1,\"type\":\"input\",\"sessionId\":\"ABCDEFGHJKLM\",\"data\":\"l\",\"n\":7}"
+    },
+    {
+      "name": "screen-difference",
+      "direction": "host-to-client",
+      "expectedType": "screen",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":41,\"base\":40,\"size\":{\"cols\":120,\"rows\":40},\"top\":310,\"scrolled\":2,\"first\":0,\"echo\":true,\"input\":7,\"data\":\"\\r\\nhazır ✓\",\"last\":true}"
+    },
+    {
+      "name": "screen-complete-first-part",
+      "direction": "host-to-client",
+      "expectedType": "screen",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":1,\"base\":0,\"size\":{\"cols\":120,\"rows\":40},\"top\":310,\"scrolled\":0,\"first\":0,\"echo\":false,\"input\":0,\"data\":\"\\r\\nhazır ✓\",\"last\":false}"
+    },
+    {
+      "name": "screen-ack",
+      "direction": "client-to-host",
+      "expectedType": "screen.ack",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.ack\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":41}"
+    },
+    {
+      "name": "screen-ack-asks-for-complete-screen",
+      "direction": "client-to-host",
+      "expectedType": "screen.ack",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.ack\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":0}"
+    },
+    {
+      "name": "screen-history",
+      "direction": "client-to-host",
+      "expectedType": "screen.history",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.history\",\"sessionId\":\"ABCDEFGHJKLM\",\"before\":310,\"count\":200}"
+    },
+    {
+      "name": "screen-lines",
+      "direction": "host-to-client",
+      "expectedType": "screen.lines",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.lines\",\"sessionId\":\"ABCDEFGHJKLM\",\"from\":308,\"count\":2,\"data\":\"one\\r\\ntwo\",\"last\":true}"
+    },
+    {
+      "name": "screen-lines-none",
+      "direction": "host-to-client",
+      "expectedType": "screen.lines",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.lines\",\"sessionId\":\"ABCDEFGHJKLM\",\"from\":0,\"count\":0,\"data\":\"\",\"last\":true}"
     }
   ],
   "invalid": [
@@ -115,6 +163,34 @@
     {
       "name": "unknown-signal-kind",
       "wire": "{\"protocolVersion\":1,\"type\":\"signal\",\"sessionId\":\"ABCDEFGHJKLM\",\"to\":\"host\",\"from\":\"viewer-1\",\"kind\":\"candidate\",\"data\":\"{}\"}"
+    },
+    {
+      "name": "input-number-zero",
+      "wire": "{\"protocolVersion\":1,\"type\":\"input\",\"sessionId\":\"ABCDEFGHJKLM\",\"data\":\"l\",\"n\":0}"
+    },
+    {
+      "name": "screen-seq-zero",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":0,\"base\":40,\"size\":{\"cols\":120,\"rows\":40},\"top\":310,\"scrolled\":2,\"first\":0,\"echo\":true,\"input\":7,\"data\":\"\\r\\nhazır ✓\",\"last\":true}"
+    },
+    {
+      "name": "screen-without-echo",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":41,\"base\":40,\"size\":{\"cols\":120,\"rows\":40},\"top\":310,\"scrolled\":2,\"first\":0,\"input\":7,\"data\":\"\\r\\nhazır ✓\",\"last\":true}"
+    },
+    {
+      "name": "screen-without-rows",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":41,\"base\":40,\"size\":{\"cols\":120},\"top\":310,\"scrolled\":2,\"first\":0,\"echo\":true,\"input\":7,\"data\":\"\\r\\nhazır ✓\",\"last\":true}"
+    },
+    {
+      "name": "screen-ack-negative",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.ack\",\"sessionId\":\"ABCDEFGHJKLM\",\"seq\":-1}"
+    },
+    {
+      "name": "screen-history-too-many-lines",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.history\",\"sessionId\":\"ABCDEFGHJKLM\",\"before\":310,\"count\":1001}"
+    },
+    {
+      "name": "screen-lines-without-last",
+      "wire": "{\"protocolVersion\":1,\"type\":\"screen.lines\",\"sessionId\":\"ABCDEFGHJKLM\",\"from\":0,\"count\":0,\"data\":\"\"}"
     }
   ]
 }

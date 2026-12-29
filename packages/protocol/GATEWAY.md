@@ -184,7 +184,8 @@ On failure the gateway sends `error` (4.4) and closes with `4003`.
 
 Only shared sessions are listed. `access` is `"rw"` or `"view"` for this
 device. `title` is the registry label when present, otherwise the basename of
-the shell or wrapped command.
+the shell or wrapped command. An entry may carry `"waiting": true`: the program
+in it said that it waits for a person (`wrapper notify --state waiting`).
 
 ### 4.3 Opening a session
 
@@ -192,6 +193,21 @@ the shell or wrapped command.
 { "t": "session.open", "id": 2, "sessionId": "4J8K2PQ7XYZA" }
 { "t": "session.ready", "id": 2, "sessionId": "4J8K2PQ7XYZA", "access": "rw" }
 ```
+
+A device that can show a synchronized screen (section 5.2) asks for it with the
+optional `screen`. Its `seq` is the last screen the device holds of this
+session, or 0. Its optional `size` counts as the device's first `resize`, so that
+the first screen already fits. The gateway confirms with `"screen": true` when the session host
+supports it. Without that field in the reply, the session is a raw stream
+(section 5), whatever the device asked for.
+
+```jsonc
+{ "t": "session.open", "id": 2, "sessionId": "4J8K2PQ7XYZA", "screen": { "seq": 0, "size": { "cols": 52, "rows": 34 } } }
+{ "t": "session.ready", "id": 2, "sessionId": "4J8K2PQ7XYZA", "access": "rw", "screen": true }
+```
+
+Peers ignore fields they do not know, so an older gateway answers as before, and
+an older device never asks.
 
 After `session.ready` the channel carries session frames for that session
 (section 5). A channel carries at most one session for its lifetime. To leave,
@@ -241,18 +257,23 @@ Gateway → device, in order after `session.ready`:
 2. Everything the session host sends: `session.opened`, replayed `output`,
    live `output`, `error`, and finally `session.closed`.
 
-Device → gateway: `input`, `resize`, `detach`. The gateway:
+With a synchronized screen, `screen` and `screen.lines` take the place of every
+`output` (section 5.2).
+
+Device → gateway: `input`, `resize`, `detach`, `screen.ack`, `screen.history`.
+The gateway:
 
 - drops `input` when the device's access is `view`;
-- forwards `resize` and `detach` unchanged;
+- forwards the others unchanged;
 - ignores every other frame type from a device.
 
 When access changes while attached (the host toggled guest typing) the gateway
 sends a new `viewer.caps`.
 
-A device that does not keep up (the gateway's send buffer for its channel
-passes a fixed bound) is closed with `4008`; reconnecting gives it a fresh
-replay. A host `output` frame too large for one logical message is split into
+A device that does not keep up with a raw stream (the gateway's send buffer for
+its channel passes a fixed bound) is closed with `4008`; reconnecting gives it a
+fresh replay. A synchronized screen never fills that buffer: the session host
+stops at a few unconfirmed screens. A host `output` frame too large for one logical message is split into
 several `output` frames, never cut inside a character.
 
 ### 5.1 Frames
@@ -269,7 +290,7 @@ and `peerId` are 1 to 128. Integers are within ±(2^53 − 1). A `size` is
 
 | `type`           | Direction      | Fields (`?` = optional)                                                                         |
 | ---------------- | -------------- | ----------------------------------------------------------------------------------------------- |
-| `input`          | device → host  | `sessionId`, `data` (at most 65536), `from?`                                                    |
+| `input`          | device → host  | `sessionId`, `data` (at most 65536), `from?`, `n?` (positive integer, section 5.3)              |
 | `resize`         | device → host  | `sessionId`, `size`, `from?`                                                                    |
 | `detach`         | device → host  | `sessionId`, `from?`                                                                            |
 | `viewer.caps`    | → device       | `sessionId`, `peerId`, `canInput` (boolean), `isOwner?` (boolean)                               |
@@ -277,6 +298,10 @@ and `peerId` are 1 to 128. Integers are within ±(2^53 − 1). A `size` is
 | `output`         | host → device  | `sessionId`, `data` (at most 65536), `to?`                                                      |
 | `error`          | host → device  | `sessionId?`, `code` (`bad_message`, `wrong_session`, `internal`), `message` (at most 1024)     |
 | `session.closed` | host → device  | `sessionId`, `exitCode` (integer or `null`; required)                                           |
+| `screen`         | host → device  | See section 5.2                                                                                 |
+| `screen.ack`     | device → host  | `sessionId`, `seq` (integer from 0)                                                             |
+| `screen.history` | device → host  | `sessionId`, `before` (integer from 0), `count` (1 to 1000)                                     |
+| `screen.lines`   | host → device  | `sessionId`, `from` (integer from 0), `count` (integer from 0), `data` (at most 65536), `last` (boolean) |
 | `attach`         | legacy         | `sessionId`                                                                                     |
 | `signal`         | legacy         | `sessionId`, `to`, `from`, `kind` (`offer`, `answer`, `ice`, `bye`), `data` (at most 65536)     |
 
@@ -285,6 +310,111 @@ and `peerId` are 1 to 128. Integers are within ±(2^53 − 1). A `size` is
 frames so older peers still parse, but the gateway never sends them and
 ignores them from devices. `fixtures/wire-v1.json` holds valid and invalid
 examples.
+
+### 5.2 Synchronized screen
+
+A raw stream sends everything a program draws, in order. On a slow network old
+frames wait in front of the current one. With a synchronized screen the session
+host runs the program's output through its own terminal, and sends a device what
+changed between the last screen it sent and the current one. Screens in between
+are skipped. The owner's terminal is not part of this: it still gets the
+program's bytes unchanged.
+
+```jsonc
+// host → device
+{ "type": "screen", "sessionId": "4J8K2PQ7XYZA", "seq": 41, "base": 40,
+  "size": { "cols": 120, "rows": 40 }, "top": 310, "scrolled": 2, "first": 0,
+  "echo": true, "input": 7, "data": "\u001b[1;40r…", "last": true }
+// device → host
+{ "type": "screen.ack", "sessionId": "4J8K2PQ7XYZA", "seq": 41 }
+```
+
+| Field      | Meaning                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------- |
+| `seq`      | Number of this screen, a positive integer. Later screens have higher numbers. Unique within a session.         |
+| `base`     | The screen `data` starts from, or 0 for a complete screen.                                                     |
+| `size`     | Columns and rows of the screen.                                                                                |
+| `top`      | Lines that have scrolled off the top of the normal screen since the session began.                             |
+| `scrolled` | How many of them `data` scrolls into the device's own scrollback.                                              |
+| `first`    | The oldest line `screen.history` can still return. `first` = `top` means there is none.                        |
+| `echo`     | `false` while the terminal reads a line without showing it, as at a password prompt.                           |
+| `input`    | Highest `n` whose `input` the program has had time to answer, or 0 (section 5.3).                              |
+| `data`     | Terminal output, at most 65536 UTF-16 units: text, colors, cursor and modes that turn screen `base` into `seq`. |
+| `last`     | `false` when more `data` for the same `seq` follows. The other fields repeat.                                  |
+
+Rules for the device:
+
+- `data` is plain terminal output. Feed it to the terminal that shows the
+  session. A complete screen (`base` 0) first resets that terminal's modes,
+  colors and visible rows, but leaves its scrollback alone.
+- Join the `data` of all parts and apply it when `last` is `true`, so that a
+  dropped connection never leaves half a screen behind.
+- Apply a screen only when `base` is 0 or the `seq` of the screen shown. Otherwise
+  drop it and send `screen.ack` with `seq` 0, which asks for a complete screen.
+- Confirm every applied screen with `screen.ack`. The host stops after a few
+  unconfirmed screens and goes on with the then current one.
+- The terminal must have at least `size` columns and rows. After its size changed
+  in a way that moves text, ask for a complete screen.
+- After a drop, send the last applied `seq` in `session.open`. The host keeps
+  recent screens and answers with the difference, or with a complete screen when
+  it no longer has that one.
+
+The host sends at most one screen per half round trip, and never more often than
+every 20 ms. It measures the round trip with `screen.ack`. A bell, a window title and an
+OSC 52 clipboard write since `base` travel in `data`. Not carried: inline images
+(Sixel, Kitty, iTerm2), desktop notifications (OSC 9, 777), and whether a full
+row continues on the next one.
+
+**Scrollback.** Lines that scroll by slowly arrive with the screens
+(`scrolled`). When many scroll by at once they are skipped: then `top` −
+`scrolled` is higher than the last `top` the device saw, or `base` is 0. The device gets
+them when it wants them:
+
+```jsonc
+{ "type": "screen.history", "sessionId": "4J8K2PQ7XYZA", "before": 310, "count": 200 }
+{ "type": "screen.lines", "sessionId": "4J8K2PQ7XYZA", "from": 110, "count": 200, "data": "…", "last": true }
+```
+
+The reply holds the lines `from` to `from` + `count` − 1, just before `before`,
+separated by CR LF, each with its own colors. It covers fewer lines when the host
+no longer has them, and none at all (`count` 0) when it has nothing that old. A
+long reply comes in several frames, in order, each with whole lines; `last` is
+`true` on the final one. The host keeps at least the last 5000 lines of a session, unless the
+program cleared them.
+
+### 5.3 Typing ahead
+
+A device may show a typed character before the program's answer arrives. This is
+a guess, so it is drawn dimmed, over the screen and never into it, until the host
+confirms it. Each `input` carries `n`, counting from 1 on each channel. `input`
+in a `screen` is the highest `n` that reached the program at least 50 ms before
+that screen was taken; the host sends a screen for it even if nothing changed.
+
+All devices follow the same rules (`fixtures/typing-v1.json`):
+
+1. Guess only for one character sent by itself, from U+0020 to U+007E or from
+   U+00A1 to U+024F without U+00AD, and only while the device may type, `echo` is
+   `true`, the cursor is visible, no `input` is held (rule 2) and the character
+   does not land in the last column. The guess stands at the cursor, or right
+   after the guess before it.
+2. Any other `input` is held: no new guesses until `input` in a screen reaches its
+   `n`. Unless it is Backspace (`0x7F`) or a character that rule 1 lists, trust is
+   lost as well.
+3. When a screen arrives, judge the guesses in order. A guess is right if the
+   screen shows its character in its place and the visible cursor stands behind it
+   on the same row; it is removed and earns trust. If it is not right and its `n`
+   is at most `input`, it is wrong: all guesses are removed and trust is lost.
+   Otherwise stop there.
+4. If guesses remain and the cursor is visible, the first one must stand at the
+   cursor. Otherwise all are removed and trust is lost.
+5. `echo` `false`, a complete screen, a lost connection and losing the right to
+   type remove all guesses and trust.
+6. Show guesses only while there is trust, and only when the last right guess took
+   at least 100 ms from the key to the screen. On a fast network there is nothing
+   to hide.
+
+So the first character after Return is never shown early, and nothing typed at a
+password prompt is shown at all.
 
 ### Close codes
 
@@ -376,6 +506,7 @@ record only while `shared` is `true`. The registry record gains:
 | Field        | Type    | Meaning                                            |
 | ------------ | ------- | -------------------------------------------------- |
 | `guestInput` | boolean | Viewers may type in this session. Default `false`. |
+| `waiting`    | boolean | The program waits for a person. Typing clears it. Default `false`. |
 
 When a record stops being shared or disappears, the gateway closes every
 channel attached to it (`4011` unshared, `4001` ended) and pushes a fresh
@@ -433,6 +564,7 @@ every extra attempt counts against the window's wrong-code limit.
 | `wrapper remote list`                   | List paired computers. Never prints tokens.                                               |
 | `wrapper remote remove <name>`          | Forget a paired computer. Its gateway keeps the device until it is revoked there.         |
 | `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
+| `wrapper notify [--state <state>]`      | Ring the doorbell. With `waiting` or `working`, also set `waiting` in section 4.2.        |
 
 `Ctrl+\` `s`, `u`, `w`, `?` keep their meaning: share, unshare, toggle guest
 typing, status. Removed: `wrapper auth *`, `wrapper telemetry *`,
@@ -457,11 +589,17 @@ implementations:
 - every control message in section 4;
 - pairing URIs with their parsed form, plus URIs that must be rejected.
 
+Two more files cover sections 5.2 and 5.3:
+
+- `fixtures/screen-v1.json`: real program output, the `screen` data for it, and
+  the text and cursor both must end with;
+- `fixtures/typing-v1.json`: typed input and screens, and the guesses to show.
+
 An implementation is conformant when it reproduces every vector byte for byte.
 `cargo test -p wrapper-protocol` replays every section, plus
 `fixtures/wire-v1.json` for section 5.1.
 
-Both files are checked in and never regenerated implicitly; change this
+All files are checked in and never regenerated implicitly; change this
 document before changing them. The `conventions` field explains the encoding;
 the structure only grows. Control message JSON is compared structurally, not
 byte for byte.
