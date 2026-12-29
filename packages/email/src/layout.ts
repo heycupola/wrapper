@@ -44,11 +44,10 @@ export interface Email {
 
 const site = "https://wrapper.sh";
 
-// The website's palette, from packages/brand/BRAND.md. Amber is the button and
-// the prompt, nothing else.
-const light = { canvas: "#ffffff", well: "#f5f5f5", line: "#e5e5e5", ink: "#1b1b1b", muted: "#5d6066", amber: "#f2a516" };
-const dark = { canvas: "#101010", well: "#242424", line: "#303030", ink: "#f5f5f4", muted: "#b2b2b5", amber: "#ffb224" };
-const onAmber = "#1a1204";
+// The website's palette, from packages/brand/BRAND.md. The button is ink, like
+// the app's: Gmail's dark mode turns an amber one brown. Amber is the prompt.
+const light = { canvas: "#ffffff", well: "#f5f5f5", line: "#e5e5e5", ink: "#1b1b1b", muted: "#5d6066" };
+const dark = { canvas: "#101010", well: "#242424", line: "#303030", ink: "#f5f5f4", muted: "#b2b2b5" };
 const terminal = { canvas: "#0b0907", text: "#f3ede0", prompt: "#ffb224" };
 
 const sans = "Manrope,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
@@ -75,7 +74,8 @@ body,.canvas{background-color:${dark.canvas}!important}
 .muted{color:${dark.muted}!important}
 .line{border-color:${dark.line}!important}
 .code{background-color:${dark.well}!important}
-.button{background-color:${dark.amber}!important}
+.button{background-color:${dark.ink}!important}
+.button a{color:${light.ink}!important}
 .terminal{border-color:${dark.line}!important}
 }`;
 
@@ -127,7 +127,7 @@ function blockHtml(block: Block): string {
         .map((line) => `<table ${table}><tr><td valign="top" style="font-family:${mono};font-size:14px;line-height:28px;color:${terminal.prompt};padding-right:12px;">&#10095;</td><td style="font-family:${mono};font-size:14px;line-height:28px;color:${terminal.text};word-break:break-word;">${escape(line)}</td></tr></table>`)
         .join("")}</td></tr></table>`;
     case "button":
-      return `<table ${table} style="margin:4px 0 28px;border-collapse:separate;"><tr><td class="button" bgcolor="${light.amber}" style="background-color:${light.amber};border-radius:10px;mso-padding-alt:13px 22px;"><a href="${href(block.href)}" style="display:inline-block;padding:13px 22px;font-family:${sans};font-size:16px;line-height:22px;font-weight:700;color:${onAmber};text-decoration:none;">${escape(block.label)}</a></td></tr></table>`;
+      return `<table ${table} style="margin:4px 0 28px;border-collapse:separate;"><tr><td class="button" bgcolor="${light.ink}" style="background-color:${light.ink};border-radius:10px;mso-padding-alt:13px 22px;"><a href="${href(block.href)}" style="display:inline-block;padding:13px 22px;font-family:${sans};font-size:16px;line-height:22px;font-weight:700;color:${light.canvas};text-decoration:none;">${escape(block.label)}</a></td></tr></table>`;
     case "shelly":
       return `<table ${table} style="margin:4px 0 28px;"><tr><td valign="middle" style="padding-right:18px;"><img src="${site}/email/shelly.png" width="98" height="77" alt="" style="display:block;border:0;"></td><td class="ink" valign="middle" style="${body}">${inline(block.text)}</td></tr></table>`;
   }
@@ -149,9 +149,13 @@ function blockText(block: Block): string {
   }
 }
 
+/** Gmail turns URLs and street addresses into blue links of its own. */
+const autoLinks = `
+.terminal a, .address a { color: inherit !important; text-decoration: none !important; }`;
+
 export function renderEmail({ subject, preview, heading, blocks, list }: Message): Email {
   const footer = `<p class="muted" style="margin:0;${small}font-size:13px;line-height:20px;">Wrapper by Cupola${
-    list ? `<br>${escape(list.postalAddress)}<br><a class="muted" href="${href(list.unsubscribeUrl)}" style="color:${light.muted};text-decoration:underline;">Unsubscribe</a>` : ""
+    list ? `<br><span class="address">${escape(list.postalAddress)}</span><br><a class="muted" href="${href(list.unsubscribeUrl)}" style="color:${light.muted};text-decoration:underline;">Unsubscribe</a>` : ""
   }</p>`;
 
   const html = `<!doctype html>
@@ -167,6 +171,8 @@ export function renderEmail({ subject, preview, heading, blocks, list }: Message
 <style>${fontFaces}
 </style>
 <style>${styles}
+</style>
+<style>${autoLinks}
 </style>
 </head>
 <body style="margin:0;padding:0;background-color:${light.canvas};-webkit-text-size-adjust:100%;">
