@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated: 2026-12-28
+updated: 2026-12-29
 ---
 
 Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
@@ -35,11 +35,11 @@ use of Wrapper or to a subscription.
 the list for us. It also keeps a record of the emails it sent, including the
 ones that ask you to confirm.
 
-The page that confirms your address has an unsubscribe link, which deletes the
-address. To see that page again, sign up with the same address. Every news
-email has an unsubscribe link too. If you use that one, Resend keeps the
-address marked as unsubscribed, so that we do not write to it again. To have an
-address deleted at any time, write to
+The page that confirms your address and the welcome email have an unsubscribe
+link, which deletes the address. To see that page again, sign up with the same
+address. Every news email has an unsubscribe link too. If you use that one,
+Resend keeps the address marked as unsubscribed, so that we do not write to it
+again. To have an address deleted at any time, write to
 [support@wrapper.sh](mailto:support@wrapper.sh).
 
 ## Your computer
