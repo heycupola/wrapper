@@ -141,6 +141,7 @@ two-terminal check.
 | `packages/gateway`  | Gateway for paired devices: pairing, devices, optional tunnel |
 | `packages/protocol` | Wire format; the spec is [`GATEWAY.md`](./packages/protocol/GATEWAY.md) |
 | `packages/state`    | Private, atomically written per-user files                   |
+| `packages/email`    | Email templates; `bun run preview` there writes each one to a file |
 | `tools/xtask`       | Release packaging, site checks and brand asset generation    |
 | [`apps/web`](./apps/web/README.md) | Static website for wrapper.sh (Astro: `make -C apps/web build`) |
 | `apps/docs`         | Documentation (mdBook: `mdbook build apps/docs`)             |

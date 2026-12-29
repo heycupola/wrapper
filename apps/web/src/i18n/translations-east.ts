@@ -94,7 +94,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "Чи можна підключитися далеко від дому?",
         answer:
           "Так, якщо комп’ютер не спить і доступний. Для довгих запусків розміщуйте сесії на завжди увімкненому Linux-сервері або VPS. Використайте приватну мережу на кшталт Tailscale, налаштований хост або необов’язковий швидкий тунель Cloudflare. Адреси тунелю тимчасові.",
-        link: "Використати завжди увімкнений хост",
+        link: "Wrapper далеко від дому",
       },
       {
         title: "Що станеться, якщо я закрию переглядач?",
@@ -303,7 +303,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "هل يمكنني الاتصال وأنا بعيد عن المنزل؟",
         answer:
           "نعم، إذا كان حاسوبك مستيقظًا ويمكن الوصول إليه. للتشغيل الطويل، استضف الجلسات على خادم Linux أو VPS يعمل دائمًا. استخدم شبكة خاصة مثل Tailscale، أو مضيفًا مُعدًّا، أو نفق Cloudflare السريع الاختياري. عناوين النفق مؤقتة.",
-        link: "استخدم مضيفًا يعمل دائمًا",
+        link: "استخدم Wrapper بعيدًا عن المنزل",
       },
       {
         title: "ماذا يحدث إذا أغلقت العارض؟",
@@ -512,7 +512,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "क्या मैं घर से दूर रहते हुए जुड़ सकता हूँ?",
         answer:
           "हाँ, अगर आपका कंप्यूटर जागा हुआ और पहुँच में हो। लंबे रन के लिए सत्र हमेशा चालू Linux सर्वर या VPS पर रखें। Tailscale जैसी निजी नेटवर्क, कॉन्फ़िगर किया होस्ट या वैकल्पिक Cloudflare त्वरित टनल इस्तेमाल करें। टनल पते अस्थायी होते हैं।",
-        link: "हमेशा चालू होस्ट इस्तेमाल करें",
+        link: "घर से दूर Wrapper इस्तेमाल करें",
       },
       {
         title: "अगर मैं व्यूअर बंद कर दूँ तो क्या होगा?",
@@ -721,7 +721,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "自宅以外から接続できますか？",
         answer:
           "はい。コンピュータが起動していて到達できる場合です。長い実行では、常時稼働の Linux サーバーまたは VPS でセッションをホストしてください。Tailscale のようなプライベートネットワーク、設定済みのホスト、または任意の Cloudflare クイックトンネルを使います。トンネルのアドレスは一時的です。",
-        link: "常時稼働のホストを使う",
+        link: "外出先で Wrapper を使う",
       },
       {
         title: "ビューアを閉じるとどうなりますか？",
@@ -930,7 +930,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "집 밖에서도 연결할 수 있나요?",
         answer:
           "네, 컴퓨터가 깨어 있고 접속 가능하면 됩니다. 긴 실행에는 항상 켜진 Linux 서버나 VPS에서 세션을 호스팅하세요. Tailscale 같은 사설 네트워크, 구성된 호스트 또는 선택 사항인 Cloudflare 빠른 터널을 사용하세요. 터널 주소는 임시입니다.",
-        link: "항상 켜진 호스트 사용",
+        link: "집 밖에서 Wrapper 사용",
       },
       {
         title: "뷰어를 닫으면 어떻게 되나요?",
@@ -1139,7 +1139,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "离开家也能连接吗？",
         answer:
           "可以，只要电脑处于唤醒状态并且可以访问。长时间运行时，把会话放在始终在线的 Linux 服务器或 VPS 上。使用 Tailscale 这类专用网络、已配置的主机，或可选的 Cloudflare 快速隧道。隧道地址是临时的。",
-        link: "使用始终在线的主机",
+        link: "离家时使用 Wrapper",
       },
       {
         title: "如果我关闭查看器会怎样？",
@@ -1347,7 +1347,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "離開家也能連線嗎？",
         answer:
           "可以，只要電腦處於喚醒狀態且可以連上。長時間執行時，把工作階段放在持續運作的 Linux 伺服器或 VPS。使用 Tailscale 這類私人網路、已設定的主機，或選用的 Cloudflare 快速通道。通道位址是暫時的。",
-        link: "使用持續運作的主機",
+        link: "離家時使用 Wrapper",
       },
       {
         title: "如果我關閉檢視器會怎樣？",
@@ -1555,7 +1555,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "Bisakah saya terhubung saat jauh dari rumah?",
         answer:
           "Ya, jika komputer Anda menyala dan dapat dijangkau. Untuk proses yang panjang, jalankan sesi di server Linux atau VPS yang selalu menyala. Gunakan jaringan pribadi seperti Tailscale, host yang sudah dikonfigurasi, atau terowongan cepat Cloudflare yang opsional. Alamat terowongan bersifat sementara.",
-        link: "Gunakan host yang selalu menyala",
+        link: "Gunakan Wrapper saat jauh dari rumah",
       },
       {
         title: "Apa yang terjadi jika saya menutup penampil?",
@@ -1764,7 +1764,7 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         title: "Tôi có thể kết nối khi không ở nhà không?",
         answer:
           "Có, nếu máy tính của bạn đang thức và có thể truy cập. Với các lần chạy dài, hãy lưu phiên trên máy chủ Linux hoặc VPS luôn bật. Dùng mạng riêng như Tailscale, máy chủ đã cấu hình hoặc đường hầm nhanh Cloudflare tùy chọn. Địa chỉ đường hầm chỉ là tạm thời.",
-        link: "Dùng máy chủ luôn bật",
+        link: "Dùng Wrapper khi không ở nhà",
       },
       {
         title: "Điều gì xảy ra nếu tôi đóng trình xem?",

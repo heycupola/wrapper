@@ -83,6 +83,40 @@ an indexable page has no canonical URL, title or description of its own, or
 is missing from its sitemap. The canonical host is `https://wrapper.sh`;
 `www.wrapper.sh` redirects to it.
 
+## Mailing list
+
+The home page has a sign-up form. Its three functions in `api/` run on Vercel,
+the words of the emails are in [`packages/email`](../../packages/email), and
+[Resend](https://resend.com) sends them and holds the list. There is no
+database: an address waits for its confirmation inside the link it was sent.
+
+| Email | Sent when |
+| --- | --- |
+| Confirm your address | Someone signs up. At most one a day for each address. |
+| Welcome | They open the link, which works for 48 hours. Needs a postal address. |
+| Wrapper x.y.z | A production build has a new `cliRelease`. The changes come from `CHANGELOG.md`. Needs a postal address. |
+| The app is out | A production build has an `appStore` URL. Needs a postal address. |
+| Goodbye | They unsubscribe from the confirmation page or the welcome email. |
+
+`scripts/announce.ts` sends the two news emails after a production build, one
+hour later, to everyone on the list. Cancel one under Broadcasts in Resend
+within that hour. Each has a name there and never goes out twice, so leave
+sent broadcasts and drafts in place. To add an opening line to a release
+email, put a paragraph under the version's heading in `CHANGELOG.md`.
+
+- `src/list/config.ts` has the sender, the segment and the postal address.
+  US law asks for that address in marketing email, so without one only the
+  confirmation and the goodbye go out. The first production build with one
+  announces the current release, and the app if it is out, to everyone on the
+  list. To hold one back, first make a draft with its name in Resend.
+- `RESEND_API_KEY` in Vercel needs full access, because it manages contacts and
+  broadcasts. The links in emails are encrypted with it. After you replace it,
+  unsubscribe links in earlier welcome emails stop working and their page points
+  to support@wrapper.sh.
+- A rate limit rule for `/api/subscribe` in Vercel's firewall keeps one visitor
+  from using up the account's daily emails.
+- `bun test` checks the functions against a stand-in for Resend.
+
 ## Local download preview
 
 After `cargo xtask checksums`, use `dist/` or set `DIST` to another directory
@@ -106,19 +140,16 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
 - Publish a verified single-binary CLI release **before** deploying the
   installers. See [operations](../../OPERATIONS.md). In `src/site.ts`, set
   `cliRelease` to the exact `v`-prefixed tag only after the assets, tap,
-  and both installers match. The current tag is `v0.3.0`. Leave it empty
+  and both installers match. The current tag is `v0.4.0`. Leave it empty
   only for a rehearsal that must not offer release downloads. Never point
   these installers at a v0.2 release. Keep `/classic/` and its pinned
   v0.2.4 downloads for people who still have that binary. The current
   formula is `heycupola/tap/wrapper`; Classic stays at
   `heycupola/tap/wrapper@0.2`.
-- Keep `testflightPairing` false until the public TestFlight invite serves
-  viewer 0.2.0 or later, which pairs with a QR code.
 - The viewer is a yearly subscription. `viewerPrice` is its US price from
-  App Store Connect. `src/i18n/viewer.ts` has the words for before and after
-  sales start, in every language. When the app is on sale, set `appStore` to
-  its App Store URL and the hero, pricing section, FAQ and Markdown twins
-  switch together. Update the mobile guide, introduction and root README by
+  App Store Connect, and `appStore` is its App Store URL.
+  `src/i18n/viewer.ts` has the words around them in every language. When the
+  price changes, update the mobile guide, introduction and root README by
   hand.
 - Have the owner review support, privacy, terms, the [source license](../../LICENSE)
   and [logo usage](TOOL-LOGOS.md). Publish the new guides with the site.

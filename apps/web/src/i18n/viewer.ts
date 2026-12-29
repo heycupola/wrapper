@@ -1,8 +1,16 @@
 import { site } from "../site";
 import type { LocaleId } from "./locales";
 
-/** Words that change on the day the app goes on sale. */
-type Stage = {
+/** The app and its price. */
+type Offer = {
+  title: string;
+  lead: string;
+  app: string;
+  /** What the free CLI covers, under its $0. */
+  free: string;
+  /** The price with its period, in the language's own order. */
+  price: string;
+  remote: string;
   /** One line in the hero. `{price}` is the bare US price. */
   hero: string;
   /** Sits right under the price. */
@@ -14,27 +22,6 @@ type Stage = {
   cost: string;
 };
 
-/**
- * The app and its price. Each language has both stages, so setting
- * `site.appStore` is the only change the site needs when sales start.
- */
-type Offer = {
-  title: string;
-  lead: string;
-  app: string;
-  /** What the free CLI covers, under its $0. */
-  free: string;
-  /** The price with its period, in the language's own order. */
-  price: string;
-  remote: string;
-  pairing: string;
-  soon: Stage;
-  live: Stage;
-};
-
-// The left-to-right mark keeps the plus sign after the number in Arabic.
-const testflight = "TestFlight · iOS 18+\u200e";
-
 const offers: Record<LocaleId, Offer> = {
   en: {
     title: "Your terminal, on iPhone and iPad.",
@@ -43,23 +30,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Free at home and at work. It runs your sessions and connects your computers to each other.",
     price: "{price} a year",
     remote: "Remote",
-    pairing: "QR pairing needs viewer 0.2.0 or later.",
-    soon: {
-      hero: "The CLI is free. The iPhone and iPad app will be {price} a year.",
-      status: "Planned US price. Not on sale yet.",
-      button: "Join the free beta",
-      detail: testflight,
-      terms: "The beta never turns into a subscription. Once the app is on sale, the plan renews every year until you cancel.",
-      cost: "It will be a yearly subscription in the App Store: {price} a year until you cancel. The TestFlight beta is free.",
-    },
-    live: {
-      hero: "The CLI is free. The iPhone and iPad app is {price} a year.",
-      status: "US price. The App Store shows yours.",
-      button: "Get it on the App Store",
-      detail: "Subscription required · iOS 18+",
-      terms: "The plan renews every year until you cancel. You keep access until the end of the year you paid for.",
-      cost: "It is a yearly subscription in the App Store: {price} a year until you cancel.",
-    },
+    hero: "The CLI is free. The iPhone and iPad app is {price} a year.",
+    status: "US price. The App Store shows yours.",
+    button: "Get it on the App Store",
+    detail: "Subscription required · iOS 18+",
+    terms: "The plan renews every year until you cancel. You keep access until the end of the year you paid for.",
+    cost: "It is a yearly subscription in the App Store: {price} a year until you cancel.",
   },
   "zh-Hans": {
     title: "你的终端，就在 iPhone 和 iPad 上。",
@@ -68,23 +44,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "个人和工作使用都免费。它运行你的会话，并让你的电脑相互连接。",
     price: "每年 {price}",
     remote: "远程",
-    pairing: "二维码配对需要查看器 0.2.0 或更高版本。",
-    soon: {
-      hero: "CLI 免费。iPhone 和 iPad 应用开售后每年 {price}。",
-      status: "计划中的美国价格，尚未开售。",
-      button: "加入免费测试",
-      detail: testflight,
-      terms: "测试版绝不会自动转为订阅。应用开售后，方案每年自动续期，直到你取消。",
-      cost: "它将作为 App Store 年订阅：每年 {price}，直到你取消。TestFlight 测试版免费。",
-    },
-    live: {
-      hero: "CLI 免费。iPhone 和 iPad 应用每年 {price}。",
-      status: "美国价格。App Store 会显示你所在地区的价格。",
-      button: "前往 App Store 获取",
-      detail: "需要订阅 · iOS 18+",
-      terms: "方案每年自动续期，直到你取消。取消后，你仍可使用到已付费年度结束。",
-      cost: "它是 App Store 年订阅：每年 {price}，直到你取消。",
-    },
+    hero: "CLI 免费。iPhone 和 iPad 应用每年 {price}。",
+    status: "美国价格。App Store 会显示你所在地区的价格。",
+    button: "前往 App Store 获取",
+    detail: "需要订阅 · iOS 18+",
+    terms: "方案每年自动续期，直到你取消。取消后，你仍可使用到已付费年度结束。",
+    cost: "它是 App Store 年订阅：每年 {price}，直到你取消。",
   },
   hi: {
     title: "आपका टर्मिनल, iPhone और iPad पर।",
@@ -93,23 +58,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "घर और काम, दोनों जगह मुफ़्त। यह आपके सत्र चलाता है और आपके कंप्यूटरों को आपस में जोड़ता है।",
     price: "{price} प्रति वर्ष",
     remote: "रिमोट",
-    pairing: "QR से जोड़ने के लिए व्यूअर 0.2.0 या बाद का संस्करण चाहिए।",
-    soon: {
-      hero: "CLI मुफ़्त है। iPhone और iPad ऐप की कीमत {price} प्रति वर्ष होगी।",
-      status: "अमेरिका में नियोजित कीमत। बिक्री अभी शुरू नहीं हुई है।",
-      button: "मुफ़्त बीटा से जुड़ें",
-      detail: testflight,
-      terms: "बीटा कभी सदस्यता में नहीं बदलता। बिक्री शुरू होने के बाद प्लान हर साल रिन्यू होगा, जब तक आप रद्द नहीं करते।",
-      cost: "यह App Store पर वार्षिक सदस्यता के रूप में मिलेगा: रद्द करने तक साल में {price}। TestFlight बीटा मुफ़्त है।",
-    },
-    live: {
-      hero: "CLI मुफ़्त है। iPhone और iPad ऐप की कीमत {price} प्रति वर्ष है।",
-      status: "अमेरिका की कीमत। App Store आपके देश की कीमत दिखाता है।",
-      button: "App Store से पाएँ",
-      detail: "सदस्यता ज़रूरी · iOS 18+",
-      terms: "प्लान हर साल रिन्यू होता है, जब तक आप रद्द नहीं करते। रद्द करने पर भी भुगतान किए गए साल के अंत तक ऐप चलता रहता है।",
-      cost: "यह App Store पर वार्षिक सदस्यता के रूप में मिलता है: रद्द करने तक साल में {price}।",
-    },
+    hero: "CLI मुफ़्त है। iPhone और iPad ऐप की कीमत {price} प्रति वर्ष है।",
+    status: "अमेरिका की कीमत। App Store आपके देश की कीमत दिखाता है।",
+    button: "App Store से पाएँ",
+    detail: "सदस्यता ज़रूरी · iOS 18+",
+    terms: "प्लान हर साल रिन्यू होता है, जब तक आप रद्द नहीं करते। रद्द करने पर भी भुगतान किए गए साल के अंत तक ऐप चलता रहता है।",
+    cost: "यह App Store पर वार्षिक सदस्यता के रूप में मिलता है: रद्द करने तक साल में {price}।",
   },
   es: {
     title: "Tu terminal, en el iPhone y el iPad.",
@@ -118,23 +72,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Gratis en casa y en el trabajo. Ejecuta tus sesiones y conecta tus ordenadores entre sí.",
     price: "{price} al año",
     remote: "Acceso remoto",
-    pairing: "El emparejamiento por QR necesita el visor 0.2.0 o posterior.",
-    soon: {
-      hero: "La CLI es gratis. La app para iPhone y iPad costará {price} al año.",
-      status: "Precio previsto en EE. UU. Aún no está a la venta.",
-      button: "Únete a la beta gratuita",
-      detail: testflight,
-      terms: "La beta nunca se convierte en una suscripción. Cuando la app salga a la venta, el plan se renovará cada año hasta que lo canceles.",
-      cost: "Será una suscripción anual en el App Store: {price} al año hasta que la canceles. La beta de TestFlight es gratuita.",
-    },
-    live: {
-      hero: "La CLI es gratis. La app para iPhone y iPad cuesta {price} al año.",
-      status: "Precio en EE. UU. El App Store muestra el de tu país.",
-      button: "Consíguela en el App Store",
-      detail: "Requiere suscripción · iOS 18+",
-      terms: "El plan se renueva cada año hasta que lo canceles. Conservas el acceso hasta el final del año que pagaste.",
-      cost: "Es una suscripción anual en el App Store: {price} al año hasta que la canceles.",
-    },
+    hero: "La CLI es gratis. La app para iPhone y iPad cuesta {price} al año.",
+    status: "Precio en EE. UU. El App Store muestra el de tu país.",
+    button: "Consíguela en el App Store",
+    detail: "Requiere suscripción · iOS 18+",
+    terms: "El plan se renueva cada año hasta que lo canceles. Conservas el acceso hasta el final del año que pagaste.",
+    cost: "Es una suscripción anual en el App Store: {price} al año hasta que la canceles.",
   },
   fr: {
     title: "Votre terminal, sur iPhone et iPad.",
@@ -143,23 +86,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Gratuite à la maison comme au travail. Elle exécute vos sessions et relie vos ordinateurs entre eux.",
     price: "{price} par an",
     remote: "À distance",
-    pairing: "L’appairage QR nécessite le visualiseur 0.2.0 ou plus récent.",
-    soon: {
-      hero: "La CLI est gratuite. L’app pour iPhone et iPad coûtera {price} par an.",
-      status: "Prix prévu aux États-Unis. Pas encore en vente.",
-      button: "Rejoindre la bêta gratuite",
-      detail: testflight,
-      terms: "La bêta ne se transforme jamais en abonnement. Une fois l’app en vente, le forfait se renouvellera chaque année jusqu’à résiliation.",
-      cost: "Ce sera un abonnement annuel dans l’App Store : {price} par an jusqu’à résiliation. La bêta TestFlight est gratuite.",
-    },
-    live: {
-      hero: "La CLI est gratuite. L’app pour iPhone et iPad coûte {price} par an.",
-      status: "Prix aux États-Unis. L’App Store affiche celui de votre pays.",
-      button: "Télécharger dans l’App Store",
-      detail: "Abonnement requis · iOS 18+",
-      terms: "Le forfait se renouvelle chaque année jusqu’à résiliation. Vous gardez l’accès jusqu’à la fin de l’année payée.",
-      cost: "C’est un abonnement annuel dans l’App Store : {price} par an jusqu’à résiliation.",
-    },
+    hero: "La CLI est gratuite. L’app pour iPhone et iPad coûte {price} par an.",
+    status: "Prix aux États-Unis. L’App Store affiche celui de votre pays.",
+    button: "Télécharger dans l’App Store",
+    detail: "Abonnement requis · iOS 18+",
+    terms: "Le forfait se renouvelle chaque année jusqu’à résiliation. Vous gardez l’accès jusqu’à la fin de l’année payée.",
+    cost: "C’est un abonnement annuel dans l’App Store : {price} par an jusqu’à résiliation.",
   },
   ar: {
     title: "طرفيتك على iPhone وiPad.",
@@ -168,23 +100,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "مجاني في المنزل والعمل. يشغّل جلساتك ويصل حواسيبك بعضها ببعض.",
     price: "{price} في السنة",
     remote: "عن بُعد",
-    pairing: "يحتاج الاقتران عبر QR إلى العارض 0.2.0 أو أحدث.",
-    soon: {
-      hero: "CLI مجاني. سيكون سعر تطبيق iPhone وiPad ‏{price} في السنة.",
-      status: "السعر المخطط له في الولايات المتحدة. التطبيق غير متاح للبيع بعد.",
-      button: "انضم إلى النسخة التجريبية المجانية",
-      detail: testflight,
-      terms: "لا تتحول النسخة التجريبية إلى اشتراك أبدًا. بعد طرح التطبيق للبيع، تتجدد الخطة كل سنة حتى تلغيها.",
-      cost: "سيكون اشتراكًا سنويًا في App Store: ‏{price} في السنة حتى تلغيه. النسخة التجريبية على TestFlight مجانية.",
-    },
-    live: {
-      hero: "CLI مجاني. سعر تطبيق iPhone وiPad ‏{price} في السنة.",
-      status: "السعر في الولايات المتحدة. يعرض App Store السعر في بلدك.",
-      button: "احصل عليه من App Store",
-      detail: "يتطلب اشتراكًا · iOS 18+\u200e",
-      terms: "تتجدد الخطة كل سنة حتى تلغيها. وتحتفظ بالوصول حتى نهاية السنة التي دفعت ثمنها.",
-      cost: "وهو اشتراك سنوي في App Store: ‏{price} في السنة حتى تلغيه.",
-    },
+    hero: "CLI مجاني. سعر تطبيق iPhone وiPad ‏{price} في السنة.",
+    status: "السعر في الولايات المتحدة. يعرض App Store السعر في بلدك.",
+    button: "احصل عليه من App Store",
+    detail: "يتطلب اشتراكًا · iOS 18+\u200e",
+    terms: "تتجدد الخطة كل سنة حتى تلغيها. وتحتفظ بالوصول حتى نهاية السنة التي دفعت ثمنها.",
+    cost: "وهو اشتراك سنوي في App Store: ‏{price} في السنة حتى تلغيه.",
   },
   "pt-BR": {
     title: "Seu terminal, no iPhone e no iPad.",
@@ -193,23 +114,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Grátis em casa e no trabalho. Ela executa suas sessões e conecta seus computadores entre si.",
     price: "{price} por ano",
     remote: "Acesso remoto",
-    pairing: "O pareamento por QR precisa do visualizador 0.2.0 ou posterior.",
-    soon: {
-      hero: "A CLI é grátis. O app para iPhone e iPad custará {price} por ano.",
-      status: "Preço previsto nos EUA. Ainda não está à venda.",
-      button: "Entrar no beta gratuito",
-      detail: testflight,
-      terms: "O beta nunca vira uma assinatura. Quando o app estiver à venda, o plano será renovado todo ano até você cancelar.",
-      cost: "Ele será uma assinatura anual na App Store: {price} por ano até você cancelar. O beta do TestFlight é gratuito.",
-    },
-    live: {
-      hero: "A CLI é grátis. O app para iPhone e iPad custa {price} por ano.",
-      status: "Preço nos EUA. A App Store mostra o do seu país.",
-      button: "Baixar na App Store",
-      detail: "Requer assinatura · iOS 18+",
-      terms: "O plano é renovado todo ano até você cancelar. Você mantém o acesso até o fim do ano que pagou.",
-      cost: "Ele é uma assinatura anual na App Store: {price} por ano até você cancelar.",
-    },
+    hero: "A CLI é grátis. O app para iPhone e iPad custa {price} por ano.",
+    status: "Preço nos EUA. A App Store mostra o do seu país.",
+    button: "Baixar na App Store",
+    detail: "Requer assinatura · iOS 18+",
+    terms: "O plano é renovado todo ano até você cancelar. Você mantém o acesso até o fim do ano que pagou.",
+    cost: "Ele é uma assinatura anual na App Store: {price} por ano até você cancelar.",
   },
   ru: {
     title: "Ваш терминал на iPhone и iPad.",
@@ -218,23 +128,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Бесплатно дома и на работе. Запускает ваши сессии и связывает ваши компьютеры между собой.",
     price: "{price} в год",
     remote: "Удалённый доступ",
-    pairing: "Для сопряжения по QR нужен просмотрщик 0.2.0 или новее.",
-    soon: {
-      hero: "CLI бесплатен. Приложение для iPhone и iPad будет стоить {price} в год.",
-      status: "Планируемая цена в США. Продажи ещё не начались.",
-      button: "Попробовать бесплатную бету",
-      detail: testflight,
-      terms: "Бета никогда не превращается в подписку. Когда начнутся продажи, подписка будет продлеваться каждый год, пока вы её не отмените.",
-      cost: "Он будет доступен в App Store по годовой подписке: {price} в год, пока вы её не отмените. Бета TestFlight бесплатна.",
-    },
-    live: {
-      hero: "CLI бесплатен. Приложение для iPhone и iPad стоит {price} в год.",
-      status: "Цена в США. App Store покажет цену для вашей страны.",
-      button: "Загрузить в App Store",
-      detail: "Нужна подписка · iOS 18+",
-      terms: "Подписка продлевается каждый год, пока вы её не отмените. Доступ сохраняется до конца оплаченного года.",
-      cost: "Это годовая подписка в App Store: {price} в год, пока вы её не отмените.",
-    },
+    hero: "CLI бесплатен. Приложение для iPhone и iPad стоит {price} в год.",
+    status: "Цена в США. App Store покажет цену для вашей страны.",
+    button: "Загрузить в App Store",
+    detail: "Нужна подписка · iOS 18+",
+    terms: "Подписка продлевается каждый год, пока вы её не отмените. Доступ сохраняется до конца оплаченного года.",
+    cost: "Это годовая подписка в App Store: {price} в год, пока вы её не отмените.",
   },
   id: {
     title: "Terminal Anda, di iPhone dan iPad.",
@@ -243,23 +142,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Gratis di rumah dan di tempat kerja. CLI menjalankan sesi Anda dan saling menghubungkan komputer Anda.",
     price: "{price} per tahun",
     remote: "Jarak jauh",
-    pairing: "Penyandingan QR memerlukan penampil 0.2.0 atau yang lebih baru.",
-    soon: {
-      hero: "CLI gratis. Harga aplikasi iPhone dan iPad nantinya {price} per tahun.",
-      status: "Rencana harga di AS. Belum dijual.",
-      button: "Ikuti beta gratis",
-      detail: testflight,
-      terms: "Beta tidak pernah berubah menjadi langganan. Setelah aplikasi dijual, paket diperpanjang setiap tahun sampai Anda membatalkannya.",
-      cost: "Aplikasi itu akan menjadi langganan tahunan di App Store: {price} per tahun sampai Anda membatalkannya. Beta TestFlight gratis.",
-    },
-    live: {
-      hero: "CLI gratis. Harga aplikasi iPhone dan iPad {price} per tahun.",
-      status: "Harga di AS. App Store menampilkan harga di negara Anda.",
-      button: "Dapatkan di App Store",
-      detail: "Perlu langganan · iOS 18+",
-      terms: "Paket diperpanjang setiap tahun sampai Anda membatalkannya. Akses tetap berlaku hingga akhir tahun yang sudah dibayar.",
-      cost: "Aplikasi itu adalah langganan tahunan di App Store: {price} per tahun sampai Anda membatalkannya.",
-    },
+    hero: "CLI gratis. Harga aplikasi iPhone dan iPad {price} per tahun.",
+    status: "Harga di AS. App Store menampilkan harga di negara Anda.",
+    button: "Dapatkan di App Store",
+    detail: "Perlu langganan · iOS 18+",
+    terms: "Paket diperpanjang setiap tahun sampai Anda membatalkannya. Akses tetap berlaku hingga akhir tahun yang sudah dibayar.",
+    cost: "Aplikasi itu adalah langganan tahunan di App Store: {price} per tahun sampai Anda membatalkannya.",
   },
   de: {
     title: "Ihr Terminal auf iPhone und iPad.",
@@ -268,23 +156,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Privat und bei der Arbeit kostenlos. Sie führt Ihre Sitzungen aus und verbindet Ihre Computer miteinander.",
     price: "{price} pro Jahr",
     remote: "Fernzugriff",
-    pairing: "QR-Kopplung braucht den Betrachter 0.2.0 oder neuer.",
-    soon: {
-      hero: "Die CLI ist kostenlos. Die App für iPhone und iPad wird {price} pro Jahr kosten.",
-      status: "Geplanter US-Preis. Noch nicht im Verkauf.",
-      button: "Kostenlose Beta testen",
-      detail: testflight,
-      terms: "Aus der Beta wird nie ein Abo. Sobald die App im Verkauf ist, verlängert sich das Abo jedes Jahr, bis Sie kündigen.",
-      cost: "Er wird im App Store als Jahresabo angeboten: {price} pro Jahr, bis Sie kündigen. Die TestFlight-Beta ist kostenlos.",
-    },
-    live: {
-      hero: "Die CLI ist kostenlos. Die App für iPhone und iPad kostet {price} pro Jahr.",
-      status: "US-Preis. Der App Store zeigt den Preis in Ihrem Land.",
-      button: "Im App Store laden",
-      detail: "Abo erforderlich · iOS 18+",
-      terms: "Das Abo verlängert sich jedes Jahr, bis Sie kündigen. Der Zugang bleibt bis zum Ende des bezahlten Jahres.",
-      cost: "Er ist im App Store als Jahresabo erhältlich: {price} pro Jahr, bis Sie kündigen.",
-    },
+    hero: "Die CLI ist kostenlos. Die App für iPhone und iPad kostet {price} pro Jahr.",
+    status: "US-Preis. Der App Store zeigt den Preis in Ihrem Land.",
+    button: "Im App Store laden",
+    detail: "Abo erforderlich · iOS 18+",
+    terms: "Das Abo verlängert sich jedes Jahr, bis Sie kündigen. Der Zugang bleibt bis zum Ende des bezahlten Jahres.",
+    cost: "Er ist im App Store als Jahresabo erhältlich: {price} pro Jahr, bis Sie kündigen.",
   },
   ja: {
     title: "ターミナルを iPhone と iPad で。",
@@ -293,23 +170,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "個人でも職場でも無料です。セッションを実行し、コンピュータどうしをつなぎます。",
     price: "年額 {price}",
     remote: "リモート",
-    pairing: "QR でのペアリングにはビューア 0.2.0 以降が必要です。",
-    soon: {
-      hero: "CLI は無料です。iPhone と iPad のアプリは年額 {price} の予定です。",
-      status: "米国での予定価格です。まだ販売していません。",
-      button: "無料ベータに参加",
-      detail: testflight,
-      terms: "ベータがサブスクリプションに切り替わることはありません。販売開始後のプランは、解約するまで毎年更新されます。",
-      cost: "これは App Store の年額サブスクリプションになります。解約するまで年額 {price} です。TestFlight ベータは無料です。",
-    },
-    live: {
-      hero: "CLI は無料です。iPhone と iPad のアプリは年額 {price} です。",
-      status: "米国での価格です。お住まいの地域の価格は App Store に表示されます。",
-      button: "App Store で入手",
-      detail: "サブスクリプションが必要 · iOS 18+",
-      terms: "プランは解約するまで毎年更新されます。解約後も、支払い済みの 1 年が終わるまで使えます。",
-      cost: "これは App Store の年額サブスクリプションです。解約するまで年額 {price} です。",
-    },
+    hero: "CLI は無料です。iPhone と iPad のアプリは年額 {price} です。",
+    status: "米国での価格です。お住まいの地域の価格は App Store に表示されます。",
+    button: "App Store で入手",
+    detail: "サブスクリプションが必要 · iOS 18+",
+    terms: "プランは解約するまで毎年更新されます。解約後も、支払い済みの 1 年が終わるまで使えます。",
+    cost: "これは App Store の年額サブスクリプションです。解約するまで年額 {price} です。",
   },
   tr: {
     title: "Terminaliniz iPhone ve iPad’de.",
@@ -318,23 +184,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Evde de işte de ücretsiz. Oturumlarınızı çalıştırır ve bilgisayarlarınızı birbirine bağlar.",
     price: "yılda {price}",
     remote: "Uzak",
-    pairing: "QR ile eşleştirme için görüntüleyici 0.2.0 veya sonrası gerekir.",
-    soon: {
-      hero: "CLI ücretsiz. iPhone ve iPad uygulaması yılda {price} olacak.",
-      status: "ABD için planlanan fiyat. Henüz satışta değil.",
-      button: "Ücretsiz betaya katılın",
-      detail: testflight,
-      terms: "Beta hiçbir zaman aboneliğe dönüşmez. Uygulama satışa çıkınca plan, iptal edene kadar her yıl yenilenir.",
-      cost: "App Store’da yıllık abonelik olacak: iptal edene kadar yılda {price}. TestFlight betası ücretsizdir.",
-    },
-    live: {
-      hero: "CLI ücretsiz. iPhone ve iPad uygulaması yılda {price}.",
-      status: "ABD fiyatı. App Store ülkenizdeki fiyatı gösterir.",
-      button: "App Store’dan edinin",
-      detail: "Abonelik gerekir · iOS 18+",
-      terms: "Plan, iptal edene kadar her yıl yenilenir. Erişiminiz, ödediğiniz yılın sonuna kadar sürer.",
-      cost: "App Store’da yıllık aboneliktir: iptal edene kadar yılda {price}.",
-    },
+    hero: "CLI ücretsiz. iPhone ve iPad uygulaması yılda {price}.",
+    status: "ABD fiyatı. App Store ülkenizdeki fiyatı gösterir.",
+    button: "App Store’dan edinin",
+    detail: "Abonelik gerekir · iOS 18+",
+    terms: "Plan, iptal edene kadar her yıl yenilenir. Erişiminiz, ödediğiniz yılın sonuna kadar sürer.",
+    cost: "App Store’da yıllık aboneliktir: iptal edene kadar yılda {price}.",
   },
   ko: {
     title: "내 터미널을 iPhone과 iPad에서.",
@@ -343,23 +198,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "집에서도 직장에서도 무료입니다. 세션을 실행하고 컴퓨터를 서로 연결합니다.",
     price: "연 {price}",
     remote: "원격",
-    pairing: "QR 페어링에는 뷰어 0.2.0 이상이 필요합니다.",
-    soon: {
-      hero: "CLI는 무료입니다. iPhone 및 iPad 앱은 연 {price}로 출시될 예정입니다.",
-      status: "미국 예정 가격입니다. 아직 판매하지 않습니다.",
-      button: "무료 베타 참여",
-      detail: testflight,
-      terms: "베타가 구독으로 전환되는 일은 없습니다. 앱 판매가 시작되면 요금제는 취소할 때까지 매년 갱신됩니다.",
-      cost: "이 앱은 App Store 연간 구독이 됩니다. 취소할 때까지 연 {price}입니다. TestFlight 베타는 무료입니다.",
-    },
-    live: {
-      hero: "CLI는 무료입니다. iPhone 및 iPad 앱은 연 {price}입니다.",
-      status: "미국 가격입니다. App Store에서 거주 국가의 가격을 확인하세요.",
-      button: "App Store에서 받기",
-      detail: "구독 필요 · iOS 18+",
-      terms: "요금제는 취소할 때까지 매년 갱신됩니다. 취소해도 결제한 1년이 끝날 때까지 사용할 수 있습니다.",
-      cost: "이 앱은 App Store 연간 구독입니다. 취소할 때까지 연 {price}입니다.",
-    },
+    hero: "CLI는 무료입니다. iPhone 및 iPad 앱은 연 {price}입니다.",
+    status: "미국 가격입니다. App Store에서 거주 국가의 가격을 확인하세요.",
+    button: "App Store에서 받기",
+    detail: "구독 필요 · iOS 18+",
+    terms: "요금제는 취소할 때까지 매년 갱신됩니다. 취소해도 결제한 1년이 끝날 때까지 사용할 수 있습니다.",
+    cost: "이 앱은 App Store 연간 구독입니다. 취소할 때까지 연 {price}입니다.",
   },
   it: {
     title: "Il tuo terminale, su iPhone e iPad.",
@@ -368,23 +212,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Gratis a casa e al lavoro. Esegue le tue sessioni e collega i tuoi computer tra loro.",
     price: "{price} all’anno",
     remote: "Accesso remoto",
-    pairing: "L’abbinamento QR richiede il visualizzatore 0.2.0 o successivo.",
-    soon: {
-      hero: "La CLI è gratuita. L’app per iPhone e iPad costerà {price} all’anno.",
-      status: "Prezzo previsto negli USA. Non ancora in vendita.",
-      button: "Partecipa alla beta gratuita",
-      detail: testflight,
-      terms: "La beta non si trasforma mai in un abbonamento. Quando l’app sarà in vendita, il piano si rinnoverà ogni anno fino alla disdetta.",
-      cost: "Sarà un abbonamento annuale nell’App Store: {price} all’anno fino alla disdetta. La beta TestFlight è gratuita.",
-    },
-    live: {
-      hero: "La CLI è gratuita. L’app per iPhone e iPad costa {price} all’anno.",
-      status: "Prezzo negli USA. L’App Store mostra quello del tuo paese.",
-      button: "Scarica dall’App Store",
-      detail: "Abbonamento richiesto · iOS 18+",
-      terms: "Il piano si rinnova ogni anno fino alla disdetta. Mantieni l’accesso fino alla fine dell’anno pagato.",
-      cost: "È un abbonamento annuale nell’App Store: {price} all’anno fino alla disdetta.",
-    },
+    hero: "La CLI è gratuita. L’app per iPhone e iPad costa {price} all’anno.",
+    status: "Prezzo negli USA. L’App Store mostra quello del tuo paese.",
+    button: "Scarica dall’App Store",
+    detail: "Abbonamento richiesto · iOS 18+",
+    terms: "Il piano si rinnova ogni anno fino alla disdetta. Mantieni l’accesso fino alla fine dell’anno pagato.",
+    cost: "È un abbonamento annuale nell’App Store: {price} all’anno fino alla disdetta.",
   },
   vi: {
     title: "Terminal của bạn, trên iPhone và iPad.",
@@ -393,23 +226,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Miễn phí ở nhà và ở nơi làm việc. CLI chạy các phiên của bạn và kết nối các máy tính của bạn với nhau.",
     price: "{price} mỗi năm",
     remote: "Từ xa",
-    pairing: "Ghép nối bằng QR cần trình xem 0.2.0 trở lên.",
-    soon: {
-      hero: "CLI miễn phí. Ứng dụng cho iPhone và iPad sẽ có giá {price} mỗi năm.",
-      status: "Giá dự kiến tại Mỹ. Chưa mở bán.",
-      button: "Tham gia bản beta miễn phí",
-      detail: testflight,
-      terms: "Bản beta không bao giờ chuyển thành gói đăng ký. Khi ứng dụng mở bán, gói sẽ tự gia hạn mỗi năm cho đến khi bạn hủy.",
-      cost: "Ứng dụng đó sẽ là gói đăng ký hàng năm trên App Store: {price} mỗi năm cho đến khi bạn hủy. Bản beta TestFlight miễn phí.",
-    },
-    live: {
-      hero: "CLI miễn phí. Ứng dụng cho iPhone và iPad có giá {price} mỗi năm.",
-      status: "Giá tại Mỹ. App Store hiển thị giá ở nước bạn.",
-      button: "Tải trên App Store",
-      detail: "Cần gói đăng ký · iOS 18+",
-      terms: "Gói tự gia hạn mỗi năm cho đến khi bạn hủy. Bạn vẫn dùng được đến hết năm đã trả tiền.",
-      cost: "Ứng dụng đó là gói đăng ký hàng năm trên App Store: {price} mỗi năm cho đến khi bạn hủy.",
-    },
+    hero: "CLI miễn phí. Ứng dụng cho iPhone và iPad có giá {price} mỗi năm.",
+    status: "Giá tại Mỹ. App Store hiển thị giá ở nước bạn.",
+    button: "Tải trên App Store",
+    detail: "Cần gói đăng ký · iOS 18+",
+    terms: "Gói tự gia hạn mỗi năm cho đến khi bạn hủy. Bạn vẫn dùng được đến hết năm đã trả tiền.",
+    cost: "Ứng dụng đó là gói đăng ký hàng năm trên App Store: {price} mỗi năm cho đến khi bạn hủy.",
   },
   pl: {
     title: "Twój terminal na iPhonie i iPadzie.",
@@ -418,23 +240,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Za darmo w domu i w pracy. Uruchamia sesje i łączy ze sobą Twoje komputery.",
     price: "{price} rocznie",
     remote: "Dostęp zdalny",
-    pairing: "Parowanie QR wymaga aplikacji podglądu 0.2.0 lub nowszej.",
-    soon: {
-      hero: "CLI jest darmowe. Aplikacja na iPhone’a i iPada będzie kosztować {price} rocznie.",
-      status: "Planowana cena w USA. Sprzedaż jeszcze nie ruszyła.",
-      button: "Dołącz do darmowej bety",
-      detail: testflight,
-      terms: "Beta nigdy nie zmienia się w subskrypcję. Gdy ruszy sprzedaż, plan będzie odnawiać się co roku, dopóki go nie anulujesz.",
-      cost: "Będzie dostępna w App Store w ramach rocznej subskrypcji: {price} rocznie do anulowania. Beta TestFlight jest darmowa.",
-    },
-    live: {
-      hero: "CLI jest darmowe. Aplikacja na iPhone’a i iPada kosztuje {price} rocznie.",
-      status: "Cena w USA. App Store pokazuje cenę w Twoim kraju.",
-      button: "Pobierz z App Store",
-      detail: "Wymaga subskrypcji · iOS 18+",
-      terms: "Plan odnawia się co roku, dopóki go nie anulujesz. Dostęp zachowujesz do końca opłaconego roku.",
-      cost: "Jest dostępna w App Store w ramach rocznej subskrypcji: {price} rocznie do anulowania.",
-    },
+    hero: "CLI jest darmowe. Aplikacja na iPhone’a i iPada kosztuje {price} rocznie.",
+    status: "Cena w USA. App Store pokazuje cenę w Twoim kraju.",
+    button: "Pobierz z App Store",
+    detail: "Wymaga subskrypcji · iOS 18+",
+    terms: "Plan odnawia się co roku, dopóki go nie anulujesz. Dostęp zachowujesz do końca opłaconego roku.",
+    cost: "Jest dostępna w App Store w ramach rocznej subskrypcji: {price} rocznie do anulowania.",
   },
   uk: {
     title: "Ваш термінал на iPhone та iPad.",
@@ -443,23 +254,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Безкоштовно вдома і на роботі. Запускає ваші сесії та з’єднує ваші комп’ютери між собою.",
     price: "{price} на рік",
     remote: "Віддалений доступ",
-    pairing: "Для з’єднання через QR потрібен переглядач 0.2.0 або новіший.",
-    soon: {
-      hero: "CLI безкоштовний. Застосунок для iPhone та iPad коштуватиме {price} на рік.",
-      status: "Запланована ціна у США. Продаж ще не почався.",
-      button: "Спробувати безкоштовну бету",
-      detail: testflight,
-      terms: "Бета ніколи не перетворюється на підписку. Коли почнеться продаж, підписка поновлюватиметься щороку, доки ви її не скасуєте.",
-      cost: "Він буде річною підпискою в App Store: {price} на рік, доки ви її не скасуєте. Бета в TestFlight безкоштовна.",
-    },
-    live: {
-      hero: "CLI безкоштовний. Застосунок для iPhone та iPad коштує {price} на рік.",
-      status: "Ціна у США. App Store покаже ціну для вашої країни.",
-      button: "Завантажити в App Store",
-      detail: "Потрібна підписка · iOS 18+",
-      terms: "Підписка поновлюється щороку, доки ви її не скасуєте. Доступ зберігається до кінця оплаченого року.",
-      cost: "Це річна підписка в App Store: {price} на рік, доки ви її не скасуєте.",
-    },
+    hero: "CLI безкоштовний. Застосунок для iPhone та iPad коштує {price} на рік.",
+    status: "Ціна у США. App Store покаже ціну для вашої країни.",
+    button: "Завантажити в App Store",
+    detail: "Потрібна підписка · iOS 18+",
+    terms: "Підписка поновлюється щороку, доки ви її не скасуєте. Доступ зберігається до кінця оплаченого року.",
+    cost: "Це річна підписка в App Store: {price} на рік, доки ви її не скасуєте.",
   },
   nl: {
     title: "Je terminal, op iPhone en iPad.",
@@ -468,23 +268,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "Gratis, thuis en op het werk. De CLI draait je sessies en verbindt je computers met elkaar.",
     price: "{price} per jaar",
     remote: "Op afstand",
-    pairing: "QR-koppeling vereist weergave 0.2.0 of later.",
-    soon: {
-      hero: "De CLI is gratis. De app voor iPhone en iPad gaat {price} per jaar kosten.",
-      status: "Geplande prijs in de VS. Nog niet te koop.",
-      button: "Doe mee met de gratis bèta",
-      detail: testflight,
-      terms: "De bèta wordt nooit een abonnement. Zodra de app te koop is, wordt het abonnement elk jaar verlengd tot je opzegt.",
-      cost: "Die wordt een jaarlijks App Store-abonnement: {price} per jaar tot je opzegt. De TestFlight-bèta is gratis.",
-    },
-    live: {
-      hero: "De CLI is gratis. De app voor iPhone en iPad kost {price} per jaar.",
-      status: "Prijs in de VS. De App Store toont de prijs in jouw land.",
-      button: "Download in de App Store",
-      detail: "Abonnement vereist · iOS 18+",
-      terms: "Het abonnement wordt elk jaar verlengd tot je opzegt. Je houdt toegang tot het einde van het betaalde jaar.",
-      cost: "Dat is een jaarlijks App Store-abonnement: {price} per jaar tot je opzegt.",
-    },
+    hero: "De CLI is gratis. De app voor iPhone en iPad kost {price} per jaar.",
+    status: "Prijs in de VS. De App Store toont de prijs in jouw land.",
+    button: "Download in de App Store",
+    detail: "Abonnement vereist · iOS 18+",
+    terms: "Het abonnement wordt elk jaar verlengd tot je opzegt. Je houdt toegang tot het einde van het betaalde jaar.",
+    cost: "Dat is een jaarlijks App Store-abonnement: {price} per jaar tot je opzegt.",
   },
   "zh-Hant": {
     title: "你的終端機，就在 iPhone 與 iPad 上。",
@@ -493,23 +282,12 @@ const offers: Record<LocaleId, Offer> = {
     free: "在家和工作都免費。它執行你的工作階段，並讓你的電腦互相連線。",
     price: "每年 {price}",
     remote: "遠端",
-    pairing: "QR 配對需要檢視器 0.2.0 或更新版本。",
-    soon: {
-      hero: "CLI 免費。iPhone 與 iPad 應用程式開賣後每年 {price}。",
-      status: "預定的美國價格，尚未開賣。",
-      button: "加入免費測試",
-      detail: testflight,
-      terms: "測試版絕不會自動轉為訂閱。應用程式開賣後，方案每年自動續訂，直到你取消。",
-      cost: "它將成為 App Store 年訂閱：每年 {price}，直到你取消。TestFlight 測試版免費。",
-    },
-    live: {
-      hero: "CLI 免費。iPhone 與 iPad 應用程式每年 {price}。",
-      status: "美國價格。App Store 會顯示你所在地區的價格。",
-      button: "前往 App Store 取得",
-      detail: "需要訂閱 · iOS 18+",
-      terms: "方案每年自動續訂，直到你取消。取消後，你仍可使用到已付費年度結束。",
-      cost: "它是 App Store 年訂閱：每年 {price}，直到你取消。",
-    },
+    hero: "CLI 免費。iPhone 與 iPad 應用程式每年 {price}。",
+    status: "美國價格。App Store 會顯示你所在地區的價格。",
+    button: "前往 App Store 取得",
+    detail: "需要訂閱 · iOS 18+",
+    terms: "方案每年自動續訂，直到你取消。取消後，你仍可使用到已付費年度結束。",
+    cost: "它是 App Store 年訂閱：每年 {price}，直到你取消。",
   },
   sv: {
     title: "Din terminal, på iPhone och iPad.",
@@ -518,36 +296,18 @@ const offers: Record<LocaleId, Offer> = {
     free: "Gratis hemma och på jobbet. CLI:t kör dina sessioner och kopplar ihop dina datorer.",
     price: "{price} per år",
     remote: "Fjärråtkomst",
-    pairing: "QR-parning kräver visare 0.2.0 eller senare.",
-    soon: {
-      hero: "CLI:t är gratis. Appen för iPhone och iPad kommer att kosta {price} per år.",
-      status: "Planerat pris i USA. Säljs inte ännu.",
-      button: "Gå med i gratisbetan",
-      detail: testflight,
-      terms: "Betan blir aldrig en prenumeration. När appen börjar säljas förnyas prenumerationen varje år tills du säger upp den.",
-      cost: "Den blir en årlig App Store-prenumeration: {price} per år tills du säger upp. TestFlight-betan är gratis.",
-    },
-    live: {
-      hero: "CLI:t är gratis. Appen för iPhone och iPad kostar {price} per år.",
-      status: "Pris i USA. App Store visar priset i ditt land.",
-      button: "Hämta i App Store",
-      detail: "Prenumeration krävs · iOS 18+",
-      terms: "Prenumerationen förnyas varje år tills du säger upp den. Du behåller åtkomsten till slutet av året du har betalat för.",
-      cost: "Den är en årlig App Store-prenumeration: {price} per år tills du säger upp.",
-    },
+    hero: "CLI:t är gratis. Appen för iPhone och iPad kostar {price} per år.",
+    status: "Pris i USA. App Store visar priset i ditt land.",
+    button: "Hämta i App Store",
+    detail: "Prenumeration krävs · iOS 18+",
+    terms: "Prenumerationen förnyas varje år tills du säger upp den. Du behåller åtkomsten till slutet av året du har betalat för.",
+    cost: "Den är en årlig App Store-prenumeration: {price} per år tills du säger upp.",
   },
 };
 
-/** The app's words for this language, at the stage the app is in today. */
+/** The app's words for this language. */
 export function viewerOffer(locale: LocaleId) {
-  const { soon, live, ...offer } = offers[locale];
-  const stage = site.appStore ? live : soon;
+  const offer = offers[locale];
   const priced = (text: string) => text.replaceAll("{price}", site.viewerPrice);
-  return {
-    ...offer,
-    ...stage,
-    hero: priced(stage.hero),
-    cost: priced(stage.cost),
-    pairing: site.appStore || site.testflightPairing ? "" : offer.pairing,
-  };
+  return { ...offer, hero: priced(offer.hero), cost: priced(offer.cost) };
 }

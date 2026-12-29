@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated: 2026-12-26
+updated: 2026-12-29
 ---
 
 Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
@@ -10,7 +10,8 @@ describe [Wrapper Classic](/classic/) or the earlier sign-in beta. Your computer
 gateway. We do not operate a server that receives your sessions, and we do not
 collect app usage analytics or advertising identifiers. We do receive
 subscription records, as described under
-[Downloads and support](#downloads-and-support).
+[Downloads and support](#downloads-and-support), and your email address if you
+sign up for [news by email](#news-by-email).
 
 ## This website
 
@@ -22,6 +23,24 @@ The GitHub star count is included when we build the site. Your browser
 does not contact GitHub to display it.
 Our hosting providers may keep standard request logs, including IP address,
 time, requested page and browser type, to operate and protect the site.
+
+## News by email
+
+If you enter your email address on this site, we send you one email to confirm
+it. We keep the address only after you confirm. We use it to write about new
+releases and the viewer app, and for nothing else. We do not link it to your
+use of Wrapper or to a subscription.
+
+[Resend](https://resend.com/legal/privacy-policy) sends the emails and stores
+the list for us. It also keeps a record of the emails it sent, including the
+ones that ask you to confirm.
+
+The page that confirms your address and the welcome email have an unsubscribe
+link, which deletes the address. To see that page again, sign up with the same
+address. Every news email has an unsubscribe link too. If you use that one,
+Resend keeps the address marked as unsubscribed, so that we do not write to it
+again. To have an address deleted at any time, write to
+[support@wrapper.sh](mailto:support@wrapper.sh).
 
 ## Your computer
 
