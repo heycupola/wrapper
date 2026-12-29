@@ -1,0 +1,1152 @@
+{
+ "fixtureFormatVersion": 1,
+ "protocolVersion": 1,
+ "description": "Typing ahead (GATEWAY.md section 5.3). Each case starts without guesses or trust on a device that may type.",
+ "conventions": [
+  "`at` is milliseconds. A step either types (`type`, sent as input number `n`) or shows a screen.",
+  "`rows` are the first rows as text; every other cell is blank. `cursor` is [column, row] from 0.",
+  "`show` lists the guesses visible after the step as [column, row, character]."
+ ],
+ "cases": [
+  {
+   "name": "echo-confirms-then-shows",
+   "description": "The first character waits for its answer. The next ones show at once and disappear when confirmed.",
+   "cols": 20,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 100,
+     "type": "l",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 400,
+     "screen": {
+      "rows": [
+       "$ l"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 500,
+     "type": "s",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "s"
+      ]
+     ]
+    },
+    {
+     "at": 520,
+     "type": " ",
+     "n": 3,
+     "show": [
+      [
+       3,
+       0,
+       "s"
+      ],
+      [
+       4,
+       0,
+       " "
+      ]
+     ]
+    },
+    {
+     "at": 540,
+     "type": "ş",
+     "n": 4,
+     "show": [
+      [
+       3,
+       0,
+       "s"
+      ],
+      [
+       4,
+       0,
+       " "
+      ],
+      [
+       5,
+       0,
+       "ş"
+      ]
+     ]
+    },
+    {
+     "at": 800,
+     "screen": {
+      "rows": [
+       "$ ls"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": [
+      [
+       4,
+       0,
+       " "
+      ],
+      [
+       5,
+       0,
+       "ş"
+      ]
+     ]
+    },
+    {
+     "at": 860,
+     "screen": {
+      "rows": [
+       "$ ls ş"
+      ],
+      "cursor": [
+       6,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 2,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 910,
+     "screen": {
+      "rows": [
+       "$ ls ş"
+      ],
+      "cursor": [
+       6,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 4,
+      "complete": false
+     },
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "password-after-return",
+   "description": "Return loses trust. Nothing typed at the prompt is ever shown.",
+   "cols": 40,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "s",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "$ s"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "u",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "u"
+      ]
+     ]
+    },
+    {
+     "at": 320,
+     "type": "\r",
+     "n": 3,
+     "show": []
+    },
+    {
+     "at": 330,
+     "type": "h",
+     "n": 4,
+     "show": []
+    },
+    {
+     "at": 340,
+     "type": "u",
+     "n": 5,
+     "show": []
+    },
+    {
+     "at": 620,
+     "screen": {
+      "rows": [
+       "$ su"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 2,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 640,
+     "screen": {
+      "rows": [
+       "$ su",
+       "Password: "
+      ],
+      "cursor": [
+       10,
+       1
+      ],
+      "cursorVisible": true,
+      "echo": false,
+      "input": 3,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 700,
+     "type": "n",
+     "n": 6,
+     "show": []
+    },
+    {
+     "at": 1000,
+     "screen": {
+      "rows": [
+       "$ su",
+       "Password: "
+      ],
+      "cursor": [
+       10,
+       1
+      ],
+      "cursorVisible": true,
+      "echo": false,
+      "input": 6,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 1010,
+     "type": "t",
+     "n": 7,
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "password-drawn-by-a-program",
+   "description": "A program that draws its own field reports echo true. A key that shows a dot, or nothing, is a wrong guess.",
+   "cols": 40,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "Token: "
+      ],
+      "cursor": [
+       7,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "h",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 20,
+     "type": "u",
+     "n": 2,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "Token: *"
+      ],
+      "cursor": [
+       8,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "n",
+     "n": 3,
+     "show": []
+    },
+    {
+     "at": 600,
+     "screen": {
+      "rows": [
+       "Token: ***"
+      ],
+      "cursor": [
+       10,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 3,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 610,
+     "type": "t",
+     "n": 4,
+     "show": []
+    },
+    {
+     "at": 900,
+     "screen": {
+      "rows": [
+       "Token: ****"
+      ],
+      "cursor": [
+       11,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 4,
+      "complete": false
+     },
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "prompt-without-echo-while-trusted",
+   "description": "echo false removes what is shown already.",
+   "cols": 40,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "> "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "> a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "b",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 400,
+     "screen": {
+      "rows": [
+       "> a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": false,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 410,
+     "type": "c",
+     "n": 3,
+     "show": []
+    },
+    {
+     "at": 700,
+     "screen": {
+      "rows": [
+       "> a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 3,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 710,
+     "type": "d",
+     "n": 4,
+     "show": []
+    },
+    {
+     "at": 1000,
+     "screen": {
+      "rows": [
+       "> ad"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 4,
+      "complete": false
+     },
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "backspace-holds-and-keeps-trust",
+   "description": "No new guesses until the program answered Backspace, then they show again at once.",
+   "cols": 20,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "b",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 320,
+     "type": "",
+     "n": 3,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 330,
+     "type": "c",
+     "n": 4,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 600,
+     "screen": {
+      "rows": [
+       "$ ab"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 2,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 640,
+     "screen": {
+      "rows": [
+       "$ ac"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 4,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 650,
+     "type": "d",
+     "n": 5,
+     "show": [
+      [
+       4,
+       0,
+       "d"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "fast-network-shows-nothing",
+   "description": "Answers under 100 ms need no guess on the screen.",
+   "cols": 20,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 40,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 50,
+     "type": "b",
+     "n": 2,
+     "show": []
+    },
+    {
+     "at": 90,
+     "screen": {
+      "rows": [
+       "$ ab"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "cursor-moved-elsewhere",
+   "description": "The program moved the cursor: a guess that no longer stands there is removed.",
+   "cols": 20,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "b",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 400,
+     "screen": {
+      "rows": [
+       "done",
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       1
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 410,
+     "type": "c",
+     "n": 3,
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "hidden-cursor-waits",
+   "description": "A picture without a cursor says nothing about a guess, until input passes it.",
+   "cols": 20,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "b",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 400,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       0,
+       0
+      ],
+      "cursorVisible": false,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 500,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       0,
+       0
+      ],
+      "cursorVisible": false,
+      "echo": true,
+      "input": 2,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 510,
+     "type": "c",
+     "n": 3,
+     "show": []
+    }
+   ]
+  },
+  {
+   "name": "last-column-and-paste",
+   "description": "The last column would wrap, and several characters at once are not typing.",
+   "cols": 5,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "b",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 320,
+     "type": "c",
+     "n": 3,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 600,
+     "screen": {
+      "rows": [
+       "$ abc"
+      ],
+      "cursor": [
+       4,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 3,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 610,
+     "type": "xy",
+     "n": 4,
+     "show": []
+    },
+    {
+     "at": 900,
+     "screen": {
+      "rows": [
+       "$ abc",
+       "xy"
+      ],
+      "cursor": [
+       2,
+       1
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 4,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 910,
+     "type": "z",
+     "n": 5,
+     "show": []
+    },
+    {
+     "at": 1200,
+     "screen": {
+      "rows": [
+       "$ abc",
+       "xyz"
+      ],
+      "cursor": [
+       3,
+       1
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 5,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 1210,
+     "type": "!",
+     "n": 6,
+     "show": [
+      [
+       3,
+       1,
+       "!"
+      ]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "complete-screen-starts-over",
+   "description": "A complete screen, as after a new size, removes guesses and trust.",
+   "cols": 20,
+   "steps": [
+    {
+     "at": 0,
+     "screen": {
+      "rows": [
+       "$ "
+      ],
+      "cursor": [
+       2,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 0,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 0,
+     "type": "a",
+     "n": 1,
+     "show": []
+    },
+    {
+     "at": 300,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": false
+     },
+     "show": []
+    },
+    {
+     "at": 310,
+     "type": "b",
+     "n": 2,
+     "show": [
+      [
+       3,
+       0,
+       "b"
+      ]
+     ]
+    },
+    {
+     "at": 400,
+     "screen": {
+      "rows": [
+       "$ a"
+      ],
+      "cursor": [
+       3,
+       0
+      ],
+      "cursorVisible": true,
+      "echo": true,
+      "input": 1,
+      "complete": true
+     },
+     "show": []
+    },
+    {
+     "at": 410,
+     "type": "c",
+     "n": 3,
+     "show": []
+    }
+   ]
+  }
+ ]
+}

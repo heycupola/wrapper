@@ -850,6 +850,71 @@
           "t": "sessions.list",
           "id": 3
         }
+      },
+      {
+        "name": "session-open-screen",
+        "description": "Ask for a synchronized screen, holding none yet.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.open\",\"id\":2,\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":{\"seq\":0,\"size\":{\"cols\":52,\"rows\":34}}}",
+        "parsed": {
+          "t": "session.open",
+          "id": 2,
+          "sessionId": "4J8K2PQ7XYZA",
+          "screen": {
+            "seq": 0,
+            "size": {
+              "cols": 52,
+              "rows": 34
+            }
+          }
+        }
+      },
+      {
+        "name": "session-open-screen-resume",
+        "description": "Resume from screen 41; unknown fields inside screen are removed.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.open\",\"id\":2,\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":{\"seq\":41,\"later\":1}}",
+        "parsed": {
+          "t": "session.open",
+          "id": 2,
+          "sessionId": "4J8K2PQ7XYZA",
+          "screen": {
+            "seq": 41
+          }
+        }
+      },
+      {
+        "name": "session-ready-screen",
+        "description": "The session host supports a synchronized screen.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"session.ready\",\"id\":2,\"sessionId\":\"4J8K2PQ7XYZA\",\"access\":\"rw\",\"screen\":true}",
+        "parsed": {
+          "t": "session.ready",
+          "id": 2,
+          "sessionId": "4J8K2PQ7XYZA",
+          "access": "rw",
+          "screen": true
+        }
+      },
+      {
+        "name": "sessions-waiting",
+        "description": "A program that waits for a person.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"sessions\",\"sessions\":[{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\",\"shell\":\"claude\",\"cwd\":\"/Users/can/dev/fono\",\"createdAt\":\"2026-12-17T19:23:11.000Z\",\"access\":\"rw\",\"waiting\":true}]}",
+        "parsed": {
+          "t": "sessions",
+          "sessions": [
+            {
+              "id": "4J8K2PQ7XYZA",
+              "title": "claude",
+              "shell": "claude",
+              "cwd": "/Users/can/dev/fono",
+              "createdAt": "2026-12-17T19:23:11.000Z",
+              "access": "rw",
+              "waiting": true
+            }
+          ]
+        }
       }
     ],
     "invalid": [
@@ -985,6 +1050,34 @@
         "direction": "gateway-to-device",
         "json": "[]",
         "expect": "protocol-error"
+      },
+      {
+        "name": "session-open-screen-without-seq",
+        "description": "screen needs a seq.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.open\",\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":{}}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-open-screen-negative-seq",
+        "description": "seq counts from 0.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.open\",\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":{\"seq\":-1}}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-open-screen-not-an-object",
+        "description": "screen is an object in session.open.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.open\",\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":true}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-open-screen-without-columns",
+        "description": "A size needs both numbers, from 1.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.open\",\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":{\"seq\":0,\"size\":{\"cols\":0,\"rows\":34}}}",
+        "expect": "invalid-control"
       }
     ]
   },

@@ -43,6 +43,8 @@ pub const MAX_NAME_CHARS: usize = 64;
 pub const MAX_URI_LEN: usize = 2048;
 /// `data` of `input`, `output` and `signal`, in UTF-16 code units.
 pub const MAX_TERMINAL_DATA: usize = 65_536;
+/// Lines one `screen.history` may ask for.
+pub const MAX_HISTORY_LINES: u64 = 1000;
 pub const ERROR_CODES: [&str; 8] = [
     "bad_request",
     "invalid_code",
