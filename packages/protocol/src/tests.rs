@@ -21,7 +21,7 @@ fn primary() -> &'static Value {
 
 fn hex(value: &Value) -> Vec<u8> {
     let text = value.as_str().expect("hex string");
-    assert!(text.len() % 2 == 0);
+    assert!(text.len().is_multiple_of(2));
     (0..text.len())
         .step_by(2)
         .map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap())

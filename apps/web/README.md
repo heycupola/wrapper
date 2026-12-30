@@ -117,6 +117,29 @@ email, put a paragraph under the version's heading in `CHANGELOG.md`.
   from using up the account's daily emails.
 - `bun test` checks the functions against a stand-in for Resend.
 
+## Notification relay
+
+`api/push.ts` passes a sealed notification from someone's computer to Apple or
+Google, as [GATEWAY.md section 4.5](../../packages/protocol/GATEWAY.md)
+describes. It keeps nothing: no database, no log of tokens or sealed text. It
+can't read the text, because only the phone has the key.
+
+| Variable in Vercel | Value |
+| --- | --- |
+| `APNS_KEY` | The contents of the `.p8` key from the Apple Developer account, with Apple Push Notifications service enabled |
+| `APNS_KEY_ID` | That key's 10-character ID |
+| `APNS_TEAM_ID` | The team ID |
+| `APNS_TOPIC` | The app's bundle ID. Default: `sh.wrapper.mobile` |
+| `FCM_SERVICE_ACCOUNT` | The JSON of a Firebase service account that may send messages. Only for the Android app |
+
+- Without Apple's three values the relay answers `503` for an iPhone, and
+  without the service account for an Android phone. Computers drop the
+  notification and go on.
+- Add a rate limit rule for `/api/push` in Vercel's firewall, as for
+  `/api/subscribe`. A computer sends at most six a minute for each phone.
+- Replacing the Apple key needs no change on phones or computers.
+- `bun test` checks the function against stand-ins for both services.
+
 ## Local download preview
 
 After `cargo xtask checksums`, use `dist/` or set `DIST` to another directory

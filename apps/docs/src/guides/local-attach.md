@@ -101,9 +101,11 @@ make test; wrapper notify
 
 The host can show a desktop notification via `osascript` on macOS or
 `notify-send` on Linux. Wrapper skips bells within five seconds of host input
-and sends at most one notification every 30 seconds. It doesn't send a push
-notification to your phone. Start the session with `WRAPPER_NOTIFY=off` to
-disable desktop bell notifications.
+and sends at most one notification every 30 seconds. The bell alone doesn't
+reach your phone: that takes
+[`wrapper notify --state waiting`](ai-coding.md#get-a-notification-on-your-phone).
+Start the session with `WRAPPER_NOTIFY=off` to disable desktop bell
+notifications.
 
 ## Common problems
 

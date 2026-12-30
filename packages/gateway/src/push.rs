@@ -1,0 +1,111 @@
+//! Notifications for devices that are not connected (GATEWAY.md section 4.5).
+//! The gateway seals what the notification says with the device's key and
+//! hands it to a relay, which passes it to Apple or Google unread.
+
+use anyhow::{Context, Result, bail, ensure};
+use serde_json::json;
+use std::sync::Arc;
+use std::time::Duration;
+use tokio::sync::mpsc;
+use wrapper_protocol::seal_push;
+
+use crate::gateway::Shared;
+use crate::store::PushTarget;
+use crate::util::{b64, b64_32, log, random};
+
+const TIMEOUT: Duration = Duration::from_secs(10);
+
+/// One notification for one device.
+pub(crate) struct Job {
+    pub device_id: String,
+    pub target: PushTarget,
+    /// The JSON the device opens with its key.
+    pub text: String,
+}
+
+/// The relay, or an error that says why this address cannot be one.
+pub(crate) fn relay(url: &str) -> Result<reqwest::Url> {
+    let parsed = reqwest::Url::parse(url).context("the notification relay is not a URL")?;
+    let host = parsed.host_str().unwrap_or_default();
+    let local = matches!(host, "localhost" | "127.0.0.1" | "[::1]");
+    ensure!(
+        parsed.scheme() == "https" || (parsed.scheme() == "http" && local),
+        "the notification relay must use https"
+    );
+    ensure!(
+        parsed.username().is_empty() && parsed.password().is_none(),
+        "the notification relay must not carry a password"
+    );
+    Ok(parsed)
+}
+
+pub(crate) async fn run(
+    shared: Arc<Shared>,
+    url: reqwest::Url,
+    mut jobs: mpsc::UnboundedReceiver<Job>,
+) {
+    let client = match reqwest::Client::builder().timeout(TIMEOUT).build() {
+        Ok(client) => client,
+        Err(e) => {
+            log!(1; "notifications are unavailable: {e}");
+            return;
+        }
+    };
+    while let Some(job) = jobs.recv().await {
+        match send(&client, &url, &job).await {
+            Ok(Sent::Delivered) => log!(3; "notified {}", job.device_id),
+            Ok(Sent::Gone) => {
+                log!("{} no longer accepts notifications", job.device_id);
+                shared.forget_push(&job.device_id, &job.target);
+            }
+            Err(e) => log!("could not notify {}: {e:#}", job.device_id),
+        }
+    }
+}
+
+enum Sent {
+    Delivered,
+    /// The notification service no longer knows the token.
+    Gone,
+}
+
+async fn send(client: &reqwest::Client, url: &reqwest::Url, job: &Job) -> Result<Sent> {
+    let key = b64_32(&job.target.key).context("invalid key")?;
+    let sealed = seal_push(&key, &random::<12>(), job.text.as_bytes())?;
+    let mut body = json!({
+        "v": 1,
+        "service": job.target.service,
+        "token": job.target.token,
+        "data": b64(&sealed),
+    });
+    if job.target.sandbox {
+        body["sandbox"] = true.into();
+    }
+    let status = client.post(url.clone()).json(&body).send().await?.status();
+    match status.as_u16() {
+        200..=299 => Ok(Sent::Delivered),
+        410 => Ok(Sent::Gone),
+        code => bail!("the relay answered {code}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::relay;
+
+    #[test]
+    fn relay_addresses() {
+        assert!(relay("https://wrapper.sh/api/push").is_ok());
+        assert!(relay("http://127.0.0.1:8080/push").is_ok());
+        assert!(relay("http://localhost/push").is_ok());
+        for bad in [
+            "http://wrapper.sh/api/push",
+            "https://user:secret@wrapper.sh/api/push",
+            "ftp://wrapper.sh",
+            "wrapper.sh/api/push",
+            "",
+        ] {
+            assert!(relay(bad).is_err(), "{bad}");
+        }
+    }
+}

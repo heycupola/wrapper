@@ -131,6 +131,33 @@ pub(crate) struct DeviceRecord {
     pub token_hash: String,
     pub created_at: String,
     pub last_seen_at: Option<String>,
+    /// Where the device wants its notifications (section 4.5).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub push: Option<PushTarget>,
+}
+
+/// A device's notification token and the key that seals what it is sent.
+#[derive(Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub(crate) struct PushTarget {
+    pub service: String,
+    pub token: String,
+    pub key: String,
+    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
+    pub sandbox: bool,
+}
+
+impl PushTarget {
+    /// From a `push` object that `parse_control` accepted.
+    pub fn from_message(push: &Value) -> Option<PushTarget> {
+        let target: PushTarget = serde_json::from_value(push.clone()).ok()?;
+        target.valid().then_some(target)
+    }
+
+    fn valid(&self) -> bool {
+        wrapper_protocol::PUSH_SERVICES.contains(&&*self.service)
+            && (1..=wrapper_protocol::MAX_PUSH_TOKEN).contains(&self.token.len())
+            && b64_32(&self.key).is_some()
+    }
 }
 
 impl DeviceRecord {
@@ -145,6 +172,7 @@ impl DeviceRecord {
                 .all(|b| b.is_ascii_digit() || (b'a'..=b'f').contains(&b))
             && (1..=64).contains(&self.created_at.len())
             && self.last_seen_at.as_ref().is_none_or(|s| s.len() <= 64)
+            && self.push.as_ref().is_none_or(PushTarget::valid)
     }
 
     pub fn info(&self, channels: usize) -> DeviceInfo {
@@ -156,6 +184,7 @@ impl DeviceRecord {
             created_at: self.created_at.clone(),
             last_seen_at: self.last_seen_at.clone(),
             channels,
+            push: self.push.is_some(),
         }
     }
 }
@@ -278,6 +307,7 @@ impl DeviceStore {
             token_hash: sha256_hex(&token),
             created_at: now.clone(),
             last_seen_at: Some(now),
+            push: None,
         };
         self.devices.push(record.clone());
         if let Err(e) = self.save() {
@@ -324,6 +354,24 @@ impl DeviceStore {
         let record = self.devices.remove(index);
         self.persisted.remove(id);
         Some((record.token_hash, self.save()))
+    }
+
+    /// `false` when there is no such device. The old value stays when the write fails.
+    pub fn set_push(&mut self, id: &str, push: Option<PushTarget>) -> Result<bool> {
+        let Some(record) = self.devices.iter_mut().find(|d| d.id == id) else {
+            return Ok(false);
+        };
+        if record.push == push {
+            return Ok(true);
+        }
+        let previous = std::mem::replace(&mut record.push, push);
+        if let Err(e) = self.save() {
+            if let Some(record) = self.devices.iter_mut().find(|d| d.id == id) {
+                record.push = previous;
+            }
+            return Err(e);
+        }
+        Ok(true)
     }
 
     pub fn rename(&mut self, id: &str, name: &str) -> Result<bool> {

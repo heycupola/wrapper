@@ -12,6 +12,7 @@ mod daemon;
 mod gateway;
 mod outbox;
 mod pairing;
+mod push;
 mod registry;
 mod store;
 #[cfg(test)]
@@ -42,6 +43,8 @@ pub struct GatewayOptions {
     /// Resolve an installed helper in PATH or the given data_dir, never download.
     pub cloudflared: fn(&Path) -> Result<Option<PathBuf>>,
     pub idle_timeout: Duration,
+    /// Where notifications for devices go (section 4.5). `None` turns them off.
+    pub push_relay: Option<String>,
 }
 
 #[derive(Deserialize, Serialize)]

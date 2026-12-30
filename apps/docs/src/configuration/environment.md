@@ -66,6 +66,7 @@ prompt while keeping direct connections:
 | --- | --- | --- |
 | `prefix` | `ctrl+\` | A [control key](#keybinding-prefix) |
 | `remote` | `ask` | `ask` on the first interactive share, `off` for direct paths only, or `tunnel` |
+| `push` | `on` | `off` sends no [notifications](../guides/ai-coding.md#get-a-notification-on-your-phone) from this computer. An `https://` address uses your own relay |
 | `gateway.port` | `9727` | An integer from 1 to 65535 |
 | `gateway.bind` | `0.0.0.0` | The IP address to listen on |
 | `gateway.hosts` | `[]` | Extra `ws://` or `wss://` addresses to offer devices |
@@ -114,6 +115,7 @@ that starts the gateway.
 | `WRAPPER_PREFIX` | Changes the shortcut prefix for this host or attached terminal. |
 | `WRAPPER_HUD` | `off` disables Wrapper's terminal title updates. Default: on. |
 | `WRAPPER_NOTIFY` | `off` disables the host's desktop [doorbell](../guides/local-attach.md#doorbell). Default: on. |
+| `WRAPPER_PUSH` | Overrides `push`: `off`, `on`, or the address of another relay. |
 | `WRAPPER_LOG` | Gateway level: `off`, `error`, `warn` (default), `info`, or `debug`. |
 | `WRAPPER_LOG_FILE` | Custom path for the gateway and `wrapper logs`. Use a private file in an existing directory. |
 | `WRAPPER_DISABLE` | Set to `1` before shell startup to skip [automatic wrapping](../guides/installation.md#optional-wrap-every-new-terminal). |

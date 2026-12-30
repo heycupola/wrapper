@@ -29,7 +29,12 @@ pub struct Config {
     prefix: Option<String>,
     pub remote: Remote,
     pub gateway: Gateway,
+    /// `"off"`, `"on"`, or the address of another notification relay.
+    push: Option<String>,
 }
+
+/// Takes sealed notifications to Apple and Google (GATEWAY.md section 4.5).
+pub const PUSH_RELAY: &str = "https://wrapper.sh/api/push";
 
 impl Config {
     pub fn load(paths: &Paths) -> Result<Self> {
@@ -66,6 +71,14 @@ impl Config {
         Ok(port)
     }
 
+    /// Where the gateway sends notifications, or `None` when they are off.
+    /// `WRAPPER_PUSH` wins over `push` in `config.json`. A development
+    /// gateway sends none unless it is given a relay.
+    pub fn push_relay(&self, dev: bool) -> Option<String> {
+        let chosen = env::var("WRAPPER_PUSH").ok().or_else(|| self.push.clone());
+        push_relay(chosen.as_deref(), dev)
+    }
+
     pub fn prefix(&self) -> u8 {
         let raw = env::var("WRAPPER_PREFIX").ok();
         raw.as_deref()
@@ -83,6 +96,17 @@ pub fn toggle(key: &str) -> bool {
             .as_str(),
         "0" | "false" | "off"
     )
+}
+
+fn push_relay(chosen: Option<&str>, dev: bool) -> Option<String> {
+    match chosen.map(str::trim) {
+        Some(value) if matches!(&*value.to_ascii_lowercase(), "off" | "0" | "false") => None,
+        Some(value) if matches!(&*value.to_ascii_lowercase(), "on" | "1" | "true") => {
+            Some(PUSH_RELAY.to_owned())
+        }
+        Some(value) if !value.is_empty() => Some(value.to_owned()),
+        _ => (!dev).then(|| PUSH_RELAY.to_owned()),
+    }
 }
 
 pub fn hostname() -> String {
@@ -130,6 +154,20 @@ mod tests {
             assert_eq!(parse_prefix(s), None);
         }
         assert_eq!(parse_prefix(r"ctrl+\"), Some(28));
+    }
+
+    #[test]
+    fn notifications_are_on_unless_turned_off() {
+        assert_eq!(push_relay(None, false).as_deref(), Some(PUSH_RELAY));
+        assert_eq!(push_relay(Some("on"), true).as_deref(), Some(PUSH_RELAY));
+        assert_eq!(push_relay(None, true), None);
+        for off in ["off", "OFF", "0", "false"] {
+            assert_eq!(push_relay(Some(off), false), None);
+        }
+        assert_eq!(
+            push_relay(Some("https://relay.example/push"), true).as_deref(),
+            Some("https://relay.example/push")
+        );
     }
 
     #[test]

@@ -32,7 +32,8 @@ Control, Codex in the ChatGPT app, T3 Code, and SSH or Mosh with tmux.
 
 Wrapper is one Rust binary. Pair a device with a QR code or private link.
 There is no Wrapper account and no telemetry. Terminal traffic between a
-paired device and the host is encrypted end to end.
+paired device and the host is encrypted end to end and never passes through a
+server of ours.
 
 ## Install
 
@@ -59,7 +60,7 @@ cargo install --locked --path apps/cli
 
 See [Installation](./apps/docs/src/guides/installation.md) for release
 archives, standalone APT and DNF packages, and installer requirements.
-`wrapper --help` lists `pair`, `devices`, and `gateway`.
+`wrapper --help` lists `pair`, `devices`, `setup`, and `gateway`.
 
 ## Use
 
@@ -93,6 +94,10 @@ sharing or `s` to share again. Exiting the shell ends the session for everyone.
 
 - **One program:** `wrapper share -- claude` or `wrapper share -- codex`
   ends the session when the [agent](./apps/docs/src/guides/ai-coding.md) exits.
+- **A waiting agent:** run `wrapper setup claude` once. The session list then
+  shows which Claude Code session needs you, and a phone can get a
+  [notification](./apps/docs/src/guides/ai-coding.md#get-a-notification-on-your-phone)
+  that only it can read.
 - **One computer:** `wrapper run -- sh` starts a local shell. Run
   `wrapper attach` in a [second terminal](./apps/docs/src/guides/local-attach.md).
 - **A guest:** use [`wrapper pair --view-only`](./apps/docs/src/guides/devices.md)

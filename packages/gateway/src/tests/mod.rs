@@ -6,6 +6,7 @@ mod channel;
 mod control;
 mod fixtures;
 mod lifecycle;
+mod push;
 mod tunnel;
 
 use anyhow::Result;
@@ -53,6 +54,7 @@ pub(crate) fn options(dir: &Path) -> GatewayOptions {
         tunnel_enabled: false,
         cloudflared: |_| Ok(None),
         idle_timeout: Duration::from_secs(3600),
+        push_relay: None,
     }
 }
 

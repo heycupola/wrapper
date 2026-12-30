@@ -48,7 +48,7 @@ fn case_names_are_unique() {
 fn control_messages_parse_and_strip_unknown_fields() {
     let fixture = load("gateway-v1.json");
     let valid = list(&fixture["controlMessages"]["valid"]);
-    assert_eq!(valid.len(), 28);
+    assert_eq!(valid.len(), 32);
     for case in valid {
         let value = json(str_of(case, "json"));
         assert_eq!(
@@ -65,7 +65,7 @@ fn control_messages_parse_and_strip_unknown_fields() {
 fn control_messages_rejected() {
     let fixture = load("gateway-v1.json");
     let invalid = list(&fixture["controlMessages"]["invalid"]);
-    assert_eq!(invalid.len(), 23);
+    assert_eq!(invalid.len(), 27);
     for case in invalid {
         let name = str_of(case, "name");
         let value = json(str_of(case, "json"));
@@ -188,4 +188,46 @@ fn legacy_wire_fixtures() {
             serde_json::from_str::<Value>(str_of(case, "wire")).is_ok_and(|v| valid_frame(&v));
         assert!(!valid, "{name}");
     }
+}
+
+fn hex<const N: usize>(text: &str) -> [u8; N] {
+    let bytes: Vec<u8> = (0..text.len())
+        .step_by(2)
+        .map(|i| u8::from_str_radix(&text[i..i + 2], 16).unwrap())
+        .collect();
+    bytes.try_into().expect("length")
+}
+
+#[test]
+fn notifications_seal_and_open() {
+    use wrapper_protocol::{MAX_PUSH_SEALED, PUSH_AAD, open_push, seal_push};
+    let fixture = load("push-v1.json");
+    assert_eq!(str_of(&fixture, "associatedDataUtf8").as_bytes(), PUSH_AAD);
+    assert_eq!(fixture["maxSealedBytes"], MAX_PUSH_SEALED);
+    let sealed = list(&fixture["sealed"]);
+    assert_eq!(sealed.len(), 3);
+    for case in sealed {
+        let name = str_of(case, "name");
+        let key = hex::<32>(str_of(case, "key"));
+        assert_eq!(URL_SAFE_NO_PAD.encode(key), str_of(case, "keyBase64Url"));
+        let text = str_of(case, "plaintextUtf8").as_bytes();
+        let bytes = seal_push(&key, &hex::<12>(str_of(case, "nonce")), text).unwrap();
+        assert_eq!(
+            URL_SAFE_NO_PAD.encode(&bytes),
+            str_of(case, "sealedBase64Url"),
+            "{name}"
+        );
+        assert_eq!(open_push(&key, &bytes).as_deref(), Some(text), "{name}");
+    }
+    let rejected = list(&fixture["rejected"]);
+    assert_eq!(rejected.len(), 6);
+    for case in rejected {
+        let bytes = URL_SAFE_NO_PAD
+            .decode(str_of(case, "sealedBase64Url"))
+            .unwrap();
+        let key = hex::<32>(str_of(case, "key"));
+        assert_eq!(open_push(&key, &bytes), None, "{}", case["name"]);
+    }
+    assert!(seal_push(&[0; 32], &[0; 12], &[b'x'; 997]).is_err());
+    assert!(seal_push(&[0; 32], &[0; 12], &[b'x'; 996]).is_ok());
 }

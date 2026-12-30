@@ -1,7 +1,7 @@
 ---
 title: "Use Claude Code from your phone"
 description: "Run Claude Code on your computer and answer its prompts from an iPhone or iPad. One command, one QR code, and the same live terminal on both screens."
-updated: 2026-12-23
+updated: 2026-12-30
 guide: true
 ---
 
@@ -98,8 +98,12 @@ latest conversation there.
 
 ### Does Wrapper notify me when Claude Code needs an answer?
 
-Not on the phone. The computer can show a desktop
-notification when a program rings the terminal bell.
+Yes, from v0.6.0 on the computer and version 0.4.0 of the app. Run
+`wrapper setup claude` once on the computer and turn on **Notifications** in
+the app's settings. The phone then hears when Claude Code asks for permission
+or has waited a while for you.
+[The guide](https://docs.wrapper.sh/guides/ai-coding.html#get-a-notification-on-your-phone)
+has the steps and what the notification contains.
 
 ### What happens if I close the viewer?
 

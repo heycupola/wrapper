@@ -9,6 +9,8 @@ publish.workspace = true
 [dependencies]
 anyhow.workspace = true
 base64.workspace = true
+# Sealed notifications (GATEWAY.md section 4.5). The same crate snow uses.
+chacha20poly1305 = { version = "0.11", default-features = false, features = ["alloc"] }
 # Key order is part of the byte-exact fixtures: `encode` must emit objects in insertion order.
 serde_json = { workspace = true, features = ["preserve_order"] }
 snow.workspace = true

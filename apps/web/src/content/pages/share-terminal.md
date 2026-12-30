@@ -1,7 +1,7 @@
 ---
 title: "Share a live terminal session"
-description: "Let another person or device join a live terminal session on macOS, Linux or WSL 2. Watch-only guests, end-to-end encryption and no account or relay server."
-updated: 2026-12-23
+description: "Let another person or device join a live terminal session on macOS, Linux or WSL 2. Watch-only guests, end-to-end encryption and no account."
+updated: 2026-12-30
 guide: true
 ---
 
@@ -73,8 +73,9 @@ control the same shell.
 ## How the connection works
 
 Devices connect to your computer over the local network, a VPN such as
-Tailscale or an optional Cloudflare quick tunnel. Wrapper has no relay server
-and no accounts. Terminal traffic is end-to-end encrypted on every path, and a
+Tailscale or an optional Cloudflare quick tunnel. Wrapper has no accounts, and
+the terminal never passes through a server of ours. Terminal traffic is
+end-to-end encrypted on every path, and a
 device proves itself with a credential it received when you paired it. Read
 [security and privacy](https://docs.wrapper.sh/configuration/security.html)
 for what each side can see.

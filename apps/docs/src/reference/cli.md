@@ -80,11 +80,16 @@ From v0.5.0 on, a program can also say that it waits for you:
 
 - `wrapper notify --state waiting` marks the session. Version 0.3.0 of the
   mobile app shows **Waiting for you** in the list, and `wrapper status --json` has
-  `"waiting": true`.
+  `"waiting": true`. From v0.6.0 on, a phone that asked for
+  [notifications](../guides/ai-coding.md#get-a-notification-on-your-phone)
+  and isn't connected gets one.
 - `wrapper notify --state working` takes the mark away. So does typing into
   the session.
 
-[Set it up for Claude Code](../guides/ai-coding.md#see-which-agent-waits).
+From v0.6.0 on, `wrapper setup claude` adds the two hooks that call these to
+Claude Code's `settings.json`, and `wrapper setup claude --remove` takes them
+out. Nothing else in that file changes. See
+[which agent waits](../guides/ai-coding.md#see-which-agent-waits).
 
 ## Pairing and devices
 
@@ -95,7 +100,7 @@ Run these commands in a private terminal on the **host**.
 | `wrapper pair` | Show a one-use QR code and link for an owner. Wait up to five minutes. |
 | `wrapper pair --view-only` | Pair a viewer instead of an owner. |
 | `wrapper pair --uri-only` | Print only the private link to stdout and still wait for pairing. Can combine with `--view-only`. |
-| `wrapper devices` | List device IDs, names, platforms, roles, connection state, and last use. |
+| `wrapper devices` | List device IDs, names, platforms, roles, connection state, and last use. `notifications` marks a device that asked for them. |
 | `wrapper devices revoke <id>` | Disconnect and remove the device with this `dev_…` ID. `-y` or `--yes` skips confirmation. |
 
 Pairing doesn't share a session. It grants a device access to **all**

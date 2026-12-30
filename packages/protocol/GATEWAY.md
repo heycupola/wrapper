@@ -7,8 +7,10 @@ commit message.
 
 ## 1. Model
 
-Wrapper has no accounts and no hosted services. The user's machine is the
-server.
+Wrapper has no accounts. The user's machine is the server, and terminal
+content travels only between it and a paired device. One hosted service
+exists: a relay that passes sealed notifications to Apple and Google
+(section 4.5). It is optional, stores nothing and cannot read them.
 
 | Term         | Meaning                                                                                          |
 | ------------ | ------------------------------------------------------------------------------------------------ |
@@ -26,8 +28,9 @@ Rules that never bend:
 - Every byte between a device and the gateway is end-to-end encrypted with
   Noise (section 3). The network path (LAN, VPN, or a third-party tunnel) is
   untrusted and sees only ciphertext.
-- The gateway stores no terminal content. It keeps a static key pair and a list
-  of device token hashes.
+- The gateway stores no terminal content. It keeps a static key pair, a list
+  of device token hashes and, for a device that asked for notifications, where
+  to send them.
 
 ## 2. Transport
 
@@ -235,7 +238,7 @@ If the session is unknown or not shared the gateway replies `error` with
 | `revoked`        | Device was revoked                                  |
 | `rate_limited`   | Too many attempts                                   |
 | `not_found`      | Session unknown or not shared                       |
-| `forbidden`      | Action not allowed for this role                    |
+| `forbidden`      | Action not allowed for this role or this computer   |
 
 `unknown_device` covers both an unknown id and a wrong token so the two cannot
 be told apart.
@@ -244,6 +247,83 @@ Liveness: the gateway also sends WebSocket ping frames on idle channels and
 closes a channel from which it has received nothing, not even a WebSocket
 pong, for 60 seconds. Standard WebSocket clients answer pings automatically,
 so a device does not have to send `ping` just to stay connected.
+
+### 4.5 Notifications
+
+A device that is not connected cannot see `waiting` (4.2). It can ask the
+gateway to send it a notification instead. This is the only part of Wrapper
+that uses a server which the user does not run.
+
+```jsonc
+// device → gateway: on, or with a new token or key
+{ "t": "push.set", "id": 3, "push": { "service": "apns", "token": "<from the service>", "key": "<43 chars>", "sandbox": true } }
+// device → gateway: off
+{ "t": "push.set", "id": 4 }
+// gateway → device
+{ "t": "push.ok", "id": 3 }
+```
+
+| Field     | Value                                                                                         |
+| --------- | --------------------------------------------------------------------------------------------- |
+| `service` | `"apns"` (Apple) or `"fcm"` (Google).                                                         |
+| `token`   | What that service gave the app: 1 to 1024 characters from `A-Z a-z 0-9 - _ : .`               |
+| `key`     | 32 random bytes that the device makes for this gateway, in the form of a device token (4.1).  |
+| `sandbox` | Optional. `true` for an app build that uses Apple's development service.                      |
+
+- The device sends `push.set` after the person allowed notifications, and again
+  whenever the service gives it a new token. It keeps `key` with the gateway's
+  other credentials and makes a new one only when it pairs again.
+- The gateway keeps one `push` per device and replaces it. Revoking the device
+  removes it. An owner and a viewer may both ask.
+- When notifications are turned off on the computer, `push.set` with `push` is
+  answered with `error` `forbidden`. Without `push` it always succeeds.
+
+**When.** A shared session's `waiting` turns `true`. Every device with a `push`
+and no open channel gets one notification for it. A device gets at most 6 a
+minute; the rest are dropped.
+
+**What.** The gateway seals this JSON for each device:
+
+```jsonc
+{ "v": 1, "state": "waiting",
+  "gateway": { "id": "gw_...", "name": "cans-macbook" },
+  "session": { "id": "4J8K2PQ7XYZA", "title": "claude" } }
+```
+
+`title` is as in 4.2, cut to 128 UTF-16 units, and empty when the text would not
+fit. Sealing is ChaCha20-Poly1305 (RFC 8439) with the device's `key`, a random
+12-byte nonce and the 14 ASCII bytes `wrapper-push/1` as associated data. The
+sealed value is `nonce || ciphertext || tag`, at most 1024 bytes.
+
+**How.** The gateway sends one HTTPS request per device to the relay:
+
+```jsonc
+// POST https://wrapper.sh/api/push
+{ "v": 1, "service": "apns", "token": "<from the service>", "sandbox": true, "data": "<sealed, base64url, no padding>" }
+```
+
+| Reply | Meaning                                                             |
+| ----- | ------------------------------------------------------------------- |
+| `204` | Handed to the service.                                              |
+| `400` | Not a valid request.                                                |
+| `410` | The service no longer knows the token. The gateway forgets `push`.  |
+| `429` | Too many. The gateway drops this one.                               |
+| `502` | The service did not take it.                                        |
+| `503` | The relay is not set up for this service.                           |
+
+The gateway does not retry. The relay sees a service token and bytes it cannot
+read; it keeps neither. It hands the service a notification with a general
+text, "An agent is waiting for you.", and `data`. The app opens `data` with
+`key` and shows the computer and the session instead. If it cannot, the general
+text stays.
+
+On Apple's service the notification carries `"mutable-content": 1` and `data`
+as the custom key `w`. On Google's it is a data message with the key `w`.
+
+The relay's address is `push` in `config.json`, or `WRAPPER_PUSH`: `"off"`
+turns notifications off on this computer, and an `https://` address chooses
+another relay. A development gateway (section 2) sends none unless it is given
+one.
 
 ## 5. Session frames
 
@@ -484,7 +564,8 @@ list and pairs again only if the stored credential is rejected.
   its SHA-256 (lowercase hex of the hash of the token's 43 ASCII characters)
   and compares in constant time.
 - `<config>/gateway/devices.json`, mode `0600`:
-  `{ "version": 1, "devices": [{ "id", "name", "platform", "role", "tokenHash", "createdAt", "lastSeenAt" }] }`
+  `{ "version": 1, "devices": [{ "id", "name", "platform", "role", "tokenHash", "createdAt", "lastSeenAt", "push"? }] }`.
+  `push` is the object of section 4.5.
 - `<config>/gateway/identity.json`, mode `0600`:
   `{ "version": 1, "gatewayId", "name", "privateKey", "publicKey", "createdAt" }`
   with keys as base64url. Created on first start and never rotated implicitly.
@@ -565,6 +646,7 @@ every extra attempt counts against the window's wrong-code limit.
 | `wrapper remote remove <name>`          | Forget a paired computer. Its gateway keeps the device until it is revoked there.         |
 | `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
 | `wrapper notify [--state <state>]`      | Ring the doorbell. With `waiting` or `working`, also set `waiting` in section 4.2.        |
+| `wrapper setup claude [--remove]`       | Add or remove the two Claude Code hooks that call `wrapper notify --state`.               |
 
 `Ctrl+\` `s`, `u`, `w`, `?` keep their meaning: share, unshare, toggle guest
 typing, status. Removed: `wrapper auth *`, `wrapper telemetry *`,
@@ -588,6 +670,9 @@ implementations:
 - fragmentation cases, including a logical message that spans three fragments;
 - every control message in section 4;
 - pairing URIs with their parsed form, plus URIs that must be rejected.
+
+`fixtures/push-v1.json` holds sealed notifications (section 4.5) with their
+keys and nonces, and values that must not open.
 
 Two more files cover sections 5.2 and 5.3:
 
@@ -632,7 +717,7 @@ The CLI is its only client.
 | `POST /v1/pairing`                     | `{ "role"?: "owner" \| "viewer" }` | `{ windowId, role, code, formattedCode, uri, expiresAt, addresses }`. Cancels any open window. `409 no_addresses` when the address list is empty.                                                                                                               |
 | `GET /v1/pairing/<windowId>[?wait=ms]` |                                    | `{ "status": { "state": "open", "expiresAt" } }`, or `paired` (with `deviceId`), `expired`, `cancelled`, `invalidated`. With `wait`, holds the request until the state leaves `open` or the wait ends (at most 60000 ms; at most 16 waits at once, then `429`). |
 | `DELETE /v1/pairing/<windowId>`        |                                    | `{ "ok": true }`; `404` if that window is not open.                                                                                                                                                                                                             |
-| `GET /v1/devices`                      |                                    | `{ "devices": [{ id, name, platform, role, createdAt, lastSeenAt, channels }] }`. Never includes token hashes.                                                                                                                                                  |
+| `GET /v1/devices`                      |                                    | `{ "devices": [{ id, name, platform, role, createdAt, lastSeenAt, channels, push }] }`. `push` is `true` when the device asked for notifications. Never includes token hashes, notification tokens or keys.                                                                                                                                                  |
 | `PATCH /v1/devices/<id>`               | `{ "name" }`                       | `{ "ok": true }`. Name rules as in 4.1.                                                                                                                                                                                                                         |
 | `DELETE /v1/devices/<id>`              |                                    | `{ "ok": true }`. Revokes it and closes its channels with `4012`.                                                                                                                                                                                               |
 | `GET /v1/tunnel`                       |                                    | `{ "tunnel": { status, url, error, enabled } }`                                                                                                                                                                                                                 |

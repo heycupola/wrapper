@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated: 2026-12-29
+updated: 2026-12-30
 ---
 
 Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
@@ -10,8 +10,10 @@ describe [Wrapper Classic](/classic/) or the earlier sign-in beta. Your computer
 gateway. We do not operate a server that receives your sessions, and we do not
 collect app usage analytics or advertising identifiers. We do receive
 subscription records, as described under
-[Downloads and support](#downloads-and-support), and your email address if you
-sign up for [news by email](#news-by-email).
+[Downloads and support](#downloads-and-support), your email address if you
+sign up for [news by email](#news-by-email), and, if you turn on
+[notifications](#notifications), sealed notifications that we pass on and do
+not keep.
 
 ## This website
 
@@ -83,6 +85,26 @@ network such as Tailscale, or via a tunnel you enable. Wrapper encrypts
 terminal content between the device and the gateway on all these paths.
 Network operators may see connection metadata. Your VPN provider's policies
 apply if you use one.
+
+## Notifications
+
+Notifications are off until you turn them on in the iOS viewer. When a program
+on your computer says that it waits for you, your computer then sends a request
+to a relay that we run at `wrapper.sh`, and the relay passes it to Apple's
+notification service, which delivers it to your phone.
+
+The request contains the notification token that Apple gave the app on your
+phone, and a short text that your computer sealed with a key only your phone
+has: the computer's name and the session's title. We cannot read that text, and
+neither can Apple. The relay does not store the token, the sealed text or a
+record of the request. Our hosting provider may keep standard request logs with
+your computer's IP address and the time, as it does for this website.
+
+Your computer keeps the token and the key in its private files until you revoke
+the phone, turn notifications off in the app, or delete those files. To send no
+notifications from a computer, set `"push": "off"` in its settings. Apple
+handles the notification under
+[its own privacy policy](https://www.apple.com/legal/privacy/).
 
 ## Optional Cloudflare tunnel
 

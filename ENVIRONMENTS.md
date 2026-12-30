@@ -1,8 +1,11 @@
 # Environments
 
-Wrapper has no hosted backend and no database. The one hosted service is the
-website's [mailing list](apps/web/README.md#mailing-list): three functions and
-one secret, `RESEND_API_KEY`, in Vercel. "Environment" means two things here: how one `wrapper`
+Wrapper has no hosted backend and no database. The website has two hosted
+services, both functions in Vercel. The
+[mailing list](apps/web/README.md#mailing-list) is three functions and one
+secret, `RESEND_API_KEY`. The
+[notification relay](apps/web/README.md#notification-relay) is one function
+with Apple's and Google's keys. It stores nothing. "Environment" means two things here: how one `wrapper`
 binary separates normal use from development, and which static artifacts the
 project publishes.
 
@@ -39,7 +42,7 @@ Release targets: `darwin-arm64`, `darwin-x86_64`, `linux-arm64`,
 
 The website and the documentation are static files. They build without
 environment variables or analytics, and any static file host can serve them. Only
-the mailing list needs Vercel. Rebuild the website when either installer changes. Use the
+the mailing list and the notification relay need Vercel. Rebuild the website when either installer changes. Use the
 [preview target](apps/web/README.md#local-download-preview) only for local
 testing; its output includes unsigned binaries and a copy of the docs.
 

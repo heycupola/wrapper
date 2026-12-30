@@ -25,6 +25,7 @@ pub async fn run(paths: &Paths) -> Result<()> {
         cfg.gateway.bind.unwrap_or(Ipv4Addr::UNSPECIFIED.into()),
         cfg.port(paths.dev)?,
     );
+    let push_relay = cfg.push_relay(paths.dev);
     wrapper_gateway::run(GatewayOptions {
         state_dir: paths.state.clone(),
         data_dir: paths.config.join("gateway"),
@@ -34,6 +35,7 @@ pub async fn run(paths: &Paths) -> Result<()> {
         tunnel_enabled: cfg.remote == Remote::Tunnel,
         cloudflared: tunnel::installed,
         idle_timeout: Duration::from_secs(60),
+        push_relay,
     })
     .await
 }
@@ -311,8 +313,9 @@ pub async fn devices(paths: &Paths, revoke: Option<&str>, yes: bool, json: bool)
             } else {
                 "connected"
             };
+            let push = if device.push { " · notifications" } else { "" };
             println!(
-                "{}  {}  {} · {} · {online} · last seen {}",
+                "{}  {}  {} · {} · {online}{push} · last seen {}",
                 device.id,
                 ui::label(&device.name),
                 device.platform,

@@ -103,6 +103,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Ein Terminal bei schlechtem Netz nutzen",
       },
       {
+        title: "Meldet sich mein Telefon, wenn ein Agent mich braucht?",
+        answer:
+          "Ja. Führe auf deinem Computer wrapper setup claude aus und schalte in der App die Mitteilungen ein. Wenn Claude Code auf dich wartet, nennt dein Telefon den Computer und die Sitzung. Die Mitteilung wird auf deinem Computer versiegelt, sodass das Relay, das sie an Apple weitergibt, sie nicht lesen kann. Dafür brauchst du Wrapper 0.6.0 und Version 0.4.0 der App für iPhone und iPad.",
+        link: "Mitteilungen einrichten",
+      },
+      {
         title: "Was passiert, wenn ich den Betrachter schließe?",
         answer:
           "Ihr Befehl läuft auf Ihrem Computer weiter. Öffnen Sie den Betrachter erneut, um sich wieder zu verbinden. Wenn Sie die Shell auf dem Computer beenden, endet die Sitzung.",
@@ -316,6 +322,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         answer:
           "Votre appareil saute les anciens affichages et montre l’écran actuel. Si la connexion est coupée, il se reconnecte et votre commande continue. Les deux ordinateurs ont besoin de Wrapper 0.5.0. L’app pour iPhone et iPad le fait à partir de la version 0.3.0.",
         link: "Utiliser un terminal sur un mauvais réseau",
+      },
+      {
+        title: "Mon téléphone me prévient-il quand un agent a besoin de moi ?",
+        answer:
+          "Oui. Lancez wrapper setup claude sur votre ordinateur et activez les notifications dans l’app. Quand Claude Code vous attend, votre téléphone indique l’ordinateur et la session. La notification est scellée sur votre ordinateur : le relais qui la transmet à Apple ne peut pas la lire. Il faut Wrapper 0.6.0 et la version 0.4.0 de l’app pour iPhone et iPad.",
+        link: "Configurer les notifications",
       },
       {
         title: "Que se passe-t-il si je ferme le visualiseur ?",
@@ -533,6 +545,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Usar un terminal con mala conexión",
       },
       {
+        title: "¿Me avisa el teléfono cuando un agente me necesita?",
+        answer:
+          "Sí. Ejecuta wrapper setup claude en tu ordenador y activa las notificaciones en la app. Cuando Claude Code te espera, el teléfono indica el ordenador y la sesión. La notificación se sella en tu ordenador, así que el relé que la pasa a Apple no puede leerla. Necesitas Wrapper 0.6.0 y la versión 0.4.0 de la app para iPhone y iPad.",
+        link: "Configurar las notificaciones",
+      },
+      {
         title: "¿Qué ocurre si cierro el visor?",
         answer:
           "Tu comando sigue en marcha en tu ordenador. Vuelve a abrir el visor para reconectar. Si sales del shell en el ordenador, la sesión termina.",
@@ -746,6 +764,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         answer:
           "Il tuo dispositivo salta le schermate vecchie e mostra quella attuale. Se la connessione cade, si ricollega e il comando continua a funzionare. Su entrambi i computer serve Wrapper 0.5.0. L’app per iPhone e iPad lo fa dalla versione 0.3.0.",
         link: "Usare un terminale con una rete scadente",
+      },
+      {
+        title: "Il telefono mi avvisa quando un agente ha bisogno di me?",
+        answer:
+          "Sì. Esegui wrapper setup claude sul computer e attiva le notifiche nell’app. Quando Claude Code ti aspetta, il telefono indica il computer e la sessione. La notifica viene sigillata sul tuo computer, quindi il relay che la passa ad Apple non può leggerla. Servono Wrapper 0.6.0 e la versione 0.4.0 dell’app per iPhone e iPad.",
+        link: "Configura le notifiche",
       },
       {
         title: "Cosa succede se chiudo il visualizzatore?",
@@ -963,6 +987,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Een terminal gebruiken op een slecht netwerk",
       },
       {
+        title: "Laat mijn telefoon het weten als een agent me nodig heeft?",
+        answer:
+          "Ja. Voer wrapper setup claude uit op je computer en zet meldingen aan in de app. Als Claude Code op je wacht, noemt je telefoon de computer en de sessie. De melding wordt op je computer verzegeld, dus de relay die haar aan Apple doorgeeft kan haar niet lezen. Hiervoor heb je Wrapper 0.6.0 en versie 0.4.0 van de app voor iPhone en iPad nodig.",
+        link: "Meldingen instellen",
+      },
+      {
         title: "Wat gebeurt er als ik de weergave sluit?",
         answer:
           "Je commando blijft draaien op je computer. Open de weergave opnieuw om opnieuw te verbinden. Als je de shell op de computer afsluit, eindigt de sessie.",
@@ -1176,6 +1206,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         answer:
           "Seu dispositivo pula as telas antigas e mostra a atual. Se a conexão cair, ele se reconecta e seu comando continua rodando. Os dois computadores precisam do Wrapper 0.5.0. O app para iPhone e iPad faz isso a partir da versão 0.3.0.",
         link: "Usar um terminal em uma rede ruim",
+      },
+      {
+        title: "Meu telefone avisa quando um agente precisa de mim?",
+        answer:
+          "Sim. Execute wrapper setup claude no computador e ative as notificações no app. Quando o Claude Code espera por você, o telefone diz qual computador e qual sessão. A notificação é lacrada no seu computador, então o relay que a repassa à Apple não consegue lê-la. É preciso o Wrapper 0.6.0 e a versão 0.4.0 do app para iPhone e iPad.",
+        link: "Configurar notificações",
       },
       {
         title: "O que acontece se eu fechar o visualizador?",
@@ -1393,6 +1429,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Terminal przy słabej sieci",
       },
       {
+        title: "Czy telefon da mi znać, gdy agent mnie potrzebuje?",
+        answer:
+          "Tak. Uruchom wrapper setup claude na komputerze i włącz powiadomienia w aplikacji. Gdy Claude Code na Ciebie czeka, telefon podaje komputer i sesję. Powiadomienie jest szyfrowane na Twoim komputerze, więc przekaźnik, który podaje je do Apple, nie może go odczytać. Potrzebny jest Wrapper 0.6.0 i wersja 0.4.0 aplikacji na iPhone’a i iPada.",
+        link: "Skonfiguruj powiadomienia",
+      },
+      {
         title: "Co się stanie, gdy zamknę aplikację podglądu?",
         answer:
           "Polecenie dalej działa na komputerze. Otwórz aplikację podglądu ponownie, żeby się połączyć. Jeśli wyjdziesz z powłoki na komputerze, sesja się kończy.",
@@ -1608,6 +1650,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         link: "Använd en terminal på ett dåligt nätverk",
       },
       {
+        title: "Säger min telefon till när en agent behöver mig?",
+        answer:
+          "Ja. Kör wrapper setup claude på datorn och slå på notiser i appen. När Claude Code väntar på dig visar telefonen vilken dator och vilken session det gäller. Notisen förseglas på din dator, så reläet som lämnar den till Apple kan inte läsa den. Det kräver Wrapper 0.6.0 och version 0.4.0 av appen för iPhone och iPad.",
+        link: "Ställ in notiser",
+      },
+      {
         title: "Vad händer om jag stänger visaren?",
         answer:
           "Ditt kommando fortsätter köra på datorn. Öppna visaren igen för att återansluta. Om du avslutar skalet på datorn tar sessionen slut.",
@@ -1821,6 +1869,12 @@ export const west: Record<"de" | "fr" | "es" | "it" | "nl" | "pt-BR" | "pl" | "s
         answer:
           "Устройство пропускает старые перерисовки и показывает текущий экран. Если соединение прервётся, оно подключится снова, а ваша команда продолжит работать. На обоих компьютерах нужен Wrapper 0.5.0. В приложении для iPhone и iPad это есть начиная с версии 0.3.0.",
         link: "Терминал при плохой сети",
+      },
+      {
+        title: "Сообщит ли телефон, когда агенту нужен я?",
+        answer:
+          "Да. Выполните wrapper setup claude на компьютере и включите уведомления в приложении. Когда Claude Code ждёт вас, телефон показывает, какой компьютер и какой сеанс. Уведомление шифруется на вашем компьютере, поэтому ретранслятор, который передаёт его Apple, не может его прочитать. Нужны Wrapper 0.6.0 и версия 0.4.0 приложения для iPhone и iPad.",
+        link: "Настроить уведомления",
       },
       {
         title: "Что будет, если я закрою просмотрщик?",

@@ -63,6 +63,15 @@ pub(crate) async fn run_with(opts: GatewayOptions, tuning: Tuning) -> Result<()>
     let mut sigint = signal(SignalKind::interrupt())?;
     let mut sigterm = signal(SignalKind::terminate())?;
 
+    let relay = match opts.push_relay.as_deref().map(crate::push::relay) {
+        Some(Ok(url)) => Some(url),
+        Some(Err(e)) => {
+            log!("notifications are off: {e:#}");
+            None
+        }
+        None => None,
+    };
+    let (push, jobs) = tokio::sync::mpsc::unbounded_channel();
     let config = Config {
         state_dir: opts.state_dir.clone(),
         data_dir: opts.data_dir.clone(),
@@ -70,10 +79,12 @@ pub(crate) async fn run_with(opts: GatewayOptions, tuning: Tuning) -> Result<()>
         hosts: opts.hosts.clone(),
         cloudflared: opts.cloudflared,
         started_at: iso(SystemTime::now()),
+        push: relay.is_some().then_some(push),
         tuning,
     };
     let shared = Arc::new(Shared::new(config, identity, public_key, devices, sessions));
     shared.refresh_addresses();
+    let pusher = relay.map(|url| tokio::spawn(crate::push::run(shared.clone(), url, jobs)));
     let token = b64(&random::<32>());
     let state = GatewayState {
         pid: std::process::id(),
@@ -126,6 +137,9 @@ pub(crate) async fn run_with(opts: GatewayOptions, tuning: Tuning) -> Result<()>
             Err(e).context("cannot write gateway.json")
         }
     };
+    if let Some(pusher) = pusher {
+        pusher.abort();
+    }
     drop(lock);
     outcome
 }

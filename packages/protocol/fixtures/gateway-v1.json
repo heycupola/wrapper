@@ -915,6 +915,56 @@
             }
           ]
         }
+      },
+      {
+        "name": "push-set",
+        "description": "A phone asks for notifications.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"id\":3,\"push\":{\"service\":\"apns\",\"token\":\"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\",\"sandbox\":true,\"extra\":1}}",
+        "parsed": {
+          "t": "push.set",
+          "id": 3,
+          "push": {
+            "service": "apns",
+            "token": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+            "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+            "sandbox": true
+          }
+        }
+      },
+      {
+        "name": "push-set-off",
+        "description": "Without `push`, the gateway forgets the device's notification token.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"id\":4}",
+        "parsed": {
+          "t": "push.set",
+          "id": 4
+        }
+      },
+      {
+        "name": "push-ok",
+        "description": "The gateway stored or removed it.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"push.ok\",\"id\":3}",
+        "parsed": {
+          "t": "push.ok",
+          "id": 3
+        }
+      },
+      {
+        "name": "push-set-fcm",
+        "description": "An Android token has colons, dashes and underscores.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"push\":{\"service\":\"fcm\",\"token\":\"dQw4w9WgXcQ:APA91bH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-x\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}}",
+        "parsed": {
+          "t": "push.set",
+          "push": {
+            "service": "fcm",
+            "token": "dQw4w9WgXcQ:APA91bH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-x",
+            "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
+          }
+        }
       }
     ],
     "invalid": [
@@ -1077,6 +1127,34 @@
         "description": "A size needs both numbers, from 1.",
         "direction": "device-to-gateway",
         "json": "{\"t\":\"session.open\",\"sessionId\":\"4J8K2PQ7XYZA\",\"screen\":{\"seq\":0,\"size\":{\"cols\":0,\"rows\":34}}}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "push-set-unknown-service",
+        "description": "Only `apns` and `fcm`.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"push\":{\"service\":\"email\",\"token\":\"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "push-set-short-key",
+        "description": "The key is 32 bytes as 43 characters.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"push\":{\"service\":\"apns\",\"token\":\"a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh\"}}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "push-set-token-with-space",
+        "description": "A token has no spaces or slashes.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"push\":{\"service\":\"apns\",\"token\":\"a1 b2\",\"key\":\"AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8\"}}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "push-set-null",
+        "description": "`push` is an object or absent, never null.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"push.set\",\"push\":null}",
         "expect": "invalid-control"
       }
     ]

@@ -68,15 +68,26 @@ display before deciding. The terminal fits the smallest attached display.
 ## See which agent waits
 
 With several agents running, the session list can say which one needs you.
-Wrapper can't read that from the screen, so the agent tells it. This needs
-v0.5.0 or later. In Claude Code, add two
-[hooks](https://code.claude.com/docs/en/hooks) to `~/.claude/settings.json`:
+Wrapper can't read that from the screen, so the agent tells it. For Claude
+Code, from v0.6.0 on:
+
+```bash
+wrapper setup claude
+```
+
+This adds two [hooks](https://code.claude.com/docs/en/hooks) to
+`~/.claude/settings.json` and leaves the rest of the file as it is. Start a new
+Claude Code session afterwards. `wrapper setup claude --remove` takes them out.
+On v0.5.0, add them yourself:
 
 ```json
 {
   "hooks": {
     "Notification": [
-      { "hooks": [{ "type": "command", "command": "wrapper notify --state waiting || true" }] }
+      {
+        "matcher": "permission_prompt|idle_prompt|elicitation_dialog|agent_needs_input",
+        "hooks": [{ "type": "command", "command": "wrapper notify --state waiting || true" }]
+      }
     ],
     "UserPromptSubmit": [
       { "hooks": [{ "type": "command", "command": "wrapper notify --state working || true" }] }
@@ -89,7 +100,31 @@ Version 0.3.0 of the iPhone and iPad app shows **Waiting for you** next to that
 session, and
 [`wrapper status --json`](../reference/cli.md#json-output) has it for scripts.
 Typing into the session takes the mark away. `|| true` keeps the hooks quiet
-when Claude Code runs outside Wrapper.
+when Claude Code runs outside Wrapper. Another agent can do the same: have it
+run `wrapper notify --state waiting` when it needs you.
+
+## Get a notification on your phone
+
+From v0.6.0 on the computer and version 0.4.0 of the iPhone and iPad app, a
+waiting agent can notify the phone while the app is closed.
+
+1. [Set up the agent](#see-which-agent-waits) so that it tells Wrapper.
+2. In the app, open **Settings** and turn on **Notifications**. Allow them when
+   iOS asks.
+3. Open each paired computer once, so that it learns where to send them.
+
+The notification names the computer and the session, for example
+"claude is waiting for you" from cans-macbook. It comes only while the app has no
+connection to that computer, and at most six times a minute.
+
+Your computer seals that text with a key that only the phone has. It sends the
+sealed text to a relay at `wrapper.sh`, which passes it to Apple. The relay
+and Apple can't read it, and the relay stores nothing. Terminal content never
+takes this path. See [Security and privacy](../configuration/security.md#notifications).
+
+To send none from a computer, set
+[`"push": "off"`](../configuration/environment.md#settings-file) there.
+`wrapper devices` shows which devices asked for notifications.
 
 ## Decide who can approve
 
@@ -103,7 +138,7 @@ terminal stays open; it doesn't sandbox the agent or its commands.
 
 ## Reach it away from your desk
 
-- [Set up and test the connection](away-from-home.md) before you leave. Wrapper doesn't send agent prompts by push notification. Version 0.3.0 of the app shows [which agent waits](#see-which-agent-waits).
+- [Set up and test the connection](away-from-home.md) before you leave. Turn on [notifications](#get-a-notification-on-your-phone) to hear when an agent waits.
 - Keep the host awake and its terminal open. On macOS,
   `caffeinate -i wrapper share` prevents idle sleep during the session.
   Closing the lid can still put a laptop to sleep.

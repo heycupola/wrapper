@@ -31,6 +31,7 @@ base64 = "0.22"
 clap = { version = "4.5", features = ["derive"] }
 futures-util = { version = "0.3", features = ["sink"] }
 rand = "0.9"
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
 rustix = { version = "1", features = ["fs", "process", "termios"] }
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
