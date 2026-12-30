@@ -8,17 +8,15 @@ viewer and come back while the host session is still running.
 
 - **Computer:** [Wrapper CLI v0.3.0 or later](installation.md). Check that
   `wrapper --help` lists `pair`.
-- **iPhone or iPad:** iOS or iPadOS 18 or later. [Open TestFlight](https://testflight.apple.com/join/EcExtPqx)
-  and check for **viewer 0.2.0 or later**. The CLI and app have different
-  version numbers.
+- **iPhone or iPad:** iOS or iPadOS 18 or later.
+  [Get Wrapper on the App Store](https://apps.apple.com/app/id6803500891).
 
-If the only build asks you to sign in to Wrapper, it's the
-[Classic](classic.md) viewer. It cannot scan a direct-pairing code. Until a
-compatible build is available to you, [use another computer](remote-share.md).
+If your copy asks you to sign in to Wrapper, it's the old
+[Classic](classic.md) viewer. It cannot scan a direct-pairing code. Install
+the App Store version instead.
 
-The TestFlight beta is free. The App Store viewer will require a yearly
-subscription to pair. The planned US price is **$19.99 a year** until you
-cancel. See [viewer pricing](https://wrapper.sh/#viewer) and the
+The viewer needs a yearly subscription to pair and open sessions. The US price
+is **$19.99 a year** until you cancel. See [viewer pricing](https://wrapper.sh/#viewer) and the
 [app terms](https://wrapper.sh/terms-of-service/). The CLI doesn't require
 a subscription.
 

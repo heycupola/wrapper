@@ -114,7 +114,7 @@ management. See [Architecture](../reference/architecture.md).
 - **Tools you run:** an [AI agent](../guides/ai-coding.md#privacy), Git
   client, or other program can make its own network requests. Wrapper
   doesn't change that program's data policy.
-- **Installation and support:** downloads, TestFlight, website requests,
+- **Installation and support:** downloads, the App Store, website requests,
   and support messages are separate from terminal traffic. Read the
   [privacy policy](https://wrapper.sh/privacy-policy/) for details.
 
