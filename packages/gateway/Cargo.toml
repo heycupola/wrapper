@@ -14,6 +14,8 @@ futures-util.workspace = true
 # getifaddrs for the section 9 address list.
 libc = "0.2"
 rand.workspace = true
+# Notifications go to the relay over HTTPS (GATEWAY.md section 4.5).
+reqwest.workspace = true
 rustix.workspace = true
 serde.workspace = true
 serde_json.workspace = true

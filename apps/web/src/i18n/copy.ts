@@ -243,6 +243,12 @@ export const en: Copy = {
       link: "Use a terminal on a bad network",
     },
     {
+      title: "Does my phone tell me when an agent needs me?",
+      answer:
+        "Yes. Run wrapper setup claude on your computer and turn on notifications in the app. When Claude Code waits for you, your phone says which computer and which session. The notification is sealed on your computer, so the relay that passes it to Apple can’t read it. This needs Wrapper 0.6.0 and version 0.4.0 of the iPhone and iPad app.",
+      link: "Set up notifications",
+    },
+    {
       title: "What happens if I close the viewer?",
       answer:
         "Your command keeps running on your computer. Reopen the viewer to reconnect. If you exit the shell on the computer, the session ends.",

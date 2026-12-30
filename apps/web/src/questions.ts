@@ -12,6 +12,7 @@ const guides = [
   undefined,
   `${docs}/guides/away-from-home.html`,
   "/bad-network/",
+  `${docs}/guides/ai-coding.html#get-a-notification-on-your-phone`,
 ];
 
 /** The FAQ section and its FAQPage structured data share this list. */

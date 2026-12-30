@@ -17,6 +17,7 @@ fn options(dir: &Path) -> GatewayOptions {
         hosts: Vec::new(),
         tunnel_enabled: false,
         cloudflared: |_| Ok(None),
+        push_relay: None,
         idle_timeout: Duration::from_secs(3600),
     }
 }

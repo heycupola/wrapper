@@ -26,6 +26,27 @@ There is no Wrapper-operated session server, account recovery service, or
 telemetry. The host keeps its own device list. If you lose the host's
 identity files, you'll need to pair your devices again.
 
+## Notifications
+
+Notifications are the one thing that passes through a server we run. They are
+off until you turn them on in the app, and
+[`"push": "off"`](environment.md#settings-file) turns them off on a
+computer.
+
+| Who | What they get |
+| --- | --- |
+| The relay at `wrapper.sh` | The phone's notification token, sealed text it can't read, and your computer's IP address. It stores none of them |
+| Apple | The same token and sealed text, and the general line "An agent is waiting for you." |
+| Your phone | The computer's name and the session's title, opened with a key that only it and that computer have |
+
+No terminal content, command or path is in a notification. The computer keeps
+each phone's token and key in its private `devices.json` until you
+[revoke the device](../guides/devices.md#revoke-a-device) or turn notifications
+off in the app. The relay's code is in
+[`apps/web/api/push.ts`](https://github.com/heycupola/wrapper/blob/main/apps/web/api/push.ts),
+and the format is in
+[the protocol](https://github.com/heycupola/wrapper/blob/main/packages/protocol/GATEWAY.md).
+
 ## Trust boundaries
 
 | Who | What they can access |
@@ -35,6 +56,7 @@ identity files, you'll need to pair your devices again.
 | Paired viewer | Every shared session, with typing only where guest input is enabled |
 | Other devices on the network | A reachable gateway's health check, not the terminal |
 | Network operators | Connection metadata and encrypted device traffic |
+| The notification relay and Apple | A phone's notification token and sealed text, only with [notifications](#notifications) on |
 
 Sharing doesn't create a sandbox. A paired device doesn't get a list of
 unshared sessions, but an owner with shell access can run programs with

@@ -102,7 +102,8 @@ PowerShell installer, or `heycupola/tap/wrapper` at it.
 The tap job verifies four frozen hashes and keeps
 [`wrapper@0.2`](packaging/homebrew/wrapper@0.2.rb) keg-only beside the
 current formula. `brew info heycupola/tap/wrapper@0.2` must resolve to
-v0.2.4. The current website has no account, billing, or relay routes.
+v0.2.4. The current website has no account, billing, or session relay routes. Its
+only relay passes [sealed notifications](apps/web/README.md#notification-relay).
 
 ## Domains
 

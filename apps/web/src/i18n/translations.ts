@@ -108,6 +108,12 @@ export const translations: Record<Other, Copy> = {
         link: "Kötü bağlantıda terminal kullanın",
       },
       {
+        title: "Bir ajan beni beklediğinde telefonum haber verir mi?",
+        answer:
+          "Evet. Bilgisayarınızda wrapper setup claude komutunu çalıştırın ve uygulamada bildirimleri açın. Claude Code sizi beklediğinde telefonunuz hangi bilgisayarın ve hangi oturumun beklediğini söyler. Bildirim bilgisayarınızda şifrelenir; onu Apple’a ileten aktarıcı okuyamaz. Bunun için Wrapper 0.6.0 ve iPhone ile iPad uygulamasının 0.4.0 sürümü gerekir.",
+        link: "Bildirimleri ayarla",
+      },
+      {
         title: "Görüntüleyiciyi kapatırsam ne olur?",
         answer:
           "Komutunuz bilgisayarınızda çalışmaya devam eder. Yeniden bağlanmak için görüntüleyiciyi açın. Bilgisayardaki kabuktan çıkarsanız oturum biter.",

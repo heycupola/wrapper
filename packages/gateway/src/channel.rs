@@ -32,13 +32,14 @@ use crate::util::encode_component;
 const MAX_WIRE: usize = 1 + MAX_FRAGMENT + 16;
 /// Frames from the session host are trusted more, but still bounded.
 const MAX_HOST_FRAME: usize = 1 << 20;
-const DEVICE_SENDS: [&str; 8] = [
+const DEVICE_SENDS: [&str; 9] = [
     "pair",
     "auth",
     "sessions.list",
     "sessions.watch",
     "sessions.unwatch",
     "session.open",
+    "push.set",
     "ping",
     "pong",
 ];
@@ -450,6 +451,10 @@ impl Channel {
                 self.watching = false;
                 self.shared.set_watching(self.id, false);
             }
+            (_, "push.set") => match self.shared.set_push(self.id, msg.get("push")) {
+                Ok(()) => self.send(&with_id("push.ok", id, json!({}))),
+                Err(refused) => self.reject(refused.0, refused.1, id),
+            },
             (_, "session.open") => {
                 let session = msg["sessionId"].as_str().unwrap_or_default();
                 return self.open(session, msg.get("screen"), id);

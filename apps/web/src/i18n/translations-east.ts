@@ -103,6 +103,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "Термінал за поганої мережі",
       },
       {
+        title: "Чи повідомить телефон, коли агентові потрібен я?",
+        answer:
+          "Так. Виконайте wrapper setup claude на комп’ютері й увімкніть сповіщення в застосунку. Коли Claude Code чекає на вас, телефон показує, який комп’ютер і який сеанс. Сповіщення шифрується на вашому комп’ютері, тож ретранслятор, що передає його Apple, не може його прочитати. Потрібні Wrapper 0.6.0 і версія 0.4.0 застосунку для iPhone та iPad.",
+        link: "Налаштувати сповіщення",
+      },
+      {
         title: "Що станеться, якщо я закрию переглядач?",
         answer:
           "Ваша команда й далі працює на комп’ютері. Відкрийте переглядач знову, щоб підключитися. Якщо ви вийдете з оболонки на комп’ютері, сесія завершиться.",
@@ -316,6 +322,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "يتخطى جهازك عمليات الرسم القديمة ويعرض الشاشة الحالية. إذا انقطع الاتصال فإنه يتصل مجددًا ويستمر أمرك في العمل. يحتاج الحاسوبان إلى Wrapper 0.5.0. ويدعم تطبيق iPhone وiPad ذلك بدءًا من الإصدار 0.3.0.",
         link: "استخدم الطرفية على شبكة سيئة",
+      },
+      {
+        title: "هل ينبّهني هاتفي عندما يحتاجني وكيل؟",
+        answer:
+          "نعم. شغّل wrapper setup claude على حاسوبك وفعّل الإشعارات في التطبيق. عندما ينتظرك Claude Code يذكر هاتفك اسم الحاسوب والجلسة. يُختم الإشعار على حاسوبك، فلا يستطيع المرحّل الذي يسلّمه إلى Apple قراءته. يتطلب ذلك Wrapper 0.6.0 والإصدار 0.4.0 من تطبيق iPhone و iPad.",
+        link: "إعداد الإشعارات",
       },
       {
         title: "ماذا يحدث إذا أغلقت العارض؟",
@@ -533,6 +545,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "खराब नेटवर्क पर टर्मिनल इस्तेमाल करें",
       },
       {
+        title: "क्या एजेंट को मेरी ज़रूरत होने पर फ़ोन मुझे बताता है?",
+        answer:
+          "हाँ। अपने कंप्यूटर पर wrapper setup claude चलाएँ और ऐप में सूचनाएँ चालू करें। जब Claude Code आपका इंतज़ार करता है, तो फ़ोन बताता है कि कौन-सा कंप्यूटर और कौन-सा सेशन है। सूचना आपके कंप्यूटर पर सील होती है, इसलिए उसे Apple तक पहुँचाने वाला रिले उसे पढ़ नहीं सकता। इसके लिए Wrapper 0.6.0 और iPhone व iPad ऐप का संस्करण 0.4.0 चाहिए।",
+        link: "सूचनाएँ सेट करें",
+      },
+      {
         title: "अगर मैं व्यूअर बंद कर दूँ तो क्या होगा?",
         answer:
           "आपका कमांड कंप्यूटर पर चलता रहता है। फिर से जुड़ने के लिए व्यूअर खोलें। अगर आप कंप्यूटर पर शेल से बाहर निकलते हैं, तो सत्र समाप्त हो जाता है।",
@@ -746,6 +764,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "デバイスは古い再描画を飛ばして、現在の画面を表示します。接続が切れると再接続し、コマンドはそのまま動き続けます。両方のコンピュータに Wrapper 0.5.0 が必要です。iPhone と iPad のアプリはバージョン 0.3.0 から対応します。",
         link: "不安定なネットワークでターミナルを使う",
+      },
+      {
+        title: "エージェントが私を待っているとき、iPhone に知らせは届きますか？",
+        answer:
+          "はい。コンピュータで wrapper setup claude を実行し、アプリで通知をオンにします。Claude Code があなたを待つと、どのコンピュータのどのセッションかが iPhone に表示されます。通知はコンピュータ上で封印されるため、Apple へ渡す中継サーバは内容を読めません。Wrapper 0.6.0 と iPhone・iPad アプリのバージョン 0.4.0 が必要です。",
+        link: "通知を設定する",
       },
       {
         title: "ビューアを閉じるとどうなりますか？",
@@ -963,6 +987,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "나쁜 네트워크에서 터미널 사용하기",
       },
       {
+        title: "에이전트가 나를 기다리면 휴대폰이 알려 주나요?",
+        answer:
+          "네. 컴퓨터에서 wrapper setup claude를 실행하고 앱에서 알림을 켜세요. Claude Code가 기다리면 휴대폰이 어느 컴퓨터의 어느 세션인지 알려 줍니다. 알림은 컴퓨터에서 봉인되므로 Apple로 전달하는 릴레이는 내용을 읽을 수 없습니다. Wrapper 0.6.0과 iPhone 및 iPad 앱 0.4.0 버전이 필요합니다.",
+        link: "알림 설정하기",
+      },
+      {
         title: "뷰어를 닫으면 어떻게 되나요?",
         answer:
           "명령은 컴퓨터에서 계속 실행됩니다. 다시 연결하려면 뷰어를 다시 여세요. 컴퓨터에서 셸을 종료하면 세션이 끝납니다.",
@@ -1176,6 +1206,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "你的设备会跳过旧的重绘，直接显示当前屏幕。连接断开后它会重新连接，你的命令继续运行。两台电脑都需要 Wrapper 0.5.0。iPhone 和 iPad 应用从 0.3.0 版起支持。",
         link: "在糟糕的网络上使用终端",
+      },
+      {
+        title: "智能体需要我时，手机会提醒我吗？",
+        answer:
+          "会。在电脑上运行 wrapper setup claude，并在 App 中打开通知。Claude Code 等待你时，手机会显示是哪台电脑的哪个会话。通知在你的电脑上密封，把它转交给 Apple 的中继无法读取。需要 Wrapper 0.6.0 以及 iPhone 和 iPad App 的 0.4.0 版本。",
+        link: "设置通知",
       },
       {
         title: "如果我关闭查看器会怎样？",
@@ -1392,6 +1428,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         link: "在不良的網路上使用終端機",
       },
       {
+        title: "代理程式需要我時，手機會提醒我嗎？",
+        answer:
+          "會。在電腦上執行 wrapper setup claude，並在 App 中開啟通知。Claude Code 等待你時，手機會顯示是哪台電腦的哪個工作階段。通知在你的電腦上密封，把它轉交給 Apple 的中繼無法讀取。需要 Wrapper 0.6.0 以及 iPhone 和 iPad App 的 0.4.0 版本。",
+        link: "設定通知",
+      },
+      {
         title: "如果我關閉檢視器會怎樣？",
         answer:
           "你的指令會繼續在電腦上執行。重新開啟檢視器即可重新連線。如果你在電腦上離開命令列，工作階段就會結束。",
@@ -1604,6 +1646,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "Perangkat Anda melewati gambar ulang yang lama dan menampilkan layar saat ini. Jika koneksi terputus, perangkat tersambung lagi dan perintah Anda tetap berjalan. Kedua komputer memerlukan Wrapper 0.5.0. Aplikasi iPhone dan iPad melakukannya mulai versi 0.3.0.",
         link: "Gunakan terminal di jaringan yang buruk",
+      },
+      {
+        title: "Apakah ponsel saya memberi tahu saat agen membutuhkan saya?",
+        answer:
+          "Ya. Jalankan wrapper setup claude di komputer Anda dan aktifkan notifikasi di aplikasi. Saat Claude Code menunggu Anda, ponsel menyebutkan komputer dan sesinya. Notifikasi disegel di komputer Anda, sehingga relay yang meneruskannya ke Apple tidak dapat membacanya. Ini memerlukan Wrapper 0.6.0 dan versi 0.4.0 aplikasi iPhone dan iPad.",
+        link: "Siapkan notifikasi",
       },
       {
         title: "Apa yang terjadi jika saya menutup penampil?",
@@ -1819,6 +1867,12 @@ export const east: Record<"uk" | "ar" | "hi" | "ja" | "ko" | "zh-Hans" | "zh-Han
         answer:
           "Thiết bị của bạn bỏ qua các lần vẽ lại cũ và hiển thị màn hình hiện tại. Nếu mất kết nối, thiết bị kết nối lại và lệnh của bạn vẫn chạy. Cả hai máy tính cần Wrapper 0.5.0. Ứng dụng iPhone và iPad làm được điều này từ phiên bản 0.3.0.",
         link: "Dùng terminal trên mạng kém",
+      },
+      {
+        title: "Điện thoại có báo cho tôi khi một tác nhân cần tôi không?",
+        answer:
+          "Có. Chạy wrapper setup claude trên máy tính và bật thông báo trong ứng dụng. Khi Claude Code chờ bạn, điện thoại cho biết máy tính nào và phiên nào. Thông báo được niêm phong trên máy tính của bạn, nên máy chuyển tiếp đưa nó đến Apple không đọc được. Cần Wrapper 0.6.0 và phiên bản 0.4.0 của ứng dụng iPhone và iPad.",
+        link: "Thiết lập thông báo",
       },
       {
         title: "Điều gì xảy ra nếu tôi đóng trình xem?",

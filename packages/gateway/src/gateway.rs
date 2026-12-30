@@ -25,11 +25,14 @@ use crate::api::{
     TunnelInfo, TunnelStatus,
 };
 use crate::pairing::{Limiter, Pairing, Refusal};
+use crate::push::Job;
 use crate::registry::title;
-use crate::store::{DeviceStore, Identity};
+use crate::store::{DeviceStore, Identity, PushTarget};
 use crate::util::{clip_utf16, ct_eq, log, sha256_hex};
 
 pub(crate) const VERSION: &str = env!("CARGO_PKG_VERSION");
+/// What fits in a sealed notification beside its nonce and tag.
+const MAX_PUSH_TEXT: usize = wrapper_protocol::MAX_PUSH_SEALED - 28;
 
 pub(crate) type BoxFuture<T> = Pin<Box<dyn Future<Output = T> + Send>>;
 /// Checks that a tunnel URL reaches this gateway: `(url, gateway public key, local port)`.
@@ -62,6 +65,8 @@ pub(crate) struct Tuning {
     pub registry_reload: Duration,
     /// Address recomputation while a device is connected.
     pub address_refresh: Duration,
+    /// Notifications one device gets in a minute (section 4.5).
+    pub pushes_per_minute: usize,
     pub interfaces: Interfaces,
     pub tunnel: TunnelTuning,
 }
@@ -102,6 +107,7 @@ impl Default for Tuning {
             registry_idle: Duration::from_secs(5),
             registry_reload: Duration::from_secs(5),
             address_refresh: Duration::from_secs(10),
+            pushes_per_minute: 6,
             interfaces: addresses::system_interfaces,
             tunnel: TunnelTuning {
                 backoff_initial: Duration::from_secs(1),
@@ -127,6 +133,8 @@ pub(crate) struct Config {
     pub hosts: Vec<String>,
     pub cloudflared: fn(&Path) -> Result<Option<PathBuf>>,
     pub started_at: String,
+    /// Takes notifications to the relay. `None` when they are turned off.
+    pub push: Option<mpsc::UnboundedSender<Job>>,
     pub tuning: Tuning,
 }
 
@@ -165,6 +173,8 @@ pub(crate) struct State {
     auth_failures: Limiter,
     /// Token hashes of devices revoked during this run, so they hear `revoked`.
     revoked: HashMap<String, String>,
+    /// Notifications sent to each device lately.
+    pushed: HashMap<String, Limiter>,
     channels: HashMap<u64, Entry>,
     pending: usize,
     /// Live registry records, shared or not.
@@ -227,6 +237,7 @@ impl Shared {
             ),
             auth_failures: Limiter::new(t.auth_failures_per_minute, Duration::from_secs(60)),
             revoked: HashMap::new(),
+            pushed: HashMap::new(),
             channels: HashMap::new(),
             pending: 0,
             sessions,
@@ -490,9 +501,13 @@ impl Shared {
                 })
                 .collect()
         }
-        let mut st = self.lock();
+        let mut guard = self.lock();
+        let st = &mut *guard;
         let previous = std::mem::replace(&mut st.sessions, next);
         let changed = visible(&previous) != visible(&st.sessions);
+        if changed {
+            self.notify_waiting(st, &previous);
+        }
         for entry in st.channels.values() {
             let Some(id) = entry.session.as_deref() else {
                 if changed && entry.watching {
@@ -516,8 +531,59 @@ impl Shared {
                 Some(after) => entry.send(Cmd::GuestInput(after.guest_input)),
             }
         }
-        drop(st);
+        drop(guard);
         self.activity.notify_one();
+    }
+
+    /// Section 4.5: a shared session began to wait. Every device that asked
+    /// for notifications and has no channel open hears about it.
+    fn notify_waiting(&self, st: &mut State, previous: &[SessionRecord]) {
+        let Some(jobs) = &self.cfg.push else { return };
+        let was_waiting = |id: &str| previous.iter().any(|s| s.id == id && s.shared && s.waiting);
+        let limit = self.cfg.tuning.pushes_per_minute;
+        for session in st.sessions.iter().filter(|s| s.shared && s.waiting) {
+            if was_waiting(&session.id) {
+                continue;
+            }
+            let text = |title: &str| {
+                json!({
+                    "v": 1,
+                    "state": "waiting",
+                    "gateway": { "id": self.identity.id, "name": self.identity.name },
+                    "session": { "id": clip_utf16(&session.id, 64), "title": title },
+                })
+                .to_string()
+            };
+            // A sealed notification is small. A title that does not fit stays home.
+            let mut text_with_title = text(&clip_utf16(&title(session), 128));
+            if text_with_title.len() > MAX_PUSH_TEXT {
+                text_with_title = text("");
+            }
+            let text = text_with_title;
+            for device in st.devices.list() {
+                let Some(target) = &device.push else { continue };
+                let connected = st
+                    .channels
+                    .values()
+                    .any(|e| e.device.as_ref().is_some_and(|(id, _)| *id == device.id));
+                if connected {
+                    continue;
+                }
+                let sent = st
+                    .pushed
+                    .entry(device.id.clone())
+                    .or_insert_with(|| Limiter::new(limit, Duration::from_secs(60)));
+                if !sent.try_record() {
+                    log!(3; "too many notifications for {}", device.id);
+                    continue;
+                }
+                let _ = jobs.send(Job {
+                    device_id: device.id.clone(),
+                    target: target.clone(),
+                    text: text.clone(),
+                });
+            }
+        }
     }
 
     pub fn is_idle(&self) -> bool {
@@ -688,6 +754,57 @@ impl Shared {
                 format!("revoked for this run, but devices.json was not updated: {e:#}"),
             )
         })
+    }
+
+    /// `push.set` (section 4.5) from the device on `channel`.
+    pub fn set_push(&self, channel: u64, push: Option<&Value>) -> Result<(), Refused> {
+        let target = match push {
+            None => None,
+            Some(_) if self.cfg.push.is_none() => {
+                return Err(Refused(
+                    "forbidden",
+                    "Notifications are turned off on this computer.",
+                    0,
+                ));
+            }
+            Some(push) => Some(PushTarget::from_message(push).ok_or(Refused(
+                "bad_request",
+                "Malformed notification settings.",
+                0,
+            ))?),
+        };
+        let mut st = self.lock();
+        let device = st
+            .channels
+            .get(&channel)
+            .and_then(|entry| entry.device.as_ref())
+            .map(|(id, _)| id.clone());
+        let stored = device.map(|id| st.devices.set_push(&id, target));
+        match stored {
+            Some(Ok(true)) => Ok(()),
+            Some(Err(e)) => {
+                log!(1; "could not store notification settings: {e:#}");
+                Err(Refused(
+                    "bad_request",
+                    "Could not store notification settings.",
+                    0,
+                ))
+            }
+            _ => Err(Refused("unknown_device", "Unknown device.", 0)),
+        }
+    }
+
+    /// The notification service no longer knows this token. A newer one stays.
+    pub fn forget_push(&self, device_id: &str, target: &PushTarget) {
+        let mut st = self.lock();
+        let current = st
+            .devices
+            .list()
+            .iter()
+            .any(|d| d.id == device_id && d.push.as_ref() == Some(target));
+        if current && let Err(e) = st.devices.set_push(device_id, None) {
+            log!(1; "could not clear notification settings: {e:#}");
+        }
     }
 
     pub fn flush_devices(&self) {

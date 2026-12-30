@@ -197,7 +197,7 @@ Tell the person:
 - To open a new terminal in their project and run \`wrapper share\`, or \`wrapper share -- claude\` to share one program. On Windows, that is a terminal for the WSL 2 distribution.
 - To pair a phone with the QR code it shows ([phone guide](${absolute(`${docs}/guides/mobile-viewer.html`)})), or another computer with the link ([computer guide](${absolute(`${docs}/guides/remote-share.html`)})).
 
-If they ask to see which session waits for them, add the two Claude Code hooks from the [agent guide](${absolute(`${docs}/guides/ai-coding.html#see-which-agent-waits`)}). They need v0.5.0 or later. Don't add them unasked.
+If they ask to see which session waits for them, or to get a notification on their phone, run \`wrapper setup claude\`. It adds two hooks to Claude Code's settings and needs v0.6.0 or later. On v0.5.0, add the hooks from the [agent guide](${absolute(`${docs}/guides/ai-coding.html#see-which-agent-waits`)}) instead. Don't do either unasked.
 
 Leave these to the person:
 

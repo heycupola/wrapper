@@ -11,6 +11,7 @@ mod control;
 mod frame;
 mod noise;
 mod pairing;
+mod push;
 mod text;
 
 #[cfg(test)]
@@ -21,6 +22,7 @@ pub use control::parse_control;
 pub use frame::valid_frame;
 pub use noise::{Initiator, Transport, generate_keypair, initiate, respond};
 pub use pairing::{Pairing, format_code, normalize_code};
+pub use push::{open_push, seal_push};
 pub use text::valid_name;
 
 pub const NOISE_NAME: &str = "Noise_NK_25519_ChaChaPoly_SHA256";
@@ -55,6 +57,14 @@ pub const ERROR_CODES: [&str; 8] = [
     "not_found",
     "forbidden",
 ];
+
+/// `push.service` in `push.set` (section 4.5).
+pub const PUSH_SERVICES: [&str; 2] = ["apns", "fcm"];
+pub const MAX_PUSH_TOKEN: usize = 1024;
+/// Associated data of a sealed notification.
+pub const PUSH_AAD: &[u8] = b"wrapper-push/1";
+/// A sealed notification before base64url: nonce, text and tag.
+pub const MAX_PUSH_SEALED: usize = 1024;
 
 pub const CLOSE_SHUTTING_DOWN: u16 = 1001;
 pub const CLOSE_SESSION_ENDED: u16 = 4001;

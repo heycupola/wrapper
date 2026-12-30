@@ -35,7 +35,9 @@ fn wire(message: &Value) -> Message {
 
 async fn fixture_gateway(primary: &Value) -> Gateway {
     let dir = tempfile::tempdir().unwrap();
-    let opts = options(dir.path());
+    let mut opts = options(dir.path());
+    // `push.set` is refused without a relay. Nothing waits here, so none is called.
+    opts.push_relay = Some("http://127.0.0.1:9/push".into());
     private_dir(&opts.data_dir);
     let private: [u8; 32] = hex(primary["responderStaticPrivate"].as_str().unwrap())
         .try_into()

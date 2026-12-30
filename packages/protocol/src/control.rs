@@ -2,7 +2,9 @@ use serde_json::{Map, Value};
 
 use crate::check::{one, one_of, optional, safe_int, string};
 use crate::text::{base64url_char, valid_name};
-use crate::{ERROR_CODES, MAX_ADDRESSES, PROTOCOL_VERSION, canonical_address};
+use crate::{
+    ERROR_CODES, MAX_ADDRESSES, MAX_PUSH_TOKEN, PROTOCOL_VERSION, PUSH_SERVICES, canonical_address,
+};
 
 type Object = Map<String, Value>;
 
@@ -60,6 +62,8 @@ pub fn parse_control(value: &Value) -> Option<Value> {
             message.optional("screen", |v| v.as_bool().map(Value::from))?;
         }
         "addresses" => message.required("addresses", addresses)?,
+        "push.set" => message.optional("push", push)?,
+        "push.ok" => {}
         "error" => {
             message.required("code", |v| one_of(v, &ERROR_CODES).map(Value::from))?;
             message.required("message", |v| text(v, 0, MAX_ERROR_MESSAGE))?;
@@ -171,6 +175,23 @@ fn screen(value: &Value) -> Option<Value> {
     screen.required("seq", |v| message_id(v).map(Value::from))?;
     screen.optional("size", size)?;
     screen.done()
+}
+
+/// Where a device wants its notifications (section 4.5). The token is the
+/// notification service's own, so only its length and alphabet are checked.
+fn push(value: &Value) -> Option<Value> {
+    let mut push = Fields::of(value)?;
+    push.required("service", |v| one_of(v, &PUSH_SERVICES).map(Value::from))?;
+    push.required("token", |v| {
+        matching(v, |s| {
+            (1..=MAX_PUSH_TOKEN).contains(&s.len())
+                && s.bytes()
+                    .all(|b| base64url_char(b) || b == b':' || b == b'.')
+        })
+    })?;
+    push.required("key", token)?;
+    push.optional("sandbox", |v| v.as_bool().map(Value::from))?;
+    push.done()
 }
 
 fn device(value: &Value) -> Option<Value> {

@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.6.0
+
+### Added
+
+- Get a [notification on your phone](apps/docs/src/guides/ai-coding.md#get-a-notification-on-your-phone) when an agent waits and the app is closed. Turn it on in the app, from version 0.4.0 of the iPhone and iPad app. Your computer seals the text, so the relay that passes it to Apple can't read it.
+- `wrapper setup claude` adds the two Claude Code hooks that tell Wrapper when it waits. `--remove` takes them out.
+- `wrapper devices` shows which devices asked for notifications.
+- Turn notifications off on a computer with [`"push": "off"`](apps/docs/src/configuration/environment.md#settings-file), or point it at your own relay.
+
+### Changed
+
+- Notifications are the first thing in Wrapper that passes through a server we run. Terminal content still never does. [Security and privacy](apps/docs/src/configuration/security.md#notifications) says what the relay and Apple get.
+
 ## 0.5.0
 
 ### Added

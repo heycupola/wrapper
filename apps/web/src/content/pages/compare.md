@@ -1,7 +1,7 @@
 ---
 title: "Claude Code Remote Control alternatives compared"
 description: "Five ways to reach a coding agent on your computer from a phone: Wrapper, Claude Code Remote Control, Codex in the ChatGPT app, T3 Code, and SSH or Mosh with tmux."
-updated: 2026-12-29
+updated: 2026-12-30
 guide: true
 ---
 
@@ -31,7 +31,7 @@ December 29.
 | Account | None | claude.ai subscription | ChatGPT | None on your own network, a T3 account for T3 Connect | A login on the computer |
 | Traffic goes through | LAN, VPN or optional tunnel | Anthropic's API | OpenAI's relay | LAN, VPN or a Cloudflare tunnel | LAN, VPN or open port, for Mosh also UDP |
 | Session stored by a provider | No | Yes, while connected | Not stated | No | No |
-| Push notifications | No | Yes | Yes | Yes, through T3 Connect | No |
+| Push notifications | Yes, when an agent waits. Sealed so that only your phone can read them | Yes | Yes | Yes, through T3 Connect | No |
 | Price | Free CLI, [separate viewer app](/#viewer) | Part of the subscription | Part of ChatGPT, including the Free plan | Free, open source | Free tools |
 
 ## Claude Code Remote Control
@@ -106,14 +106,19 @@ fetches older lines separately. See
 
 Run `wrapper share -- claude`, `wrapper share -- codex` or any other command
 and scan the QR code. The phone or second computer gets the real terminal,
-end-to-end encrypted, from your computer. There is no Wrapper account or relay.
+end-to-end encrypted, from your computer. There is no Wrapper account, and the
+terminal never passes through a server of ours.
 You can pair a guest who watches and cannot type.
 
 The CLI is free for personal and internal use. The viewer is a separate app.
 [viewerCost]
 
-Its limits: no Android app, no push notifications to the phone, and Windows
-only through WSL 2. You choose the network route yourself when you leave your
+From v0.6.0 on, the phone can get a
+[notification when an agent waits](https://docs.wrapper.sh/guides/ai-coding.html#get-a-notification-on-your-phone).
+That notification is the one thing that goes through a relay of ours, sealed so
+that the relay and Apple can't read it.
+
+Its limits: no Android app, and Windows only through WSL 2. You choose the network route yourself when you leave your
 Wi-Fi. The source is public under a
 [source-available license](/license/), not an open-source one.
 

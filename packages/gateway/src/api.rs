@@ -85,6 +85,9 @@ pub struct DeviceInfo {
     pub last_seen_at: Option<String>,
     /// Open authenticated channels.
     pub channels: usize,
+    /// The device asked for notifications (section 4.5).
+    #[serde(default)]
+    pub push: bool,
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]

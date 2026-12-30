@@ -1,7 +1,7 @@
 ---
 title: "Use the Codex CLI from your phone"
 description: "Follow a Codex CLI session on your Mac, Linux machine or server from an iPhone or iPad. Reply, approve commands and keep the same terminal open on both."
-updated: 2026-12-23
+updated: 2026-12-30
 guide: true
 ---
 
@@ -74,8 +74,10 @@ details.
 - Terminal traffic between your devices is end-to-end encrypted. Codex still
   sends prompts and code to OpenAI as it always does.
 
-Wrapper does not send push notifications when Codex finishes or asks a
-question.
+Wrapper can't tell by itself when Codex finishes or asks a question. From
+v0.6.0 on, the phone gets a notification when something in the session runs
+`wrapper notify --state waiting`. See
+[notifications](https://docs.wrapper.sh/guides/ai-coding.html#get-a-notification-on-your-phone).
 
 See how this [compares with other options](/compare/), or
 [do the same with Claude Code](/claude-code-from-phone/).

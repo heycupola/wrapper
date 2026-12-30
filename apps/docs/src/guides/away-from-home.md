@@ -138,8 +138,9 @@ example `claude`, `codex`, or a build.
 
 Check that Tailscale is on, open the viewer, and choose the computer. You
 don't need a new QR code. Closing the viewer leaves the program running.
-Wrapper [doesn't send notifications](ai-coding.md#reach-it-away-from-your-desk)
-to the phone, so check back when you expect a prompt.
+With [notifications](ai-coding.md#get-a-notification-on-your-phone) on, the
+phone tells you when an agent waits. Without them, check back when you expect
+a prompt.
 
 On a train or in a basement the connection may drop. The viewer reconnects by
 itself. With v0.5.0 on the host and version 0.3.0 of the app, it also skips

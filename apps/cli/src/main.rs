@@ -3,6 +3,7 @@ mod gateway;
 mod logs;
 mod paths;
 mod remote;
+mod setup;
 mod shell;
 mod tunnel;
 mod ui;
@@ -108,6 +109,9 @@ enum Command {
         #[arg(long, value_enum)]
         state: Option<State>,
     },
+    /// Let a coding agent tell Wrapper when it waits for you.
+    #[command(subcommand)]
+    Setup(Setup),
     /// Show local gateway diagnostics.
     Logs {
         #[arg(short, long)]
@@ -133,6 +137,16 @@ enum Command {
         shell: Option<OsString>,
         #[arg(long)]
         share: bool,
+    },
+}
+
+#[derive(Subcommand)]
+enum Setup {
+    /// Add two hooks to Claude Code's settings.
+    Claude {
+        /// Take the hooks out again.
+        #[arg(long)]
+        remove: bool,
     },
 }
 
@@ -416,6 +430,7 @@ fn run() -> Result<i32> {
                 );
             }
         }
+        Command::Setup(Setup::Claude { remove }) => setup::claude(remove)?,
         Command::Install(options) => shell::edit(&Paths::resolve()?, options, false)?,
         Command::Uninstall(options) => shell::edit(&Paths::resolve()?, options, true)?,
         command => {

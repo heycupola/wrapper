@@ -1,0 +1,80 @@
+{
+  "fixtureFormatVersion": 1,
+  "protocolVersion": 1,
+  "description": "Sealed notifications of GATEWAY.md section 4.5: ChaCha20-Poly1305, `nonce || ciphertext || tag`.",
+  "conventions": [
+    "`key` and `nonce` are lowercase hex.",
+    "`sealedBase64Url` is base64url without padding, as it travels in `data`.",
+    "Opening a `sealed` case gives `plaintextUtf8` byte for byte. Sealing it with the given nonce gives `sealedBase64Url`.",
+    "Opening a `rejected` case fails."
+  ],
+  "associatedDataUtf8": "wrapper-push/1",
+  "maxSealedBytes": 1024,
+  "sealed": [
+    {
+      "name": "waiting",
+      "description": "An agent waits in a shared session.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "keyBase64Url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "nonce": "000000000000000000000001",
+      "plaintextUtf8": "{\"v\":1,\"state\":\"waiting\",\"gateway\":{\"id\":\"gw_3fK9pQ2xLmA1\",\"name\":\"cans-macbook\"},\"session\":{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\"}}",
+      "sealedBase64Url": "AAAAAAAAAAAAAAABEn4K-ws7lFheBR9b1jYtMGeQVjSn35tXaRjSSV2L6GuqD9ZxkZLKoRtqjFP50MyF_I4UQfEnOXRVGTxsAXZCHD3oQtmjVPoAEBFGr97oPDT1LFrFVeXVoIbfmkXqFOnOFPszlg1ZAHszu7VRwhcPbTClleJGQyE2SB-UTXZwlNmmY_-FyygcCCAKX-ZzWSszMGh1"
+    },
+    {
+      "name": "unicode-names",
+      "description": "Names are UTF-8.",
+      "key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "keyBase64Url": "__________________________________________8",
+      "nonce": "0102030405060708090a0b0c",
+      "plaintextUtf8": "{\"v\":1,\"state\":\"waiting\",\"gateway\":{\"id\":\"gw_3fK9pQ2xLmA1\",\"name\":\"Can’ın Mac’i\"},\"session\":{\"id\":\"A1\",\"title\":\"テスト 🚀\"}}",
+      "sealedBase64Url": "AQIDBAUGBwgJCgsMQN556360g3OD2OtziDFRYxQBgOyYVz_nXUIIAy0pCWxPw75CUnKRwjN1szhy7N9MQatz4MLqgCZMmZOWU3QdLPl59VJJG5dbHfJzIcqy4pSZH_70VMHcnNOgsb-eY8a8IUsxOqfdyVdj7V4dXQJ8Hj1JzrOwFudeBvpHxdRMPE05p97BGXcI5bF8Hv37Q-Xx9qrVqVhl"
+    },
+    {
+      "name": "empty",
+      "description": "The shortest sealed value: nonce and tag.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "keyBase64Url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "nonce": "ffffffffffffffffffffffff",
+      "plaintextUtf8": "",
+      "sealedBase64Url": "________________TDUw47nWkSO-0jSffVTM1w"
+    }
+  ],
+  "rejected": [
+    {
+      "name": "wrong-key",
+      "description": "Sealed with another key.",
+      "key": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+      "sealedBase64Url": "AAAAAAAAAAAAAAABEn4K-ws7lFheBR9b1jYtMGeQVjSn35tXaRjSSV2L6GuqD9ZxkZLKoRtqjFP50MyF_I4UQfEnOXRVGTxsAXZCHD3oQtmjVPoAEBFGr97oPDT1LFrFVeXVoIbfmkXqFOnOFPszlg1ZAHszu7VRwhcPbTClleJGQyE2SB-UTXZwlNmmY_-FyygcCCAKX-ZzWSszMGh1"
+    },
+    {
+      "name": "changed-tag",
+      "description": "The last byte differs.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "sealedBase64Url": "AAAAAAAAAAAAAAABEn4K-ws7lFheBR9b1jYtMGeQVjSn35tXaRjSSV2L6GuqD9ZxkZLKoRtqjFP50MyF_I4UQfEnOXRVGTxsAXZCHD3oQtmjVPoAEBFGr97oPDT1LFrFVeXVoIbfmkXqFOnOFPszlg1ZAHszu7VRwhcPbTClleJGQyE2SB-UTXZwlNmmY_-FyygcCCAKX-ZzWSszMGh0"
+    },
+    {
+      "name": "changed-text",
+      "description": "One bit of the ciphertext differs.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "sealedBase64Url": "AAAAAAAAAAAAAAABEn4K-ws7lFjeBR9b1jYtMGeQVjSn35tXaRjSSV2L6GuqD9ZxkZLKoRtqjFP50MyF_I4UQfEnOXRVGTxsAXZCHD3oQtmjVPoAEBFGr97oPDT1LFrFVeXVoIbfmkXqFOnOFPszlg1ZAHszu7VRwhcPbTClleJGQyE2SB-UTXZwlNmmY_-FyygcCCAKX-ZzWSszMGh1"
+    },
+    {
+      "name": "other-associated-data",
+      "description": "Sealed with other associated data.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "sealedBase64Url": "AAAAAAAAAAAAAAAAY8UvjtBiXLTS6L8_13fdEjGd"
+    },
+    {
+      "name": "too-short",
+      "description": "Shorter than a nonce and a tag.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "sealedBase64Url": "AAAAAAAAAAAAAAABEn4K-ws7lFheBR9b1jYt"
+    },
+    {
+      "name": "too-long",
+      "description": "Longer than 1024 bytes.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "sealedBase64Url": "AAAAAAAAAAAAAAAAYMA6SdWe3qlrGSQZ1zs2X4DJi42Z1SMklICEalJNDSQKcHAVqZZEJeX5IFwcdnhE49iOJqYlIbZ1UjIHSe0itTqKVaTfMuqtFN_yl1H2CkMYWwdOP5LGz4uY5Ei2-Jua_NB6Y_Ikc1zstUT1I2soBr-f2AA1jNuakvkaqhm95Vuf02m4j0RDBsjgQSjLmrzY9_xF0SfPhMuJTC75EynP-jWKgcUua6zMle1XoCC1Y-Ays4CHZ6nfsH6gZNCc1kNUh6PZYF8g9Dv3LEySsS7G9-3YO9V8tYVy76-CMax1ceaaVStW1Q94OIKbLC4jMnuKZYLsYkU3DoyB5ljpndgtHXOfh92C6FFEld_J5VLvOaksJ2a41Yzk3eHU3DZNH7giWBeE7UoMjp14h0ElPIdqygJ-ByQpAMncUmPITzDP7XyGZdWg2yxQIQt1NTr6ERY6sTfNLdiW_9yzrlpzrcedewsIoqaoNSxMGwXIHCYvCH9iLzMHvHjevm3KKmOiTdFXYCBAxtOAI259PgQ-bOsokA_5Jpe_RwXjRezJ4K-GgbFvtQ58Rf2GhxSECgqJnqfKeaaJetSIbyM3nGd6EhXkijMuVsg0YbNZmRojrRu0-faopb0t-IdRzoU2vdnJDQwp2J_ZuYKLT7kbYVswLwmQxFgLCBGKCp87ouZ4NsxiwL3vj_bxAv0ptAkly4DoZz_P8Ud2w7Vyj6_gpjSQZW9vSOPGeZ9R8PQjHj66SQm_fEqUTMe-PxhEtu2el08oXq5_P7n50n9wCIpq3bWJR-VKp6FDBeX4gwBvgc0gDJ1XFrE6F9almyrWQW2x0azcuC9H7RYYYK4mmknvITNqOwxdgjiy9L3UaizVl_VvOjvtG2FY2EbD3OuY_VP7P2NiwfhfVLUqSLYxDSp8vpll1oqqER-hpTL-vbLDn_nytRULMXcVKYM9ZHXv3LUrbsoxi4YoRVnkqAZ2QO-ImD9iElGrcZ__Ev6pwiK5fq2mjT9pWy5NIHn9eyJ7gt20LPbvLM0QyYiIBPbO4AYnX5Y_x5XDrirurt_LY9pXXIEHtpGBPQo_kfbH1vOSKW5GA9FbWxuHHFfdBe8A7_KErih8zu7AWIAhczb_i5z2A2MycRgK4T-RCbO-R8UMsVWLSU12O8bkpASEJ7Ryjqd_rGxPmQ3qc4v4FkwCyI8zXFSpoHnYiMjX1P5Rku5HmLDiV5j0pUee5XhhYJa-pxIcUfJuDaG7kNSmsyn0TUbteOE547BHIb7bNtoRxkukSF_jnsVr99cMTmJDqS46rfNzaKIjtuQrOSe7J5LydXfqRi-aHPvgH4G2sjLahxhMh1geXmTYAOFOhvSyv64"
+    }
+  ]
+}

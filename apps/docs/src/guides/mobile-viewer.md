@@ -69,7 +69,8 @@ paired, set up Tailscale or the tunnel, then open the computer once while
 still on Wi-Fi so that the phone learns the new address.
 
 The CLI's [doorbell](local-attach.md#doorbell) is a desktop notification,
-not a phone alert.
+not a phone alert. For the phone, turn on
+[notifications for a waiting agent](ai-coding.md#get-a-notification-on-your-phone).
 
 ## Remove a phone
 

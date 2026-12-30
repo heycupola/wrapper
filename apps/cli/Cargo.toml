@@ -14,10 +14,11 @@ clap = { workspace = true, features = ["string"] }
 clap_complete = "4.5"
 futures-util.workspace = true
 qrcode = { version = "0.14", default-features = false }
-reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls-webpki-roots"] }
+reqwest.workspace = true
 rustix = { workspace = true, features = ["system"] }
 serde.workspace = true
-serde_json.workspace = true
+# Key order: `wrapper setup` edits a settings file that belongs to another program.
+serde_json = { workspace = true, features = ["preserve_order"] }
 sha2.workspace = true
 tempfile.workspace = true
 tokio.workspace = true
