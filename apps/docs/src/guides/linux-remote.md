@@ -78,7 +78,10 @@ wrapper share
    logging out. The shared shell stays in tmux.
 
 Without tmux or a similar terminal manager, losing the original SSH terminal
-can end the Wrapper session. Detaching a Wrapper **viewer** with `Ctrl+\`
+can end the Wrapper session. The viewer's own connection is not part of this:
+when it drops, `wrapper attach --remote` and the mobile apps
+[reconnect to the same session](../reference/transports.md#slow-and-unreliable-networks).
+Detaching a Wrapper **viewer** with `Ctrl+\`
 then `d` doesn't detach tmux or protect the host from logout.
 
 ## Return to the host controls

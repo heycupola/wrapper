@@ -11,7 +11,7 @@ use std::io::{self, BufRead, Read};
 use std::time::Duration;
 use tokio::net::TcpStream;
 use tokio::sync::mpsc;
-use tokio::time::{sleep, timeout};
+use tokio::time::{Instant, sleep, sleep_until, timeout};
 use tokio_tungstenite::tungstenite::{Bytes, Message, protocol::WebSocketConfig};
 use tokio_tungstenite::{MaybeTlsStream, WebSocketStream, connect_async_with_config};
 use wrapper_protocol::{
@@ -20,8 +20,14 @@ use wrapper_protocol::{
     private_address, valid_frame, valid_name,
 };
 use wrapper_state::{lock_file, private_dir, read_private, write_private};
+use wrapper_terminal::{Incoming, Size};
 
 const OPEN: Duration = Duration::from_secs(10);
+/// A quiet connection is asked for a sign of life, then given up.
+const QUIET: Duration = Duration::from_secs(5);
+const DEAD: Duration = Duration::from_secs(15);
+/// Waits between attempts to reconnect. The last one repeats.
+const RETRY: [u64; 6] = [0, 1, 2, 4, 8, 15];
 type Socket = WebSocketStream<MaybeTlsStream<TcpStream>>;
 type Remotes = BTreeMap<String, Saved>;
 
@@ -128,6 +134,18 @@ pub fn remove(paths: &Paths, name: &str, yes: bool) -> Result<()> {
     Ok(())
 }
 
+/// The gateway's last word: a new connection would not change it.
+#[derive(Debug)]
+struct Refused(String);
+
+impl std::fmt::Display for Refused {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str(&self.0)
+    }
+}
+
+impl std::error::Error for Refused {}
+
 struct Channel {
     socket: Socket,
     noise: Transport,
@@ -141,12 +159,15 @@ async fn binary(socket: &mut Socket) -> Result<Bytes> {
             Message::Pong(_) => {}
             Message::Close(frame) => {
                 let code = frame.map(|f| u16::from(f.code));
-                match code {
-                    Some(CLOSE_SESSION_UNSHARED) => bail!("the session was unshared"),
-                    Some(CLOSE_DEVICE_REVOKED) => bail!("this device was revoked"),
-                    Some(CLOSE_SESSION_ENDED) => bail!("session ended"),
-                    _ => bail!("the gateway closed the channel"),
-                }
+                bail!(Refused(
+                    match code {
+                        Some(CLOSE_SESSION_UNSHARED) => "the session was unshared",
+                        Some(CLOSE_DEVICE_REVOKED) => "this device was revoked",
+                        Some(CLOSE_SESSION_ENDED) => "session ended",
+                        _ => bail!("the gateway closed the channel"),
+                    }
+                    .into()
+                ));
             }
             _ => bail!("expected a binary gateway message"),
         }
@@ -230,11 +251,10 @@ impl Channel {
 
 fn check_error(value: &Value) -> Result<()> {
     if value["t"] == "error" {
-        bail!(
-            "gateway: {} ({})",
-            ui::label(value["message"].as_str().unwrap_or_default()),
-            value["code"]
-        );
+        let message = ui::label(value["message"].as_str().unwrap_or_default());
+        let text = format!("gateway: {message} ({})", value["code"]);
+        ensure!(value["code"] != "rate_limited", text);
+        bail!(Refused(text));
     }
     Ok(())
 }
@@ -397,47 +417,151 @@ pub async fn attach(
         },
     )?;
     let id = session["id"].as_str().context("missing session id")?;
-    let opened = channel
-        .request(
-            json!({"t":"session.open","sessionId":id,"id":2}),
-            "session.ready",
-            &mut peer,
-        )
-        .await?;
-    ensure!(
-        opened["sessionId"] == id,
-        "gateway opened the wrong session"
-    );
+    let mut attached = Attached {
+        id,
+        peer,
+        seq: 0,
+        size: wrapper_terminal::window(),
+    };
+    let screen = attached.open(&mut channel).await?;
 
     let (incoming, rx) = mpsc::channel(32);
     let (tx, mut outgoing) = mpsc::channel(32);
     let bridge = async move {
         loop {
-            tokio::select! {
-                out = outgoing.recv() => {
-                    let Some(frame) = out else { break };
-                    timeout(OPEN, channel.send(&frame)).await??;
-                    if frame["type"] == "detach" { break; }
-                }
-                reply = channel.recv() => {
-                    let frame = reply?;
-                    if frame["t"] == "addresses" {
-                        peer.addresses(&frame)?;
-                    } else {
-                        check_error(&frame)?;
-                        if frame["sessionId"] == id && frame["type"].is_string() {
-                            let closed = frame["type"] == "session.closed";
-                            if timeout(OPEN, incoming.send(frame)).await?.is_err() || closed { break; }
-                        }
-                    }
-                }
+            let ended = attached.relay(&mut channel, &incoming, &mut outgoing).await;
+            match ended {
+                Err(e) if screen && !e.is::<Refused>() => {}
+                ended => return ended,
+            }
+            if incoming.send(Incoming::Lost).await.is_err() {
+                return Ok(());
+            }
+            match attached.reconnect(&mut outgoing).await? {
+                Some(new) => channel = new,
+                None => return Ok(()),
             }
         }
-        anyhow::Ok(())
     };
     let (viewer, result) = tokio::join!(wrapper_terminal::view(id, prefix, hud, rx, tx), bridge);
     result?;
     viewer
+}
+
+struct Attached<'a> {
+    id: &'a str,
+    peer: Peer<'a>,
+    /// The last screen the viewer confirmed.
+    seq: u64,
+    /// The size of this terminal, if the session is shown in one.
+    size: Option<Size>,
+}
+
+impl Attached<'_> {
+    /// Returns whether the host sends a synchronized screen.
+    async fn open(&mut self, channel: &mut Channel) -> Result<bool> {
+        let mut request = json!({"t":"session.open","sessionId":self.id,"id":2});
+        if let Some(size) = self.size {
+            request["screen"] = json!({"seq":self.seq,"size":{"cols":size.cols,"rows":size.rows}});
+        }
+        let ready = channel
+            .request(request, "session.ready", &mut self.peer)
+            .await?;
+        ensure!(
+            ready["sessionId"] == self.id,
+            "gateway opened the wrong session"
+        );
+        Ok(ready["screen"] == true)
+    }
+
+    /// Carries frames both ways. `Ok` when the viewer or the session is done.
+    async fn relay(
+        &mut self,
+        channel: &mut Channel,
+        incoming: &mpsc::Sender<Incoming>,
+        outgoing: &mut mpsc::Receiver<Value>,
+    ) -> Result<()> {
+        let mut heard = Instant::now();
+        let mut asked = false;
+        loop {
+            let limit = heard + if asked { DEAD } else { QUIET };
+            tokio::select! {
+                out = outgoing.recv() => {
+                    let Some(frame) = out else { return Ok(()) };
+                    self.remember(&frame);
+                    timeout(OPEN, channel.send(&frame)).await??;
+                    if frame["type"] == "detach" { return Ok(()); }
+                }
+                reply = channel.recv() => {
+                    let frame = reply?;
+                    (heard, asked) = (Instant::now(), false);
+                    if frame["t"] == "addresses" {
+                        self.peer.addresses(&frame)?;
+                    } else {
+                        check_error(&frame)?;
+                        if frame["sessionId"] == self.id && frame["type"].is_string() {
+                            let closed = frame["type"] == "session.closed";
+                            let sent = timeout(OPEN, incoming.send(Incoming::Frame(frame))).await?;
+                            if sent.is_err() || closed { return Ok(()); }
+                        }
+                    }
+                }
+                () = sleep_until(limit) => {
+                    ensure!(!asked, "the connection was lost");
+                    asked = true;
+                    timeout(OPEN, channel.send(&json!({"t":"ping"}))).await??;
+                }
+            }
+        }
+    }
+
+    fn remember(&mut self, frame: &Value) {
+        if frame["type"] == "screen.ack" {
+            self.seq = frame["seq"].as_u64().unwrap_or_default();
+        } else if frame["type"] == "resize" {
+            self.size = serde_json::from_value(frame["size"].clone())
+                .ok()
+                .and_then(|v: Value| Size::from_json(&v));
+        }
+    }
+
+    /// `None` when the person gave up. Typing is not kept for later: nobody
+    /// can see what it would do.
+    async fn reconnect(&mut self, outgoing: &mut mpsc::Receiver<Value>) -> Result<Option<Channel>> {
+        for wait in RETRY.into_iter().chain(std::iter::repeat(RETRY[5])) {
+            let saved = &self.peer.saved.clone();
+            let attempt = async {
+                sleep(Duration::from_secs(wait)).await;
+                connect(&saved.addresses, &saved.public_key, Some(saved)).await
+            };
+            tokio::pin!(attempt);
+            let mut frames = Vec::new();
+            let connected = loop {
+                tokio::select! {
+                    out = outgoing.recv() => match out {
+                        Some(frame) if frame["type"] != "detach" => frames.push(frame),
+                        _ => return Ok(None),
+                    },
+                    connected = &mut attempt => break connected,
+                }
+            };
+            frames.iter().for_each(|frame| self.remember(frame));
+            let opened = async {
+                let (mut channel, ready) = connected?;
+                let ready = ready.context("missing authentication response")?;
+                check_error(&ready)?;
+                self.peer.addresses(&ready)?;
+                self.open(&mut channel).await?;
+                anyhow::Ok(channel)
+            };
+            match opened.await {
+                Ok(channel) => return Ok(Some(channel)),
+                Err(e) if e.is::<Refused>() => return Err(e),
+                Err(_) => {}
+            }
+        }
+        Ok(None)
+    }
 }
 
 #[cfg(test)]

@@ -155,6 +155,15 @@ impl Pty {
         self.foreground() == Some(self.pid)
     }
 
+    /// The program reads a line without showing it: a password prompt. A
+    /// program that draws its own input turns off both modes, not only echo.
+    pub fn hides_input(&self) -> bool {
+        let modes = tcgetattr(self.master.get_ref()).or_else(|_| tcgetattr(&self.slave));
+        modes.is_ok_and(|m| {
+            m.local_modes.contains(LocalModes::ICANON) && !m.local_modes.contains(LocalModes::ECHO)
+        })
+    }
+
     /// Asks the foreground program to repaint, for a viewer that just joined.
     pub fn redraw(&self) {
         if let Some(pgrp) = self.foreground() {

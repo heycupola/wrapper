@@ -11,6 +11,7 @@ const guides = [
   undefined,
   undefined,
   `${docs}/guides/away-from-home.html`,
+  "/bad-network/",
 ];
 
 /** The FAQ section and its FAQPage structured data share this list. */

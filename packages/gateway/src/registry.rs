@@ -1,8 +1,8 @@
 //! Section 8: the CLI session registry, read through `wrapper_state`.
 
-use std::os::unix::fs::MetadataExt;
 use std::path::Path;
-use wrapper_state::{REGISTRY_FILE, SessionRecord, list_sessions};
+pub(crate) use wrapper_state::stamp;
+use wrapper_state::{SessionRecord, list_sessions};
 
 use crate::util::{clip_utf16, log};
 
@@ -15,12 +15,6 @@ pub(crate) fn load(state_dir: &Path) -> Vec<SessionRecord> {
             Vec::new()
         }
     }
-}
-
-/// Cheap change detector for the registry file (it is replaced by rename).
-pub(crate) fn stamp(state_dir: &Path) -> Option<(u64, u64, i64, i64)> {
-    let meta = state_dir.join(REGISTRY_FILE).symlink_metadata().ok()?;
-    Some((meta.ino(), meta.len(), meta.mtime(), meta.mtime_nsec()))
 }
 
 /// Section 4.2: the label, else the basename of the shell or wrapped command.
@@ -48,6 +42,7 @@ mod tests {
             created_at: "x".into(),
             shared: true,
             guest_input: false,
+            waiting: false,
             local_token: "t".into(),
         }
     }

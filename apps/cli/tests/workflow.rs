@@ -315,6 +315,7 @@ fn status_json_describes_sessions_without_their_token() {
             "createdAt": record.created_at,
             "shared": false,
             "guestInput": false,
+            "waiting": false,
         }])
     );
     session.write("quit\r");

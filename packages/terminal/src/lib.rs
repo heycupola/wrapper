@@ -5,11 +5,15 @@ mod feedback;
 mod frame;
 mod host;
 mod input;
+mod mirror;
 mod pty;
 mod replay;
+pub mod screen;
 mod server;
 mod size;
+mod sync;
 mod text;
+mod typing;
 mod viewer;
 mod vt;
 
@@ -18,6 +22,7 @@ mod tests;
 
 use anyhow::{Result, ensure};
 use console::Console;
+pub use size::Size;
 use std::ffi::OsString;
 use std::path::PathBuf;
 use tokio::sync::mpsc;
@@ -45,6 +50,9 @@ pub trait GatewayHooks: Send + Sync + 'static {
     fn ensure(&self) -> impl Future<Output = Result<String>> + Send;
     fn status(&self) -> impl Future<Output = Result<String>> + Send;
 }
+
+/// Loopback header with which a host agrees to `?screen=<seq>`.
+pub const SCREEN_HEADER: &str = server::SCREEN_HEADER;
 
 /// Runs a session in this terminal until its program exits, and returns the
 /// program's exit code (128 + signal when it was killed, or when Wrapper was).
@@ -77,14 +85,27 @@ pub async fn attach(session: &SessionRecord, prefix: u8, hud: bool) -> Result<i3
     viewer::run(options, link, Console::stdio()?).await
 }
 
-/// Displays a session whose frames the caller relays: `incoming` carries host
-/// frames (`viewer.caps`, `session.opened`, `output`, `session.closed`),
-/// `outgoing` receives `input`, `resize` and `detach`.
+/// What the caller of [`view`] relays from the host.
+#[derive(Debug)]
+pub enum Incoming {
+    Frame(serde_json::Value),
+    /// The connection is gone. Another `session.opened` follows, or the end.
+    Lost,
+}
+
+/// The size of the terminal this process writes to, if it is one.
+pub fn window() -> Option<Size> {
+    let size = rustix::termios::tcgetwinsize(std::io::stdout()).ok()?;
+    Some(Size::from_winsize(&size))
+}
+
+/// Displays a session whose frames the caller relays. `outgoing` receives
+/// `input`, `resize`, `detach`, `screen.ack` and `screen.history`.
 pub async fn view(
     session_id: &str,
     prefix: u8,
     hud: bool,
-    incoming: mpsc::Receiver<serde_json::Value>,
+    incoming: mpsc::Receiver<Incoming>,
     outgoing: mpsc::Sender<serde_json::Value>,
 ) -> Result<i32> {
     let link = viewer::ChannelLink { incoming, outgoing };

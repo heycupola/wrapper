@@ -65,6 +65,32 @@ that started outside a Wrapper session.
 If the diff wraps at phone width, detach the phone or open it on a wider
 display before deciding. The terminal fits the smallest attached display.
 
+## See which agent waits
+
+With several agents running, the session list can say which one needs you.
+Wrapper can't read that from the screen, so the agent tells it. This needs
+v0.5.0 or later. In Claude Code, add two
+[hooks](https://code.claude.com/docs/en/hooks) to `~/.claude/settings.json`:
+
+```json
+{
+  "hooks": {
+    "Notification": [
+      { "hooks": [{ "type": "command", "command": "wrapper notify --state waiting || true" }] }
+    ],
+    "UserPromptSubmit": [
+      { "hooks": [{ "type": "command", "command": "wrapper notify --state working || true" }] }
+    ]
+  }
+}
+```
+
+Version 0.3.0 of the iPhone and iPad app shows **Waiting for you** next to that
+session, and
+[`wrapper status --json`](../reference/cli.md#json-output) has it for scripts.
+Typing into the session takes the mark away. `|| true` keeps the hooks quiet
+when Claude Code runs outside Wrapper.
+
 ## Decide who can approve
 
 Anyone who can type can answer an approval prompt. The agent receives
@@ -77,7 +103,7 @@ terminal stays open; it doesn't sandbox the agent or its commands.
 
 ## Reach it away from your desk
 
-- [Set up and test the connection](away-from-home.md) before you leave. Wrapper doesn't send agent prompts by push notification.
+- [Set up and test the connection](away-from-home.md) before you leave. Wrapper doesn't send agent prompts by push notification. Version 0.3.0 of the app shows [which agent waits](#see-which-agent-waits).
 - Keep the host awake and its terminal open. On macOS,
   `caffeinate -i wrapper share` prevents idle sleep during the session.
   Closing the lid can still put a laptop to sleep.

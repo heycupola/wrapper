@@ -44,7 +44,7 @@ The first time, Wrapper shows a QR code before Codex starts. Scan it with the
 [viewer app](/#viewer), compare the code on both screens and confirm. The
 viewer needs iOS 18 or later. There is no Android app.
 
-The CLI is free. The viewer is a separate app. {viewerCost}
+The CLI is free. The viewer is a separate app. [viewerCost]
 
 To keep the shell after Codex exits, run `wrapper share` and start `codex`
 at the prompt. You can then check `git diff` or run the tests from the phone.

@@ -22,7 +22,7 @@ const mobile = /android|iphone|ipad|ipod|ios/i.test(`${platform} ${navigator.use
   || (apple && navigator.maxTouchPoints > 1);
 const layout = apple ? "mac" : /win/i.test(platform) ? "win" : "linux";
 const names = { mac: "macOS", win: "Windows", linux: "Linux" };
-const computers = ui.computers || { mac: "MacBook Pro", win: "Windows · WSL 2", linux: "Linux laptop" };
+const computers = ui.computers || { mac: "cans-macbook", win: "Windows · WSL 2", linux: "Linux laptop" };
 const systems = hero.querySelector(".systems");
 
 function selectSystem(os) {
