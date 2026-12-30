@@ -140,7 +140,7 @@ and mark the copies `noindex`. Never publish preview output. Run a fresh
 - Publish a verified single-binary CLI release **before** deploying the
   installers. See [operations](../../OPERATIONS.md). In `src/site.ts`, set
   `cliRelease` to the exact `v`-prefixed tag only after the assets, tap,
-  and both installers match. The current tag is `v0.4.0`. Leave it empty
+  and both installers match. The current tag is `v0.5.0`. Leave it empty
   only for a rehearsal that must not offer release downloads. Never point
   these installers at a v0.2 release. Keep `/classic/` and its pinned
   v0.2.4 downloads for people who still have that binary. The current
