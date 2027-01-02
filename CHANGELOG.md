@@ -1,5 +1,18 @@
 # Release notes
 
+## 0.7.0
+
+### Added
+
+- See [what waits for you](apps/docs/src/guides/ai-coding.md#see-which-agent-waits) on all your computers: which agent, since when, and for what. Wrapper reads it from the screen of Claude Code, Codex, Gemini CLI, OpenCode and Copilot CLI, with nothing to set up. The list on a phone needs version 0.5.0 of the iPhone and iPad app.
+- [`wrapper waiting`](apps/docs/src/reference/cli.md#see-what-waits) lists the same in a terminal, with `--json` for scripts.
+- [Answer an agent from your phone](apps/docs/src/guides/ai-coding.md#answer-from-your-phone), on the notification or in the app. The whole command is shown, and the answer is typed only while that question is still on the screen. Needs version 0.5.0 of the iPhone and iPad app.
+
+### Changed
+
+- The host reads the screen of these agents while they are in the foreground, never at a password prompt. [Security and privacy](apps/docs/src/configuration/security.md#what-an-agent-asks) says what is kept and who gets it.
+- A sealed notification to an owner's phone can hold the short command an agent asks to run. The relay and Apple can't read it. [Security and privacy](apps/docs/src/configuration/security.md#answers-from-a-phone) has the rules.
+
 ## 0.6.0
 
 ### Added

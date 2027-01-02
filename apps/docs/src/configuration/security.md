@@ -37,15 +37,39 @@ computer.
 | --- | --- |
 | The relay at `wrapper.sh` | The phone's notification token, sealed text it can't read, and your computer's IP address. It stores none of them |
 | Apple | The same token and sealed text, and the general line "An agent is waiting for you." |
-| Your phone | The computer's name and the session's title, opened with a key that only it and that computer have |
+| Your phone | The computer's name, the session's title and, on an owner's phone, the short command an agent asks to run, opened with a key that only it and that computer have |
 
-No terminal content, command or path is in a notification. The computer keeps
+The command is the only terminal content that a notification can hold. It is
+there only when it can be [answered from the notification](#answers-from-a-phone).
+The computer keeps
 each phone's token and key in its private `devices.json` until you
 [revoke the device](../guides/devices.md#revoke-a-device) or turn notifications
 off in the app. The relay's code is in
 [`apps/web/api/push.ts`](https://github.com/heycupola/wrapper/blob/main/apps/web/api/push.ts),
 and the format is in
 [the protocol](https://github.com/heycupola/wrapper/blob/main/packages/protocol/GATEWAY.md).
+
+## Answers from a phone
+
+An owner's phone can answer an agent's question without opening the terminal.
+
+- **The answer belongs to one question.** It carries the question's number. The
+  computer reads the screen again and types only if that same question, with the
+  same command and choices, is still there. Otherwise it types nothing and the
+  phone says that the question is gone.
+- **The phone never says what to type.** It names a choice. The computer knows
+  the key for it.
+- **A view-only device can't answer**, also while guest typing is on. It gets no
+  command in a notification.
+- **Some commands need the app.** A command that deletes, force-pushes, touches
+  production or sends data away has no buttons on the notification. In the app a
+  sentence says what it does. Fixed rules on your devices decide this, not a
+  service or a model. They can miss something, so read the command.
+- **The phone must be unlocked** to answer from a notification.
+
+One limit remains, as at the keyboard: if the agent replaces its question in the
+same instant, before the new one has reached the screen, the key goes to the
+new one.
 
 ## Trust boundaries
 
@@ -105,6 +129,22 @@ On a slow network a device shows typed characters before the host has
 answered. It never does that while the terminal has echo turned off, as at a
 password prompt, or on a device that can't type. What you type at such a
 prompt appears nowhere, as without Wrapper.
+
+## What an agent asks
+
+From v0.7.0 on, the host reads the screen of [the coding agents it
+knows](../guides/ai-coding.md#see-which-agent-waits) to tell you what they wait
+for.
+
+- It looks only while such an agent is in the foreground, and never while the
+  terminal has echo turned off, as at a password prompt.
+- The question stays in the memory of the session. The registry on disk has only
+  the time, the kind of wait and the agent's name.
+- Paired devices get it for shared sessions over the same encrypted connection as
+  the terminal. A view-only device gets the question without its answers.
+- An agent's screen can contain text that someone else wrote, such as a file it
+  read. Wrapper takes only a complete prompt at the end of the screen for a
+  question, but a program can draw anything. Read the command before you answer.
 
 ## Local sessions
 

@@ -46,6 +46,8 @@ Report issues with it through the same private channels.
   hash of each device token.
 - A paired owner device can type in every shared session. A view-only device can
   type only while guest typing is on.
+- An owner device can answer an agent's question by its number. The session host
+  types the answer only while that same question is on the screen.
 - Programs running as your operating-system user, and root, are inside the
   trust boundary.
 - There are no accounts and no servers run by the maintainers, so there is no
