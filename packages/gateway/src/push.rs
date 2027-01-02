@@ -24,10 +24,22 @@ pub(crate) struct Job {
 }
 
 /// Longer commands are for the app: a notification shows a few lines.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used once the host says what it asks")
+)]
 const MAX_COMMAND: usize = 256;
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used once the host says what it asks")
+)]
 const MAX_COMMAND_LINES: usize = 4;
 
 /// A question that can be answered from a notification.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used once the host says what it asks")
+)]
 pub(crate) struct Ask<'a> {
     pub id: &'a str,
     /// The whole command.
@@ -40,6 +52,10 @@ pub(crate) struct Ask<'a> {
 /// Adds the question to what the notification says, or nothing when the
 /// person has to open the app: for a command with a risk (section 4.7), and
 /// for one that does not fit. It is never shortened.
+#[cfg_attr(
+    not(test),
+    expect(dead_code, reason = "used once the host says what it asks")
+)]
 pub(crate) fn add_question(text: &mut Value, ask: &Ask<'_>, max: usize) {
     let short = ask.command.encode_utf16().count() <= MAX_COMMAND
         && ask.command.lines().count() <= MAX_COMMAND_LINES;
