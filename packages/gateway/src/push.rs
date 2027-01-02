@@ -24,22 +24,10 @@ pub(crate) struct Job {
 }
 
 /// Longer commands are for the app: a notification shows a few lines.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "used once the host says what it asks")
-)]
 const MAX_COMMAND: usize = 256;
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "used once the host says what it asks")
-)]
 const MAX_COMMAND_LINES: usize = 4;
 
 /// A question that can be answered from a notification.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "used once the host says what it asks")
-)]
 pub(crate) struct Ask<'a> {
     pub id: &'a str,
     /// The whole command.
@@ -49,13 +37,28 @@ pub(crate) struct Ask<'a> {
     pub deny: usize,
 }
 
+impl<'a> Ask<'a> {
+    /// `None` when `question` (section 4.2) is not a whole command with a
+    /// choice for each button.
+    pub fn of(question: &'a Value) -> Option<Ask<'a>> {
+        let choices = question["choices"].as_array()?;
+        let choice = |role: &str| {
+            let fits = |c: &Value| c["role"] == role && c["terminal"] != true;
+            choices.iter().position(fits)
+        };
+        (question["complete"] == true).then_some(())?;
+        Some(Ask {
+            id: question["id"].as_str()?,
+            command: question["command"].as_str()?,
+            allow: choice("allow")?,
+            deny: choice("deny")?,
+        })
+    }
+}
+
 /// Adds the question to what the notification says, or nothing when the
 /// person has to open the app: for a command with a risk (section 4.7), and
 /// for one that does not fit. It is never shortened.
-#[cfg_attr(
-    not(test),
-    expect(dead_code, reason = "used once the host says what it asks")
-)]
 pub(crate) fn add_question(text: &mut Value, ask: &Ask<'_>, max: usize) {
     let short = ask.command.encode_utf16().count() <= MAX_COMMAND
         && ask.command.lines().count() <= MAX_COMMAND_LINES;

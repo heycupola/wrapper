@@ -43,6 +43,7 @@ mod tests {
             shared: true,
             guest_input: false,
             waiting: false,
+            wait: None,
             local_token: "t".into(),
         }
     }

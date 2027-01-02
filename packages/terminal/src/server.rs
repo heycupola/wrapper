@@ -59,6 +59,10 @@ pub(crate) enum Event {
         choice: usize,
         reply: oneshot::Sender<Verdict>,
     },
+    /// `?question=1` asks what the program asks, and gets one message.
+    Question {
+        reply: oneshot::Sender<serde_json::Value>,
+    },
 }
 
 pub(crate) fn config() -> WebSocketConfig {
@@ -104,6 +108,7 @@ async fn client(
 ) {
     let mut screen = None;
     let mut answer = None;
+    let mut question = false;
     let check = |req: &Upgrade, mut resp: Response| -> Result<Response, ErrorResponse> {
         if authorized(req.uri().query(), &token) {
             if let Some(question) = parameter(req.uri().query(), "answer") {
@@ -114,6 +119,7 @@ async fn client(
                     .insert(ANSWER_HEADER, HeaderValue::from_static("1"));
                 return Ok(resp);
             }
+            question = parameter(req.uri().query(), "question") == Some("1");
             let number = |key| parameter(req.uri().query(), key)?.parse::<u64>().ok();
             let size = number("cols").zip(number("rows"));
             let size = size.map(|(cols, rows)| Size::clamped(cols, rows));
@@ -134,6 +140,9 @@ async fn client(
     };
     if let Some((question, choice)) = answer {
         return answered(ws, question, choice, &events).await;
+    }
+    if question {
+        return tell_question(ws, events).await;
     }
     let (tx, mut rx) = mpsc::channel(CLIENT_QUEUE);
     if events
@@ -211,6 +220,16 @@ async fn answered(
     let message = format!(r#"{{"answered":{}}}"#, verdict == Verdict::Typed);
     let _ = ws.send(Message::text(message)).await;
     let _ = ws.close(None).await;
+}
+
+async fn tell_question(mut ws: WebSocketStream<TcpStream>, events: mpsc::Sender<Event>) {
+    let (reply, question) = oneshot::channel();
+    if events.send(Event::Question { reply }).await.is_ok()
+        && let Ok(question) = question.await
+    {
+        let _ = ws.send(Message::text(question.to_string())).await;
+        let _ = ws.close(None).await;
+    }
 }
 
 fn parameter<'a>(query: Option<&'a str>, key: &str) -> Option<&'a str> {

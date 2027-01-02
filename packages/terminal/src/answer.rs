@@ -35,11 +35,26 @@ pub(crate) fn keys<'a>(
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::agent::question;
+    use crate::agent::{Choice, Role};
 
     fn ask(command: &str) -> Question {
-        let rows = [&format!("Allow: {command}"), "> 1. Yes", "  2. No"];
-        question(&rows.map(str::to_owned)).unwrap()
+        let choice = |label: &str, role, keys: &str| Choice {
+            label: label.into(),
+            role,
+            keys: keys.into(),
+        };
+        Question {
+            agent: "claude".into(),
+            kind: wrapper_state::WaitKind::Permission,
+            text: format!("{command}\nDo you want to proceed?"),
+            command: Some(command.into()),
+            complete: true,
+            choices: vec![
+                choice("Yes", Role::Allow, "1"),
+                choice("No", Role::Deny, "2"),
+                choice("Something else", Role::Other, ""),
+            ],
+        }
     }
 
     #[test]
@@ -48,7 +63,12 @@ mod tests {
         let now = ask("ls");
         assert_eq!(keys(Some(&known), Some(&now), "q1", 0), Some("1"));
         assert_eq!(keys(Some(&known), Some(&now), "q1", 1), Some("2"));
-        assert_eq!(keys(Some(&known), Some(&now), "q1", 2), None);
+        assert_eq!(
+            keys(Some(&known), Some(&now), "q1", 2),
+            None,
+            "no key picks it"
+        );
+        assert_eq!(keys(Some(&known), Some(&now), "q1", 3), None);
         assert_eq!(keys(Some(&known), Some(&now), "q0", 0), None);
         assert_eq!(keys(None, Some(&now), "q1", 0), None);
         assert_eq!(keys(Some(&known), None, "q1", 0), None);
@@ -60,7 +80,8 @@ mod tests {
 
     #[test]
     fn a_question_that_is_cut_off_takes_none() {
-        let known = ("q1".to_owned(), ask("rm -r build && …"));
+        let mut known = ("q1".to_owned(), ask("rm -r build && …"));
+        known.1.complete = false;
         let now = known.1.clone();
         assert_eq!(keys(Some(&known), Some(&now), "q1", 0), None);
     }

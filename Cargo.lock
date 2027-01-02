@@ -2699,6 +2699,7 @@ dependencies = [
  "futures-util",
  "rand 0.9.5",
  "rustix",
+ "serde",
  "serde_json",
  "tempfile",
  "tokio",

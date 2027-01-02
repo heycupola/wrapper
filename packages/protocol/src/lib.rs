@@ -31,6 +31,10 @@ pub const NOISE_NAME: &str = "Noise_NK_25519_ChaChaPoly_SHA256";
 pub const PROLOGUE: &[u8] = b"wrapper-gateway/1";
 pub const MAX_FRAGMENT: usize = 32_768;
 pub const MAX_MESSAGE: usize = 131_072;
+/// What a program asks (section 4.2), in UTF-16 units.
+pub const MAX_QUESTION_TEXT: usize = 8192;
+pub const MAX_CHOICE_LABEL: usize = 512;
+pub const MAX_CHOICES: usize = 20;
 pub const CHANNEL_PATH: &str = "/v1/channel";
 pub const CODE_ALPHABET: &[u8; 32] = b"0123456789ABCDEFGHJKMNPQRSTVWXYZ";
 

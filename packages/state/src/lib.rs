@@ -21,6 +21,14 @@ pub fn now() -> String {
         .expect("UTC date")
 }
 
+/// Seconds since a time as [`now`] writes it. A clock that is a little ahead
+/// on another computer makes no negative time.
+pub fn seconds_since(time: &str) -> Option<u64> {
+    let time = OffsetDateTime::parse(time, &Rfc3339).ok()?;
+    let passed = (OffsetDateTime::now_utc() - time).whole_seconds();
+    Some(u64::try_from(passed).unwrap_or(0))
+}
+
 /// Only use for directories dedicated to Wrapper, never an XDG root.
 pub fn private_dir(path: &Path) -> Result<()> {
     DirBuilder::new().recursive(true).mode(0o700).create(path)?;
@@ -109,7 +117,45 @@ pub struct SessionRecord {
     /// The program said that it waits for a person.
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
     pub waiting: bool,
+    /// What it waits for, when Wrapper knows. Never any text of the session.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub wait: Option<Wait>,
     pub local_token: String,
+}
+
+#[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "camelCase")]
+pub struct Wait {
+    /// Like `created_at`.
+    pub since: String,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub kind: Option<WaitKind>,
+    /// The name of the agent that waits.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub agent: Option<String>,
+    /// The id of a question that the session's host holds in memory.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub question: Option<String>,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize)]
+#[serde(rename_all = "lowercase")]
+pub enum WaitKind {
+    /// It may not go on without a yes.
+    Permission,
+    Question,
+    /// It has finished.
+    Message,
+}
+
+impl WaitKind {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            WaitKind::Permission => "permission",
+            WaitKind::Question => "question",
+            WaitKind::Message => "message",
+        }
+    }
 }
 
 #[derive(Serialize, Deserialize)]
@@ -201,22 +247,38 @@ pub fn set_share(state_dir: &Path, id: &str, shared: bool, guest_input: bool) ->
     })
 }
 
-/// Writes nothing when the session already says so.
+/// What the program itself says. Writes nothing when it is known already.
 pub fn set_waiting(state_dir: &Path, id: &str, waiting: bool) -> Result<()> {
-    let sessions = list_sessions(state_dir)?;
-    let current = sessions
-        .iter()
-        .find(|s| s.id == id)
-        .context("session ended")?;
-    if current.waiting == waiting {
+    if record(state_dir, id)?.waiting == waiting {
+        return Ok(());
+    }
+    let wait = waiting.then(|| Wait {
+        since: now(),
+        kind: None,
+        agent: None,
+        question: None,
+    });
+    set_wait(state_dir, id, wait)
+}
+
+/// What the session's host found out.
+pub fn set_wait(state_dir: &Path, id: &str, wait: Option<Wait>) -> Result<()> {
+    let current = record(state_dir, id)?;
+    if current.waiting == wait.is_some() && current.wait == wait {
         return Ok(());
     }
     edit(state_dir, |sessions| {
         if let Some(record) = sessions.iter_mut().find(|s| s.id == id) {
-            record.waiting = waiting;
+            record.waiting = wait.is_some();
+            record.wait = wait;
         }
         Ok(())
     })
+}
+
+fn record(state_dir: &Path, id: &str) -> Result<SessionRecord> {
+    let mut sessions = list_sessions(state_dir)?.into_iter();
+    sessions.find(|s| s.id == id).context("session ended")
 }
 
 /// Differs whenever the registry was written: it is replaced by rename.
@@ -250,6 +312,7 @@ mod tests {
             shared: false,
             guest_input: false,
             waiting: false,
+            wait: None,
             local_token: "local".into(),
         }
     }

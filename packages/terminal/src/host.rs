@@ -1,7 +1,7 @@
 //! The session host: one PTY, the owner's terminal wired straight to it, and
 //! a loopback WebSocket for everyone else.
 
-use crate::agent::{self, Question};
+use crate::agent::{self, Agent};
 use crate::answer::{self, Verdict};
 use crate::console::{Console, Event as Signal, Keyboard, READ_BYTES, RawMode, Screen, Signals};
 use crate::feedback::{self, BEL, CLEAR_TITLE, Hud, Notifier, Role};
@@ -15,8 +15,10 @@ use crate::size::{Consensus, Participant, Size};
 use crate::sync::{self, Kept, Watcher};
 use crate::text::{FRAME_BYTES, Utf8Stream, chunks};
 use crate::vt::Scanner;
+use crate::waiting::{self, Change, Waiting};
 use crate::{GatewayHooks, HostOptions};
 use anyhow::{Context, Result};
+use rustix::process::Pid;
 use std::collections::HashSet;
 use std::ffi::{OsStr, OsString};
 use std::net::Ipv4Addr;
@@ -117,6 +119,7 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
                 shared: options.shared,
                 guest_input: options.shared && options.writable,
                 waiting: false,
+                wait: None,
                 local_token: token.clone(),
             },
         )?;
@@ -174,6 +177,7 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
         seq: 0,
         kept: Kept::default(),
         registry: None,
+        waiting: Waiting::default(),
         clients: Vec::new(),
         sizes,
         sharing: false,
@@ -183,7 +187,6 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
         injected: Vec::new(),
         title_dirty: false,
         notifier: env.notifier,
-        question: None,
         last_typed: None,
         last_owner_input: None,
         last_doorbell: None,
@@ -239,6 +242,8 @@ impl Share {
 enum HookResult {
     Share(u64, Result<String>),
     Status(Result<String>),
+    /// The agent that a process in the foreground is, if it is one.
+    Program(Pid, Option<&'static Agent>),
 }
 
 struct Client {
@@ -305,6 +310,7 @@ struct Host<H> {
     kept: Kept,
     /// The registry as it was when a key last looked for a waiting program.
     registry: Option<wrapper_state::Stamp>,
+    waiting: Waiting,
     clients: Vec<Client>,
     sizes: Consensus,
     share: Share,
@@ -317,8 +323,6 @@ struct Host<H> {
     injected: Vec<u8>,
     title_dirty: bool,
     notifier: Notifier,
-    /// The question on the screen, and the id devices answer it with.
-    question: Option<(String, Question)>,
     /// When anyone last typed, on this keyboard or on a device.
     last_typed: Option<Instant>,
     last_owner_input: Option<Instant>,
@@ -363,6 +367,7 @@ impl<H: GatewayHooks> Host<H> {
             let prefix_deadline = self.prefix.deadline();
             let note_check = self.note_due;
             let screen_due = self.screen_due();
+            let look = self.waiting.due();
             tokio::select! {
                 biased;
                 signal = signals.recv() => match signal {
@@ -409,6 +414,7 @@ impl<H: GatewayHooks> Host<H> {
                 }
                 () = sleep_until(note_check.unwrap_or_else(Instant::now)), if note_check.is_some() => self.show_notes(),
                 () = sleep_until(screen_due.unwrap_or_else(Instant::now)), if screen_due.is_some() => self.send_screens(false),
+                () = sleep_until(look.unwrap_or_else(Instant::now)), if look.is_some() => self.look(),
                 status = child.wait() => break status.map_or(End::Failed, End::Exited),
             }
         };
@@ -471,7 +477,8 @@ impl<H: GatewayHooks> Host<H> {
                     Some(Event::Joined { tx, .. }) => {
                         let _ = tx.try_send(server::close(CLOSE_SESSION_ENDED, "session ended"));
                     }
-                    Some(Event::Request { .. } | Event::Answer { .. }) => {}
+                    Some(Event::Request { .. } | Event::Answer { .. } | Event::Question { .. }) => {
+                    }
                     None => break,
                 }
             }
@@ -504,6 +511,7 @@ impl<H: GatewayHooks> Host<H> {
         self.replay.push(bytes);
         self.terminal.feed(bytes);
         self.screen_changed();
+        self.waiting.changed(Instant::now());
         if self.clients.iter().all(|c| c.watcher.is_some()) {
             self.utf8.skip(bytes);
         } else {
@@ -514,18 +522,7 @@ impl<H: GatewayHooks> Host<H> {
             self.text = text;
         }
         self.last_output = Instant::now();
-        self.find_question();
         self.flush_injected();
-    }
-
-    /// STAND-IN for step 1.
-    fn find_question(&mut self) {
-        let found = agent::question(&self.terminal.screen(self.seq).text());
-        if found.as_ref() != self.question.as_ref().map(|(_, q)| q) {
-            self.question = found.map(|q| (session_id(), q));
-            let id = self.question.as_ref().map_or("", |(id, _)| id);
-            let _ = std::fs::write(self.options.state_dir.join("question"), id);
-        }
     }
 
     async fn broadcast_text(&mut self, text: &str) {
@@ -616,6 +613,41 @@ impl<H: GatewayHooks> Host<H> {
         client.watcher.as_mut()
     }
 
+    /// Reads from the screen what a coding agent does.
+    fn look(&mut self) {
+        let now = Instant::now();
+        let foreground = self.pty.foreground();
+        if let Some(process) = self.waiting.identify(foreground, now) {
+            let tx = self.hooks_tx.clone();
+            tokio::task::spawn_blocking(move || {
+                let _ = tx.send(HookResult::Program(process, waiting::program(process)));
+            });
+        }
+        // What is asked at a password prompt is no one else's business.
+        let agent = self.waiting.agent().filter(|_| !self.pty.hides_input());
+        let activity = agent.and_then(|agent| {
+            let screen = self.terminal.screen(self.seq);
+            agent::activity(agent, screen.title(), &screen.text())
+        });
+        let wait = match self.waiting.look(activity, now) {
+            Some(Change::Waits(wait)) => Some(wait),
+            Some(Change::Over) => None,
+            None => return,
+        };
+        let _ = wrapper_state::set_wait(&self.options.state_dir, self.frames.id(), wait);
+    }
+
+    /// Someone typed `bytes`. What a terminal sends by itself is no answer.
+    fn typed(&mut self, bytes: &[u8]) {
+        let mut keys = Vec::with_capacity(bytes.len());
+        strip_terminal_replies(bytes, &mut keys);
+        if !keys.is_empty() {
+            self.last_typed = Some(Instant::now());
+            self.waiting.typed(Instant::now());
+            self.stop_waiting();
+        }
+    }
+
     /// Someone answers: the program no longer waits.
     fn stop_waiting(&mut self) {
         let stamp = wrapper_state::stamp(&self.options.state_dir);
@@ -661,11 +693,11 @@ impl<H: GatewayHooks> Host<H> {
             }
             Event::Request { client, request } => match request {
                 Request::Input(data, n) => {
+                    self.typed(data.as_bytes());
                     self.send_pty(data.as_bytes(), INPUT_CAP);
                     if let Some(watcher) = self.watcher(client) {
                         watcher.typed(n, Instant::now().into_std());
                     }
-                    self.typed();
                 }
                 Request::Confirm(seq) => {
                     if let Some(watcher) = self.watcher(client) {
@@ -705,6 +737,9 @@ impl<H: GatewayHooks> Host<H> {
             } => {
                 let _ = reply.send(self.answer(&question, choice).await);
             }
+            Event::Question { reply } => {
+                let _ = reply.send(self.question());
+            }
         }
     }
 
@@ -726,13 +761,16 @@ impl<H: GatewayHooks> Host<H> {
         if self.terminal.deadline().is_some() {
             return Verdict::Drawing;
         }
-        let screen = agent::question(&self.terminal.screen(self.seq).text());
-        let keys = answer::keys(self.question.as_ref(), screen.as_ref(), id, choice);
+        // Nobody answers a password prompt, whatever is above it.
+        let agent = self.waiting.agent().filter(|_| !self.pty.hides_input());
+        let screen = self.terminal.screen(self.seq).text();
+        let screen = agent.and_then(|agent| agent::question(agent, &screen));
+        let keys = answer::keys(self.waiting.question(), screen.as_ref(), id, choice);
         let Some(keys) = keys.map(str::to_owned) else {
             return Verdict::Stale;
         };
         self.send_pty(keys.as_bytes(), INPUT_CAP);
-        self.typed();
+        self.typed(keys.as_bytes());
         Verdict::Typed
     }
 
@@ -753,11 +791,29 @@ impl<H: GatewayHooks> Host<H> {
         false
     }
 
-    /// Someone typed: whatever was asked is being answered.
-    fn typed(&mut self) {
-        self.last_typed = Some(Instant::now());
-        self.question = None;
-        self.stop_waiting();
+    /// What the program asks, for `?question=1` (GATEWAY.md section 4.2).
+    fn question(&self) -> serde_json::Value {
+        let Some((id, question)) = self.waiting.question() else {
+            return serde_json::json!({});
+        };
+        let choices = question.choices.iter().map(|choice| {
+            let mut value =
+                serde_json::json!({ "label": choice.label, "role": choice.role.as_str() });
+            if choice.keys.is_empty() {
+                value["terminal"] = true.into();
+            }
+            value
+        });
+        let mut value = serde_json::json!({
+            "id": id,
+            "text": question.text,
+            "complete": question.complete,
+            "choices": choices.collect::<Vec<_>>(),
+        });
+        if let Some(command) = &question.command {
+            value["command"] = command.as_str().into();
+        }
+        value
     }
 
     fn owner_resized(&mut self) {
@@ -796,14 +852,7 @@ impl<H: GatewayHooks> Host<H> {
         self.prefix.feed(bytes, &mut forward, &mut commands);
         if !forward.is_empty() {
             self.last_owner_input = Some(Instant::now());
-            let mut keys = Vec::new();
-            strip_terminal_replies(&forward, &mut keys);
-            if keys.is_empty() {
-                // A report of the terminal, such as its focus.
-                self.stop_waiting();
-            } else {
-                self.typed();
-            }
+            self.typed(&forward);
             self.send_pty(&forward, usize::MAX);
         }
         let armed = self.prefix.armed();
@@ -883,6 +932,9 @@ impl<H: GatewayHooks> Host<H> {
 
     fn hook_done(&mut self, result: HookResult) {
         match result {
+            HookResult::Program(process, agent) => {
+                self.waiting.identified(process, agent, Instant::now());
+            }
             HookResult::Share(epoch, _) if epoch != self.share_epoch => {}
             HookResult::Share(_, result) => {
                 self.sharing = false;

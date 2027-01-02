@@ -17,7 +17,7 @@ use tokio::task::JoinHandle;
 use wrapper_protocol::{
     MAX_MESSAGE, PROTOCOL_VERSION, Pairing as PairingUri, format_code, valid_name,
 };
-use wrapper_state::SessionRecord;
+use wrapper_state::{SessionRecord, WaitKind};
 
 use crate::addresses::{self, Interfaces};
 use crate::api::{
@@ -25,7 +25,7 @@ use crate::api::{
     TunnelInfo, TunnelStatus,
 };
 use crate::pairing::{Limiter, Pairing, Refusal};
-use crate::push::Job;
+use crate::push::{self, Ask, Job};
 use crate::registry::title;
 use crate::store::{DeviceStore, Identity, PushTarget};
 use crate::util::{clip_utf16, ct_eq, log, sha256_hex};
@@ -67,6 +67,10 @@ pub(crate) struct Tuning {
     pub address_refresh: Duration,
     /// Notifications one device gets in a minute (section 4.5).
     pub pushes_per_minute: usize,
+    /// How long an agent has to wait before a device hears about it: nobody
+    /// at the computer needs a notification for what they just answered.
+    pub push_after_question: Duration,
+    pub push_after_finish: Duration,
     pub interfaces: Interfaces,
     pub tunnel: TunnelTuning,
 }
@@ -108,6 +112,8 @@ impl Default for Tuning {
             registry_reload: Duration::from_secs(5),
             address_refresh: Duration::from_secs(10),
             pushes_per_minute: 6,
+            push_after_question: Duration::from_secs(5),
+            push_after_finish: Duration::from_secs(60),
             interfaces: addresses::system_interfaces,
             tunnel: TunnelTuning {
                 backoff_initial: Duration::from_secs(1),
@@ -179,9 +185,28 @@ pub(crate) struct State {
     pending: usize,
     /// Live registry records, shared or not.
     sessions: Vec<SessionRecord>,
+    /// What each session's host said about the question with this id.
+    questions: HashMap<String, (String, Asked)>,
+    /// What `sessions` says, to notice a change.
+    listed: Value,
+    notices: HashMap<String, Notice>,
     addresses: Vec<String>,
     tunnel: Tunnel,
     stopping: bool,
+}
+
+enum Asked {
+    /// On its way. The session does not wait for anyone before it is here.
+    Fetching,
+    /// Without the question if the host did not tell.
+    Known(Option<Value>),
+}
+
+/// The notification for one wait of a session.
+struct Notice {
+    since: String,
+    due: Option<Instant>,
+    sent: bool,
 }
 
 /// A refused `pair` or `auth`: error code, message and close code.
@@ -203,6 +228,68 @@ pub(crate) fn access(role: Role, guest_input: bool) -> &'static str {
     } else {
         "view"
     }
+}
+
+/// When the wait began. Empty from a session host before version 0.7.
+fn since(session: &SessionRecord) -> String {
+    session
+        .wait
+        .as_ref()
+        .map_or_else(String::new, |w| w.since.clone())
+}
+
+/// Whether devices are told that the session waits.
+fn waits(asked: Option<&(String, Asked)>, session: &SessionRecord) -> bool {
+    session.waiting && !matches!(asked, Some((_, Asked::Fetching)))
+}
+
+fn sessions_for(st: &State, role: Role) -> Value {
+    let mut out = Vec::new();
+    let mut size = 64;
+    for s in st.sessions.iter().filter(|s| s.shared).take(1024) {
+        let access = access(role, s.guest_input);
+        let mut entry = json!({
+            "id": s.id,
+            "title": title(s),
+            "shell": clip_utf16(&s.shell, 1024),
+            "cwd": clip_utf16(&s.cwd, 4096),
+            "createdAt": clip_utf16(&s.created_at, 64),
+            "access": access,
+        });
+        let asked = st.questions.get(&s.id);
+        if waits(asked, s) {
+            entry["waiting"] = true.into();
+            if let Some(wait) = &s.wait {
+                entry["wait"] = json!({ "since": clip_utf16(&wait.since, 64) });
+                if let Some(kind) = wait.kind {
+                    entry["wait"]["kind"] = kind.as_str().into();
+                }
+                if let Some(agent) = &wait.agent {
+                    entry["wait"]["agent"] = clip_utf16(agent, 64).into();
+                }
+            }
+            if let Some((_, Asked::Known(Some(question)))) = asked {
+                let mut question = question.clone();
+                // Who only watches sees what is asked, and cannot answer.
+                if role != Role::Owner
+                    && let Some(fields) = question.as_object_mut()
+                {
+                    fields.remove("id");
+                    fields.remove("choices");
+                }
+                // Rather a session without its question than no session.
+                if size + question.to_string().len() < MAX_MESSAGE / 2 {
+                    entry["wait"]["question"] = question;
+                }
+            }
+        }
+        size += entry.to_string().len() + 1;
+        if size > MAX_MESSAGE {
+            break;
+        }
+        out.push(entry);
+    }
+    Value::Array(out)
 }
 
 pub(crate) struct Shared {
@@ -240,6 +327,21 @@ impl Shared {
             pushed: HashMap::new(),
             channels: HashMap::new(),
             pending: 0,
+            // Devices heard about these from the gateway before this one.
+            notices: sessions
+                .iter()
+                .filter(|s| s.shared && s.waiting)
+                .map(|s| {
+                    let notice = Notice {
+                        since: since(s),
+                        due: None,
+                        sent: true,
+                    };
+                    (s.id.clone(), notice)
+                })
+                .collect(),
+            questions: HashMap::new(),
+            listed: Value::Null,
             sessions,
             addresses: Vec::new(),
             tunnel: Tunnel {
@@ -428,28 +530,7 @@ impl Shared {
     }
 
     pub fn sessions_for(&self, role: Role) -> Value {
-        let st = self.lock();
-        let mut out = Vec::new();
-        let mut size = 64;
-        for s in st.sessions.iter().filter(|s| s.shared).take(1024) {
-            let mut entry = json!({
-                "id": s.id,
-                "title": title(s),
-                "shell": clip_utf16(&s.shell, 1024),
-                "cwd": clip_utf16(&s.cwd, 4096),
-                "createdAt": clip_utf16(&s.created_at, 64),
-                "access": access(role, s.guest_input),
-            });
-            if s.waiting {
-                entry["waiting"] = true.into();
-            }
-            size += entry.to_string().len() + 1;
-            if size > MAX_MESSAGE {
-                break;
-            }
-            out.push(entry);
-        }
-        Value::Array(out)
+        sessions_for(&self.lock(), role)
     }
 
     pub fn set_watching(&self, channel: u64, watching: bool) {
@@ -487,37 +568,29 @@ impl Shared {
 
     /// Closes channels on unshare (4011) or end (4001), sends fresh caps on
     /// guest typing changes and pushes `sessions` to watchers.
-    pub fn apply_sessions(&self, next: Vec<SessionRecord>) {
-        type Visible<'a> = (&'a str, String, &'a str, &'a str, &'a str, bool, bool);
-        fn visible(records: &[SessionRecord]) -> Vec<Visible<'_>> {
-            records
-                .iter()
-                .filter(|s| s.shared)
-                .map(|s| {
-                    (
-                        &*s.id,
-                        title(s),
-                        &*s.shell,
-                        &*s.cwd,
-                        &*s.created_at,
-                        s.guest_input,
-                        s.waiting,
-                    )
-                })
-                .collect()
-        }
+    /// Returns the questions to fetch from their hosts.
+    #[must_use]
+    pub fn apply_sessions(&self, next: Vec<SessionRecord>) -> Vec<(SessionRecord, String)> {
         let mut guard = self.lock();
         let st = &mut *guard;
         let previous = std::mem::replace(&mut st.sessions, next);
-        let changed = visible(&previous) != visible(&st.sessions);
-        if changed {
-            self.notify_waiting(st, &previous);
+        let mut fetch = Vec::new();
+        let mut questions = HashMap::new();
+        for session in st.sessions.iter().filter(|s| s.shared && s.waiting) {
+            let Some(id) = session.wait.as_ref().and_then(|w| w.question.as_ref()) else {
+                continue;
+            };
+            let known = st.questions.remove(&session.id).filter(|q| q.0 == *id);
+            let known = known.unwrap_or_else(|| {
+                fetch.push((session.clone(), id.clone()));
+                (id.clone(), Asked::Fetching)
+            });
+            questions.insert(session.id.clone(), known);
         }
+        st.questions = questions;
+        self.list_changed(st);
         for entry in st.channels.values() {
             let Some(id) = entry.session.as_deref() else {
-                if changed && entry.watching {
-                    entry.send(Cmd::Sessions);
-                }
                 continue;
             };
             let before = previous.iter().find(|s| s.id == id);
@@ -538,18 +611,93 @@ impl Shared {
         }
         drop(guard);
         self.activity.notify_one();
+        fetch
     }
 
-    /// Section 4.5: a shared session began to wait. Every device that asked
-    /// for notifications and has no channel open hears about it.
-    fn notify_waiting(&self, st: &mut State, previous: &[SessionRecord]) {
-        let Some(jobs) = &self.cfg.push else { return };
-        let was_waiting = |id: &str| previous.iter().any(|s| s.id == id && s.shared && s.waiting);
-        let limit = self.cfg.tuning.pushes_per_minute;
-        for session in st.sessions.iter().filter(|s| s.shared && s.waiting) {
-            if was_waiting(&session.id) {
+    /// The host of `session` answered, or did not.
+    pub fn question_fetched(&self, session: &str, id: &str, question: Option<Value>) {
+        let mut guard = self.lock();
+        let st = &mut *guard;
+        if let Some((current, asked)) = st.questions.get_mut(session)
+            && current == id
+        {
+            *asked = Asked::Known(question);
+            self.list_changed(st);
+            drop(guard);
+            self.activity.notify_one();
+        }
+    }
+
+    /// Tells watchers and plans notifications, if `sessions` says something new.
+    fn list_changed(&self, st: &mut State) {
+        let guests = st.sessions.iter().filter(|s| s.shared);
+        let guests: Vec<bool> = guests.map(|s| s.guest_input).collect();
+        let listed = json!([guests, sessions_for(st, Role::Owner)]);
+        if listed == st.listed {
+            return;
+        }
+        st.listed = listed;
+        for entry in st.channels.values() {
+            if entry.session.is_none() && entry.watching {
+                entry.send(Cmd::Sessions);
+            }
+        }
+        let now = Instant::now();
+        let t = &self.cfg.tuning;
+        st.notices
+            .retain(|id, _| st.sessions.iter().any(|s| s.id == *id && s.shared));
+        for session in st.sessions.iter().filter(|s| s.shared) {
+            if !waits(st.questions.get(&session.id), session) {
+                // It may come back: a key can leave the question as it is.
+                st.notices.retain(|id, notice| {
+                    let over = *id == session.id;
+                    if over {
+                        notice.due = None;
+                    }
+                    !over || !notice.since.is_empty()
+                });
                 continue;
             }
+            let since = since(session);
+            let delay = match session.wait.as_ref().and_then(|w| w.kind) {
+                Some(WaitKind::Permission | WaitKind::Question) => t.push_after_question,
+                Some(WaitKind::Message) => t.push_after_finish,
+                None => Duration::ZERO,
+            };
+            let notice = st.notices.entry(session.id.clone()).or_insert(Notice {
+                since: String::new(),
+                due: None,
+                sent: false,
+            });
+            if notice.since != since {
+                (notice.since, notice.sent, notice.due) = (since, false, None);
+            }
+            if !notice.sent && notice.due.is_none() {
+                notice.due = Some(now + delay);
+            }
+        }
+    }
+
+    /// Section 4.5: sends the notifications that are due and says when the
+    /// next one is. Every device that asked for them and has no channel open
+    /// gets one.
+    pub fn notify_waiting(&self) -> Option<Instant> {
+        let mut guard = self.lock();
+        let st = &mut *guard;
+        let now = Instant::now();
+        let mut next = None;
+        let limit = self.cfg.tuning.pushes_per_minute;
+        for (id, notice) in &mut st.notices {
+            let Some(due) = notice.due else { continue };
+            if due > now {
+                next = Some(next.map_or(due, |next: Instant| next.min(due)));
+                continue;
+            }
+            (notice.due, notice.sent) = (None, true);
+            let Some(jobs) = &self.cfg.push else { continue };
+            let Some(session) = st.sessions.iter().find(|s| s.id == *id) else {
+                continue;
+            };
             let text = |title: &str| {
                 json!({
                     "v": 1,
@@ -557,14 +705,20 @@ impl Shared {
                     "gateway": { "id": self.identity.id, "name": self.identity.name },
                     "session": { "id": clip_utf16(&session.id, 64), "title": title },
                 })
-                .to_string()
             };
             // A sealed notification is small. A title that does not fit stays home.
             let mut text_with_title = text(&clip_utf16(&title(session), 128));
-            if text_with_title.len() > MAX_PUSH_TEXT {
+            if text_with_title.to_string().len() > MAX_PUSH_TEXT {
                 text_with_title = text("");
             }
             let text = text_with_title;
+            let mut with_question = text.clone();
+            if let Some((_, Asked::Known(Some(question)))) = st.questions.get(&session.id)
+                && let Some(ask) = Ask::of(question)
+            {
+                push::add_question(&mut with_question, &ask, MAX_PUSH_TEXT);
+            }
+            let (text, with_question) = (text.to_string(), with_question.to_string());
             for device in st.devices.list() {
                 let Some(target) = &device.push else { continue };
                 let connected = st
@@ -585,10 +739,15 @@ impl Shared {
                 let _ = jobs.send(Job {
                     device_id: device.id.clone(),
                     target: target.clone(),
-                    text: text.clone(),
+                    // Who only watches cannot answer, and gets no command.
+                    text: match device.role {
+                        Role::Owner => with_question.clone(),
+                        Role::Viewer => text.clone(),
+                    },
                 });
             }
         }
+        next
     }
 
     pub fn is_idle(&self) -> bool {

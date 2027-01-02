@@ -1,0 +1,155 @@
+[
+  {
+    "id": "claude",
+    "name": "Claude Code",
+    "version": "2.1.358",
+    "programs": ["claude", "@anthropic-ai/claude-code"],
+    "marker": "❯",
+    "working": { "title": ["◐ *", "◑ *", "◒ *", "◓ *"], "rows": ["⏸ *esc to interrupt*", "⏵⏵ *esc to interrupt*", "esc to interrupt*"] },
+    "idle": ["─*\n❯*\n─*"],
+    "hidden": ["↑ * more line*", "↓ * more line*"],
+    "prompts": [
+      {
+        "kind": "permission",
+        "start": "─*",
+        "ask": "Do you want to *",
+        "foot": "*esc to cancel",
+        "command": { "head": "Bash command*", "in": "rules" },
+        "keys": "digit",
+        "roles": { "Yes": "allow", "Yes, *": "allow-always", "No": "deny" }
+      },
+      {
+        "kind": "question",
+        "start": "─*",
+        "skip": ["Ask*"],
+        "foot": "*enter to select*esc to cancel",
+        "keys": "digit",
+        "typed": ["Type something*", "Chat about this*"]
+      }
+    ]
+  },
+  {
+    "id": "codex",
+    "name": "Codex",
+    "version": "0.180.0",
+    "programs": ["codex", "@openai/codex"],
+    "marker": "›",
+    "working": { "title": ["⠋ *", "⠙ *", "⠹ *", "⠸ *", "⠼ *", "⠴ *", "⠦ *", "⠧ *", "⠇ *", "⠏ *"], "rows": ["• *esc to interrupt)*", "◦ *esc to interrupt)*"] },
+    "idle": ["› Ask Codex to do anything"],
+    "hidden": ["[… * line*", "… *"],
+    "prompts": [
+      {
+        "kind": "permission",
+        "start": "Would you like to *",
+        "ask": "Would you like to *",
+        "foot": "Press enter to confirm or esc to cancel",
+        "command": { "head": "Would you like to run the following command?*", "in": "dollar" },
+        "keys": "digit",
+        "roles": { "Yes, proceed (y)": "allow", "Yes, and *": "allow-always", "No, *": "deny" }
+      },
+      {
+        "kind": "question",
+        "start": "Question */* (* unanswered)",
+        "skip": ["Question */* (* unanswered)"],
+        "foot": "*enter to submit *esc to interrupt",
+        "keys": "digit",
+        "typed": ["None of the above"]
+      }
+    ]
+  },
+  {
+    "id": "gemini",
+    "name": "Gemini CLI",
+    "version": "0.74.1",
+    "programs": ["gemini", "@google/gemini-cli"],
+    "marker": "●",
+    "working": { "title": ["✦ *", "⏲ *"], "rows": ["*(esc to cancel, *"] },
+    "idle": ["> * Type your message*"],
+    "hidden": ["... * hidden *"],
+    "prompts": [
+      {
+        "kind": "permission",
+        "start": "╭*",
+        "ask": "Allow execution of *",
+        "foot": "",
+        "command": { "head": "? Shell*", "in": "box" },
+        "keys": "digit",
+        "roles": { "Allow once": "allow", "Allow for *": "allow-always", "No, *": "deny" }
+      },
+      {
+        "kind": "permission",
+        "start": "╭*",
+        "ask": "Apply this change?",
+        "foot": "",
+        "keys": "digit",
+        "roles": { "Allow once": "allow", "Allow for *": "allow-always", "No, *": "deny" }
+      },
+      {
+        "kind": "question",
+        "start": "╭*",
+        "skip": ["Answer Questions"],
+        "foot": "Enter to select *Esc to cancel",
+        "keys": "digit",
+        "typed": ["Enter a custom value"]
+      }
+    ]
+  },
+  {
+    "id": "opencode",
+    "name": "OpenCode",
+    "version": "1.19.6",
+    "programs": ["opencode", "opencode-ai"],
+    "working": { "rows": ["*esc interrup*", "*⬝⬝⬝*", "*■■■*"] },
+    "idle": ["╹▀*"],
+    "hidden": [],
+    "prompts": [
+      {
+        "kind": "permission",
+        "start": "block",
+        "ask": "△ Permission required",
+        "foot": "ctrl+f fullscreen *enter confirm",
+        "command": { "head": "△ Permission required # Shell command*", "in": "dollar", "echoed": true },
+        "choices": "row",
+        "roles": { "Allow once": "allow", "Allow always": "allow-always", "Reject": "deny" }
+      },
+      {
+        "kind": "question",
+        "start": "block",
+        "foot": "*enter submit *esc dismiss",
+        "keys": "digit",
+        "typed": ["Type your own answer"]
+      }
+    ]
+  },
+  {
+    "id": "copilot",
+    "name": "Copilot CLI",
+    "version": "1.0.129",
+    "programs": ["copilot", "@github/copilot"],
+    "marker": "❯",
+    "working": { "rows": ["* ctrl+c interrupt*"] },
+    "idle": ["╹▀*"],
+    "hidden": ["↑ * more line*", "↓ * more line*"],
+    "prompts": [
+      {
+        "kind": "permission",
+        "start": "╭*",
+        "ask": "Do you want to *",
+        "foot": "↑/↓ to navigate *enter to select *esc to cancel",
+        "scrolls": "* pgup/pgdn to scroll *",
+        "command": { "head": "*", "in": "box" },
+        "keys": "digit",
+        "roles": { "Yes": "allow", "Yes, *": "allow-always", "No, *": "deny" }
+      },
+      {
+        "kind": "question",
+        "start": "─*",
+        "skip": ["Copilot needs information."],
+        "ask": "Copilot needs information.",
+        "foot": "↑/↓ select *enter accept *esc cancel",
+        "choices": "list",
+        "typed": ["Other (type your answer)"]
+      }
+    ]
+  }
+]

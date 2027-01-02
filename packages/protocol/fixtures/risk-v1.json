@@ -1241,6 +1241,40 @@
       "risks": [
         "delete"
       ]
+    },
+    {
+      "command": "git push\n--force",
+      "risks": [
+        "force-push"
+      ]
+    },
+    {
+      "command": "gi\nt push --force",
+      "risks": [
+        "force-push"
+      ]
+    },
+    {
+      "command": "gi\nt push\n--force",
+      "risks": [
+        "force-push"
+      ]
+    },
+    {
+      "command": "relic run -- r\nm -rf build",
+      "risks": [
+        "delete"
+      ]
+    },
+    {
+      "command": "relic run -- bun test retry.test.\nts",
+      "risks": []
+    },
+    {
+      "command": "bun test\na\nb\nc\nd\nr\nm build",
+      "risks": [
+        "delete"
+      ]
     }
   ]
 }

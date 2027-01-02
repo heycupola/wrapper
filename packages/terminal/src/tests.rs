@@ -712,15 +712,23 @@ fn ids_and_tokens() {
     );
 }
 
+/// Asks as Claude Code does, and notes the number of the question.
+const ASK: &str = r#"
+stty -icanon -echo min 1
+ask() {
+  printf '\033[2J\033[H──────────────────\r\n Bash command\r\n\r\n╌╌╌╌╌╌╌╌\r\n %s\r\n╌╌╌╌╌╌╌╌\r\n' "$2"
+  printf ' Do you want to proceed?\r\n ❯ 1. Yes\r\n   2. No\r\n\r\n esc to cancel\r\n'
+  echo "$1" > asked
+}
+"#;
+
 /// Asks one question after the other, each on a clean screen, and notes every
 /// key with the question that was on the screen when it came. `n` skips to the
 /// next question without an answer, and `s` asks the same one again.
 const AGENT: &str = r#"
-stty -icanon -echo min 1
 n=1
 while :; do
-  printf '\033[2J\033[HAllow: run %s\r\n> 1. Yes\r\n  2. No\r\n' "$n"
-  echo "$n" > asked
+  ask "$n" "make step-$n"
   while key=$(dd bs=1 count=1 2>/dev/null); [ "$key" = "$(printf '\033')" ]; do
     dd bs=1 count=2 >/dev/null 2>&1
   done
@@ -739,9 +747,12 @@ struct Agent<'a> {
 }
 
 impl Agent<'_> {
-    fn options(fx: &Fixture) -> HostOptions {
-        let script = format!("cd '{}' || exit 9\n{AGENT}", fx.home.path().display());
-        fx.options(&["/bin/sh", "-c", &script])
+    /// A program with the name of an agent.
+    fn options(fx: &Fixture, script: &str) -> HostOptions {
+        let program = fx.home.path().join("claude");
+        let script = format!("cd \"${{0%/*}}\" || exit 9\n{ASK}\n{script}");
+        std::fs::write(&program, script).unwrap();
+        fx.options(&["/bin/sh", program.to_str().unwrap()])
     }
 
     async fn start(fx: &Fixture) -> Agent<'_> {
@@ -751,14 +762,13 @@ impl Agent<'_> {
 
     /// Waits until the agent asks question `n`, and returns its id.
     async fn asks(&self, n: u32, other_than: &str) -> String {
-        let path = self.fx.state.path().join("wrapper/question");
         timeout(WAIT, async {
             loop {
-                let id = std::fs::read_to_string(&path).unwrap_or_default();
-                if self.asked() == n && !id.is_empty() && id != other_than {
+                let id = self.fx.session().await.wait.and_then(|w| w.question);
+                if let Some(id) = id.filter(|id| self.asked() == n && id != other_than) {
                     return id;
                 }
-                sleep(Duration::from_millis(2)).await;
+                sleep(Duration::from_millis(5)).await;
             }
         })
         .await
@@ -814,7 +824,7 @@ async fn an_answer_reaches_only_its_own_question() {
     let fx = Fixture::new();
     let term = Terminal::new(80, 24);
     let host = host::run(
-        Agent::options(&fx),
+        Agent::options(&fx, AGENT),
         Hooks::default(),
         fx.env(term.console()),
     );
@@ -858,28 +868,27 @@ async fn answers_race_the_keyboard_and_each_other() {
     let fx = Fixture::new();
     let term = Terminal::new(80, 24);
     let host = host::run(
-        Agent::options(&fx),
+        Agent::options(&fx, AGENT),
         Hooks::default(),
         fx.env(term.console()),
     );
     let (code, ()) = with_host(host, async {
         let agent = Agent::start(&fx).await;
         let (mut id, mut answered, mut stale) = (String::new(), Vec::new(), 0);
-        for round in 0..24u64 {
+        for round in 0..16u64 {
             agent.settle().await;
             let n = agent.asked();
             id = agent.asks(n, &id).await;
             // From well before the answers to well after them.
-            let lead = Duration::from_micros(round % 8 * 250);
             let owner = async {
-                sleep(lead).await;
+                sleep(Duration::from_micros(round * 300)).await;
                 term.keys(b"n").await;
             };
-            let device = async {
-                sleep(Duration::from_micros(round / 8 * 400)).await;
+            let device = async |later: u64| {
+                sleep(Duration::from_micros((15 - round) * 300 + later)).await;
                 agent.answer(&id, 0).await
             };
-            let ((), a, b) = tokio::join!(owner, device, agent.answer(&id, 0));
+            let ((), a, b) = tokio::join!(owner, device(0), device(round % 3 * 300));
             assert!(!(a && b), "two answers to one question");
             if a || b {
                 answered.push(format!("1 {n}"));
@@ -888,9 +897,13 @@ async fn answers_race_the_keyboard_and_each_other() {
             }
         }
         agent.settle().await;
-        let keys = agent.keys(24 + answered.len()).await;
+        let keys = agent.keys(16 + answered.len()).await;
         let got: Vec<_> = keys.into_iter().filter(|k| k.starts_with('1')).collect();
         assert_eq!(got, answered, "{stale} answers were refused");
+        assert!(
+            stale > 0 && !answered.is_empty(),
+            "no race: {stale} refused"
+        );
         term.keys(b"q").await;
     })
     .await;
@@ -902,21 +915,15 @@ async fn answers_race_the_keyboard_and_each_other() {
 #[tokio::test]
 async fn an_answer_checks_output_nobody_has_read_yet() {
     let script = r#"
-stty -icanon -echo min 1
-printf 'Allow: ls\r\n> 1. Yes\r\n  2. No\r\n'
+ask 1 ls
 while [ ! -e go ]; do sleep 0.01; done
-printf '\033[2J\033[HAllow: make release\r\n> 1. Yes\r\n  2. No\r\n'
-echo 2 > asked
+ask 2 'make release'
 key=$(dd bs=1 count=1 2>/dev/null)
 echo "$key" > keys
 "#;
     let fx = Fixture::new();
     let term = Terminal::new(80, 24);
-    let script = format!(
-        "cd '{}' || exit 9\necho 1 > asked\n{script}",
-        fx.home.path().display()
-    );
-    let options = fx.options(&["/bin/sh", "-c", &script]);
+    let options = Agent::options(&fx, script);
     let host = host::run(options, Hooks::default(), fx.env(term.console()));
     let (code, ()) = with_host(host, async {
         let agent = Agent::start(&fx).await;
@@ -935,4 +942,102 @@ echo "$key" > keys
     assert_eq!(code, 0);
     let keys = std::fs::read_to_string(fx.home.path().join("keys")).unwrap();
     assert_eq!(keys.trim(), "x");
+}
+
+/// What a recorded agent printed until `mark`.
+fn recorded(name: &str, mark: &str) -> String {
+    let path = format!(
+        "{}/../../tools/recordings/agents/{name}.cast",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(path).unwrap();
+    let events = text
+        .lines()
+        .skip(1)
+        .map(|l| serde_json::from_str(l).unwrap());
+    events
+        .take_while(|event: &Value| event[1] != "m" || event[2] != mark)
+        .filter(|event| event[1] == "o")
+        .map(|event| event[2].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_question_reaches_the_registry_and_loopback() {
+    let fx = Fixture::new();
+    let mut term = Terminal::new(120, 40);
+    // A program with the name of an agent that prints what the agent printed.
+    let bin = tempfile::tempdir().unwrap();
+    let program = bin.path().join("claude");
+    let output = recorded("claude-120", "command");
+    std::fs::write(bin.path().join("command"), output).unwrap();
+    let script = "cd \"${0%/*}\"; stty raw -echo; cat command; dd bs=1 count=5 >/dev/null 2>&1; printf '\\033[H\\033[J'; echo GONE; dd bs=1 count=1";
+    std::fs::write(&program, script).unwrap();
+    let host = host::run(
+        fx.options(&["/bin/sh", program.to_str().unwrap()]),
+        Hooks::default(),
+        fx.env(term.console()),
+    );
+    let waits = async |expected: bool| {
+        timeout(WAIT, async {
+            loop {
+                let record = fx.session().await;
+                if record.waiting == expected {
+                    return record;
+                }
+                sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .expect("the registry never changed")
+    };
+    let ask = async |record: &SessionRecord| -> Value {
+        let url = format!(
+            "ws://127.0.0.1:{}/?token={}&question=1",
+            record.port, record.local_token
+        );
+        let (ws, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+        let mut client = WsClient(ws);
+        let Message::Text(answer) = client.next().await else {
+            panic!("expected one text message");
+        };
+        serde_json::from_str(&answer).unwrap()
+    };
+    with_host(host, async {
+        let record = waits(true).await;
+        let wait = record.wait.clone().unwrap();
+        assert_eq!(wait.kind, Some(wrapper_state::WaitKind::Permission));
+        assert_eq!(wait.agent.as_deref(), Some("Claude Code"));
+        let question = ask(&record).await;
+        assert_eq!(question["id"], wait.question.clone().unwrap());
+        assert_eq!(question["command"], "npm test");
+        assert_eq!(question["complete"], true);
+        assert_eq!(
+            question["choices"][0],
+            json!({ "label": "Yes", "role": "allow" })
+        );
+        // Nothing that was asked is on disk.
+        let file = fx.state.path().join("wrapper/sessions-direct.json");
+        assert!(!std::fs::read_to_string(file).unwrap().contains("npm test"));
+
+        // The terminal itself answers: that is no key.
+        term.keys(b"\x1b[I").await;
+        sleep(Duration::from_millis(300)).await;
+        assert_eq!(fx.session().await.wait, Some(wait.clone()));
+        // A key that leaves the question: another id, the same wait.
+        term.keys(b"x").await;
+        waits(false).await;
+        assert_eq!(ask(&record).await, json!({}));
+        let again = waits(true).await.wait.unwrap();
+        assert_eq!(again.since, wait.since);
+        assert_ne!(again.question, wait.question);
+
+        term.keys(b"y").await;
+        term.expect("GONE").await;
+        waits(false).await;
+        sleep(Duration::from_millis(1500)).await;
+        assert!(!fx.session().await.waiting);
+        term.keys(b"\x03").await;
+    })
+    .await;
 }

@@ -48,7 +48,7 @@ fn case_names_are_unique() {
 fn control_messages_parse_and_strip_unknown_fields() {
     let fixture = load("gateway-v1.json");
     let valid = list(&fixture["controlMessages"]["valid"]);
-    assert_eq!(valid.len(), 36);
+    assert_eq!(valid.len(), 39);
     for case in valid {
         let value = json(str_of(case, "json"));
         assert_eq!(
@@ -65,7 +65,7 @@ fn control_messages_parse_and_strip_unknown_fields() {
 fn control_messages_rejected() {
     let fixture = load("gateway-v1.json");
     let invalid = list(&fixture["controlMessages"]["invalid"]);
-    assert_eq!(invalid.len(), 31);
+    assert_eq!(invalid.len(), 32);
     for case in invalid {
         let name = str_of(case, "name");
         let value = json(str_of(case, "json"));

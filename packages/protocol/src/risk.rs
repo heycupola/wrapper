@@ -239,6 +239,8 @@ const SEND: &[&str] = &[
 
 const MAX_COMMAND: usize = 8 * 1024;
 const MAX_DEPTH: usize = 6;
+/// Row ends of a long command that are read as a broken word, one at a time.
+const MAX_BROKEN: usize = 100;
 /// Stand-ins inside a word. Control characters in the command itself are
 /// refused before parsing, so neither can be written by hand.
 const SUBSTITUTED: char = '\u{1}';
@@ -250,10 +252,43 @@ pub fn risks(command: &str) -> Vec<Risk> {
     if command.len() > MAX_COMMAND || command.chars().any(hidden) {
         found.add(Risk::Unclear);
     }
-    judge(command, 0, &mut found);
-    sql(command, &mut found);
+    for reading in readings(command) {
+        judge(&reading, 0, &mut found);
+        sql(&reading, &mut found);
+    }
     found.0.sort_unstable();
     found.0
+}
+
+/// A command comes from a screen, so the end of a row can be a line break, the
+/// space at which it was wrapped, or nothing in the middle of a word. A risk in
+/// any of these readings counts. A few rows are read in every way, more only
+/// with one broken word.
+fn readings(command: &str) -> Vec<String> {
+    const ENDS: [&str; 3] = ["\n", " ", ""];
+    let rows: Vec<&str> = command.split('\n').collect();
+    let ends = rows.len() - 1;
+    let join = |end: &dyn Fn(usize) -> &'static str| {
+        let mut text = String::with_capacity(command.len());
+        for (i, row) in rows.iter().enumerate() {
+            text.push_str(row);
+            if i < ends {
+                text.push_str(end(i));
+            }
+        }
+        text
+    };
+    if ends <= 4 {
+        let ways = 3usize.pow(ends as u32);
+        return (0..ways)
+            .map(|way| join(&|i| ENDS[way / 3usize.pow(i as u32) % 3]))
+            .collect();
+    }
+    let mut all: Vec<String> = ENDS.iter().map(|end| join(&|_| end)).collect();
+    if ends <= MAX_BROKEN {
+        all.extend((0..ends).map(|broken| join(&|i| if i == broken { "" } else { " " })));
+    }
+    all
 }
 
 #[derive(Default)]

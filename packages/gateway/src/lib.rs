@@ -14,6 +14,7 @@ mod gateway;
 mod outbox;
 mod pairing;
 mod push;
+pub mod question;
 mod registry;
 mod store;
 #[cfg(test)]
