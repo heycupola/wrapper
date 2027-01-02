@@ -711,3 +711,101 @@ fn ids_and_tokens() {
             .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
     );
 }
+
+/// What a recorded agent printed until `mark`.
+fn recorded(name: &str, mark: &str) -> String {
+    let path = format!(
+        "{}/../../tools/recordings/agents/{name}.cast",
+        env!("CARGO_MANIFEST_DIR")
+    );
+    let text = std::fs::read_to_string(path).unwrap();
+    let events = text
+        .lines()
+        .skip(1)
+        .map(|l| serde_json::from_str(l).unwrap());
+    events
+        .take_while(|event: &Value| event[1] != "m" || event[2] != mark)
+        .filter(|event| event[1] == "o")
+        .map(|event| event[2].as_str().unwrap().to_owned())
+        .collect()
+}
+
+#[tokio::test]
+async fn a_question_reaches_the_registry_and_loopback() {
+    let fx = Fixture::new();
+    let mut term = Terminal::new(120, 40);
+    // A program with the name of an agent that prints what the agent printed.
+    let bin = tempfile::tempdir().unwrap();
+    let program = bin.path().join("claude");
+    let output = recorded("claude-120", "command");
+    std::fs::write(bin.path().join("command"), output).unwrap();
+    let script = "cd \"${0%/*}\"; stty raw -echo; cat command; dd bs=1 count=5 >/dev/null 2>&1; printf '\\033[H\\033[J'; echo GONE; dd bs=1 count=1";
+    std::fs::write(&program, script).unwrap();
+    let host = host::run(
+        fx.options(&["/bin/sh", program.to_str().unwrap()]),
+        Hooks::default(),
+        fx.env(term.console()),
+    );
+    let waits = async |expected: bool| {
+        timeout(WAIT, async {
+            loop {
+                let record = fx.session().await;
+                if record.waiting == expected {
+                    return record;
+                }
+                sleep(Duration::from_millis(20)).await;
+            }
+        })
+        .await
+        .expect("the registry never changed")
+    };
+    let ask = async |record: &SessionRecord| -> Value {
+        let url = format!(
+            "ws://127.0.0.1:{}/?token={}&question=1",
+            record.port, record.local_token
+        );
+        let (ws, _) = tokio_tungstenite::connect_async(url).await.unwrap();
+        let mut client = WsClient(ws);
+        let Message::Text(answer) = client.next().await else {
+            panic!("expected one text message");
+        };
+        serde_json::from_str(&answer).unwrap()
+    };
+    with_host(host, async {
+        let record = waits(true).await;
+        let wait = record.wait.clone().unwrap();
+        assert_eq!(wait.kind, Some(wrapper_state::WaitKind::Permission));
+        assert_eq!(wait.agent.as_deref(), Some("Claude Code"));
+        let question = ask(&record).await;
+        assert_eq!(question["id"], wait.question.clone().unwrap());
+        assert_eq!(question["command"], "npm test");
+        assert_eq!(question["complete"], true);
+        assert_eq!(
+            question["choices"][0],
+            json!({ "label": "Yes", "role": "allow" })
+        );
+        // Nothing that was asked is on disk.
+        let file = fx.state.path().join("wrapper/sessions-direct.json");
+        assert!(!std::fs::read_to_string(file).unwrap().contains("npm test"));
+
+        // The terminal itself answers: that is no key.
+        term.keys(b"\x1b[I").await;
+        sleep(Duration::from_millis(300)).await;
+        assert_eq!(fx.session().await.wait, Some(wait.clone()));
+        // A key that leaves the question: another id, the same wait.
+        term.keys(b"x").await;
+        waits(false).await;
+        assert_eq!(ask(&record).await, json!({}));
+        let again = waits(true).await.wait.unwrap();
+        assert_eq!(again.since, wait.since);
+        assert_ne!(again.question, wait.question);
+
+        term.keys(b"y").await;
+        term.expect("GONE").await;
+        waits(false).await;
+        sleep(Duration::from_millis(1500)).await;
+        assert!(!fx.session().await.waiting);
+        term.keys(b"\x03").await;
+    })
+    .await;
+}

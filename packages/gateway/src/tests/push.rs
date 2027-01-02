@@ -215,3 +215,45 @@ fn b64_decode(text: &str) -> Vec<u8> {
         .decode(text)
         .unwrap()
 }
+
+#[tokio::test]
+async fn one_wait_is_one_notification() {
+    let relay = Relay::start().await;
+    let gw = Gateway::start_with(|opts, tuning| {
+        opts.push_relay = Some(relay.url.clone());
+        tuning.push_after_question = Duration::from_millis(400);
+    })
+    .await;
+    let host = FakeHost::start("SESSIONAAAAA").await;
+    gw.share(&host, "SESSIONAAAAA", true, false);
+    let (mut device, _, _) = gw.pair("owner").await;
+    device
+        .request(json!({ "t": "push.set", "id": 5, "push": target(&[7u8; 32]) }))
+        .await;
+    drop(device);
+    offline(&gw).await;
+    let set = |since: Option<&str>| {
+        let wait = since.map(|since| wrapper_state::Wait {
+            since: since.into(),
+            kind: Some(wrapper_state::WaitKind::Question),
+            agent: None,
+            question: None,
+        });
+        wrapper_state::set_wait(&gw.state_dir, "SESSIONAAAAA", wait).unwrap();
+    };
+    // Answered at the computer at once.
+    set(Some("1"));
+    tokio::time::sleep(Duration::from_millis(150)).await;
+    set(None);
+    relay.quiet(0).await;
+    relay.quiet(0).await;
+    // A key that leaves the question as it is, before and after the notice.
+    for _ in 0..2 {
+        set(Some("2"));
+        relay.received(1).await;
+        set(None);
+        relay.quiet(1).await;
+    }
+    set(Some("3"));
+    relay.received(2).await;
+}

@@ -1,5 +1,6 @@
 //! Native session host. The owner's terminal talks to the PTY directly.
 
+pub mod agent;
 mod console;
 mod feedback;
 mod frame;
@@ -16,6 +17,7 @@ mod text;
 mod typing;
 mod viewer;
 mod vt;
+mod waiting;
 
 #[cfg(test)]
 mod tests;

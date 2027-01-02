@@ -13,11 +13,26 @@ files. The tests of the synchronized screen
 | `htop.cast`   | htop                                                        |
 | `text.cast`   | A shell that prints Turkish, Arabic, Chinese and emoji      |
 
+`agents/` has coding agents that ask: for a command, a long one, one that is
+cut off, an edit and an answer, on a computer (120 columns) and on a phone (52).
+Its marks (`"m"`) say what is on the screen. The tests of
+[`agent.rs`](../../packages/terminal/src/agent.rs) read them.
+
+| Agent       | Version |
+| ----------- | ------- |
+| Claude Code | 2.1.358 |
+| Codex       | 0.180.0 |
+| Gemini CLI  | 0.74.1  |
+| OpenCode    | 1.19.6  |
+| Copilot CLI | 1.0.129 |
+
 The programs are real, the conversation is not: `model.py` answers on localhost,
-so there is no account and nothing private in a file. To record again:
+so there is no account and nothing private in a file. `agents.py` does the same
+for `agents/`. To record again:
 
 ```sh
 python3 tools/recordings/record.py claude tools/recordings/claude.cast
+python3 tools/recordings/agents.py claude codex
 cargo test -p wrapper-terminal
 ```
 

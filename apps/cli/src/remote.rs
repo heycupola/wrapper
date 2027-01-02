@@ -3,7 +3,7 @@
 
 use crate::{config, paths::Paths, ui};
 use anyhow::{Context, Result, bail, ensure};
-use futures_util::{SinkExt, StreamExt, stream::FuturesUnordered};
+use futures_util::{SinkExt, StreamExt, future::join_all, stream::FuturesUnordered};
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -446,6 +446,31 @@ pub async fn attach(
     let (viewer, result) = tokio::join!(wrapper_terminal::view(id, prefix, hud, rx, tx), bridge);
     result?;
     viewer
+}
+
+/// The shared sessions of every paired computer, by its name. All of them are
+/// asked at once, so one that is off holds up the others for one timeout.
+pub async fn sessions(paths: &Paths) -> Result<Vec<(String, Result<Vec<Value>>)>> {
+    let asked = load(paths)?.into_iter().map(|(name, saved)| async move {
+        let sessions = timeout(OPEN, listed(paths, &name, saved)).await;
+        let sessions = sessions
+            .context("could not reach the computer")
+            .and_then(|s| s);
+        (name, sessions)
+    });
+    Ok(join_all(asked).await)
+}
+
+async fn listed(paths: &Paths, name: &str, saved: Saved) -> Result<Vec<Value>> {
+    let (mut channel, ready) = connect(&saved.addresses, &saved.public_key, Some(&saved)).await?;
+    let ready = ready.context("missing authentication response")?;
+    check_error(&ready)?;
+    let mut peer = Peer { paths, name, saved };
+    peer.addresses(&ready)?;
+    let mut list = channel
+        .request(json!({"t":"sessions.list","id":1}), "sessions", &mut peer)
+        .await?;
+    serde_json::from_value(list["sessions"].take()).context("invalid session list")
 }
 
 struct Attached<'a> {

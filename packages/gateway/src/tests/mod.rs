@@ -40,6 +40,8 @@ pub(crate) fn tuning() -> Tuning {
         registry_active: Duration::from_millis(30),
         registry_idle: Duration::from_millis(100),
         registry_reload: Duration::from_millis(500),
+        push_after_question: Duration::ZERO,
+        push_after_finish: Duration::ZERO,
         ..Tuning::default()
     }
 }
@@ -209,6 +211,7 @@ impl Gateway {
                 shared,
                 guest_input: guest,
                 waiting: false,
+                wait: None,
                 local_token: host.token.clone(),
             },
         )
@@ -420,6 +423,8 @@ pub(crate) struct FakeHost {
     pub screens: Arc<Mutex<bool>>,
     /// What followed the token in each request.
     pub queries: Arc<Mutex<Vec<String>>>,
+    /// The answer to `&question=1`. Without one it takes too long.
+    pub question: Arc<Mutex<Option<Value>>>,
     commands: broadcast::Sender<Arc<HostCmd>>,
     task: JoinHandle<()>,
 }
@@ -433,6 +438,7 @@ impl FakeHost {
         let rejected = Arc::new(Mutex::new(0));
         let screens = Arc::new(Mutex::new(false));
         let queries = Arc::new(Mutex::new(Vec::new()));
+        let question = Arc::new(Mutex::new(None));
         let (commands, _) = broadcast::channel(1024);
         let task = tokio::spawn(FakeHost::serve(
             listener,
@@ -442,6 +448,7 @@ impl FakeHost {
             rejected.clone(),
             screens.clone(),
             queries.clone(),
+            question.clone(),
             commands.clone(),
         ));
         FakeHost {
@@ -451,6 +458,7 @@ impl FakeHost {
             rejected,
             screens,
             queries,
+            question,
             commands,
             task,
         }
@@ -465,16 +473,20 @@ impl FakeHost {
         rejected: Arc<Mutex<usize>>,
         screens: Arc<Mutex<bool>>,
         queries: Arc<Mutex<Vec<String>>>,
+        question: Arc<Mutex<Option<Value>>>,
         commands: broadcast::Sender<Arc<HostCmd>>,
     ) {
         while let Ok((stream, _)) = listener.accept().await {
             let expected = format!("/?token={token}");
             let (rejected, queries) = (rejected.clone(), queries.clone());
+            let asked = Arc::new(Mutex::new(false));
+            let asks = asked.clone();
             let screens = *screens.lock().unwrap();
             let check =
                 move |req: &Request, mut resp: Response| -> Result<Response, ErrorResponse> {
                     if let Some(rest) = req.uri().to_string().strip_prefix(&expected) {
                         queries.lock().unwrap().push(rest.to_owned());
+                        *asks.lock().unwrap() = rest == "&question=1";
                         if screens && rest.starts_with("&screen=") {
                             let value = http::HeaderValue::from_static("1");
                             resp.headers_mut().insert("x-wrapper-screen", value);
@@ -490,6 +502,18 @@ impl FakeHost {
             let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(stream, check).await else {
                 continue;
             };
+            if *asked.lock().unwrap() {
+                let answer = question.lock().unwrap().clone();
+                tokio::spawn(async move {
+                    match answer {
+                        Some(answer) => {
+                            drop(ws.send(Message::Text(answer.to_string().into())).await)
+                        }
+                        None => tokio::time::sleep(WAIT).await,
+                    }
+                });
+                continue;
+            }
             let (session, received) = (session.clone(), received.clone());
             let mut cmds = commands.subscribe();
             tokio::spawn(async move {

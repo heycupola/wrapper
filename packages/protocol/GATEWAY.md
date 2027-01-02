@@ -187,8 +187,55 @@ On failure the gateway sends `error` (4.4) and closes with `4003`.
 
 Only shared sessions are listed. `access` is `"rw"` or `"view"` for this
 device. `title` is the registry label when present, otherwise the basename of
-the shell or wrapped command. An entry may carry `"waiting": true`: the program
-in it said that it waits for a person (`wrapper notify --state waiting`).
+the shell or wrapped command.
+
+An entry carries `"waiting": true` while its program waits for a person. `wait`
+beside it says more:
+
+```jsonc
+"waiting": true,
+"wait": {
+  "since": "2026-12-17T19:41:02.5Z", "kind": "permission", "agent": "Claude Code",
+  "question": {
+    "id": "Q7M2K9XW4TBA",
+    "text": "Bash command\nRun the tests\nnpm test\nDo you want to proceed?",
+    "command": "npm test", "complete": true,
+    "choices": [{ "label": "Yes", "role": "allow" }, { "label": "No", "role": "deny" }] } }
+```
+
+| Field      | Value                                                                                       |
+| ---------- | ------------------------------------------------------------------------------------------- |
+| `since`    | When the wait began. A key that leaves the question as it is does not change it.            |
+| `kind`     | `"permission"`, `"question"`, or `"message"`: the agent has finished. Absent when unknown.  |
+| `agent`    | The name of the agent, when the session host knows it.                                      |
+| `question` | What is asked, when the host can read all of these fields from the screen.                  |
+| `id`       | A new one each time a question appears. Any key that anyone types ends it.                  |
+| `text`     | Everything that is asked, as shown. At most 8192 UTF-16 units.                              |
+| `command`  | The command that it asks for, row by row as shown. At most 8192 UTF-16 units.               |
+| `complete` | `false` when a part is not on the screen or was shortened, by the agent or by the gateway.  |
+| `choices`  | At most 20, in their order. A `label` has at most 512 UTF-16 units.                         |
+| `role`     | `"allow"` (this once), `"allow-always"` (also later requests), `"deny"`, or `"other"`.      |
+
+- A `\n` in `command` is the end of a row. It can be a line break of the command,
+  the space at which a row was wrapped, or nothing at all in the middle of a word.
+- A device with `access` `"view"` gets `question` without `id` and `choices`.
+- Devices ignore a `kind` or `role` that they do not know: it is then only a wait,
+  and `"other"`. All of `wait` is absent from computers before version 0.7.
+
+**Where it comes from.** The session host knows the coding agents in
+`packages/terminal/src/agents.json`, in the version that is named there. It finds
+them by the process in the foreground, so text that another program prints is no
+question, and reads the screen it already keeps in memory. A question counts only
+when it is the last thing on the screen and all of its parts are where they
+belong. Otherwise the session is a plain terminal. The host does not look while
+the terminal asks for a password. A program can also say by itself that it waits
+(`wrapper notify --state waiting`); then `kind` is absent.
+
+The registry on disk (section 8) holds `since`, `kind`, `agent` and the id, never
+what is asked. The gateway gets that from the host's loopback server, with
+`?token=<localToken>&question=1`: one text message, `{}` when nothing is asked,
+and the connection closes. Until it has the answer, for at most one second, the
+session does not wait for anyone yet.
 
 ### 4.3 Opening a session
 
@@ -278,9 +325,12 @@ that uses a server which the user does not run.
 - When notifications are turned off on the computer, `push.set` with `push` is
   answered with `error` `forbidden`. Without `push` it always succeeds.
 
-**When.** A shared session's `waiting` turns `true`. Every device with a `push`
-and no open channel gets one notification for it. A device gets at most 6 a
-minute; the rest are dropped.
+**When.** A shared session waits, and still does after 5 seconds for a
+`permission` or `question`, after 60 seconds for a `message`, and at once when
+`kind` is unknown: someone at the computer needs no notification for what they
+just answered. Every device with a `push` and no open channel then gets one
+notification for that `since`. A device gets at most 6 a minute; the rest are
+dropped.
 
 **What.** The gateway seals this JSON for each device:
 
@@ -588,6 +638,7 @@ record only while `shared` is `true`. The registry record gains:
 | ------------ | ------- | -------------------------------------------------- |
 | `guestInput` | boolean | Viewers may type in this session. Default `false`. |
 | `waiting`    | boolean | The program waits for a person. Typing clears it. Default `false`. |
+| `wait`       | object  | `since`, `kind`, `agent` (4.2), and `question`: its id, no more. |
 
 When a record stops being shared or disappears, the gateway closes every
 channel attached to it (`4011` unshared, `4001` ended) and pushes a fresh
@@ -645,6 +696,7 @@ every extra attempt counts against the window's wrong-code limit.
 | `wrapper remote list`                   | List paired computers. Never prints tokens.                                               |
 | `wrapper remote remove <name>`          | Forget a paired computer. Its gateway keeps the device until it is revoked there.         |
 | `wrapper attach --remote <name> [--id]` | Attach to a shared session on a paired gateway.                                           |
+| `wrapper waiting [--json]`              | What waits, here and on the computers from `wrapper remote`, longest first.                |
 | `wrapper notify [--state <state>]`      | Ring the doorbell. With `waiting` or `working`, also set `waiting` in section 4.2.        |
 | `wrapper setup claude [--remove]`       | Add or remove the two Claude Code hooks that call `wrapper notify --state`.               |
 

@@ -3,7 +3,8 @@ use serde_json::{Map, Value};
 use crate::check::{one, one_of, optional, safe_int, string};
 use crate::text::{base64url_char, valid_name};
 use crate::{
-    ERROR_CODES, MAX_ADDRESSES, MAX_PUSH_TOKEN, PROTOCOL_VERSION, PUSH_SERVICES, canonical_address,
+    ERROR_CODES, MAX_ADDRESSES, MAX_CHOICE_LABEL, MAX_CHOICES, MAX_PUSH_TOKEN, MAX_QUESTION_TEXT,
+    PROTOCOL_VERSION, PUSH_SERVICES, canonical_address,
 };
 
 type Object = Map<String, Value>;
@@ -235,5 +236,36 @@ fn session(value: &Value) -> Option<Value> {
     session.required("createdAt", |v| text(v, 0, 64))?;
     session.required("access", access)?;
     session.optional("waiting", |v| v.as_bool().map(Value::from))?;
+    session.optional("wait", wait)?;
     session.done()
+}
+
+/// What a session waits for. Later versions may know more kinds and roles.
+fn wait(value: &Value) -> Option<Value> {
+    let mut wait = Fields::of(value)?;
+    wait.required("since", |v| text(v, 1, 64))?;
+    wait.optional("kind", |v| text(v, 1, 32))?;
+    wait.optional("agent", |v| text(v, 1, 64))?;
+    wait.optional("question", question)?;
+    wait.done()
+}
+
+fn question(value: &Value) -> Option<Value> {
+    let mut question = Fields::of(value)?;
+    question.optional("id", session_id)?;
+    question.required("text", |v| text(v, 0, MAX_QUESTION_TEXT))?;
+    question.optional("command", |v| text(v, 0, MAX_QUESTION_TEXT))?;
+    question.required("complete", |v| v.as_bool().map(Value::from))?;
+    question.optional("choices", |v| {
+        let list = v.as_array().filter(|list| list.len() <= MAX_CHOICES)?;
+        list.iter().map(choice).collect()
+    })?;
+    question.done()
+}
+
+fn choice(value: &Value) -> Option<Value> {
+    let mut choice = Fields::of(value)?;
+    choice.required("label", |v| text(v, 0, MAX_CHOICE_LABEL))?;
+    choice.required("role", |v| text(v, 1, 32))?;
+    choice.done()
 }

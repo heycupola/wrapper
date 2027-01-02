@@ -4,6 +4,7 @@ use serde_json::{Value, json};
 use std::time::Duration;
 use tokio_tungstenite::tungstenite::{self as ts, Message};
 use wrapper_protocol::Pairing;
+use wrapper_state::{Wait, WaitKind};
 
 use super::*;
 use crate::util::{b64, random};
@@ -404,6 +405,71 @@ async fn watchers_learn_that_a_session_waits() {
     assert!(device.recv().await["sessions"][0].get("waiting").is_none());
 }
 
+/// As the host writes it when a program asks something.
+fn asks(since: &str, id: &str) -> Option<Wait> {
+    Some(Wait {
+        since: since.into(),
+        kind: Some(WaitKind::Permission),
+        agent: Some("Claude Code".into()),
+        question: Some(id.into()),
+    })
+}
+
+const SINCE: &str = "2027-01-02T09:00:00Z";
+
+#[tokio::test]
+async fn a_list_says_what_is_asked() {
+    let gw = Gateway::start().await;
+    let host = FakeHost::start("SESSIONAAAAA").await;
+    gw.share(&host, "SESSIONAAAAA", true, false);
+    let (mut owner, _, _) = gw.pair("owner").await;
+    let (mut viewer, _, _) = gw.pair("viewer").await;
+    eventually_sessions(&mut owner, 1).await;
+    for device in [&mut owner, &mut viewer] {
+        device
+            .request(json!({ "t": "sessions.watch", "id": 8 }))
+            .await;
+    }
+    let question = json!({
+        "id": "QUESTIONAAAA", "text": "Run the tests\nDo you want to proceed?", "command": "npm test",
+        "complete": true, "choices": [{ "label": "Yes", "role": "allow" }, { "label": "No", "role": "deny" }],
+    });
+    *host.question.lock().unwrap() = Some(question.clone());
+    let set = |wait| wrapper_state::set_wait(&gw.state_dir, "SESSIONAAAAA", wait).unwrap();
+    set(asks(SINCE, "QUESTIONAAAA"));
+    let wait = json!({ "since": SINCE, "kind": "permission", "agent": "Claude Code" });
+    // Not before the question is known.
+    let entry = owner.recv().await["sessions"][0].clone();
+    assert_eq!(entry["waiting"], true);
+    let mut full = wait.clone();
+    full["question"] = question.clone();
+    assert_eq!(entry["wait"], full);
+    // Who only watches gets no id to answer with.
+    let entry = viewer.recv().await["sessions"][0].clone();
+    let mut seen = question.clone();
+    seen.as_object_mut().unwrap().remove("id");
+    seen.as_object_mut().unwrap().remove("choices");
+    assert_eq!(entry["access"], "view");
+    assert_eq!(entry["wait"]["question"], seen);
+    assert_eq!(*host.queries.lock().unwrap(), ["&question=1"]);
+
+    set(None);
+    for device in [&mut owner, &mut viewer] {
+        let entry = device.recv().await["sessions"][0].clone();
+        assert!(entry.get("waiting").is_none() && entry.get("wait").is_none());
+    }
+
+    // The host already asks something else, so this id is no one's.
+    set(asks(SINCE, "QUESTIONBBBB"));
+    assert_eq!(owner.recv().await["sessions"][0]["wait"], wait);
+    // One that does not answer holds the list up for a moment only.
+    *host.question.lock().unwrap() = None;
+    set(None);
+    owner.recv().await;
+    set(asks(SINCE, "QUESTIONCCCC"));
+    assert_eq!(owner.recv().await["sessions"][0]["wait"], wait);
+}
+
 /// `sessions.list` until it has `count` entries (the registry is polled).
 async fn eventually_sessions(device: &mut Device, count: usize) -> Value {
     for _ in 0..200 {
@@ -538,6 +604,7 @@ async fn unreachable_or_refusing_hosts_leave_the_channel_usable() {
             shared: true,
             guest_input: false,
             waiting: false,
+            wait: None,
             local_token: "x".into(),
         },
     )
