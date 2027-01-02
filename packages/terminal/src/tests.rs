@@ -711,3 +711,228 @@ fn ids_and_tokens() {
             .all(|b| matches!(b, b'0'..=b'9' | b'a'..=b'f'))
     );
 }
+
+/// Asks one question after the other, each on a clean screen, and notes every
+/// key with the question that was on the screen when it came. `n` skips to the
+/// next question without an answer, and `s` asks the same one again.
+const AGENT: &str = r#"
+stty -icanon -echo min 1
+n=1
+while :; do
+  printf '\033[2J\033[HAllow: run %s\r\n> 1. Yes\r\n  2. No\r\n' "$n"
+  echo "$n" > asked
+  while key=$(dd bs=1 count=1 2>/dev/null); [ "$key" = "$(printf '\033')" ]; do
+    dd bs=1 count=2 >/dev/null 2>&1
+  done
+  echo "$key $n" >> keys
+  case $key in
+    q) exit 0 ;;
+    s) ;;
+    *) n=$((n + 1)) ;;
+  esac
+done
+"#;
+
+struct Agent<'a> {
+    fx: &'a Fixture,
+    record: SessionRecord,
+}
+
+impl Agent<'_> {
+    fn options(fx: &Fixture) -> HostOptions {
+        let script = format!("cd '{}' || exit 9\n{AGENT}", fx.home.path().display());
+        fx.options(&["/bin/sh", "-c", &script])
+    }
+
+    async fn start(fx: &Fixture) -> Agent<'_> {
+        let record = fx.session().await;
+        Agent { fx, record }
+    }
+
+    /// Waits until the agent asks question `n`, and returns its id.
+    async fn asks(&self, n: u32, other_than: &str) -> String {
+        let path = self.fx.state.path().join("wrapper/question");
+        timeout(WAIT, async {
+            loop {
+                let id = std::fs::read_to_string(&path).unwrap_or_default();
+                if self.asked() == n && !id.is_empty() && id != other_than {
+                    return id;
+                }
+                sleep(Duration::from_millis(2)).await;
+            }
+        })
+        .await
+        .unwrap_or_else(|_| panic!("question {n} never came"))
+    }
+
+    fn asked(&self) -> u32 {
+        let asked = std::fs::read_to_string(self.fx.home.path().join("asked"));
+        asked.unwrap_or_default().trim().parse().unwrap_or(0)
+    }
+
+    /// The keys the agent got, each with the question it was for.
+    async fn keys(&self, count: usize) -> Vec<String> {
+        timeout(WAIT, async {
+            loop {
+                let keys = std::fs::read_to_string(self.fx.home.path().join("keys"));
+                let keys: Vec<_> = keys
+                    .unwrap_or_default()
+                    .lines()
+                    .map(str::to_owned)
+                    .collect();
+                if keys.len() >= count {
+                    return keys;
+                }
+                sleep(Duration::from_millis(2)).await;
+            }
+        })
+        .await
+        .expect("the agent got fewer keys")
+    }
+
+    async fn answer(&self, id: &str, choice: usize) -> bool {
+        let SessionRecord {
+            port, local_token, ..
+        } = &self.record;
+        let url = format!("ws://127.0.0.1:{port}/?token={local_token}&answer={id}&choice={choice}");
+        let (ws, response) = tokio_tungstenite::connect_async(url).await.unwrap();
+        assert!(response.headers().contains_key(crate::ANSWER_HEADER));
+        let Message::Text(text) = WsClient(ws).next().await else {
+            panic!("no verdict");
+        };
+        serde_json::from_str::<Value>(&text).unwrap()["answered"] == true
+    }
+
+    /// Past the time in which an answer could meet someone else's typing.
+    async fn settle(&self) {
+        sleep(crate::answer::QUIET + Duration::from_millis(50)).await;
+    }
+}
+
+#[tokio::test]
+async fn an_answer_reaches_only_its_own_question() {
+    let fx = Fixture::new();
+    let term = Terminal::new(80, 24);
+    let host = host::run(
+        Agent::options(&fx),
+        Hooks::default(),
+        fx.env(term.console()),
+    );
+    let (code, ()) = with_host(host, async {
+        let agent = Agent::start(&fx).await;
+        let first = agent.asks(1, "").await;
+        assert!(!agent.answer("another", 0).await);
+        assert!(!agent.answer(&first, 2).await, "there is no third choice");
+        assert!(agent.answer(&first, 1).await);
+        assert_eq!(agent.keys(1).await, ["2 1"]);
+
+        // One answer each, and none for the question after it.
+        let second = agent.asks(2, &first).await;
+        agent.settle().await;
+        assert!(!agent.answer(&first, 0).await);
+        assert!(agent.answer(&second, 0).await);
+        assert_eq!(agent.keys(2).await, ["2 1", "1 2"]);
+
+        // The same words asked again are another question.
+        let third = agent.asks(3, &second).await;
+        term.keys(b"s").await;
+        let again = agent.asks(3, &third).await;
+        agent.settle().await;
+        // A terminal that loses its focus says so. That is nobody typing.
+        term.keys(b"\x1b[O").await;
+        sleep(Duration::from_millis(20)).await;
+        assert!(!agent.answer(&third, 0).await);
+        assert!(agent.answer(&again, 0).await);
+        assert_eq!(agent.keys(4).await[2..], ["s 3", "1 3"]);
+
+        term.keys(b"q").await;
+    })
+    .await;
+    assert_eq!(code, 0);
+}
+
+/// The owner types at the same moment as two devices answer. Whoever is
+/// first, no answer may land in the question after it.
+#[tokio::test]
+async fn answers_race_the_keyboard_and_each_other() {
+    let fx = Fixture::new();
+    let term = Terminal::new(80, 24);
+    let host = host::run(
+        Agent::options(&fx),
+        Hooks::default(),
+        fx.env(term.console()),
+    );
+    let (code, ()) = with_host(host, async {
+        let agent = Agent::start(&fx).await;
+        let (mut id, mut answered, mut stale) = (String::new(), Vec::new(), 0);
+        for round in 0..24u64 {
+            agent.settle().await;
+            let n = agent.asked();
+            id = agent.asks(n, &id).await;
+            // From well before the answers to well after them.
+            let lead = Duration::from_micros(round % 8 * 250);
+            let owner = async {
+                sleep(lead).await;
+                term.keys(b"n").await;
+            };
+            let device = async {
+                sleep(Duration::from_micros(round / 8 * 400)).await;
+                agent.answer(&id, 0).await
+            };
+            let ((), a, b) = tokio::join!(owner, device, agent.answer(&id, 0));
+            assert!(!(a && b), "two answers to one question");
+            if a || b {
+                answered.push(format!("1 {n}"));
+            } else {
+                stale += 1;
+            }
+        }
+        agent.settle().await;
+        let keys = agent.keys(24 + answered.len()).await;
+        let got: Vec<_> = keys.into_iter().filter(|k| k.starts_with('1')).collect();
+        assert_eq!(got, answered, "{stale} answers were refused");
+        term.keys(b"q").await;
+    })
+    .await;
+    assert_eq!(code, 0);
+}
+
+/// The program moves on by itself, and the answer is sent before the host has
+/// had a turn to read the new question.
+#[tokio::test]
+async fn an_answer_checks_output_nobody_has_read_yet() {
+    let script = r#"
+stty -icanon -echo min 1
+printf 'Allow: ls\r\n> 1. Yes\r\n  2. No\r\n'
+while [ ! -e go ]; do sleep 0.01; done
+printf '\033[2J\033[HAllow: make release\r\n> 1. Yes\r\n  2. No\r\n'
+echo 2 > asked
+key=$(dd bs=1 count=1 2>/dev/null)
+echo "$key" > keys
+"#;
+    let fx = Fixture::new();
+    let term = Terminal::new(80, 24);
+    let script = format!(
+        "cd '{}' || exit 9\necho 1 > asked\n{script}",
+        fx.home.path().display()
+    );
+    let options = fx.options(&["/bin/sh", "-c", &script]);
+    let host = host::run(options, Hooks::default(), fx.env(term.console()));
+    let (code, ()) = with_host(host, async {
+        let agent = Agent::start(&fx).await;
+        let id = agent.asks(1, "").await;
+        // Connected, but the answer goes out only after the screen changed.
+        std::fs::write(fx.home.path().join("go"), "").unwrap();
+        // Blocks this thread, and with it the host.
+        while agent.asked() != 2 {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        std::thread::sleep(Duration::from_millis(5));
+        assert!(!agent.answer(&id, 0).await);
+        term.keys(b"x").await;
+    })
+    .await;
+    assert_eq!(code, 0);
+    let keys = std::fs::read_to_string(fx.home.path().join("keys")).unwrap();
+    assert_eq!(keys.trim(), "x");
+}

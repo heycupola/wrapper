@@ -1,10 +1,12 @@
 //! The session host: one PTY, the owner's terminal wired straight to it, and
 //! a loopback WebSocket for everyone else.
 
+use crate::agent::{self, Question};
+use crate::answer::{self, Verdict};
 use crate::console::{Console, Event as Signal, Keyboard, READ_BYTES, RawMode, Screen, Signals};
 use crate::feedback::{self, BEL, CLEAR_TITLE, Hud, Notifier, Role};
 use crate::frame::{Frames, Request};
-use crate::input::{Command, PrefixFilter, prefix_label};
+use crate::input::{Command, PrefixFilter, prefix_label, strip_terminal_replies};
 use crate::pty::{Pty, Spawn};
 use crate::replay::{REPLAY_BYTES, Replay};
 use crate::screen::{Screen as Picture, Terminal};
@@ -39,6 +41,10 @@ const INPUT_CAP: usize = 1024 * 1024;
 const OUTPUT_HIGH: usize = 256 * 1024;
 /// Output drained after the program exits, in case something keeps writing.
 const DRAIN_CAP: usize = 4 * 1024 * 1024;
+
+/// Output taken in before an answer is checked. A program that has even more
+/// to say is not waiting.
+const ANSWER_CAP: usize = 256 * 1024;
 
 const NOTE_POLL: Duration = Duration::from_millis(250);
 const NOTE_QUIET: Duration = Duration::from_millis(150);
@@ -177,6 +183,8 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
         injected: Vec::new(),
         title_dirty: false,
         notifier: env.notifier,
+        question: None,
+        last_typed: None,
         last_owner_input: None,
         last_doorbell: None,
         last_output: Instant::now(),
@@ -309,6 +317,10 @@ struct Host<H> {
     injected: Vec<u8>,
     title_dirty: bool,
     notifier: Notifier,
+    /// The question on the screen, and the id devices answer it with.
+    question: Option<(String, Question)>,
+    /// When anyone last typed, on this keyboard or on a device.
+    last_typed: Option<Instant>,
     last_owner_input: Option<Instant>,
     last_doorbell: Option<Instant>,
     last_output: Instant,
@@ -387,7 +399,7 @@ impl<H: GatewayHooks> Host<H> {
                     Ok(n) => drop(self.pty_in.drain(..n)),
                     Err(_) => self.pty_in.clear(),
                 },
-                Some(event) = events.recv() => self.event(event),
+                Some(event) = events.recv() => self.event(event).await,
                 Some(result) = hook_results.recv() => self.hook_done(result),
                 () = sleep_until(prefix_deadline.unwrap_or_else(Instant::now)), if prefix_deadline.is_some() => {
                     let mut out = Vec::new();
@@ -459,7 +471,7 @@ impl<H: GatewayHooks> Host<H> {
                     Some(Event::Joined { tx, .. }) => {
                         let _ = tx.try_send(server::close(CLOSE_SESSION_ENDED, "session ended"));
                     }
-                    Some(Event::Request { .. }) => {}
+                    Some(Event::Request { .. } | Event::Answer { .. }) => {}
                     None => break,
                 }
             }
@@ -502,7 +514,18 @@ impl<H: GatewayHooks> Host<H> {
             self.text = text;
         }
         self.last_output = Instant::now();
+        self.find_question();
         self.flush_injected();
+    }
+
+    /// STAND-IN for step 1.
+    fn find_question(&mut self) {
+        let found = agent::question(&self.terminal.screen(self.seq).text());
+        if found.as_ref() != self.question.as_ref().map(|(_, q)| q) {
+            self.question = found.map(|q| (session_id(), q));
+            let id = self.question.as_ref().map_or("", |(id, _)| id);
+            let _ = std::fs::write(self.options.state_dir.join("question"), id);
+        }
     }
 
     async fn broadcast_text(&mut self, text: &str) {
@@ -602,7 +625,7 @@ impl<H: GatewayHooks> Host<H> {
         }
     }
 
-    fn event(&mut self, event: Event) {
+    async fn event(&mut self, event: Event) {
         match event {
             Event::Joined { client, tx, screen } => {
                 if let Some((_, Some(size))) = screen {
@@ -642,7 +665,7 @@ impl<H: GatewayHooks> Host<H> {
                     if let Some(watcher) = self.watcher(client) {
                         watcher.typed(n, Instant::now().into_std());
                     }
-                    self.stop_waiting();
+                    self.typed();
                 }
                 Request::Confirm(seq) => {
                     if let Some(watcher) = self.watcher(client) {
@@ -675,7 +698,66 @@ impl<H: GatewayHooks> Host<H> {
                 Request::Ignored => {}
             },
             Event::Left { client } => self.remove_client(client),
+            Event::Answer {
+                question,
+                choice,
+                reply,
+            } => {
+                let _ = reply.send(self.answer(&question, choice).await);
+            }
         }
+    }
+
+    /// Types the answer to a question, if that question is on the screen now.
+    /// Nothing else can type or draw between the check and the keys: this
+    /// task owns the terminal, and only reads the program's output itself.
+    async fn answer(&mut self, id: &str, choice: usize) -> Verdict {
+        if !self.take_in_output().await || !self.pty_in.is_empty() {
+            return Verdict::Stale;
+        }
+        if self
+            .last_typed
+            .is_some_and(|at| at.elapsed() < answer::QUIET)
+        {
+            return Verdict::Stale;
+        }
+        // What an update that is still open will show is not known yet.
+        self.terminal.expire(Instant::now().into_std());
+        if self.terminal.deadline().is_some() {
+            return Verdict::Drawing;
+        }
+        let screen = agent::question(&self.terminal.screen(self.seq).text());
+        let keys = answer::keys(self.question.as_ref(), screen.as_ref(), id, choice);
+        let Some(keys) = keys.map(str::to_owned) else {
+            return Verdict::Stale;
+        };
+        self.send_pty(keys.as_bytes(), INPUT_CAP);
+        self.typed();
+        Verdict::Typed
+    }
+
+    /// Everything the program has written so far is on the screen, or false.
+    async fn take_in_output(&mut self) -> bool {
+        let mut buf = vec![0u8; READ_BYTES];
+        let mut total = 0;
+        while total < ANSWER_CAP {
+            match self.pty.try_read(&mut buf) {
+                Ok(Some(n)) if n > 0 => {
+                    total += n;
+                    self.program_output(&buf[..n]).await;
+                }
+                Ok(None) => return true,
+                _ => return false,
+            }
+        }
+        false
+    }
+
+    /// Someone typed: whatever was asked is being answered.
+    fn typed(&mut self) {
+        self.last_typed = Some(Instant::now());
+        self.question = None;
+        self.stop_waiting();
     }
 
     fn owner_resized(&mut self) {
@@ -714,7 +796,14 @@ impl<H: GatewayHooks> Host<H> {
         self.prefix.feed(bytes, &mut forward, &mut commands);
         if !forward.is_empty() {
             self.last_owner_input = Some(Instant::now());
-            self.stop_waiting();
+            let mut keys = Vec::new();
+            strip_terminal_replies(&forward, &mut keys);
+            if keys.is_empty() {
+                // A report of the terminal, such as its focus.
+                self.stop_waiting();
+            } else {
+                self.typed();
+            }
             self.send_pty(&forward, usize::MAX);
         }
         let armed = self.prefix.armed();

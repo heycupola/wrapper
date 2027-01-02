@@ -12,6 +12,8 @@ const ROLES: &[&str] = &["owner", "viewer"];
 const ACCESS: &[&str] = &["rw", "view"];
 const MAX_SESSIONS: usize = 1024;
 const MAX_ERROR_MESSAGE: usize = 1024;
+/// Questions have far fewer choices than this.
+const MAX_CHOICES: u64 = 32;
 
 /// Validates a control message (section 4) in either direction and returns it
 /// with unknown fields removed and addresses in canonical form. `None` means
@@ -43,6 +45,12 @@ pub fn parse_control(value: &Value) -> Option<Value> {
             message.required("sessionId", session_id)?;
             message.optional("screen", screen)?;
         }
+        "session.answer" => {
+            message.required("sessionId", session_id)?;
+            message.required("question", session_id)?;
+            message.required("choice", choice)?;
+        }
+        "session.answered" => message.required("sessionId", session_id)?,
         "paired" => {
             message.required("deviceId", device_id)?;
             message.required("token", token)?;
@@ -156,6 +164,12 @@ fn name(value: &Value) -> Option<Value> {
 
 fn session_id(value: &Value) -> Option<Value> {
     text(value, 1, 64)
+}
+
+fn choice(value: &Value) -> Option<Value> {
+    message_id(value)
+        .filter(|&n| n < MAX_CHOICES)
+        .map(Value::from)
 }
 
 fn access(value: &Value) -> Option<Value> {

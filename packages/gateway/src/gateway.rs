@@ -458,6 +458,11 @@ impl Shared {
         }
     }
 
+    pub fn shared_session(&self, id: &str) -> Option<SessionRecord> {
+        let st = self.lock();
+        st.sessions.iter().find(|s| s.shared && s.id == id).cloned()
+    }
+
     /// Marks the channel attached and returns the record, if it is shared.
     pub fn open_session(&self, channel: u64, session_id: &str) -> Option<SessionRecord> {
         let mut st = self.lock();
