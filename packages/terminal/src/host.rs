@@ -2,6 +2,7 @@
 //! a loopback WebSocket for everyone else.
 
 use crate::agent::{self, Agent};
+use crate::answer::{self, Verdict};
 use crate::console::{Console, Event as Signal, Keyboard, READ_BYTES, RawMode, Screen, Signals};
 use crate::feedback::{self, BEL, CLEAR_TITLE, Hud, Notifier, Role};
 use crate::frame::{Frames, Request};
@@ -42,6 +43,10 @@ const INPUT_CAP: usize = 1024 * 1024;
 const OUTPUT_HIGH: usize = 256 * 1024;
 /// Output drained after the program exits, in case something keeps writing.
 const DRAIN_CAP: usize = 4 * 1024 * 1024;
+
+/// Output taken in before an answer is checked. A program that has even more
+/// to say is not waiting.
+const ANSWER_CAP: usize = 256 * 1024;
 
 const NOTE_POLL: Duration = Duration::from_millis(250);
 const NOTE_QUIET: Duration = Duration::from_millis(150);
@@ -182,6 +187,7 @@ pub(crate) async fn run(options: HostOptions, hooks: impl GatewayHooks, env: Env
         injected: Vec::new(),
         title_dirty: false,
         notifier: env.notifier,
+        last_typed: None,
         last_owner_input: None,
         last_doorbell: None,
         last_output: Instant::now(),
@@ -317,6 +323,8 @@ struct Host<H> {
     injected: Vec<u8>,
     title_dirty: bool,
     notifier: Notifier,
+    /// When anyone last typed, on this keyboard or on a device.
+    last_typed: Option<Instant>,
     last_owner_input: Option<Instant>,
     last_doorbell: Option<Instant>,
     last_output: Instant,
@@ -396,7 +404,7 @@ impl<H: GatewayHooks> Host<H> {
                     Ok(n) => drop(self.pty_in.drain(..n)),
                     Err(_) => self.pty_in.clear(),
                 },
-                Some(event) = events.recv() => self.event(event),
+                Some(event) = events.recv() => self.event(event).await,
                 Some(result) = hook_results.recv() => self.hook_done(result),
                 () = sleep_until(prefix_deadline.unwrap_or_else(Instant::now)), if prefix_deadline.is_some() => {
                     let mut out = Vec::new();
@@ -469,7 +477,8 @@ impl<H: GatewayHooks> Host<H> {
                     Some(Event::Joined { tx, .. }) => {
                         let _ = tx.try_send(server::close(CLOSE_SESSION_ENDED, "session ended"));
                     }
-                    Some(Event::Request { .. } | Event::Question { .. }) => {}
+                    Some(Event::Request { .. } | Event::Answer { .. } | Event::Question { .. }) => {
+                    }
                     None => break,
                 }
             }
@@ -633,6 +642,7 @@ impl<H: GatewayHooks> Host<H> {
         let mut keys = Vec::with_capacity(bytes.len());
         strip_terminal_replies(bytes, &mut keys);
         if !keys.is_empty() {
+            self.last_typed = Some(Instant::now());
             self.waiting.typed(Instant::now());
             self.stop_waiting();
         }
@@ -647,7 +657,7 @@ impl<H: GatewayHooks> Host<H> {
         }
     }
 
-    fn event(&mut self, event: Event) {
+    async fn event(&mut self, event: Event) {
         match event {
             Event::Joined { client, tx, screen } => {
                 if let Some((_, Some(size))) = screen {
@@ -720,10 +730,65 @@ impl<H: GatewayHooks> Host<H> {
                 Request::Ignored => {}
             },
             Event::Left { client } => self.remove_client(client),
+            Event::Answer {
+                question,
+                choice,
+                reply,
+            } => {
+                let _ = reply.send(self.answer(&question, choice).await);
+            }
             Event::Question { reply } => {
                 let _ = reply.send(self.question());
             }
         }
+    }
+
+    /// Types the answer to a question, if that question is on the screen now.
+    /// Nothing else can type or draw between the check and the keys: this
+    /// task owns the terminal, and only reads the program's output itself.
+    async fn answer(&mut self, id: &str, choice: usize) -> Verdict {
+        if !self.take_in_output().await || !self.pty_in.is_empty() {
+            return Verdict::Stale;
+        }
+        if self
+            .last_typed
+            .is_some_and(|at| at.elapsed() < answer::QUIET)
+        {
+            return Verdict::Stale;
+        }
+        // What an update that is still open will show is not known yet.
+        self.terminal.expire(Instant::now().into_std());
+        if self.terminal.deadline().is_some() {
+            return Verdict::Drawing;
+        }
+        // Nobody answers a password prompt, whatever is above it.
+        let agent = self.waiting.agent().filter(|_| !self.pty.hides_input());
+        let screen = self.terminal.screen(self.seq).text();
+        let screen = agent.and_then(|agent| agent::question(agent, &screen));
+        let keys = answer::keys(self.waiting.question(), screen.as_ref(), id, choice);
+        let Some(keys) = keys.map(str::to_owned) else {
+            return Verdict::Stale;
+        };
+        self.send_pty(keys.as_bytes(), INPUT_CAP);
+        self.typed(keys.as_bytes());
+        Verdict::Typed
+    }
+
+    /// Everything the program has written so far is on the screen, or false.
+    async fn take_in_output(&mut self) -> bool {
+        let mut buf = vec![0u8; READ_BYTES];
+        let mut total = 0;
+        while total < ANSWER_CAP {
+            match self.pty.try_read(&mut buf) {
+                Ok(Some(n)) if n > 0 => {
+                    total += n;
+                    self.program_output(&buf[..n]).await;
+                }
+                Ok(None) => return true,
+                _ => return false,
+            }
+        }
+        false
     }
 
     /// What the program asks, for `?question=1` (GATEWAY.md section 4.2).
@@ -731,9 +796,14 @@ impl<H: GatewayHooks> Host<H> {
         let Some((id, question)) = self.waiting.question() else {
             return serde_json::json!({});
         };
-        let choices = question.choices.iter().map(
-            |choice| serde_json::json!({ "label": choice.label, "role": choice.role.as_str() }),
-        );
+        let choices = question.choices.iter().map(|choice| {
+            let mut value =
+                serde_json::json!({ "label": choice.label, "role": choice.role.as_str() });
+            if choice.keys.is_empty() {
+                value["terminal"] = true.into();
+            }
+            value
+        });
         let mut value = serde_json::json!({
             "id": id,
             "text": question.text,

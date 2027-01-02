@@ -257,3 +257,73 @@ async fn one_wait_is_one_notification() {
     set(Some("3"));
     relay.received(2).await;
 }
+
+/// The command travels only to who can answer, and only when a notification
+/// may have buttons for it.
+#[tokio::test]
+async fn an_owner_can_answer_from_the_notification() {
+    let relay = Relay::start().await;
+    let gw = Gateway::start_with(|opts, tuning| {
+        opts.push_relay = Some(relay.url.clone());
+        tuning.pushes_per_minute = 100;
+    })
+    .await;
+    let host = FakeHost::start("SESSIONAAAAA").await;
+    gw.share(&host, "SESSIONAAAAA", true, true);
+    let keys = [[7u8; 32], [8u8; 32]];
+    for (role, key) in ["owner", "viewer"].iter().zip(&keys) {
+        let (mut device, _, _) = gw.pair(role).await;
+        device
+            .request(json!({ "t": "push.set", "id": 5, "push": target(key) }))
+            .await;
+    }
+    offline(&gw).await;
+
+    let choice = |label: &str, role: &str| json!({ "label": label, "role": role });
+    let (yes, no) = (choice("Yes", "allow"), choice("No", "deny"));
+    let always = choice("Yes, always", "allow-always");
+    let mut terminal = yes.clone();
+    terminal["terminal"] = true.into();
+    let long = format!("bun test {}", "a".repeat(300));
+    let cases = [
+        ("bun test", true, json!([always, yes, no]), Some((1, 2))),
+        ("bun test", false, json!([yes, no]), None),
+        ("bun test", true, json!([terminal, no]), None),
+        ("bun test", true, json!([always, no]), None),
+        ("rm -rf build", true, json!([yes, no]), None),
+        ("gi\nt push\n--force", true, json!([yes, no]), None),
+        (long.as_str(), true, json!([yes, no]), None),
+    ];
+    for (n, (command, complete, choices, buttons)) in cases.into_iter().enumerate() {
+        relay.seen.lock().unwrap().clear();
+        let id = format!("QUESTION{n}");
+        *host.question.lock().unwrap() = Some(json!({
+            "id": id, "text": command, "command": command, "complete": complete, "choices": choices,
+        }));
+        let wait = wrapper_state::Wait {
+            since: n.to_string(),
+            kind: Some(wrapper_state::WaitKind::Permission),
+            agent: Some("Claude Code".into()),
+            question: Some(id.clone()),
+        };
+        wrapper_state::set_wait(&gw.state_dir, "SESSIONAAAAA", Some(wait)).unwrap();
+        let sent = relay.received(2).await;
+        let open = |key: &[u8; 32]| -> Value {
+            let mut texts = sent
+                .iter()
+                .filter_map(|body| open_push(key, &b64_decode(body["data"].as_str().unwrap())));
+            serde_json::from_slice(&texts.next().unwrap()).unwrap()
+        };
+        let expected = buttons.map(
+            |(allow, deny)| json!({ "id": id, "command": command, "allow": allow, "deny": deny }),
+        );
+        assert_eq!(
+            open(&keys[0]).get("question"),
+            expected.as_ref(),
+            "{command}"
+        );
+        assert_eq!(open(&keys[1]).get("question"), None);
+        wrapper_state::set_wait(&gw.state_dir, "SESSIONAAAAA", None).unwrap();
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+}

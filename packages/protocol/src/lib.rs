@@ -12,6 +12,7 @@ mod frame;
 mod noise;
 mod pairing;
 mod push;
+mod risk;
 mod text;
 
 #[cfg(test)]
@@ -23,6 +24,7 @@ pub use frame::valid_frame;
 pub use noise::{Initiator, Transport, generate_keypair, initiate, respond};
 pub use pairing::{Pairing, format_code, normalize_code};
 pub use push::{open_push, seal_push};
+pub use risk::{RISK_WORDS, Risk, risks};
 pub use text::valid_name;
 
 pub const NOISE_NAME: &str = "Noise_NK_25519_ChaChaPoly_SHA256";
@@ -51,7 +53,7 @@ pub const MAX_URI_LEN: usize = 2048;
 pub const MAX_TERMINAL_DATA: usize = 65_536;
 /// Lines one `screen.history` may ask for.
 pub const MAX_HISTORY_LINES: u64 = 1000;
-pub const ERROR_CODES: [&str; 8] = [
+pub const ERROR_CODES: [&str; 9] = [
     "bad_request",
     "invalid_code",
     "expired_code",
@@ -60,6 +62,7 @@ pub const ERROR_CODES: [&str; 8] = [
     "rate_limited",
     "not_found",
     "forbidden",
+    "stale",
 ];
 
 /// `push.service` in `push.set` (section 4.5).

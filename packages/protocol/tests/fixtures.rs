@@ -48,7 +48,7 @@ fn case_names_are_unique() {
 fn control_messages_parse_and_strip_unknown_fields() {
     let fixture = load("gateway-v1.json");
     let valid = list(&fixture["controlMessages"]["valid"]);
-    assert_eq!(valid.len(), 34);
+    assert_eq!(valid.len(), 39);
     for case in valid {
         let value = json(str_of(case, "json"));
         assert_eq!(
@@ -65,7 +65,7 @@ fn control_messages_parse_and_strip_unknown_fields() {
 fn control_messages_rejected() {
     let fixture = load("gateway-v1.json");
     let invalid = list(&fixture["controlMessages"]["invalid"]);
-    assert_eq!(invalid.len(), 28);
+    assert_eq!(invalid.len(), 32);
     for case in invalid {
         let name = str_of(case, "name");
         let value = json(str_of(case, "json"));
@@ -205,7 +205,7 @@ fn notifications_seal_and_open() {
     assert_eq!(str_of(&fixture, "associatedDataUtf8").as_bytes(), PUSH_AAD);
     assert_eq!(fixture["maxSealedBytes"], MAX_PUSH_SEALED);
     let sealed = list(&fixture["sealed"]);
-    assert_eq!(sealed.len(), 3);
+    assert_eq!(sealed.len(), 4);
     for case in sealed {
         let name = str_of(case, "name");
         let key = hex::<32>(str_of(case, "key"));
@@ -230,4 +230,29 @@ fn notifications_seal_and_open() {
     }
     assert!(seal_push(&[0; 32], &[0; 12], &[b'x'; 997]).is_err());
     assert!(seal_push(&[0; 32], &[0; 12], &[b'x'; 996]).is_ok());
+}
+
+#[test]
+fn risky_commands() {
+    use wrapper_protocol::{RISK_WORDS, risks};
+    let fixture = load("risk-v1.json");
+    let words: serde_json::Map<String, Value> = RISK_WORDS
+        .iter()
+        .map(|(name, list)| ((*name).to_owned(), (*list).into()))
+        .collect();
+    assert_eq!(fixture["words"], Value::Object(words));
+    let wrong: Vec<String> = list(&fixture["cases"])
+        .iter()
+        .filter_map(|case| {
+            let command = str_of(case, "command");
+            let found: Value = risks(command).iter().map(|risk| risk.as_str()).collect();
+            (found != case["risks"]).then(|| format!("{command:?}: {found}, not {}", case["risks"]))
+        })
+        .collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    // Bounded, whatever it is given.
+    assert_eq!(risks(&"$(".repeat(20_000)).len(), 1);
+    assert_eq!(risks(&"bash -c '".repeat(2_000)).len(), 1);
+    let env = "env ".repeat(600);
+    assert_eq!(risks(&format!("{env}\"{env}'{env} rm x'\"")).len(), 1);
 }

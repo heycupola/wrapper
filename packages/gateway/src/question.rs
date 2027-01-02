@@ -42,10 +42,14 @@ fn checked(answer: &Value) -> Option<Value> {
     let mut complete = answer["complete"] == true && text == full;
     let choices = answer["choices"].as_array()?;
     let known = choices.iter().take(MAX_CHOICES).map(|choice| {
-        Some(json!({
+        let mut known = json!({
             "label": clip_utf16(choice["label"].as_str()?, MAX_CHOICE_LABEL),
             "role": choice["role"].as_str()?,
-        }))
+        });
+        if choice["terminal"] == true {
+            known["terminal"] = true.into();
+        }
+        Some(known)
     });
     let mut question = json!({
         "id": clip_utf16(answer["id"].as_str()?, 64),

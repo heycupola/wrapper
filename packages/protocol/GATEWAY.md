@@ -218,7 +218,9 @@ beside it says more:
 
 - A `\n` in `command` is the end of a row. It can be a line break of the command,
   the space at which a row was wrapped, or nothing at all in the middle of a word.
-- A device with `access` `"view"` gets `question` without `id` and `choices`.
+- A choice with `"terminal": true` has no key that always picks it, or wants text
+  next. It can only be made in the terminal, so a device offers no button for it.
+- A viewer gets `question` without `id` and `choices`, also while guest typing is on.
 - Devices ignore a `kind` or `role` that they do not know: it is then only a wait,
   and `"other"`. All of `wait` is absent from computers before version 0.7.
 
@@ -286,6 +288,7 @@ If the session is unknown or not shared the gateway replies `error` with
 | `rate_limited`   | Too many attempts                                   |
 | `not_found`      | Session unknown or not shared                       |
 | `forbidden`      | Action not allowed for this role or this computer   |
+| `stale`          | The question is gone or has changed (4.6)           |
 
 `unknown_device` covers both an unknown id and a wrong token so the two cannot
 be told apart.
@@ -341,7 +344,30 @@ dropped.
 ```
 
 `title` is as in 4.2, cut to 128 UTF-16 units, and empty when the text would not
-fit. Sealing is ChaCha20-Poly1305 (RFC 8439) with the device's `key`, a random
+fit.
+
+When the program asks to run a command, the notification may also carry the
+question, so that the person can answer it without opening the app (4.6):
+
+```jsonc
+  "question": { "id": "q7Xk2mR9tB4w", "command": "relic run -- bun test", "allow": 0, "deny": 2 }
+```
+
+`allow` and `deny` are the `choice` to send for each. `allow` allows this one
+command, never more. The gateway adds `question` only when all of this is true:
+
+- the device is an owner;
+- the whole command is known, and the question has a choice that allows it once
+  and one that refuses it, neither of them only for the terminal;
+- no rule of section 4.7 finds a risk in the command;
+- the command fits as it is, in at most 256 UTF-16 units and 4 lines. It is
+  never shortened.
+
+Otherwise the notification only says that the session waits. A device shows the
+two buttons only when its own copy of the rules finds no risk either. It shows
+the whole command, and asks the person to unlock the device first.
+
+Sealing is ChaCha20-Poly1305 (RFC 8439) with the device's `key`, a random
 12-byte nonce and the 14 ASCII bytes `wrapper-push/1` as associated data. The
 sealed value is `nonce || ciphertext || tag`, at most 1024 bytes.
 
@@ -374,6 +400,74 @@ The relay's address is `push` in `config.json`, or `WRAPPER_PUSH`: `"off"`
 turns notifications off on this computer, and an `https://` address chooses
 another relay. A development gateway (section 2) sends none unless it is given
 one.
+
+### 4.6 Answering
+
+An owner can answer the question a session waits with from the list or from a
+notification, without opening the terminal. The device names the question and
+the choice. It never says what to type: only the computer knows the keys.
+
+```jsonc
+{ "t": "session.answer", "id": 7, "sessionId": "4J8K2PQ7XYZA", "question": "q7Xk2mR9tB4w", "choice": 0 }
+{ "t": "session.answered", "id": 7, "sessionId": "4J8K2PQ7XYZA" }
+{ "t": "error", "id": 7, "code": "stale", "message": "The question is gone." }
+```
+
+- `question` is the id from 4.2 or 4.5, 1 to 64 characters. The session host
+  makes a new one each time a question appears, and drops it when anyone types.
+- `choice` is the index of a choice of that question, from 0 to 19. A choice with `"terminal": true`
+  (4.2) gets `stale`.
+- The channel must not be attached to a session. It may be the one that watches
+  the list. A second answer before the reply to the first gets `bad_request`.
+- A viewer gets `forbidden`, also while guest typing is on. A session that is
+  unknown or not shared gets `not_found`.
+
+**The check.** The session host owns the terminal, and it checks and types in one
+step. It first takes in everything the program has written so far and reads the
+question from the screen again. It answers `stale` unless:
+
+1. the id is that of the current question;
+2. the question on the screen is the same, letter for letter: its text, its
+   command and its choices;
+3. the whole question is on the screen;
+4. nobody typed in the last half second, and everything typed before has reached
+   the program.
+
+Then it types the keys of the choice and drops the id. So a question takes one
+answer, whoever gives it first, and the same question asked again is a new one.
+
+The host cannot see a question that the program replaces in that same instant,
+before the new one has reached the terminal. Someone at the keyboard has the
+same limit.
+
+After `stale` the device says that the question is gone. When the gateway cannot
+tell whether the keys were typed, because the session host went away, it closes
+the channel with `4008`. When no reply arrives, the device says that it does not
+know whether the answer arrived. It never sends an answer again by itself.
+
+### 4.7 Risk rules
+
+These rules sort a command by its words. They are the same in every
+implementation: `fixtures/risk-v1.json` holds the word lists, and commands with
+their result. No model and no server is asked.
+
+A command comes from a screen, so each `\n` in it (4.2) is read as a line break,
+as a space and as nothing. Up to 4 of them are read in every combination. With
+more, all are read alike, and up to 100 also with one broken word at a time. A
+risk in any reading counts.
+
+| Risk         | The command                                                                  |
+| ------------ | ---------------------------------------------------------------------------- |
+| `delete`     | deletes files, data or work that was not committed                           |
+| `force-push` | replaces history that others may already have                                |
+| `production` | changes what runs in production, or publishes something                      |
+| `send`       | sends data to another computer                                               |
+| `unclear`    | hides what it does, such as a script from the network or hidden characters   |
+
+A command with any of them cannot be answered from a notification. The app shows
+the whole command with one sentence for each risk. The rules cannot know
+everything: a script can do what its name does not say. So the whole command is
+always shown, and a command without a risk is never called safe.
 
 ## 5. Session frames
 
@@ -725,6 +819,9 @@ implementations:
 
 `fixtures/push-v1.json` holds sealed notifications (section 4.5) with their
 keys and nonces, and values that must not open.
+
+`fixtures/risk-v1.json` holds the word lists of section 4.7, and commands with
+the risks they have.
 
 Two more files cover sections 5.2 and 5.3:
 

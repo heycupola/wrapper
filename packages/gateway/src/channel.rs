@@ -23,6 +23,7 @@ use wrapper_protocol::{
     CLOSE_UNAUTHORIZED, MAX_FRAGMENT, MAX_MESSAGE, Transport, parse_control, respond, valid_frame,
 };
 
+use crate::answer::{self, Answer};
 use crate::api::Role;
 use crate::gateway::{BoxFuture, Cmd, Shared, access};
 use crate::outbox::Outbox;
@@ -32,13 +33,14 @@ use crate::util::encode_component;
 const MAX_WIRE: usize = 1 + MAX_FRAGMENT + 16;
 /// Frames from the session host are trusted more, but still bounded.
 const MAX_HOST_FRAME: usize = 1 << 20;
-const DEVICE_SENDS: [&str; 9] = [
+const DEVICE_SENDS: [&str; 10] = [
     "pair",
     "auth",
     "sessions.list",
     "sessions.watch",
     "sessions.unwatch",
     "session.open",
+    "session.answer",
     "push.set",
     "ping",
     "pong",
@@ -123,7 +125,12 @@ struct Channel {
     can_input: bool,
     session_used: bool,
     host_out: Option<Outbox<ts::Message>>,
+    /// An answer on its way to a session host.
+    answering: Option<BoxFuture<Answered>>,
 }
+
+/// The message it answers, the session, and what became of it.
+type Answered = (Option<u64>, String, Answer);
 
 async fn run(reg: Registration, socket: ax::WebSocket, mut cmds: mpsc::UnboundedReceiver<Cmd>) {
     let shared = reg.shared.clone();
@@ -146,6 +153,7 @@ async fn run(reg: Registration, socket: ax::WebSocket, mut cmds: mpsc::Unbounded
         can_input: false,
         session_used: false,
         host_out: None,
+        answering: None,
     };
     let mut shutdown = shared.shutdown.subscribe();
     let mut connecting: Option<Connecting> = None;
@@ -176,6 +184,10 @@ async fn run(reg: Registration, socket: ax::WebSocket, mut cmds: mpsc::Unbounded
                 if let Some(stream) = ch.connected(connected) {
                     host = Some(stream);
                 }
+            }
+            (id, session, answer) = poll(&mut ch.answering) => {
+                ch.answering = None;
+                ch.answered(id, &session, answer);
             }
             frame = next(&mut host) => ch.host_frame(frame),
             _ = ch.out.stopped() => ch.phase = Phase::Closed,
@@ -459,9 +471,47 @@ impl Channel {
                 let session = msg["sessionId"].as_str().unwrap_or_default();
                 return self.open(session, msg.get("screen"), id);
             }
+            (_, "session.answer") => self.answer(&msg, id),
             _ => self.reject("bad_request", "Already authenticated.", id),
         }
         None
+    }
+
+    /// Section 4.6. Only an owner answers, whatever guests may type.
+    fn answer(&mut self, msg: &Value, id: Option<u64>) {
+        let Some((_, role)) = self.device else { return };
+        if role != Role::Owner {
+            return self.reject("forbidden", "This device can only watch.", id);
+        }
+        if self.answering.is_some() {
+            return self.reject("bad_request", "Another answer is on its way.", id);
+        }
+        let session = msg["sessionId"].as_str().unwrap_or_default();
+        let Some(record) = self.shared.shared_session(session) else {
+            return self.reject("not_found", "Session is not shared.", id);
+        };
+        let question = msg["question"].as_str().unwrap_or_default().to_owned();
+        let choice = msg["choice"].as_u64().unwrap_or(u64::MAX);
+        let wait = self.shared.cfg.tuning.host_connect_timeout;
+        self.answering = Some(Box::pin(async move {
+            let session = record.id.clone();
+            let answer = answer::send(record, question, choice, wait).await;
+            (id, session, answer)
+        }));
+    }
+
+    fn answered(&mut self, id: Option<u64>, session: &str, answer: Answer) {
+        match answer {
+            Answer::Typed => self.send(&with_id(
+                "session.answered",
+                id,
+                json!({ "sessionId": session }),
+            )),
+            Answer::Stale => self.reject("stale", "The question is gone.", id),
+            Answer::Unreachable => self.reject("not_found", "Session is not reachable.", id),
+            // No reply would be true. The device learns that it can't know.
+            Answer::Unknown => self.close(CLOSE_TIMEOUT),
+        }
     }
 
     fn opened(

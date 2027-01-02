@@ -37,6 +37,15 @@
       "nonce": "ffffffffffffffffffffffff",
       "plaintextUtf8": "",
       "sealedBase64Url": "________________TDUw47nWkSO-0jSffVTM1w"
+    },
+    {
+      "name": "question",
+      "description": "An agent asks to run a command that can be answered from the notification.",
+      "key": "000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f",
+      "keyBase64Url": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+      "nonce": "000000000000000000000002",
+      "plaintextUtf8": "{\"v\":1,\"state\":\"waiting\",\"gateway\":{\"id\":\"gw_3fK9pQ2xLmA1\",\"name\":\"cans-macbook\"},\"session\":{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\"},\"question\":{\"id\":\"q7Xk2mR9tB4w\",\"command\":\"relic run -- bun test\",\"allow\":0,\"deny\":2}}",
+      "sealedBase64Url": "AAAAAAAAAAAAAAACNujG1TBMS3a-Stm5qNJzOlCSc7p46o7PqB22UgEFy7-RSAToxq7DXYP82ZvCTukyoekTwA6kZisLDrT1mFtDpnmxswxs-MwkfPbquW2mPIRKRoQnm-1YJdwEwlTrWCMCUYkKKSwTIkS7dxqGUfnBMY-6-F20tGuxmeSh6rsaWM7en73kyi9ELIEGm4yXF_bnnydBWisniWVUGObApjI8BjY4QVBEqtaiejBCUU0SnMWch6Noiy6nZeNpIjBbOHHnp1hbtrHIBTGym1VvzS8PPp9HWApHlxEEISAgj84veOj_39aYnvbiyoo"
     }
   ],
   "rejected": [

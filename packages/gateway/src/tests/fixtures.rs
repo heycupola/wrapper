@@ -176,7 +176,7 @@ async fn gateway_v1_fixtures_against_a_live_gateway() {
                 continue;
             }
             let answer = reply(&mut ready).await;
-            if t == "session.open" {
+            if t == "session.open" || t == "session.answer" {
                 assert_eq!(answer["code"], "not_found", "{name}: {answer}");
             } else {
                 assert_ne!(answer["t"], "error", "{name}: {answer}");

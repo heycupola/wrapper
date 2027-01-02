@@ -2,6 +2,7 @@
 //! session host that checks its loopback token, and a raw HTTP/1.1 client for
 //! the control API. Every gateway gets its own temp dirs and ephemeral ports.
 
+mod answer;
 mod channel;
 mod control;
 mod fixtures;
@@ -414,6 +415,17 @@ pub(crate) enum HostCmd {
 /// A session host on 127.0.0.1 speaking section 5.1: it requires
 /// `?token=`, sends `session.opened` and a replay, echoes `input` as
 /// `output`, and records every frame it receives.
+/// What a fake host says to an answer.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Says {
+    Typed,
+    Stale,
+    /// Goes away without a word.
+    Nothing,
+    /// A host from before answers: takes every connection for a viewer.
+    Old,
+}
+
 pub(crate) struct FakeHost {
     pub port: u16,
     pub token: String,
@@ -423,6 +435,7 @@ pub(crate) struct FakeHost {
     pub screens: Arc<Mutex<bool>>,
     /// What followed the token in each request.
     pub queries: Arc<Mutex<Vec<String>>>,
+    pub says: Arc<Mutex<Says>>,
     /// The answer to `&question=1`. Without one it takes too long.
     pub question: Arc<Mutex<Option<Value>>>,
     commands: broadcast::Sender<Arc<HostCmd>>,
@@ -438,6 +451,7 @@ impl FakeHost {
         let rejected = Arc::new(Mutex::new(0));
         let screens = Arc::new(Mutex::new(false));
         let queries = Arc::new(Mutex::new(Vec::new()));
+        let says = Arc::new(Mutex::new(Says::Typed));
         let question = Arc::new(Mutex::new(None));
         let (commands, _) = broadcast::channel(1024);
         let task = tokio::spawn(FakeHost::serve(
@@ -448,6 +462,7 @@ impl FakeHost {
             rejected.clone(),
             screens.clone(),
             queries.clone(),
+            says.clone(),
             question.clone(),
             commands.clone(),
         ));
@@ -458,6 +473,7 @@ impl FakeHost {
             rejected,
             screens,
             queries,
+            says,
             question,
             commands,
             task,
@@ -473,6 +489,7 @@ impl FakeHost {
         rejected: Arc<Mutex<usize>>,
         screens: Arc<Mutex<bool>>,
         queries: Arc<Mutex<Vec<String>>>,
+        says: Arc<Mutex<Says>>,
         question: Arc<Mutex<Option<Value>>>,
         commands: broadcast::Sender<Arc<HostCmd>>,
     ) {
@@ -482,26 +499,40 @@ impl FakeHost {
             let asked = Arc::new(Mutex::new(false));
             let asks = asked.clone();
             let screens = *screens.lock().unwrap();
-            let check =
-                move |req: &Request, mut resp: Response| -> Result<Response, ErrorResponse> {
-                    if let Some(rest) = req.uri().to_string().strip_prefix(&expected) {
-                        queries.lock().unwrap().push(rest.to_owned());
-                        *asks.lock().unwrap() = rest == "&question=1";
-                        if screens && rest.starts_with("&screen=") {
-                            let value = http::HeaderValue::from_static("1");
-                            resp.headers_mut().insert("x-wrapper-screen", value);
-                        }
-                        Ok(resp)
-                    } else {
-                        *rejected.lock().unwrap() += 1;
-                        let mut deny = ErrorResponse::new(None);
-                        *deny.status_mut() = http::StatusCode::UNAUTHORIZED;
-                        Err(deny)
+            let says = *says.lock().unwrap();
+            let mut answer = false;
+            let answers = &mut answer;
+            let check = |req: &Request, mut resp: Response| -> Result<Response, ErrorResponse> {
+                if let Some(rest) = req.uri().to_string().strip_prefix(&expected) {
+                    queries.lock().unwrap().push(rest.to_owned());
+                    *asks.lock().unwrap() = rest == "&question=1";
+                    if screens && rest.starts_with("&screen=") {
+                        let value = http::HeaderValue::from_static("1");
+                        resp.headers_mut().insert("x-wrapper-screen", value);
                     }
-                };
+                    if says != Says::Old && rest.starts_with("&answer=") {
+                        *answers = true;
+                        let value = http::HeaderValue::from_static("1");
+                        resp.headers_mut().insert("x-wrapper-answer", value);
+                    }
+                    Ok(resp)
+                } else {
+                    *rejected.lock().unwrap() += 1;
+                    let mut deny = ErrorResponse::new(None);
+                    *deny.status_mut() = http::StatusCode::UNAUTHORIZED;
+                    Err(deny)
+                }
+            };
             let Ok(mut ws) = tokio_tungstenite::accept_hdr_async(stream, check).await else {
                 continue;
             };
+            if answer {
+                let verdict = format!(r#"{{"answered":{}}}"#, says == Says::Typed);
+                if says != Says::Nothing {
+                    let _ = ws.send(Message::Text(verdict.into())).await;
+                }
+                continue;
+            }
             if *asked.lock().unwrap() {
                 let answer = question.lock().unwrap().clone();
                 tokio::spawn(async move {

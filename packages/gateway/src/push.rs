@@ -3,11 +3,11 @@
 //! hands it to a relay, which passes it to Apple or Google unread.
 
 use anyhow::{Context, Result, bail, ensure};
-use serde_json::json;
+use serde_json::{Value, json};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::sync::mpsc;
-use wrapper_protocol::seal_push;
+use wrapper_protocol::{risks, seal_push};
 
 use crate::gateway::Shared;
 use crate::store::PushTarget;
@@ -21,6 +21,58 @@ pub(crate) struct Job {
     pub target: PushTarget,
     /// The JSON the device opens with its key.
     pub text: String,
+}
+
+/// Longer commands are for the app: a notification shows a few lines.
+const MAX_COMMAND: usize = 256;
+const MAX_COMMAND_LINES: usize = 4;
+
+/// A question that can be answered from a notification.
+pub(crate) struct Ask<'a> {
+    pub id: &'a str,
+    /// The whole command.
+    pub command: &'a str,
+    /// The choices that allow it once, and that refuse it.
+    pub allow: usize,
+    pub deny: usize,
+}
+
+impl<'a> Ask<'a> {
+    /// `None` when `question` (section 4.2) is not a whole command with a
+    /// choice for each button.
+    pub fn of(question: &'a Value) -> Option<Ask<'a>> {
+        let choices = question["choices"].as_array()?;
+        let choice = |role: &str| {
+            let fits = |c: &Value| c["role"] == role && c["terminal"] != true;
+            choices.iter().position(fits)
+        };
+        (question["complete"] == true).then_some(())?;
+        Some(Ask {
+            id: question["id"].as_str()?,
+            command: question["command"].as_str()?,
+            allow: choice("allow")?,
+            deny: choice("deny")?,
+        })
+    }
+}
+
+/// Adds the question to what the notification says, or nothing when the
+/// person has to open the app: for a command with a risk (section 4.7), and
+/// for one that does not fit. It is never shortened.
+pub(crate) fn add_question(text: &mut Value, ask: &Ask<'_>, max: usize) {
+    let short = ask.command.encode_utf16().count() <= MAX_COMMAND
+        && ask.command.lines().count() <= MAX_COMMAND_LINES;
+    if ask.command.trim().is_empty() || !short || !risks(ask.command).is_empty() {
+        return;
+    }
+    text["question"] = json!({
+        "id": ask.id, "command": ask.command, "allow": ask.allow, "deny": ask.deny,
+    });
+    if text.to_string().len() > max
+        && let Some(text) = text.as_object_mut()
+    {
+        text.remove("question");
+    }
 }
 
 /// The relay, or an error that says why this address cannot be one.
@@ -91,7 +143,39 @@ async fn send(client: &reqwest::Client, url: &reqwest::Url, job: &Job) -> Result
 
 #[cfg(test)]
 mod tests {
-    use super::relay;
+    use super::*;
+
+    #[test]
+    fn only_a_short_command_without_a_risk_travels() {
+        let text = |command: &str, max| {
+            let mut text = json!({ "v": 1, "state": "waiting" });
+            let ask = Ask {
+                id: "q1",
+                command,
+                allow: 0,
+                deny: 2,
+            };
+            add_question(&mut text, &ask, max);
+            text.get("question").cloned()
+        };
+        assert_eq!(
+            text("cargo test", 996),
+            Some(json!({ "id": "q1", "command": "cargo test", "allow": 0, "deny": 2 }))
+        );
+        let long = format!("echo {}", "a".repeat(252));
+        for command in [
+            "rm -rf build",
+            "git push --force",
+            " ",
+            &long,
+            "a\nb\nc\nd\ne",
+        ] {
+            assert_eq!(text(command, 996), None, "{command}");
+        }
+        assert!(text(&long[..256], 996).is_some());
+        // Quotes and other scripts take more room than they have characters.
+        assert_eq!(text(&"語".repeat(250), 700), None);
+    }
 
     #[test]
     fn relay_addresses() {

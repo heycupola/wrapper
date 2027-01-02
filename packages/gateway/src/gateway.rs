@@ -25,7 +25,7 @@ use crate::api::{
     TunnelInfo, TunnelStatus,
 };
 use crate::pairing::{Limiter, Pairing, Refusal};
-use crate::push::Job;
+use crate::push::{self, Ask, Job};
 use crate::registry::title;
 use crate::store::{DeviceStore, Identity, PushTarget};
 use crate::util::{clip_utf16, ct_eq, log, sha256_hex};
@@ -271,7 +271,7 @@ fn sessions_for(st: &State, role: Role) -> Value {
             if let Some((_, Asked::Known(Some(question)))) = asked {
                 let mut question = question.clone();
                 // Who only watches sees what is asked, and cannot answer.
-                if access == "view"
+                if role != Role::Owner
                     && let Some(fields) = question.as_object_mut()
                 {
                     fields.remove("id");
@@ -539,6 +539,11 @@ impl Shared {
         }
     }
 
+    pub fn shared_session(&self, id: &str) -> Option<SessionRecord> {
+        let st = self.lock();
+        st.sessions.iter().find(|s| s.shared && s.id == id).cloned()
+    }
+
     /// Marks the channel attached and returns the record, if it is shared.
     pub fn open_session(&self, channel: u64, session_id: &str) -> Option<SessionRecord> {
         let mut st = self.lock();
@@ -700,14 +705,20 @@ impl Shared {
                     "gateway": { "id": self.identity.id, "name": self.identity.name },
                     "session": { "id": clip_utf16(&session.id, 64), "title": title },
                 })
-                .to_string()
             };
             // A sealed notification is small. A title that does not fit stays home.
             let mut text_with_title = text(&clip_utf16(&title(session), 128));
-            if text_with_title.len() > MAX_PUSH_TEXT {
+            if text_with_title.to_string().len() > MAX_PUSH_TEXT {
                 text_with_title = text("");
             }
             let text = text_with_title;
+            let mut with_question = text.clone();
+            if let Some((_, Asked::Known(Some(question)))) = st.questions.get(&session.id)
+                && let Some(ask) = Ask::of(question)
+            {
+                push::add_question(&mut with_question, &ask, MAX_PUSH_TEXT);
+            }
+            let (text, with_question) = (text.to_string(), with_question.to_string());
             for device in st.devices.list() {
                 let Some(target) = &device.push else { continue };
                 let connected = st
@@ -728,7 +739,11 @@ impl Shared {
                 let _ = jobs.send(Job {
                     device_id: device.id.clone(),
                     target: target.clone(),
-                    text: text.clone(),
+                    // Who only watches cannot answer, and gets no command.
+                    text: match device.role {
+                        Role::Owner => with_question.clone(),
+                        Role::Viewer => text.clone(),
+                    },
                 });
             }
         }

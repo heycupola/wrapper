@@ -2,6 +2,7 @@
 //! `ws://127.0.0.1:<port>/?token=<localToken>`. The owner's terminal never
 //! goes through here.
 
+use crate::answer::Verdict;
 use crate::frame::{Frames, Request, parse_request};
 use crate::size::Size;
 use futures_util::{SinkExt, StreamExt};
@@ -25,6 +26,12 @@ pub(crate) const CLIENT_QUEUE: usize = 128;
 const MAX_INBOUND: usize = 512 * 1024;
 /// Answers `?screen=<seq>`: older hosts ignore the question.
 pub const SCREEN_HEADER: &str = "x-wrapper-screen";
+/// Answers `?answer=<question>&choice=<index>`.
+pub const ANSWER_HEADER: &str = "x-wrapper-answer";
+/// How often an answer is tried again while the program draws, and how long
+/// it waits in between. A program may hold a drawing back for 150 ms.
+const DRAWING_TRIES: usize = 12;
+const DRAWING_WAIT: Duration = Duration::from_millis(25);
 const HANDSHAKE_TIMEOUT: Duration = Duration::from_secs(5);
 
 pub(crate) const CLOSE_NORMAL: u16 = 1000;
@@ -45,6 +52,12 @@ pub(crate) enum Event {
     },
     Left {
         client: u64,
+    },
+    /// A device answers a question (GATEWAY.md section 4.6).
+    Answer {
+        question: String,
+        choice: usize,
+        reply: oneshot::Sender<Verdict>,
     },
     /// `?question=1` asks what the program asks, and gets one message.
     Question {
@@ -94,9 +107,18 @@ async fn client(
     events: mpsc::Sender<Event>,
 ) {
     let mut screen = None;
+    let mut answer = None;
     let mut question = false;
     let check = |req: &Upgrade, mut resp: Response| -> Result<Response, ErrorResponse> {
         if authorized(req.uri().query(), &token) {
+            if let Some(question) = parameter(req.uri().query(), "answer") {
+                let choice = parameter(req.uri().query(), "choice");
+                let choice = choice.and_then(|c| c.parse().ok()).unwrap_or(usize::MAX);
+                answer = Some((question.to_owned(), choice));
+                resp.headers_mut()
+                    .insert(ANSWER_HEADER, HeaderValue::from_static("1"));
+                return Ok(resp);
+            }
             question = parameter(req.uri().query(), "question") == Some("1");
             let number = |key| parameter(req.uri().query(), key)?.parse::<u64>().ok();
             let size = number("cols").zip(number("rows"));
@@ -116,6 +138,9 @@ async fn client(
     let Ok(Ok(ws)) = tokio::time::timeout(HANDSHAKE_TIMEOUT, upgrade).await else {
         return;
     };
+    if let Some((question, choice)) = answer {
+        return answered(ws, question, choice, &events).await;
+    }
     if question {
         return tell_question(ws, events).await;
     }
@@ -164,6 +189,37 @@ async fn client(
     }
     let _ = sink.close().await;
     let _ = events.send(Event::Left { client }).await;
+}
+
+async fn answered(
+    mut ws: WebSocketStream<TcpStream>,
+    question: String,
+    choice: usize,
+    events: &mpsc::Sender<Event>,
+) {
+    let mut verdict = Verdict::Drawing;
+    for _ in 0..DRAWING_TRIES {
+        let (reply, answer) = oneshot::channel();
+        let event = Event::Answer {
+            question: question.clone(),
+            choice,
+            reply,
+        };
+        if events.send(event).await.is_err() {
+            return;
+        }
+        match answer.await {
+            Ok(answer) => verdict = answer,
+            Err(_) => return,
+        }
+        if verdict != Verdict::Drawing {
+            break;
+        }
+        tokio::time::sleep(DRAWING_WAIT).await;
+    }
+    let message = format!(r#"{{"answered":{}}}"#, verdict == Verdict::Typed);
+    let _ = ws.send(Message::text(message)).await;
+    let _ = ws.close(None).await;
 }
 
 async fn tell_question(mut ws: WebSocketStream<TcpStream>, events: mpsc::Sender<Event>) {

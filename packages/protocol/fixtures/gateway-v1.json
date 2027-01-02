@@ -45,7 +45,8 @@
       "revoked",
       "rate_limited",
       "not_found",
-      "forbidden"
+      "forbidden",
+      "stale"
     ]
   },
   "noise": {
@@ -1006,6 +1007,49 @@
         }
       },
       {
+        "name": "sessions-wait-terminal",
+        "description": "Choices that can only be made in the terminal.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"sessions\",\"sessions\":[{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\",\"shell\":\"claude\",\"cwd\":\"/Users/can/dev/fono\",\"createdAt\":\"2026-12-17T19:23:11.000Z\",\"access\":\"rw\",\"waiting\":true,\"wait\":{\"since\":\"2026-12-17T19:41:02.5Z\",\"kind\":\"permission\",\"agent\":\"OpenCode\",\"question\":{\"id\":\"Q7M2K9XW4TBA\",\"text\":\"Permission required\\n$ bun test\",\"command\":\"bun test\",\"complete\":true,\"choices\":[{\"label\":\"Allow once\",\"role\":\"allow\",\"terminal\":true},{\"label\":\"Reject\",\"role\":\"deny\",\"terminal\":true}]}}}]}",
+        "parsed": {
+          "t": "sessions",
+          "sessions": [
+            {
+              "id": "4J8K2PQ7XYZA",
+              "title": "claude",
+              "shell": "claude",
+              "cwd": "/Users/can/dev/fono",
+              "createdAt": "2026-12-17T19:23:11.000Z",
+              "access": "rw",
+              "waiting": true,
+              "wait": {
+                "since": "2026-12-17T19:41:02.5Z",
+                "kind": "permission",
+                "agent": "OpenCode",
+                "question": {
+                  "id": "Q7M2K9XW4TBA",
+                  "text": "Permission required\n$ bun test",
+                  "command": "bun test",
+                  "complete": true,
+                  "choices": [
+                    {
+                      "label": "Allow once",
+                      "role": "allow",
+                      "terminal": true
+                    },
+                    {
+                      "label": "Reject",
+                      "role": "deny",
+                      "terminal": true
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
         "name": "sessions-wait-later",
         "description": "A kind and a role that a later version may add.",
         "direction": "gateway-to-device",
@@ -1089,6 +1133,55 @@
             "token": "dQw4w9WgXcQ:APA91bH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-xH_-x",
             "key": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8"
           }
+        }
+      },
+      {
+        "name": "session-answer",
+        "description": "Answer a question with its first choice.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.answer\",\"id\":7,\"sessionId\":\"4J8K2PQ7XYZA\",\"question\":\"q7Xk2mR9tB4w\",\"choice\":0}",
+        "parsed": {
+          "t": "session.answer",
+          "id": 7,
+          "sessionId": "4J8K2PQ7XYZA",
+          "question": "q7Xk2mR9tB4w",
+          "choice": 0
+        }
+      },
+      {
+        "name": "session-answer-unknown-field",
+        "description": "Keys never come from the device: an unknown field is removed.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.answer\",\"id\":7,\"sessionId\":\"4J8K2PQ7XYZA\",\"question\":\"q7Xk2mR9tB4w\",\"choice\":2,\"keys\":\"y\"}",
+        "parsed": {
+          "t": "session.answer",
+          "id": 7,
+          "sessionId": "4J8K2PQ7XYZA",
+          "question": "q7Xk2mR9tB4w",
+          "choice": 2
+        }
+      },
+      {
+        "name": "session-answered",
+        "description": "The answer was typed.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"session.answered\",\"id\":7,\"sessionId\":\"4J8K2PQ7XYZA\"}",
+        "parsed": {
+          "t": "session.answered",
+          "id": 7,
+          "sessionId": "4J8K2PQ7XYZA"
+        }
+      },
+      {
+        "name": "error-stale",
+        "description": "The question is gone.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"error\",\"id\":7,\"code\":\"stale\",\"message\":\"The question is gone.\"}",
+        "parsed": {
+          "t": "error",
+          "id": 7,
+          "code": "stale",
+          "message": "The question is gone."
         }
       }
     ],
@@ -1287,6 +1380,34 @@
         "description": "`push` is an object or absent, never null.",
         "direction": "device-to-gateway",
         "json": "{\"t\":\"push.set\",\"push\":null}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-answer-without-question",
+        "description": "An answer names the question it was given for.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.answer\",\"sessionId\":\"4J8K2PQ7XYZA\",\"choice\":0}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-answer-empty-question",
+        "description": "The id of a question is not empty.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.answer\",\"sessionId\":\"4J8K2PQ7XYZA\",\"question\":\"\",\"choice\":0}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-answer-text-choice",
+        "description": "choice is the index of a choice, not text to type.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.answer\",\"sessionId\":\"4J8K2PQ7XYZA\",\"question\":\"q7Xk2mR9tB4w\",\"choice\":\"y\"}",
+        "expect": "invalid-control"
+      },
+      {
+        "name": "session-answer-high-choice",
+        "description": "choice is below 20.",
+        "direction": "device-to-gateway",
+        "json": "{\"t\":\"session.answer\",\"sessionId\":\"4J8K2PQ7XYZA\",\"question\":\"q7Xk2mR9tB4w\",\"choice\":20}",
         "expect": "invalid-control"
       }
     ]

@@ -44,6 +44,12 @@ pub fn parse_control(value: &Value) -> Option<Value> {
             message.required("sessionId", session_id)?;
             message.optional("screen", screen)?;
         }
+        "session.answer" => {
+            message.required("sessionId", session_id)?;
+            message.required("question", session_id)?;
+            message.required("choice", choice_index)?;
+        }
+        "session.answered" => message.required("sessionId", session_id)?,
         "paired" => {
             message.required("deviceId", device_id)?;
             message.required("token", token)?;
@@ -159,6 +165,12 @@ fn session_id(value: &Value) -> Option<Value> {
     text(value, 1, 64)
 }
 
+fn choice_index(value: &Value) -> Option<Value> {
+    message_id(value)
+        .filter(|&n| n < MAX_CHOICES as u64)
+        .map(Value::from)
+}
+
 fn access(value: &Value) -> Option<Value> {
     one_of(value, ACCESS).map(Value::from)
 }
@@ -267,5 +279,6 @@ fn choice(value: &Value) -> Option<Value> {
     let mut choice = Fields::of(value)?;
     choice.required("label", |v| text(v, 0, MAX_CHOICE_LABEL))?;
     choice.required("role", |v| text(v, 1, 32))?;
+    choice.optional("terminal", |v| v.as_bool().map(Value::from))?;
     choice.done()
 }

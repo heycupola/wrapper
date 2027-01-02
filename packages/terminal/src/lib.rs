@@ -1,6 +1,7 @@
 //! Native session host. The owner's terminal talks to the PTY directly.
 
 pub mod agent;
+mod answer;
 mod console;
 mod feedback;
 mod frame;
@@ -55,6 +56,10 @@ pub trait GatewayHooks: Send + Sync + 'static {
 
 /// Loopback header with which a host agrees to `?screen=<seq>`.
 pub const SCREEN_HEADER: &str = server::SCREEN_HEADER;
+
+/// Loopback header with which a host agrees to `?answer=<question>`. Its one
+/// message is then `{"answered": true}`, or `false` when the question is gone.
+pub const ANSWER_HEADER: &str = server::ANSWER_HEADER;
 
 /// Runs a session in this terminal until its program exits, and returns the
 /// program's exit code (128 + signal when it was killed, or when Wrapper was).
