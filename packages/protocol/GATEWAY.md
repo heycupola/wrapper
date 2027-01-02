@@ -377,7 +377,8 @@ question from the screen again. It answers `stale` unless:
 2. the question on the screen is the same, letter for letter: its text, its
    command and its choices;
 3. the whole question is on the screen;
-4. the program has reacted to everything typed before.
+4. nobody typed in the last half second, and everything typed before has reached
+   the program.
 
 Then it types the keys of the choice and drops the id. So a question takes one
 answer, whoever gives it first, and the same question asked again is a new one.
