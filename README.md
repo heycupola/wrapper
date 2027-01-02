@@ -94,8 +94,9 @@ sharing or `s` to share again. Exiting the shell ends the session for everyone.
 
 - **One program:** `wrapper share -- claude` or `wrapper share -- codex`
   ends the session when the [agent](./apps/docs/src/guides/ai-coding.md) exits.
-- **A waiting agent:** run `wrapper setup claude` once. The session list then
-  shows which Claude Code session needs you, and a phone can get a
+- **A waiting agent:** `wrapper waiting` lists the [agents](./apps/docs/src/guides/ai-coding.md#see-which-agent-waits)
+  that need you, on all your computers. So does the iPhone and iPad app from
+  version 0.5.0. A phone can get a
   [notification](./apps/docs/src/guides/ai-coding.md#get-a-notification-on-your-phone)
   that only it can read.
 - **One computer:** `wrapper run -- sh` starts a local shell. Run

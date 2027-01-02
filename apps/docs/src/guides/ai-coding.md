@@ -67,9 +67,37 @@ display before deciding. The terminal fits the smallest attached display.
 
 ## See which agent waits
 
-With several agents running, the session list can say which one needs you.
-Wrapper can't read that from the screen, so the agent tells it. For Claude
-Code, from v0.6.0 on:
+With several agents running, Wrapper lists the ones that wait for you: who,
+since when, and for what. The longest wait comes first. From v0.7.0 on, it reads
+that from the agent's screen, with nothing to set up:
+
+| Agent | Tested version |
+| --- | --- |
+| Claude Code | 2.1.358 |
+| Codex | 0.180.0 |
+| Gemini CLI | 0.74.1 |
+| OpenCode | 1.19.6 |
+| Copilot CLI | 1.0.129 |
+
+- On an iPhone or iPad, from version 0.5.0 of the app on, the list is on top of
+  the sessions of all your computers. Earlier versions show **Waiting for you**
+  next to the session.
+- In a terminal, [`wrapper waiting`](../reference/cli.md#see-what-waits) shows it
+  for this computer and the ones it is paired with.
+
+When a new version of an agent draws its prompt in another way, or the prompt
+doesn't fit on the screen, Wrapper shows less or nothing. It doesn't guess: open
+the terminal to read the prompt. Other programs, Cursor CLI among them, are
+plain terminals. They can [say that they wait](#let-another-program-say-that-it-waits).
+
+### Let another program say that it waits
+
+Have the program run `wrapper notify --state waiting` when it needs you, and
+`wrapper notify --state working` when it goes on. Typing into the session takes
+the mark away too.
+
+Claude Code can do this with hooks. They also work with a version of Claude Code
+whose screen Wrapper doesn't know, and with Wrapper before v0.7.0:
 
 ```bash
 wrapper setup claude
@@ -96,35 +124,49 @@ On v0.5.0, add them yourself:
 }
 ```
 
-Version 0.3.0 of the iPhone and iPad app shows **Waiting for you** next to that
-session, and
-[`wrapper status --json`](../reference/cli.md#json-output) has it for scripts.
-Typing into the session takes the mark away. `|| true` keeps the hooks quiet
-when Claude Code runs outside Wrapper. Another agent can do the same: have it
-run `wrapper notify --state waiting` when it needs you.
+`|| true` keeps the hooks quiet when Claude Code runs outside Wrapper.
 
 ## Get a notification on your phone
 
 From v0.6.0 on the computer and version 0.4.0 of the iPhone and iPad app, a
 waiting agent can notify the phone while the app is closed.
 
-1. [Set up the agent](#see-which-agent-waits) so that it tells Wrapper.
+1. Use an agent that [Wrapper knows](#see-which-agent-waits), or one that says
+   that it waits.
 2. In the app, open **Settings** and turn on **Notifications**. Allow them when
    iOS asks.
 3. Open each paired computer once, so that it learns where to send them.
 
 The notification names the computer and the session, for example
 "claude is waiting for you" from cans-macbook. It comes only while the app has no
-connection to that computer, and at most six times a minute.
+connection to that computer, and at most six times a minute. An agent that has
+finished waits a minute first, in case you are still at the computer.
 
 Your computer seals that text with a key that only the phone has. It sends the
 sealed text to a relay at `wrapper.sh`, which passes it to Apple. The relay
-and Apple can't read it, and the relay stores nothing. Terminal content never
-takes this path. See [Security and privacy](../configuration/security.md#notifications).
+and Apple can't read it, and the relay stores nothing.
+See [Security and privacy](../configuration/security.md#notifications).
 
 To send none from a computer, set
 [`"push": "off"`](../configuration/environment.md#settings-file) there.
 `wrapper devices` shows which devices asked for notifications.
+
+## Answer from your phone
+
+From v0.7.0 on the computer and version 0.5.0 of the iPhone and iPad app, you
+can answer an agent's question without opening the terminal. The phone must be
+paired as an owner.
+
+- **On the notification:** hold it to see the whole command, then choose
+  **Allow** or **Deny**. Allow is for this one command.
+- **In the app:** tap the session that waits. The whole command is there, with
+  the agent's own choices.
+
+A command that deletes, force-pushes, touches production or sends data away can
+only be answered in the app, and so can a command longer than 256 characters.
+
+If someone answered first, or the agent moved on, nothing is typed and the phone
+says that the question is gone. [How answers are checked](../configuration/security.md#answers-from-a-phone).
 
 ## Decide who can approve
 

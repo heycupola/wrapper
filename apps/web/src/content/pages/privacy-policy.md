@@ -1,7 +1,7 @@
 ---
 title: "Privacy Policy"
 description: "What Wrapper stores on your devices, how connections work and what third-party providers may see."
-updated: 2026-12-30
+updated: 2027-01-02
 ---
 
 Cupola Labs, LLC publishes Wrapper. This page covers this site, the local-first
@@ -95,10 +95,11 @@ notification service, which delivers it to your phone.
 
 The request contains the notification token that Apple gave the app on your
 phone, and a short text that your computer sealed with a key only your phone
-has: the computer's name and the session's title. We cannot read that text, and
-neither can Apple. The relay does not store the token, the sealed text or a
-record of the request. Our hosting provider may keep standard request logs with
-your computer's IP address and the time, as it does for this website.
+has: the computer's name, the session's title and, when an agent asks to run a
+short command, that command. We cannot read that text, and neither can Apple.
+The relay does not store the token, the sealed text or a record of the request.
+Our hosting provider may keep standard request logs with your computer's IP
+address and the time, as it does for this website.
 
 Your computer keeps the token and the key in its private files until you revoke
 the phone, turn notifications off in the app, or delete those files. To send no

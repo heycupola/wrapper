@@ -48,6 +48,16 @@ For scripts, use [`wrapper status --json`](#json-output).
 `shared` describes permission. Check `wrapper gateway status` separately
 for reachability.
 
+### See what waits
+
+From v0.7.0 on, `wrapper waiting` lists the sessions in which
+[an agent waits for you](../guides/ai-coding.md#see-which-agent-waits), on this
+computer and on every computer that it is [paired with](#remote-access-and-other-computers). The
+longest wait comes first. A computer that can't be reached is named on standard
+error.
+
+For scripts, use [`wrapper waiting --json`](#json-output).
+
 ### Attach
 
 | Command | Selection |
@@ -210,8 +220,39 @@ From v0.5.0 on, a session has a `waiting` field:
 wrapper status --json | jq -r '.[] | select(.waiting) | .command'
 ```
 
+From v0.7.0 on, `wrapper waiting --json` prints an object. `waiting` has the
+sessions, and `unreachable` the names of the computers that didn't answer:
+
+```json
+{
+  "waiting": [
+    {
+      "computer": "cans-macbook",
+      "local": true,
+      "session": { "id": "4J8K2PQ7XYZA", "title": "claude", "cwd": "/Users/can/dev/fono" },
+      "since": "2026-12-17T19:41:02.5Z",
+      "kind": "permission",
+      "agent": "Claude Code",
+      "question": {
+        "text": "Bash command\nRun the tests\nnpm test\nDo you want to proceed?",
+        "command": "npm test",
+        "complete": true,
+        "choices": ["Yes", "No"]
+      }
+    }
+  ],
+  "unreachable": []
+}
+```
+
+`kind` is `permission`, `question`, or `message` when the agent has finished.
+Every field from `since` on is absent when Wrapper doesn't know it. `complete` is
+`false` when a part of the question isn't on the screen. `command` and `choices`
+are `null` when there are none.
+
 The output never contains tokens or keys. It does contain directory names,
-device names, and addresses, so check it before you post it anywhere.
+device names, addresses, and what an agent asks, so check it before you post it
+anywhere.
 
 ## In-session keys
 
