@@ -917,6 +917,131 @@
         }
       },
       {
+        "name": "sessions-wait",
+        "description": "What each session waits for: a permission, a question that only the other side may answer, an agent that has finished, and a program that only said that it waits.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"sessions\",\"sessions\":[{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\",\"shell\":\"claude\",\"cwd\":\"/Users/can/dev/fono\",\"createdAt\":\"2026-12-17T19:23:11.000Z\",\"access\":\"rw\",\"waiting\":true,\"wait\":{\"since\":\"2026-12-17T19:41:02.5Z\",\"kind\":\"permission\",\"agent\":\"Claude Code\",\"question\":{\"id\":\"Q7M2K9XW4TBA\",\"text\":\"Bash command\\nRun the tests\\nnpm test\\nDo you want to proceed?\",\"command\":\"npm test\",\"complete\":true,\"choices\":[{\"label\":\"Yes\",\"role\":\"allow\"},{\"label\":\"Yes, and don't ask again for: npm test *\",\"role\":\"allow-always\"},{\"label\":\"No\",\"role\":\"deny\"}]}}},{\"id\":\"7HQ2M4RV8NCD\",\"title\":\"codex\",\"shell\":\"codex\",\"cwd\":\"/Users/can/dev/relic\",\"createdAt\":\"2026-12-17T19:25:40.000Z\",\"access\":\"view\",\"waiting\":true,\"wait\":{\"since\":\"2026-12-17T19:44:10Z\",\"kind\":\"question\",\"agent\":\"Codex\",\"question\":{\"text\":\"Which branch should I push to?\",\"complete\":true}}},{\"id\":\"9TB3W6KX1PZE\",\"title\":\"gemini\",\"shell\":\"gemini\",\"cwd\":\"/Users/can/dev/vane\",\"createdAt\":\"2026-12-17T19:30:00.000Z\",\"access\":\"rw\",\"waiting\":true,\"wait\":{\"since\":\"2026-12-17T19:45:00Z\",\"kind\":\"message\",\"agent\":\"Gemini CLI\"}},{\"id\":\"2XN5C8JY6VFG\",\"title\":\"zsh\",\"shell\":\"/bin/zsh\",\"cwd\":\"/Users/can/dev/yep\",\"createdAt\":\"2026-12-17T19:31:00.000Z\",\"access\":\"rw\",\"waiting\":true,\"wait\":{\"since\":\"2026-12-17T19:45:30Z\"}}]}",
+        "parsed": {
+          "t": "sessions",
+          "sessions": [
+            {
+              "id": "4J8K2PQ7XYZA",
+              "title": "claude",
+              "shell": "claude",
+              "cwd": "/Users/can/dev/fono",
+              "createdAt": "2026-12-17T19:23:11.000Z",
+              "access": "rw",
+              "waiting": true,
+              "wait": {
+                "since": "2026-12-17T19:41:02.5Z",
+                "kind": "permission",
+                "agent": "Claude Code",
+                "question": {
+                  "id": "Q7M2K9XW4TBA",
+                  "text": "Bash command\nRun the tests\nnpm test\nDo you want to proceed?",
+                  "command": "npm test",
+                  "complete": true,
+                  "choices": [
+                    {
+                      "label": "Yes",
+                      "role": "allow"
+                    },
+                    {
+                      "label": "Yes, and don't ask again for: npm test *",
+                      "role": "allow-always"
+                    },
+                    {
+                      "label": "No",
+                      "role": "deny"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "7HQ2M4RV8NCD",
+              "title": "codex",
+              "shell": "codex",
+              "cwd": "/Users/can/dev/relic",
+              "createdAt": "2026-12-17T19:25:40.000Z",
+              "access": "view",
+              "waiting": true,
+              "wait": {
+                "since": "2026-12-17T19:44:10Z",
+                "kind": "question",
+                "agent": "Codex",
+                "question": {
+                  "text": "Which branch should I push to?",
+                  "complete": true
+                }
+              }
+            },
+            {
+              "id": "9TB3W6KX1PZE",
+              "title": "gemini",
+              "shell": "gemini",
+              "cwd": "/Users/can/dev/vane",
+              "createdAt": "2026-12-17T19:30:00.000Z",
+              "access": "rw",
+              "waiting": true,
+              "wait": {
+                "since": "2026-12-17T19:45:00Z",
+                "kind": "message",
+                "agent": "Gemini CLI"
+              }
+            },
+            {
+              "id": "2XN5C8JY6VFG",
+              "title": "zsh",
+              "shell": "/bin/zsh",
+              "cwd": "/Users/can/dev/yep",
+              "createdAt": "2026-12-17T19:31:00.000Z",
+              "access": "rw",
+              "waiting": true,
+              "wait": {
+                "since": "2026-12-17T19:45:30Z"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "sessions-wait-later",
+        "description": "A kind and a role that a later version may add.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"sessions\",\"sessions\":[{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\",\"shell\":\"claude\",\"cwd\":\"/Users/can/dev/fono\",\"createdAt\":\"2026-12-17T19:23:11.000Z\",\"access\":\"rw\",\"waiting\":true,\"wait\":{\"since\":\"2026-12-17T19:41:02.5Z\",\"kind\":\"review\",\"agent\":\"Claude Code\",\"more\":1,\"question\":{\"id\":\"Q7M2K9XW4TBA\",\"text\":\"Ready?\",\"complete\":false,\"more\":1,\"choices\":[{\"label\":\"Later\",\"role\":\"snooze\",\"more\":1}]}}}]}",
+        "parsed": {
+          "t": "sessions",
+          "sessions": [
+            {
+              "id": "4J8K2PQ7XYZA",
+              "title": "claude",
+              "shell": "claude",
+              "cwd": "/Users/can/dev/fono",
+              "createdAt": "2026-12-17T19:23:11.000Z",
+              "access": "rw",
+              "waiting": true,
+              "wait": {
+                "since": "2026-12-17T19:41:02.5Z",
+                "kind": "review",
+                "agent": "Claude Code",
+                "question": {
+                  "id": "Q7M2K9XW4TBA",
+                  "text": "Ready?",
+                  "complete": false,
+                  "choices": [
+                    {
+                      "label": "Later",
+                      "role": "snooze"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
         "name": "push-set",
         "description": "A phone asks for notifications.",
         "direction": "device-to-gateway",
@@ -968,6 +1093,13 @@
       }
     ],
     "invalid": [
+      {
+        "name": "sessions-wait-without-since",
+        "description": "`wait.since` is required.",
+        "direction": "gateway-to-device",
+        "json": "{\"t\":\"sessions\",\"sessions\":[{\"id\":\"4J8K2PQ7XYZA\",\"title\":\"claude\",\"shell\":\"claude\",\"cwd\":\"/Users/can/dev/fono\",\"createdAt\":\"2026-12-17T19:23:11.000Z\",\"access\":\"rw\",\"waiting\":true,\"wait\":{\"kind\":\"permission\"}}]}",
+        "expect": "invalid-control"
+      },
       {
         "name": "unknown-t",
         "description": "Unknown control message type.",

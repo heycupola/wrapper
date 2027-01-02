@@ -7,6 +7,7 @@ mod setup;
 mod shell;
 mod tunnel;
 mod ui;
+mod waiting;
 
 use anyhow::{Context, Result, ensure};
 use clap::{Args, CommandFactory, FromArgMatches, Parser, Subcommand, ValueHint};
@@ -75,6 +76,12 @@ enum Command {
     },
     /// List local terminal sessions.
     Status {
+        /// Print JSON for scripts.
+        #[arg(long)]
+        json: bool,
+    },
+    /// List what waits for you, here and on paired computers.
+    Waiting {
         /// Print JSON for scripts.
         #[arg(long)]
         json: bool,
@@ -222,7 +229,7 @@ enum State {
 
 /// Copies fields one by one, because a record also holds the attach token.
 fn session_json(session: &SessionRecord) -> Value {
-    json!({
+    let mut value = json!({
         "id": session.id,
         "pid": session.pid,
         "port": session.port,
@@ -232,7 +239,11 @@ fn session_json(session: &SessionRecord) -> Value {
         "shared": session.shared,
         "guestInput": session.guest_input,
         "waiting": session.waiting,
-    })
+    });
+    if let Some(wait) = &session.wait {
+        value["wait"] = waiting::known(wait);
+    }
+    value
 }
 
 fn describe(session: &SessionRecord) -> String {
@@ -327,6 +338,7 @@ async fn dispatch(paths: Paths, cmd: Command) -> Result<i32> {
             };
             return wrapper_terminal::attach(session, prefix, hud).await;
         }
+        Command::Waiting { json } => waiting::list(&paths, json).await?,
         Command::Pair {
             view_only,
             uri_only,

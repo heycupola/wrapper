@@ -19,7 +19,7 @@ use crate::control::Control;
 use crate::gateway::{Config, Shared, Tuning, VERSION};
 use crate::store::{DeviceStore, load_identity};
 use crate::util::{b64, b64_32, iso, log, random};
-use crate::{GatewayOptions, GatewayState, channel, control, registry};
+use crate::{GatewayOptions, GatewayState, channel, control, question, registry};
 
 /// Removes `gateway.json` on the way out, unless another process replaced it.
 struct Published(PathBuf);
@@ -191,7 +191,13 @@ async fn supervise(
                 stamp = current;
                 reloaded = now;
                 log!(4; "refreshing session registry");
-                shared.apply_sessions(registry::load(dir));
+                for (session, id) in shared.apply_sessions(registry::load(dir)) {
+                    let shared = shared.clone();
+                    tokio::spawn(async move {
+                        let question = question::fetch(&session, &id).await;
+                        shared.question_fetched(&session.id, &id, question);
+                    });
+                }
             }
             next_registry = now
                 + if active {
@@ -210,6 +216,9 @@ async fn supervise(
         }
         let pairing = shared.tick_pairing();
         let mut wake = next_registry.min(next_addresses);
+        if let Some(notice) = shared.notify_waiting() {
+            wake = wake.min(Instant::from_std(notice));
+        }
         if shared.is_idle() {
             let since = *idle_since.get_or_insert(now);
             if let Some(exit_at) = since.checked_add(idle_timeout) {

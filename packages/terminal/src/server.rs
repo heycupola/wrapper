@@ -8,7 +8,8 @@ use futures_util::{SinkExt, StreamExt};
 use std::sync::Arc;
 use std::time::Duration;
 use tokio::net::{TcpListener, TcpStream};
-use tokio::sync::mpsc;
+use tokio::sync::{mpsc, oneshot};
+use tokio_tungstenite::WebSocketStream;
 use tokio_tungstenite::tungstenite::Message;
 use tokio_tungstenite::tungstenite::handshake::server::{
     ErrorResponse, Request as Upgrade, Response,
@@ -44,6 +45,10 @@ pub(crate) enum Event {
     },
     Left {
         client: u64,
+    },
+    /// `?question=1` asks what the program asks, and gets one message.
+    Question {
+        reply: oneshot::Sender<serde_json::Value>,
     },
 }
 
@@ -89,8 +94,10 @@ async fn client(
     events: mpsc::Sender<Event>,
 ) {
     let mut screen = None;
+    let mut question = false;
     let check = |req: &Upgrade, mut resp: Response| -> Result<Response, ErrorResponse> {
         if authorized(req.uri().query(), &token) {
+            question = parameter(req.uri().query(), "question") == Some("1");
             let number = |key| parameter(req.uri().query(), key)?.parse::<u64>().ok();
             let size = number("cols").zip(number("rows"));
             let size = size.map(|(cols, rows)| Size::clamped(cols, rows));
@@ -109,6 +116,9 @@ async fn client(
     let Ok(Ok(ws)) = tokio::time::timeout(HANDSHAKE_TIMEOUT, upgrade).await else {
         return;
     };
+    if question {
+        return tell_question(ws, events).await;
+    }
     let (tx, mut rx) = mpsc::channel(CLIENT_QUEUE);
     if events
         .send(Event::Joined { client, tx, screen })
@@ -154,6 +164,16 @@ async fn client(
     }
     let _ = sink.close().await;
     let _ = events.send(Event::Left { client }).await;
+}
+
+async fn tell_question(mut ws: WebSocketStream<TcpStream>, events: mpsc::Sender<Event>) {
+    let (reply, question) = oneshot::channel();
+    if events.send(Event::Question { reply }).await.is_ok()
+        && let Ok(question) = question.await
+    {
+        let _ = ws.send(Message::text(question.to_string())).await;
+        let _ = ws.close(None).await;
+    }
 }
 
 fn parameter<'a>(query: Option<&'a str>, key: &str) -> Option<&'a str> {
